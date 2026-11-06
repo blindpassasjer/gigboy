@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Mic, MicOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getMicrophoneUnavailableReason } from '../lib/mediaAccess';
-import { createResumedAudioContext } from '../lib/webAudio';
+import { createResumedAudioContext, setAudioSessionType } from '../lib/webAudio';
 import {
   InTuneTracker,
   PitchSmoother,
@@ -103,6 +103,7 @@ export default function VisualTuner({ className = '' }: Props) {
           return;
         }
 
+        setAudioSessionType('play-and-record');
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
