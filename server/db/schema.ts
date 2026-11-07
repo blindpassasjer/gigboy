@@ -22,6 +22,8 @@ export const users = pgTable(
     // member behind a band invite that let them sign up. Null for the bootstrap admin, accounts
     // that predate this column, and when the inviter's account is deleted.
     invitedById: text('invited_by_id').references((): AnyPgColumn => users.id, { onDelete: 'set null' }),
+    // Per-user app preferences (see server/lib/userPreferences.ts). Follows the user across devices.
+    preferences: jsonb('preferences').$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [check('users_role_check', sql`${table.role} in ('member', 'admin')`)],

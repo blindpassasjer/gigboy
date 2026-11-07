@@ -108,6 +108,10 @@ const authClient: AuthClient = {
     return delay({ user, error: null });
   },
   updateLanguage: (language) => delay({ user: store.updateDemoUser({ language }), error: null }),
+  updatePreferences: (preferences) => {
+    const current = store.getDemoUser();
+    return delay({ user: store.updateDemoUser({ preferences: { ...current.preferences, ...preferences } }), error: null });
+  },
   updatePassword: () => delay({ error: null }),
   deleteAccount: async () => {
     store.resetDemoStore();

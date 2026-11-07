@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useMemo } 
 import type { ReactNode } from 'react';
 import { dataClient } from '../lib/dataClient';
 import i18n from '../i18n';
+import type { UserPreferences } from '../lib/userPreferences';
 
 export interface User {
   id: string;
@@ -14,6 +15,8 @@ export interface User {
   language?: string | null;
   role: 'member' | 'admin';
   storageQuotaBytes: number;
+  /** Optional so older payloads / fixtures without it still type-check; treat missing as {}. */
+  preferences?: UserPreferences;
 }
 
 interface AuthContextValue {
@@ -30,6 +33,8 @@ interface AuthContextValue {
   /** Switches the interface language now and saves it to the account when signed in. */
   updateLanguage: (language: string) => Promise<string | null>;
   updatePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
+  /** Saves a partial preferences update (merged with the stored ones). */
+  updatePreferences: (preferences: UserPreferences) => Promise<string | null>;
   deleteAccount: () => Promise<string | null>;
   isDeletingAccount: boolean;
   logout: () => Promise<void>;
@@ -103,6 +108,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error;
   }, [user]);
 
+  const updatePreferencesValue = useCallback(async (preferences: UserPreferences) => {
+    const { user: updatedUser, error } = await dataClient.auth.updatePreferences(preferences);
+    if (updatedUser) setUser(updatedUser);
+    return error;
+  }, []);
+
   const updatePasswordValue = useCallback(async (currentPassword: string, newPassword: string) => {
     const { error } = await dataClient.auth.updatePassword(currentPassword, newPassword);
     return error;
@@ -143,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateFullName: updateFullNameValue,
       updateLanguage: updateLanguageValue,
       updatePassword: updatePasswordValue,
+      updatePreferences: updatePreferencesValue,
       deleteAccount: deleteAccountValue,
       isDeletingAccount,
       logout,
@@ -157,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateFullNameValue,
       updateLanguageValue,
       updatePasswordValue,
+      updatePreferencesValue,
       deleteAccountValue,
       isDeletingAccount,
       logout,

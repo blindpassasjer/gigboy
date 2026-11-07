@@ -141,6 +141,13 @@
       "when": 1797277667642,
       "tag": "0019_band_invite_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797357743572,
+      "tag": "0020_user_preferences",
+      "breakpoints": true
     }
   ]
 }
