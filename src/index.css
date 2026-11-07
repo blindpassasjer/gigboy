@@ -297,6 +297,35 @@ input, select, textarea { font: inherit; color: var(--text); }
   position: relative;
 }
 
+/* Concert mode: the top bar is tucked away so the song gets the whole screen. It slides
+   in over the song while the quick-actions menu is open (ConcertModeView sets the flag). */
+.app-shell:has(.main-content--concert) {
+  position: relative;
+}
+
+.app-shell:has(.main-content--concert) .topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition: transform .2s ease, visibility 0s linear .2s;
+}
+
+:root[data-concert-topbar="shown"] .app-shell:has(.main-content--concert) .topbar {
+  transform: none;
+  visibility: visible;
+  transition: transform .2s ease;
+}
+
+.app-shell:has(.main-content--concert) .app-body {
+  height: 100%;
+  /* The top bar normally keeps content clear of a notch / home-screen-app status bar. */
+  padding-top: var(--safe-top);
+  box-sizing: border-box;
+}
+
 /* Narrow viewports (portrait tablet / phone): let the page scroll normally. */
 .app-body--narrow {
   overflow: visible;
@@ -7819,15 +7848,104 @@ input, select, textarea { font: inherit; color: var(--text); }
   box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
 }
 
-/* Two-finger-tap quick actions. Positioned at the touch point, clamped on screen in JS. */
+/* First-visit coach mark introducing the quick-actions menu. */
+.concert-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  background: rgba(0, 0, 0, .55);
+  touch-action: none;
+  animation: concert-intro-fade .2s ease;
+}
+
+.concert-intro-card {
+  width: min(22rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .3);
+}
+
+.concert-intro-card h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.concert-intro-card p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.concert-intro-card .concert-intro-detail {
+  color: var(--muted);
+}
+
+.concert-intro-card kbd {
+  padding: 0 .35em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.concert-intro-card .btn {
+  margin-top: var(--space-sm);
+  min-width: 8rem;
+}
+
+/* Two fingertips tapping in unison. */
+.concert-intro-fingers {
+  display: flex;
+  gap: .9rem;
+  margin-bottom: var(--space-xs);
+}
+
+.concert-intro-fingers span {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .85;
+  animation: concert-intro-tap 1.6s ease-in-out infinite;
+}
+
+@keyframes concert-intro-tap {
+  0%, 55%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  20% { transform: scale(.8); box-shadow: 0 0 0 .6rem color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+@keyframes concert-intro-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concert-intro,
+  .concert-intro-fingers span { animation: none; }
+}
+
+/* Two-finger-tap / M quick actions: a centred panel of tile rows. */
 .concert-quick-menu {
   position: fixed;
   z-index: 40;
-  min-width: 13rem;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(20rem, calc(100vw - 2rem));
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--space-xs);
+  gap: var(--space-xs);
+  padding: var(--space-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -7835,56 +7953,73 @@ input, select, textarea { font: inherit; color: var(--text); }
   touch-action: manipulation;
 }
 
-.concert-quick-menu-item {
+.concert-quick-menu-row {
   display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 2.75rem;
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-size: var(--text-sm);
-  text-align: left;
+  align-items: stretch;
+  gap: var(--space-xs);
 }
 
-.concert-quick-menu-item:hover:not(:disabled) {
+.concert-quick-menu-row + .concert-quick-menu-row {
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--border);
+}
+
+.concert-quick-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: 3.75rem;
+  padding: var(--space-xs);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.concert-quick-tile span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.concert-quick-tile:hover:not(:disabled) {
+  background: var(--chord-bg);
+}
+
+/* Toggles that are on (and the open song list) are lit in the accent colour. */
+.concert-quick-tile.is-on {
   background: var(--chord-bg);
   color: var(--accent);
 }
 
-.concert-quick-menu-item:disabled {
-  opacity: .4;
+.concert-quick-tile:disabled {
+  opacity: .35;
 }
 
-.concert-quick-menu-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+.concert-quick-menu-row--size .concert-quick-tile {
+  flex: 0 0 3.75rem;
   min-height: 2.75rem;
-  padding: 0 var(--space-xs) 0 var(--space-md);
-  border-top: 1px solid var(--border);
-  margin-top: var(--space-2xs);
-  font-size: var(--text-sm);
-  color: var(--muted);
+  border: 1px solid var(--border);
 }
 
-.concert-quick-menu-row span {
-  flex: 1;
-}
-
-.concert-quick-menu-row button {
+.concert-quick-tile-glyph {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 2.75rem;
-  height: 2.25rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
-.concert-quick-menu-row button:disabled {
-  opacity: .4;
+.concert-quick-menu-label {
+  flex: 1;
+  align-self: center;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
 .concert-settings-slider {
