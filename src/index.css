@@ -7719,16 +7719,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* While a song card is swiped aside, don't let it widen the page. */
-.concert-content-wrap--swiping {
-  overflow: hidden;
-}
-
-/* …and keep the song list above the song peeking in next to the card. */
-.concert-content-wrap--swiping .concert-song-navigator {
-  z-index: 1;
-}
-
 .concert-song-surface {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -7739,27 +7729,62 @@ input, select, textarea { font: inherit; color: var(--text); }
   min-height: 0;
   /* Horizontal swipes change song (handled in JS); vertical panning stays native. */
   touch-action: pan-y pinch-zoom;
+}
+
+/* Swiping between songs: the title and the chart each move in a lane, with the
+   neighbouring song's parked beside it (PEEK_GAP apart), clipped to the card / title area. */
+.concert-song-surface--swiping,
+.concert-song-surface--swiping .concert-song-header-main {
+  overflow: hidden;
+}
+
+.concert-swipe-lane {
   position: relative;
 }
 
-/* The previous/next song, parked beside the card (16px apart: PEEK_GAP) while it's swiped. */
-.concert-song-peek {
-  position: absolute;
-  inset: -1px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+/* The title snaps over to the song the swipe is heading for. */
+.concert-song-surface--swiping .concert-title-lane {
+  transition: transform 0.15s ease-out;
+}
+
+.concert-title-lane,
+.concert-title-lane > .concert-swipe-peek {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: var(--space-2xs);
+}
+
+.concert-chart-lane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.concert-swipe-peek {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   pointer-events: none;
 }
 
-.concert-song-peek--prev { transform: translateX(calc(-100% - 16px)); }
-.concert-song-peek--next { transform: translateX(calc(100% + 16px)); }
+.concert-chart-lane > .concert-swipe-peek {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
 
-/* Stands in for the real header's buttons so the chart starts at the same place. */
-.concert-song-peek-actions { height: 2rem; }
+.concert-swipe-peek--prev { transform: translateX(calc(-100% - 24px)); }
+.concert-swipe-peek--next { transform: translateX(calc(100% + 24px)); }
+
+/* In the title, past the first/last song. */
+.concert-set-edge {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
 .concert-song-header {
   padding: var(--space-xl) var(--space-xl) var(--space-lg);
