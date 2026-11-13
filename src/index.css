@@ -165,6 +165,11 @@ body {
 
 #root { min-height: 100vh; }
 
+/* Installed app (see installedAppZoom.ts): no pinch or double-tap zoom anywhere. */
+.no-zoom {
+  touch-action: pan-x pan-y;
+}
+
 :where(
   a,
   button,
@@ -7737,8 +7742,9 @@ input, select, textarea { font: inherit; color: var(--text); }
   display: flex;
   flex-direction: column;
   min-height: 0;
-  /* Horizontal swipes change song (handled in JS); vertical panning stays native. */
-  touch-action: pan-y pinch-zoom;
+  /* Horizontal swipes change song (handled in JS); vertical panning stays native. No
+     pinch-zoom on stage: the text-size buttons set the size. */
+  touch-action: pan-y;
 }
 
 /* Pages don't scroll natively, so nothing needs native panning; without it iOS can't take a
@@ -8270,7 +8276,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   min-height: 0;
   overflow: hidden;
   position: relative;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
 }
 
 .concert-page-content {
