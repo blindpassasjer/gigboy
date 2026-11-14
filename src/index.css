@@ -7774,6 +7774,8 @@ input, select, textarea { font: inherit; color: var(--text); }
    as tall as the tallest of them (a neighbour's setlist note isn't cut off). */
 .concert-title-lane {
   display: grid;
+  /* Each keeps its own height (not stretched to the row), so it can be measured. */
+  align-items: start;
 }
 
 .concert-title-lane > * {
@@ -8304,36 +8306,6 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .concert-page-viewport--scroll .concert-page-content {
   padding-bottom: 5rem;
-}
-
-.concert-page-indicator {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-lg) var(--space-md);
-  border-top: 1px solid var(--border);
-}
-
-.concert-page-dot {
-  width: .5rem;
-  height: .5rem;
-  border-radius: 50%;
-  background: var(--border);
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.15s;
-  flex-shrink: 0;
-}
-
-.concert-page-dot:hover {
-  background: var(--muted);
-}
-
-.concert-page-dot--active {
-  background: var(--accent);
-  transform: scale(1.3);
 }
 
 .concert-song-navigator {
