@@ -30,6 +30,8 @@ export default function AdminUsersPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [editEmailId, setEditEmailId] = useState<string | null>(null);
+  const [emailDraft, setEmailDraft] = useState('');
 
   const refreshUsers = useCallback(async () => {
     setLoading(true);
@@ -99,6 +101,25 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleChangeEmail = async (user: AdminUserListing) => {
+    const nextEmail = emailDraft.trim();
+    if (!nextEmail.includes('@')) {
+      toast.error('Enter a valid email address.');
+      return;
+    }
+    setBusyId(user.id);
+    try {
+      await dataClient.adminUsers.setEmail(user.id, nextEmail);
+      toast.success(`Email changed to ${nextEmail}.`);
+      setEditEmailId(null);
+      setUsers((prev) => prev.map((entry) => (entry.id === user.id ? { ...entry, email: nextEmail } : entry)));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to change email.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleDeleteUser = async (user: AdminUserListing) => {
     if (deleteConfirmText.trim().toLowerCase() !== user.email.toLowerCase()) return;
     setBusyId(user.id);
@@ -144,8 +165,9 @@ export default function AdminUsersPage() {
               const isSelf = user.id === currentUser?.id;
               const confirming = confirmDeleteId === user.id;
               const inviter = user.invitedById ? users.find((u) => u.id === user.invitedById) : undefined;
+              const editingEmail = editEmailId === user.id;
               return (
-                <li key={user.id} className={confirming ? 'profile-invite-card profile-invite-card--stacked' : 'profile-invite-card'}>
+                <li key={user.id} className={confirming || editingEmail ? 'profile-invite-card profile-invite-card--stacked' : 'profile-invite-card'}>
                   <div className="profile-invite-main">
                     <strong>{user.fullName || user.username || user.email}</strong>
                     <span>
@@ -154,7 +176,37 @@ export default function AdminUsersPage() {
                       {inviter ? ` · ${t('admin.invitedBy', { name: inviter.fullName || inviter.username || inviter.email })}` : ''}
                     </span>
                   </div>
-                  {confirming ? (
+                  {editingEmail ? (
+                    <form
+                      className="admin-user-delete-confirm"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleChangeEmail(user);
+                      }}
+                    >
+                      <label className="share-menu-field">
+                        <span>
+                          New email for {user.fullName || user.username || user.email}. Sign-in codes go
+                          to this address, so this is how to restore access for someone who lost theirs.
+                        </span>
+                        <input
+                          type="email"
+                          value={emailDraft}
+                          onChange={(e) => setEmailDraft(e.target.value)}
+                          disabled={busy}
+                          autoFocus
+                        />
+                      </label>
+                      <div className="admin-user-delete-confirm-actions">
+                        <button type="submit" className="btn btn--primary" disabled={busy || emailDraft.trim() === user.email}>
+                          {busy ? 'Saving…' : 'Change email'}
+                        </button>
+                        <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => setEditEmailId(null)}>
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : confirming ? (
                     <div className="admin-user-delete-confirm">
                       <label className="share-menu-field">
                         <span><Trans i18nKey="admin.typeToDelete" values={{ email: user.email }} components={{ strong: <strong /> }} /></span>
@@ -220,6 +272,18 @@ export default function AdminUsersPage() {
                           {t('songList.resetToDefault')}
                         </button>
                       ) : null}
+                      <button
+                        type="button"
+                        className="btn btn--secondary"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditEmailId(user.id);
+                          setEmailDraft(user.email);
+                          setConfirmDeleteId(null);
+                        }}
+                      >
+                        Change email
+                      </button>
                       {!isSelf && (
                         <button
                           type="button"
@@ -237,6 +301,7 @@ export default function AdminUsersPage() {
                           disabled={busy}
                           onClick={() => {
                             setConfirmDeleteId(user.id);
+                            setEditEmailId(null);
                             setDeleteConfirmText('');
                           }}
                           title={t('admin.deleteUser')}

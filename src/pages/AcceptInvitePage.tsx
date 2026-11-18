@@ -1,5 +1,7 @@
 import i18n from '../i18n';
 import { FormEvent, useEffect, useState } from 'react';
+import { KeyRound } from 'lucide-react';
+import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import BrandMark from '../components/BrandMark';
 import BrandLogo from '../components/BrandLogo';
@@ -21,7 +23,10 @@ export default function AcceptInvitePage() {
   useDocumentTitle(t('invite.docTitle'));
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
-  const { setUser } = useAuth();
+  const { setUser, authMethods, loading: authLoading } = useAuth();
+  // Without emailed sign-in, a password is the account's guaranteed way back in.
+  const passwordRequired = authMethods.passwords && !authMethods.magicLinks;
+  const offerPasskey = authMethods.passkeys && browserSupportsWebAuthn();
 
   const [lookup, setLookup] = useState<LookupState>({ status: 'loading' });
   const [username, setUsername] = useState('');
@@ -31,6 +36,7 @@ export default function AcceptInvitePage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [created, setCreated] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -64,14 +70,15 @@ export default function AcceptInvitePage() {
       return;
     }
 
-    if (password.length < 8) {
-      setError(t('bandSignup.passwordTooShort'));
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError(t('bandSignup.passwordMismatch'));
-      return;
+    if (passwordRequired) {
+      if (password.length < 8) {
+        setError(t('bandSignup.passwordTooShort'));
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError(t('bandSignup.passwordMismatch'));
+        return;
+      }
     }
 
     if (!lookup.invite.email && !email.includes('@')) {
@@ -82,7 +89,7 @@ export default function AcceptInvitePage() {
     setBusy(true);
     const { user, error: acceptError } = await dataClient.auth.acceptInvite(token, {
       username: normalizeUsername(username),
-      password,
+      password: passwordRequired ? password : undefined,
       fullName: fullName.trim() || undefined,
       email: lookup.invite.email ? undefined : email.trim(),
     });
@@ -94,12 +101,17 @@ export default function AcceptInvitePage() {
     }
 
     setUser(user);
+    if (offerPasskey) {
+      setBusy(false);
+      setCreated(true);
+      return;
+    }
     // "/" resolves to the user's last active band (or profile if they have none) via
     // RootRedirect, same destination a fresh login lands on — no deep link to preserve here.
     navigate('/', { replace: true });
   }
 
-  if (lookup.status === 'loading') {
+  if (lookup.status === 'loading' || authLoading) {
     return (
       <div className="login-screen">
         <div className="login-card">
@@ -108,6 +120,51 @@ export default function AcceptInvitePage() {
             <BrandMark size={28} />
           </div>
           <p>{t('bandSignup.checking')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  async function handleAddPasskey() {
+    setBusy(true);
+    setError('');
+    const { passkey, error: passkeyError } = await dataClient.auth.addPasskey();
+    if (passkey) {
+      navigate('/', { replace: true });
+      return;
+    }
+    setBusy(false);
+    if (passkeyError) setError(passkeyError);
+  }
+
+  if (created) {
+    return (
+      <div className="login-screen">
+        <div className="login-card">
+          <div className="login-brand">
+            <BrandLogo size={36} />
+            <BrandMark size={28} />
+          </div>
+          <h1 className="login-title">Add a passkey?</h1>
+          <p className="login-description">
+            Your account is ready. With a passkey you sign in with this device&rsquo;s fingerprint,
+            face or screen lock — no password to remember.
+            {authMethods.magicLinks && ' You can always sign in with a code sent to your email instead.'}
+          </p>
+          {error && <p className="login-error">{error}</p>}
+          <Button
+            type="button"
+            variant="primary"
+            className="login-submit"
+            icon={<KeyRound size={16} aria-hidden="true" />}
+            onClick={() => void handleAddPasskey()}
+            disabled={busy}
+          >
+            {busy ? 'Waiting for passkey...' : 'Add a passkey'}
+          </Button>
+          <Button type="button" variant="ghost" className="login-submit" onClick={() => navigate('/', { replace: true })} disabled={busy}>
+            Skip for now
+          </Button>
         </div>
       </div>
     );
@@ -184,28 +241,32 @@ export default function AcceptInvitePage() {
               />
             </div>
           ) : null}
-          <div className="form-field">
-            <label htmlFor="password">{t('bandSignup.password')}</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setError(''); }}
-              required
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor="confirm-password">{t('bandSignup.confirmPassword')}</label>
-            <input
-              id="confirm-password"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
-              required
-            />
-          </div>
+          {passwordRequired && (
+            <>
+              <div className="form-field">
+                <label htmlFor="password">{t('bandSignup.password')}</label>
+                <input
+                  id="password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                  required
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="confirm-password">{t('bandSignup.confirmPassword')}</label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
+                  required
+                />
+              </div>
+            </>
+          )}
           {error && <p className="login-error">{error}</p>}
           <Button type="submit" variant="primary" className="login-submit" disabled={busy}>
             {busy ? t('bandSignup.creating') : t('bandSignup.submit')}

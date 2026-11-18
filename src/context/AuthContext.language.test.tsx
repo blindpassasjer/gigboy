@@ -26,6 +26,7 @@ vi.mock('../lib/dataClient', () => ({
         return () => {};
       },
       updateLanguage: mocks.updateLanguage,
+      getAuthMethods: () => Promise.resolve({ passwords: true, magicLinks: false, passkeys: false }),
     },
   },
 }));

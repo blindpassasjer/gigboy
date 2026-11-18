@@ -8,6 +8,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Passwordless sign-in.** Two new sign-in methods alongside passwords, each switched on in
+  `.env`: **emailed sign-in** (`AUTH_MAGIC_LINKS`, a one-time link plus a 6-digit code to type
+  into the installed app; needs SMTP) and **passkeys** (`AUTH_PASSKEYS`, needs HTTPS).
+  `AUTH_PASSWORDS=false` turns passwords off. The server refuses to start with a combination
+  nobody could sign in with. Admins can change a user's email from the Users tab. Adds a
+  database migration (applied automatically by the Docker image). See SELFHOSTING.md →
+  Sign-in methods.
 ## [0.6.8] - 2026-12-21
 
 ### Added

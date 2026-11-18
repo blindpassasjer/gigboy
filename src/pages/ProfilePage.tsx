@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
 import UserAvatar from '../components/UserAvatar';
 import ProfilePreferences from '../components/ProfilePreferences';
+import PasskeySettings from '../components/PasskeySettings';
 import { normalizeUsername, validateUsername } from '../lib/userProfiles';
 import { dataClient } from '../lib/dataClient';
 import { loadSongRecordings, uploadSongRecording, type SongRecording } from '../lib/songRecordings';
@@ -26,7 +27,7 @@ const DELETE_CONFIRM_PHRASE = 'DELETE MY ACCOUNT';
 export default function ProfilePage() {
   const { t } = useTranslation();
   useDocumentTitle(t('profile.pageTitle'));
-  const { user, updateEmailAddress, updateUsername, updateFullName, updateLanguage, updatePassword, deleteAccount, logout } = useAuth();
+  const { user, setUser, authMethods, updateEmailAddress, updateUsername, updateFullName, updateLanguage, updatePassword, deleteAccount, logout } = useAuth();
   const {
     bands,
     loading: bandsLoading,
@@ -65,6 +66,8 @@ export default function ProfilePage() {
   const [busyFullName, setBusyFullName] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  // An account made by passkey or emailed sign-in has no password to confirm changes with.
+  const hasPassword = user?.hasPassword !== false;
   const [busyPassword, setBusyPassword] = useState(false);
   const [busyLogout, setBusyLogout] = useState(false);
   const [busyDeleteAccount, setBusyDeleteAccount] = useState(false);
@@ -160,9 +163,11 @@ export default function ProfilePage() {
       return;
     }
 
+    const hadPassword = user.hasPassword !== false;
     setCurrentPassword('');
     setNewPassword('');
-    toast.success(t('profile.passwordUpdated'));
+    if (!hadPassword) setUser({ ...user, hasPassword: true });
+    toast.success(hadPassword ? t('profile.passwordUpdated') : 'Password set.');
   };
 
   const onLogout = async () => {
@@ -189,7 +194,7 @@ export default function ProfilePage() {
   };
 
   const onDeleteAccount = async () => {
-    if (!deleteStepOneConfirmed || !deletePhraseMatches || !deletePassword) {
+    if (!deleteStepOneConfirmed || !deletePhraseMatches || (hasPassword && !deletePassword)) {
       return;
     }
 
@@ -468,7 +473,7 @@ export default function ProfilePage() {
                 required
               />
             </label>
-            {email.trim() !== user.email && (
+            {hasPassword && email.trim() !== user.email && (
               <label className="form-field">
                 <span>{t('profile.currentPassword')}</span>
                 <input
@@ -484,32 +489,38 @@ export default function ProfilePage() {
               {busyEmail ? t('common.saving') : t('common.save')}
             </button>
           </form>
-          <form className="profile-settings-form profile-settings-form--inline profile-settings-form--full" onSubmit={onPasswordSubmit}>
-            <label className="form-field">
-              <span>{t('profile.currentPassword')}</span>
-              <input
-                type="password"
-                value={currentPassword}
-                autoComplete="current-password"
-                onChange={(event) => setCurrentPassword(event.target.value)}
-              />
-            </label>
-            <label className="form-field">
-              <span>{t('profile.newPassword')}</span>
-              <input
-                type="password"
-                value={newPassword}
-                autoComplete="new-password"
-                onChange={(event) => setNewPassword(event.target.value)}
-                minLength={8}
-                required
-              />
-            </label>
-            <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyPassword}>
-              {busyPassword ? t('common.saving') : t('profile.changePassword')}
-            </button>
-          </form>
+          {authMethods.passwords && (
+            <form className="profile-settings-form profile-settings-form--inline profile-settings-form--full" onSubmit={onPasswordSubmit}>
+              {user.hasPassword !== false && (
+                <label className="form-field">
+                  <span>{t('profile.currentPassword')}</span>
+                  <input
+                    type="password"
+                    value={currentPassword}
+                    autoComplete="current-password"
+                    onChange={(event) => setCurrentPassword(event.target.value)}
+                  />
+                </label>
+              )}
+              <label className="form-field">
+                <span>{t('profile.newPassword')}</span>
+                <input
+                  type="password"
+                  value={newPassword}
+                  autoComplete="new-password"
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  minLength={8}
+                  required
+                />
+              </label>
+              <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyPassword}>
+                {busyPassword ? t('common.saving') : user.hasPassword === false ? 'Set password' : t('profile.changePassword')}
+              </button>
+            </form>
+          )}
         </section>
+
+        {authMethods.passkeys && <PasskeySettings />}
 
         <ProfilePreferences />
 
@@ -631,22 +642,24 @@ export default function ProfilePage() {
                   />
                 </label>
 
-                <label className="form-field">
-                  <span>{t('profile.currentPassword')}</span>
-                  <input
-                    type="password"
-                    value={deletePassword}
-                    onChange={(event) => setDeletePassword(event.target.value)}
-                    autoComplete="current-password"
-                    disabled={busyDeleteAccount}
-                  />
-                </label>
+                {hasPassword && (
+                  <label className="form-field">
+                    <span>{t('profile.currentPassword')}</span>
+                    <input
+                      type="password"
+                      value={deletePassword}
+                      onChange={(event) => setDeletePassword(event.target.value)}
+                      autoComplete="current-password"
+                      disabled={busyDeleteAccount}
+                    />
+                  </label>
+                )}
 
                 <div className="profile-danger-actions">
                   <button
                     type="button"
                     className="btn btn--danger"
-                    disabled={busyDeleteAccount || !deleteStepOneConfirmed || !deletePhraseMatches || !deletePassword}
+                    disabled={busyDeleteAccount || !deleteStepOneConfirmed || !deletePhraseMatches || (hasPassword && !deletePassword)}
                     onClick={() => { void onDeleteAccount(); }}
                   >
                     <Trash2 size={16} /> {busyDeleteAccount ? t('profile.deleting') : t('profile.deletePermanently')}

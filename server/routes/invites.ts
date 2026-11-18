@@ -2,10 +2,7 @@ import { Router } from 'express';
 import { and, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { users, userInvites } from '../db/schema.js';
-import {
-  startSession,
-  requireAuth,
-} from '../middleware/session.js';
+import { startSession, requireAuth } from '../middleware/session.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
 import { toPublicUser } from '../lib/user.js';
 import { resolveOrigin } from '../lib/http.js';
