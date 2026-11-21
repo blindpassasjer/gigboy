@@ -148,6 +148,13 @@
       "when": 1797357743572,
       "tag": "0020_user_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797357778198,
+      "tag": "0021_song_scroll_seconds",
+      "breakpoints": true
     }
   ]
 }
