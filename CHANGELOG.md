@@ -275,6 +275,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [0.6.3] - 2026-12-20
 
 ### Changed
+- Ultimate Guitar chord sheets import with each chord placed in its lyric line. UG wraps each
+  chord line and lyric line in a tab block, which used to come out as separate tab blocks; real
+  tablature also no longer gets wrapped twice.
 - **Faster first load.** A first visit now downloads about 213 kB instead of 1,338 kB. Only your
   own language is loaded (the others come when you switch), the user guide loads only its current
   language, demo data is left out of normal builds, and an unused Radix stylesheet is gone. Pages
