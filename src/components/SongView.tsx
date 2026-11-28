@@ -26,6 +26,7 @@ import toast from '../utils/anchoredToast';
 import type { Song, LyricTextNote } from '../types';
 import ChordDisplay, { type ChordOccurrence } from './ChordDisplay';
 import ChordDiagram, { type DiagramInstrument } from './ChordDiagram';
+import { chordDiagramInstrument, chordNotationPreference } from '../lib/userPreferences';
 import LanguageBadge from './LanguageBadge';
 import SongMetaBadges from './SongMetaBadges';
 import AddToMenu from './AddToMenu';
@@ -33,7 +34,6 @@ import VisualMetronome from './VisualMetronome';
 import VisualTuner from './VisualTuner';
 import { transposeChord, replaceChordOccurrence } from '../utils/chordParser';
 import type { ChordNotation } from '../utils/chordParser';
-import { readStoredString, writeStoredString } from '../lib/safeStorage';
 import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
@@ -78,10 +78,6 @@ type SongPageState = {
   setlistConcertRoute?: string;
 };
 
-function notationStorageKey(songId: string): string {
-  return `gigboy-song-notation-${songId}`;
-}
-
 // Drawing is gone; existing strokes render read-only, so nothing ever changes them.
 const NOOP = () => {};
 
@@ -90,14 +86,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const location = useLocation();
   const pageState = location.state as SongPageState | null;
   const [transpose, setTranspose] = useState(0);
-  const [chordInstrument, setChordInstrument] = useState<DiagramInstrument>('guitar');
-  const [chordNotation, setChordNotationState] = useState<ChordNotation>(
-    () => (readStoredString(notationStorageKey(song.id)) as ChordNotation | null) ?? 'anglo',
-  );
-  const setChordNotation = useCallback((next: ChordNotation) => {
-    setChordNotationState(next);
-    writeStoredString(notationStorageKey(song.id), next);
-  }, [song.id]);
   const [activeChord, setActiveChord] = useState<ActiveChord | null>(null);
   const [updatingFromFile, setUpdatingFromFile] = useState(false);
   const updateFromFileInputRef = useRef<HTMLInputElement>(null);
@@ -119,6 +107,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const bandSongLists = bandSongListsByBandId[bandId] ?? [];
   const bandSetlists = bandSetlistsByBandId[bandId] ?? [];
   const { user } = useAuth();
+  // Personal: bandmates play different instruments, so it's a profile preference. Null = none.
+  const chordInstrument: DiagramInstrument | null = chordDiagramInstrument(user?.preferences);
+  const chordNotation: ChordNotation = chordNotationPreference(user?.preferences);
   const availableBands = bands ?? [];
 
   const band = availableBands.find((b) => b.id === bandId) ?? null;
@@ -234,7 +225,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     setShowNotes(false);
     setShowChordFinder(false);
     setShowHistory(false);
-    setChordNotationState((readStoredString(notationStorageKey(song.id)) as ChordNotation | null) ?? 'anglo');
   }, [song.id]);
 
   // Set while the member is working the +/- controls, so the auto-save effect below only
@@ -273,7 +263,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
   const handleRenameChordOccurrence = useCallback(
     async (newChordName: string, frets: number[]) => {
-      if (!activeChord || chordInstrument === 'piano') return;
+      if (!activeChord || !chordInstrument || chordInstrument === 'piano') return;
       await chordVoicings.save(chordInstrument, newChordName, frets);
       const rawNewChord = transposeChord(newChordName, -transpose);
       const nextChordpro = replaceChordOccurrence(
@@ -541,44 +531,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   aria-label="Increase capo"
                 >
                   +
-                </button>
-              </div>
-
-              <div className="instrument-toggle song-toolbar-controls-group">
-                <button
-                  className={`instrument-toggle-btn${chordInstrument === 'guitar' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => { setChordInstrument('guitar'); setActiveChord(null); }}
-                >
-                  Guitar
-                </button>
-                <button
-                  className={`instrument-toggle-btn${chordInstrument === 'ukulele' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => { setChordInstrument('ukulele'); setActiveChord(null); }}
-                >
-                  Ukulele
-                </button>
-                <button
-                  className={`instrument-toggle-btn${chordInstrument === 'piano' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => { setChordInstrument('piano'); setActiveChord(null); }}
-                >
-                  Piano
-                </button>
-              </div>
-
-              <div className="instrument-toggle song-toolbar-controls-group">
-                <button
-                  className={`instrument-toggle-btn${chordNotation === 'anglo' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => setChordNotation('anglo')}
-                  aria-label="Use letter chord names"
-                >
-                  C D E
-                </button>
-                <button
-                  className={`instrument-toggle-btn${chordNotation === 'spanish' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => setChordNotation('spanish')}
-                  aria-label="Use solfège chord names"
-                >
-                  Do Re Mi
                 </button>
               </div>
             </div>
@@ -988,8 +940,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             transpose={transpose}
             notation={chordNotation}
             timeSignature={song.timeSignature}
-            instrument={chordInstrument}
-            onChordClick={!showNotes ? handleChordClick : undefined}
+            instrument={chordInstrument ?? undefined}
+            onChordClick={!showNotes && chordInstrument ? handleChordClick : undefined}
             pinnedLineIds={pinnedLineIds}
           />
           <LyricHandNotesOverlay
@@ -1014,7 +966,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         </div>
       </div>
 
-      {activeChord && (
+      {activeChord && chordInstrument && (
         <ChordDiagram
           chord={activeChord.chord}
           instrument={chordInstrument}

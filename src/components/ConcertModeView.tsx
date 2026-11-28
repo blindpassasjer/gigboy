@@ -34,7 +34,7 @@ import ConcertAutoscrollButton from './ConcertAutoscrollButton';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
-import { downbeatColorCss } from '../lib/userPreferences';
+import { chordDiagramInstrument, chordNotationPreference, downbeatColorCss } from '../lib/userPreferences';
 import { transposeChord, type ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
@@ -310,6 +310,8 @@ export default function ConcertModeView({
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  const chordInstrument: DiagramInstrument | null = chordDiagramInstrument(user?.preferences);
+  const chordNotation: ChordNotation = chordNotationPreference(user?.preferences);
   const { bands, saveBandSongScrollSeconds } = useBands();
   const band = bandId ? (bands ?? []).find((b) => b.id === bandId) ?? null : null;
   const canEditSongs = Boolean(bandId) && (!user || !band || band.memberRoles?.[user.id] !== 'viewer');
@@ -332,8 +334,6 @@ export default function ConcertModeView({
   const [chartContent, setChartContent] = useState(readStoredChartContent);
   const showChords = chartContent !== 'lyrics';
   const showLyrics = chartContent !== 'chords';
-  const chordInstrument: DiagramInstrument = 'guitar';
-  const chordNotation: ChordNotation = 'anglo';
   const [activeChord, setActiveChord] = useState<ActiveChord | null>(null);
   // Pagination (discrete pages) vs. continuous scrolling. Autoscroll needs continuous
   // scrolling, so the two toggles are mutually exclusive.
@@ -1886,9 +1886,9 @@ export default function ConcertModeView({
                     notation={chordNotation}
                     bpm={currentSong.tempo}
                     timeSignature={currentSong.timeSignature}
-                    instrument={chordInstrument}
+                    instrument={chordInstrument ?? undefined}
                     hideMetaDirectives
-                    onChordClick={showChords
+                    onChordClick={showChords && chordInstrument
                       ? (chord, rect) => {
                         setActiveChord((previous) =>
                           previous?.chord === chord && previous.rect.top === rect.top
@@ -1963,7 +1963,7 @@ export default function ConcertModeView({
                     notation={chordNotation}
                     bpm={song.tempo}
                     timeSignature={song.timeSignature}
-                    instrument={chordInstrument}
+                    instrument={chordInstrument ?? undefined}
                     hideMetaDirectives
                   />
                   {user && myNotes.length > 0 && (
@@ -2106,7 +2106,7 @@ export default function ConcertModeView({
         )}
       </footer>
 
-      {activeChord && (
+      {activeChord && chordInstrument && (
         <ChordDiagram
           chord={activeChord.chord}
           instrument={chordInstrument}
