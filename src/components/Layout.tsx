@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, Sun, Moon, Lightbulb, Maximize2, Minimize2, Coffee, ArrowUpRight, CircleHelp } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -58,6 +58,7 @@ export default function Layout({ children }: Props) {
   const { dark, mode, cycle: cycleTheme } = useDarkModeContext();
   const mainContentRef = useRef<HTMLElement>(null);
   const scrollPositions = useRef<Map<string, number>>(new Map());
+  const windowScrollPositions = useRef<Map<string, number>>(new Map());
   const swipeRef = useRef<{ x: number; y: number; fromEdge: boolean } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(() => {
     if (typeof document === 'undefined') return false;
@@ -66,20 +67,32 @@ export default function Layout({ children }: Props) {
   const [coffeeOpen, setCoffeeOpen] = useState(false);
   const coffeePopoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Each page keeps its own scroll position: a page you come back to opens where you left it,
+  // a new one at the top. On wide screens .main-content scrolls; on phones it grows with its
+  // content and the window scrolls instead, so both are tracked. Layout effects, so the
+  // handlers switch pages before the browser clips the old page's scroll to the new one.
+  useLayoutEffect(() => {
     const mainEl = mainContentRef.current;
     if (!mainEl) return;
 
     const handleScroll = () => {
       scrollPositions.current.set(pathname, mainEl.scrollTop);
     };
+    const handleWindowScroll = () => {
+      windowScrollPositions.current.set(pathname, window.scrollY);
+    };
     mainEl.addEventListener('scroll', handleScroll, { passive: true });
-    return () => mainEl.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+    return () => {
+      mainEl.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleWindowScroll);
+    };
   }, [pathname]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mainContentRef.current) return;
     mainContentRef.current.scrollTop = scrollPositions.current.get(pathname) ?? 0;
+    window.scrollTo(0, windowScrollPositions.current.get(pathname) ?? 0);
     cancelToastDialog();
   }, [pathname]);
 
