@@ -46,7 +46,7 @@ Attach PDFs to a song — scanned sheet music, a lyric sheet, a horn chart. Each
 
 ![The Chords tool.](tool-chord-finder)
 
-Look up a chord shape for guitar, ukulele or piano. If your band plays a chord differently from the built-in diagram, pin your own fingering: it replaces the built-in diagram everywhere, including in [concert mode](/help/concert-mode).
+Look up a chord shape for guitar, ukulele or piano. It opens on the instrument you picked under **Songs → Chord diagrams** in your [preferences](/help/account-and-data#preferences), or on guitar if you picked none. If your band plays a chord differently from the built-in diagram, pin your own fingering: it replaces the built-in diagram everywhere, including in [concert mode](/help/concert-mode).
 
 ## Tabs and strumming patterns
 

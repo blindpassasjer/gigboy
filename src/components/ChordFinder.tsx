@@ -3,6 +3,8 @@ import { GUITAR_CHORDS } from '../data/guitarChords';
 import { UKULELE_CHORDS } from '../data/ukuleleChords';
 import type { DiagramInstrument } from './ChordDiagram';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import { chordDiagramInstrument } from '../lib/userPreferences';
 
 // ─── Chord identification ─────────────────────────────────────────────────────
 
@@ -358,7 +360,9 @@ function InteractiveUkuleleFretboard({ strings, startFret, onStringChange }: Uku
 
 // ─── Interactive piano ────────────────────────────────────────────────────────
 
+const OCTAVES = 2;
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+// Black keys sit on the boundary after this many white keys within the octave.
 const BLACK_PCS: { pc: number; wOff: number }[] = [
   { pc: 1, wOff: 1 },
   { pc: 3, wOff: 2 },
@@ -367,53 +371,75 @@ const BLACK_PCS: { pc: number; wOff: number }[] = [
   { pc: 10, wOff: 6 },
 ];
 
-interface PianoProps {
-  activePCs: Set<number>;
-  onToggle: (pc: number) => void;
+/** Scientific pitch name, with the keyboard spanning C3–B4 (middle C is the second C). */
+function keyLabel(octave: number, pc: number): string {
+  return `${NOTE_NAMES[pc]}${octave + 3}`;
 }
 
-function InteractivePiano({ activePCs, onToggle }: PianoProps) {
-  const WKW = 28;
+interface PianoProps {
+  /** Pressed keys, as semitones from the lowest C (0 … 12 × OCTAVES − 1). */
+  activeKeys: Set<number>;
+  onToggle: (key: number) => void;
+}
+
+/** Two octaves from C, so wide voicings like Em9 fit and the lowest key sets the bass.
+ *  Laid out in percentages to fill the panel, which is narrow on desktop. */
+function InteractivePiano({ activeKeys, onToggle }: PianoProps) {
   const WKH = 72;
-  const BKW = 18;
   const BKH = 44;
   const ACCENT = '#5c4fa6';
-  const totalW = 7 * WKW;
+  const whiteCount = 7 * OCTAVES;
+  const wkw = 100 / whiteCount;
+  const bkw = wkw * 0.62;
+  const octaves = Array.from({ length: OCTAVES }, (_, o) => o);
 
   return (
-    <div style={{ position: 'relative', width: totalW, height: WKH, userSelect: 'none' }}>
-      {WHITE_PCS.map((pc, wOff) => (
-        <div key={pc}
-          style={{
-            position: 'absolute',
-            left: wOff * WKW + 1,
-            top: 0,
-            width: WKW - 2,
-            height: WKH,
-            background: activePCs.has(pc) ? ACCENT : 'var(--chord-finder-white-key, #fff)',
-            border: '1px solid #ccc',
-            borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
-            cursor: 'pointer',
-          }}
-          onClick={() => onToggle(pc)}
-        />
-      ))}
-      {BLACK_PCS.map(({ pc, wOff }) => (
-        <div key={pc}
-          style={{
-            position: 'absolute',
-            left: wOff * WKW - BKW / 2,
-            top: 0,
-            width: BKW,
-            height: BKH,
-            background: activePCs.has(pc) ? ACCENT : 'var(--chord-finder-black-key, #222)',
-            borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
-            zIndex: 1,
-            cursor: 'pointer',
-          }}
-          onClick={(e) => { e.stopPropagation(); onToggle(pc); }}
-        />
-      ))}
+    <div style={{ position: 'relative', width: '100%', minWidth: whiteCount * 14, height: WKH, userSelect: 'none' }}>
+      {octaves.flatMap(o => WHITE_PCS.map((pc, w) => {
+        const key = o * 12 + pc;
+        return (
+          <div key={key}
+            style={{
+              position: 'absolute',
+              left: `${(o * 7 + w) * wkw}%`,
+              top: 0,
+              width: `calc(${wkw}% - 2px)`,
+              marginLeft: 1,
+              height: WKH,
+              background: activeKeys.has(key) ? ACCENT : 'var(--chord-finder-white-key, #fff)',
+              border: '1px solid #ccc',
+              borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
+              cursor: 'pointer',
+            }}
+            role="button"
+            aria-label={keyLabel(o, pc)}
+            aria-pressed={activeKeys.has(key)}
+            onClick={() => onToggle(key)}
+          />
+        );
+      }))}
+      {octaves.flatMap(o => BLACK_PCS.map(({ pc, wOff }) => {
+        const key = o * 12 + pc;
+        return (
+          <div key={key}
+            style={{
+              position: 'absolute',
+              left: `${(o * 7 + wOff) * wkw - bkw / 2}%`,
+              top: 0,
+              width: `${bkw}%`,
+              height: BKH,
+              background: activeKeys.has(key) ? ACCENT : 'var(--chord-finder-black-key, #222)',
+              borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
+              zIndex: 1,
+              cursor: 'pointer',
+            }}
+            role="button"
+            aria-label={keyLabel(o, pc)}
+            aria-pressed={activeKeys.has(key)}
+            onClick={(e) => { e.stopPropagation(); onToggle(key); }}
+          />
+        );
+      }))}
     </div>
   );
 }
@@ -431,12 +457,17 @@ interface ChordFinderProps {
 
 export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   const { t } = useTranslation();
-  const [instrument, setInstrument] = useState<DiagramInstrument>('guitar');
+  const { user } = useAuth();
+  // Start on the instrument the user picked for chord diagrams (guitar when they chose
+  // none); the toggle below still switches freely for this session.
+  const [instrument, setInstrument] = useState<DiagramInstrument>(
+    () => chordDiagramInstrument(user?.preferences) ?? 'guitar',
+  );
   const [guitarStrings, setGuitarStrings] = useState<number[]>([...DEFAULT_GUITAR_STRINGS]);
   const [ukeStrings, setUkeStrings] = useState<number[]>([...DEFAULT_UKE_STRINGS]);
   const [startFret, setStartFret] = useState(1);
   const [ukeStartFret, setUkeStartFret] = useState(1);
-  const [activePCs, setActivePCs] = useState<Set<number>>(new Set());
+  const [activeKeys, setActiveKeys] = useState<Set<number>>(new Set());
   const [hasInteracted, setHasInteracted] = useState(false);
 
   function handleGuitarStringChange(i: number, fret: number) {
@@ -449,11 +480,11 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
     setUkeStrings(prev => { const next = [...prev]; next[i] = fret; return next; });
   }
 
-  function handleTogglePC(pc: number) {
+  function handleToggleKey(key: number) {
     setHasInteracted(true);
-    setActivePCs(prev => {
+    setActiveKeys(prev => {
       const next = new Set(prev);
-      if (next.has(pc)) next.delete(pc); else next.add(pc);
+      if (next.has(key)) next.delete(key); else next.add(key);
       return next;
     });
   }
@@ -463,7 +494,7 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
     setUkeStrings([...DEFAULT_UKE_STRINGS]);
     setStartFret(1);
     setUkeStartFret(1);
-    setActivePCs(new Set());
+    setActiveKeys(new Set());
     setHasInteracted(false);
   }
 
@@ -493,17 +524,18 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   }, [ukeStrings]);
 
   const pianoMatches = useMemo(() => {
-    if (activePCs.size < 2) return [];
-    const bassPC = Math.min(...activePCs);
-    return identifyPianoChords(activePCs, bassPC);
-  }, [activePCs]);
+    if (activeKeys.size < 2) return [];
+    const pcs = new Set(Array.from(activeKeys, k => k % 12));
+    const bassPC = Math.min(...activeKeys) % 12;
+    return identifyPianoChords(pcs, bassPC);
+  }, [activeKeys]);
 
   const matches = instrument === 'guitar' ? guitarMatches : instrument === 'ukulele' ? ukeMatches : pianoMatches;
   const soundingCount = instrument === 'guitar'
     ? guitarStrings.filter(f => f !== -1).length
     : instrument === 'ukulele'
       ? ukeStrings.filter(f => f !== -1).length
-      : activePCs.size;
+      : activeKeys.size;
   const hasInput = hasInteracted && soundingCount >= 2;
 
   const fretboardHint = instrument === 'guitar' || instrument === 'ukulele'
@@ -578,7 +610,7 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
             </div>
           </>
         ) : (
-          <InteractivePiano activePCs={activePCs} onToggle={handleTogglePC} />
+          <InteractivePiano activeKeys={activeKeys} onToggle={handleToggleKey} />
         )}
       </div>
 
