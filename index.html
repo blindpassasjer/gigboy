@@ -39,6 +39,34 @@
       content="Manage songs and setlists, transpose ChordPro charts, and record rehearsals in one web app."
     />
     <meta name="twitter:image" content="/pwa-512.png" />
+    <!--
+      GIGBOY's theme is built entirely on CSS color-mix(), which needs Safari/iOS 16.2+,
+      Chrome 111+, Firefox 113+. On anything older the app renders nearly unstyled, so the
+      notice in <body> is shown instead. These rules are inline (not in src/index.css) so the
+      notice stays hidden on supported browsers while the main stylesheet is still loading,
+      including Vite dev mode, where CSS is injected by JavaScript. Only ancient CSS
+      properties are used so it survives on old engines.
+    -->
+    <style>
+      #legacy-browser-notice { display: none; }
+      @supports not (background: color-mix(in srgb, red, blue)) {
+        #legacy-browser-notice {
+          display: block;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 2147483647;
+          background: #1a1a1a;
+          color: #fff;
+          font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
+          padding: 14px 18px;
+          text-align: center;
+          border-bottom: 3px solid #1a6fc4;
+        }
+        #legacy-browser-notice a { color: #7cc0ff; }
+      }
+    </style>
     <title>GIGBOY — Your songs. Your stage.</title>
     <script type="application/ld+json">
       {
