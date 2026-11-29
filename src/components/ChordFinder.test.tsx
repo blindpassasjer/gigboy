@@ -47,4 +47,27 @@ describe('ChordFinder', () => {
     press('E3', 'G3', 'C4');
     expect(container.querySelector('.chord-finder-match--primary')?.textContent).toBe('C/E');
   });
+
+  it('marks notes that are not part of the identified chord', () => {
+    auth.user = { id: 'u', preferences: { chordDiagramInstrument: 'piano' } };
+    const { container } = render(<ChordFinder />);
+    press('C3', 'E3', 'F3', 'G3');
+    expect(container.querySelector('.chord-finder-match--primary')?.textContent).toBe('C');
+    const bg = (name: string) => (screen.getByRole('button', { name }) as HTMLElement).style.background;
+    expect(bg('F3')).toContain('off-chord');
+    expect(bg('E3')).not.toContain('off-chord');
+    expect(screen.getByText(/Not in C/)).toBeTruthy();
+  });
+
+  it('marks nothing when every note is in the chord', () => {
+    auth.user = { id: 'u', preferences: { chordDiagramInstrument: 'piano' } };
+    render(<ChordFinder />);
+    press('C3', 'E3', 'G3');
+    expect(screen.queryByText(/Not in/)).toBeNull();
+  });
+
+  it('marks nothing on the untouched guitar', () => {
+    const { container } = render(<ChordFinder />);
+    expect(container.innerHTML).not.toContain('off-chord');
+  });
 });

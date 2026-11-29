@@ -4554,6 +4554,15 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--muted);
 }
 
+.chord-finder-off-chord-swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--chord-finder-off-chord, #e8930c);
+  vertical-align: baseline;
+}
+
 .chord-finder-reset {
   margin-left: auto;
   background: none;

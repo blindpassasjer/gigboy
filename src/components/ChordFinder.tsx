@@ -65,29 +65,35 @@ function pcSignature(pcs: Set<number>): string {
   return Array.from(pcs).sort((a, b) => a - b).join(',');
 }
 
-function identifyGuitarChords(pcs: Set<number>, bassPC: number): string[] {
+/** A chord name and the pitch classes it is made of, to mark notes played outside it. */
+interface ChordMatch {
+  name: string;
+  pcs: Set<number>;
+}
+
+function identifyGuitarChords(pcs: Set<number>, bassPC: number): ChordMatch[] {
   if (pcs.size < 2) return [];
-  // Primary: exact database match (same source as ChordDiagram)
+  // Primary: exact database match (same source as ChordDiagram). Same notes, so none are extra.
   const dbMatches = GUITAR_PC_LOOKUP.get(pcSignature(pcs)) ?? [];
-  if (dbMatches.length > 0) return dbMatches.slice(0, 4);
+  if (dbMatches.length > 0) return dbMatches.slice(0, 4).map(name => ({ name, pcs }));
   // Fallback: interval analysis for voicings not in the database
   return identifyByIntervals(pcs, bassPC);
 }
 
-function identifyUkuleleChords(pcs: Set<number>, bassPC: number): string[] {
+function identifyUkuleleChords(pcs: Set<number>, bassPC: number): ChordMatch[] {
   if (pcs.size < 2) return [];
   const dbMatches = UKULELE_PC_LOOKUP.get(pcSignature(pcs)) ?? [];
-  if (dbMatches.length > 0) return dbMatches.slice(0, 4);
+  if (dbMatches.length > 0) return dbMatches.slice(0, 4).map(name => ({ name, pcs }));
   return identifyByIntervals(pcs, bassPC);
 }
 
-function identifyPianoChords(pcs: Set<number>, bassPC: number): string[] {
+function identifyPianoChords(pcs: Set<number>, bassPC: number): ChordMatch[] {
   if (pcs.size < 2) return [];
   return identifyByIntervals(pcs, bassPC);
 }
 
-function identifyByIntervals(pcs: Set<number>, bassPC: number): string[] {
-  const results: { name: string; score: number }[] = [];
+function identifyByIntervals(pcs: Set<number>, bassPC: number): ChordMatch[] {
+  const results: { name: string; score: number; pcs: Set<number> }[] = [];
   for (let root = 0; root < 12; root++) {
     for (const q of QUALITIES) {
       const required = q.intervals.map(i => (root + i) % 12);
@@ -98,16 +104,21 @@ function identifyByIntervals(pcs: Set<number>, bassPC: number): string[] {
         ? `${rootName}${q.suffix}/${NOTE_NAMES[bassPC]}`
         : `${rootName}${q.suffix}`;
       const score = (bassPC === root ? 10 : 0) - (pcs.size - q.intervals.length) - (isSlash ? 2 : 0);
-      results.push({ name, score });
+      // A slash chord's bass note is part of it too.
+      results.push({ name, score, pcs: new Set([...required, bassPC]) });
     }
   }
   results.sort((a, b) => b.score - a.score);
   const seen = new Set<string>();
   return results
     .filter(r => !seen.has(r.name) && seen.add(r.name))
-    .map(r => r.name)
+    .map(({ name, pcs: chordPcs }) => ({ name, pcs: chordPcs }))
     .slice(0, 4);
 }
+
+// Notes played that are not part of the identified chord.
+const OFF_CHORD = 'var(--chord-finder-off-chord, #e8930c)';
+const FINGER = '#5c4fa6';
 
 // ─── Interactive guitar fretboard ─────────────────────────────────────────────
 
@@ -127,9 +138,11 @@ interface GuitarFretboardProps {
   strings: number[]; // -1=muted, 0=open, 1-12=fret
   startFret: number;
   onStringChange: (i: number, fret: number) => void;
+  /** Per string: true when the note it sounds is not in the identified chord. */
+  offChord: boolean[];
 }
 
-function InteractiveGuitarFretboard({ strings, startFret, onStringChange }: GuitarFretboardProps) {
+function InteractiveGuitarFretboard({ strings, startFret, onStringChange, offChord }: GuitarFretboardProps) {
   const showNut = startFret === 1;
   const cx = (i: number) => GML + i * STR_GAP;
   const dotCy = (f: number) => GMT + (f - startFret + 0.5) * FRET_H;
@@ -204,7 +217,8 @@ function InteractiveGuitarFretboard({ strings, startFret, onStringChange }: Guit
         );
         return (
           <circle key={i} cx={cx(i)} cy={GMT - 10} r={5}
-            fill="none" stroke="var(--chord-finder-open, #777)" strokeWidth={1.5}
+            fill="none" stroke={fret === 0 && offChord[i] ? OFF_CHORD : 'var(--chord-finder-open, #777)'}
+            strokeWidth={fret === 0 && offChord[i] ? 2.5 : 1.5}
             style={{ cursor: 'pointer', pointerEvents: 'none' }}
           />
         );
@@ -231,7 +245,7 @@ function InteractiveGuitarFretboard({ strings, startFret, onStringChange }: Guit
       {strings.map((fret, i) => {
         if (fret <= 0) return null;
         if (fret < startFret || fret >= startFret + FRETS_SHOWN) return null;
-        return <circle key={i} cx={cx(i)} cy={dotCy(fret)} r={9} fill="#5c4fa6" style={{ pointerEvents: 'none' }} />;
+        return <circle key={i} cx={cx(i)} cy={dotCy(fret)} r={9} fill={offChord[i] ? OFF_CHORD : FINGER} style={{ pointerEvents: 'none' }} />;
       })}
 
       {/* String labels */}
@@ -257,9 +271,11 @@ interface UkuleleFretboardProps {
   strings: number[];
   startFret: number;
   onStringChange: (i: number, fret: number) => void;
+  /** Per string: true when the note it sounds is not in the identified chord. */
+  offChord: boolean[];
 }
 
-function InteractiveUkuleleFretboard({ strings, startFret, onStringChange }: UkuleleFretboardProps) {
+function InteractiveUkuleleFretboard({ strings, startFret, onStringChange, offChord }: UkuleleFretboardProps) {
   const showNut = startFret === 1;
   const cx = (i: number) => GML + i * STR_GAP;
   const dotCy = (f: number) => GMT + (f - startFret + 0.5) * FRET_H;
@@ -323,7 +339,8 @@ function InteractiveUkuleleFretboard({ strings, startFret, onStringChange }: Uku
         );
         return (
           <circle key={i} cx={cx(i)} cy={GMT - 10} r={5}
-            fill="none" stroke="var(--chord-finder-open, #777)" strokeWidth={1.5}
+            fill="none" stroke={fret === 0 && offChord[i] ? OFF_CHORD : 'var(--chord-finder-open, #777)'}
+            strokeWidth={fret === 0 && offChord[i] ? 2.5 : 1.5}
             style={{ cursor: 'pointer', pointerEvents: 'none' }}
           />
         );
@@ -346,7 +363,7 @@ function InteractiveUkuleleFretboard({ strings, startFret, onStringChange }: Uku
       {strings.map((fret, i) => {
         if (fret <= 0) return null;
         if (fret < startFret || fret >= startFret + FRETS_SHOWN) return null;
-        return <circle key={i} cx={cx(i)} cy={dotCy(fret)} r={9} fill="#5c4fa6" style={{ pointerEvents: 'none' }} />;
+        return <circle key={i} cx={cx(i)} cy={dotCy(fret)} r={9} fill={offChord[i] ? OFF_CHORD : FINGER} style={{ pointerEvents: 'none' }} />;
       })}
       {UKE_STRING_LABELS.map((label, i) => (
         <text key={i} x={cx(i)} y={GMT + FRETS_SHOWN * FRET_H + 14}
@@ -380,14 +397,17 @@ interface PianoProps {
   /** Pressed keys, as semitones from the lowest C (0 … 12 × OCTAVES − 1). */
   activeKeys: Set<number>;
   onToggle: (key: number) => void;
+  /** Pitch classes played that are not in the identified chord. */
+  offChordPCs: Set<number>;
 }
 
 /** Two octaves from C, so wide voicings like Em9 fit and the lowest key sets the bass.
  *  Laid out in percentages to fill the panel, which is narrow on desktop. */
-function InteractivePiano({ activeKeys, onToggle }: PianoProps) {
+function InteractivePiano({ activeKeys, onToggle, offChordPCs }: PianoProps) {
   const WKH = 72;
   const BKH = 44;
-  const ACCENT = '#5c4fa6';
+  const keyColour = (key: number, idle: string) =>
+    !activeKeys.has(key) ? idle : offChordPCs.has(key % 12) ? OFF_CHORD : FINGER;
   const whiteCount = 7 * OCTAVES;
   const wkw = 100 / whiteCount;
   const bkw = wkw * 0.62;
@@ -406,7 +426,7 @@ function InteractivePiano({ activeKeys, onToggle }: PianoProps) {
               width: `calc(${wkw}% - 2px)`,
               marginLeft: 1,
               height: WKH,
-              background: activeKeys.has(key) ? ACCENT : 'var(--chord-finder-white-key, #fff)',
+              background: keyColour(key, 'var(--chord-finder-white-key, #fff)'),
               border: '1px solid #ccc',
               borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
               cursor: 'pointer',
@@ -428,7 +448,7 @@ function InteractivePiano({ activeKeys, onToggle }: PianoProps) {
               top: 0,
               width: `${bkw}%`,
               height: BKH,
-              background: activeKeys.has(key) ? ACCENT : 'var(--chord-finder-black-key, #222)',
+              background: keyColour(key, 'var(--chord-finder-black-key, #222)'),
               borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
               zIndex: 1,
               cursor: 'pointer',
@@ -531,6 +551,17 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   }, [activeKeys]);
 
   const matches = instrument === 'guitar' ? guitarMatches : instrument === 'ukulele' ? ukeMatches : pianoMatches;
+  const primary = matches[0];
+  // Notes outside the best match, e.g. an extra F in an otherwise plain C chord. With no
+  // match there is nothing to compare against, and the untouched open strings (read as Em7
+  // on guitar) aren't the user's chord yet, so nothing is marked then.
+  const isOffChord = (pc: number) => hasInteracted && Boolean(primary) && !primary.pcs.has(pc);
+  const offStrings = (strs: number[], open: number[]) =>
+    strs.map((fret, i) => fret !== -1 && isOffChord((open[i] + fret) % 12));
+  const offChordPCs = new Set(Array.from(activeKeys, k => k % 12).filter(isOffChord));
+  const hasOffChord = instrument === 'piano'
+    ? offChordPCs.size > 0
+    : offStrings(instrument === 'guitar' ? guitarStrings : ukeStrings, instrument === 'guitar' ? OPEN_MIDI : UKE_OPEN_MIDI).some(Boolean);
   const soundingCount = instrument === 'guitar'
     ? guitarStrings.filter(f => f !== -1).length
     : instrument === 'ukulele'
@@ -571,6 +602,7 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
               strings={guitarStrings}
               startFret={startFret}
               onStringChange={handleGuitarStringChange}
+              offChord={offStrings(guitarStrings, OPEN_MIDI)}
             />
             <div className="chord-finder-fret-nav">
               <button
@@ -593,6 +625,7 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
               strings={ukeStrings}
               startFret={ukeStartFret}
               onStringChange={handleUkeStringChange}
+              offChord={offStrings(ukeStrings, UKE_OPEN_MIDI)}
             />
             <div className="chord-finder-fret-nav">
               <button
@@ -610,14 +643,14 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
             </div>
           </>
         ) : (
-          <InteractivePiano activeKeys={activeKeys} onToggle={handleToggleKey} />
+          <InteractivePiano activeKeys={activeKeys} onToggle={handleToggleKey} offChordPCs={offChordPCs} />
         )}
       </div>
 
       <div className="chord-finder-result-row">
         {matches.length > 0 ? (
           <div className="chord-finder-matches">
-            {matches.map((name, i) => {
+            {matches.map(({ name }, i) => {
               const className = `chord-finder-match${i === 0 ? ' chord-finder-match--primary' : ''}`;
               return onSelectChord ? (
                 <button
@@ -647,6 +680,11 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
           </button>
         )}
       </div>
+      {hasOffChord && (
+        <span className="chord-finder-hint">
+          <span className="chord-finder-off-chord-swatch" aria-hidden="true" /> Not in {primary.name}
+        </span>
+      )}
     </div>
   );
 }
