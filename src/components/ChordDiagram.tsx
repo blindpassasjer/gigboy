@@ -333,9 +333,32 @@ const BLACK_PCS: { pc: number; wOff: number }[] = [
   { pc: 10, wOff: 6 }, // A#
 ];
 
+// buildPianoNotes places every chord within C3–B5.
+const PIANO_LOWEST_C = 48; // C3
+const PIANO_OCTAVES_AVAILABLE = 3;
+
+/**
+ * The octaves to draw, always from a C: just those the chord uses, but at least two so
+ * the diagram keeps its width from chord to chord. A chord never spans two octaves, but
+ * one starting late in an octave (Bm9: B3–C#5) can touch three.
+ */
+function pianoOctaveRange(notes: Iterable<number>): { firstC: number; octaves: number } {
+  const list = Array.from(notes);
+  if (list.length === 0) return { firstC: PIANO_LOWEST_C, octaves: 2 };
+  const octaveOf = (n: number) =>
+    Math.min(PIANO_OCTAVES_AVAILABLE - 1, Math.max(0, Math.floor((n - PIANO_LOWEST_C) / 12)));
+  let low = octaveOf(Math.min(...list));
+  const high = octaveOf(Math.max(...list));
+  if (high === low) {
+    // Pad with the octave above when there is one, otherwise the one below.
+    if (low + 1 >= PIANO_OCTAVES_AVAILABLE) low -= 1;
+    return { firstC: PIANO_LOWEST_C + low * 12, octaves: 2 };
+  }
+  return { firstC: PIANO_LOWEST_C + low * 12, octaves: high - low + 1 };
+}
+
 function PianoDiagram({ activeNotes }: { activeNotes: Set<number> }) {
-  const OCTAVES = 3;
-  const MIDI_START = 48; // C3
+  const { firstC: MIDI_START, octaves: OCTAVES } = pianoOctaveRange(activeNotes);
   const WKW = 20;  // white key width
   const WKH = 68;  // white key height
   const BKW = 13;  // black key width
@@ -344,7 +367,7 @@ function PianoDiagram({ activeNotes }: { activeNotes: Set<number> }) {
   const totalW = OCTAVES * 7 * WKW;
 
   return (
-    <div style={{ position: 'relative', width: totalW, height: WKH, userSelect: 'none' }}>
+    <div className="piano-diagram" data-octaves={OCTAVES} style={{ position: 'relative', width: totalW, height: WKH, userSelect: 'none' }}>
       {Array.from({ length: OCTAVES }, (_, oct) => (
         WHITE_PCS.map((pc, wOff) => {
           const note = MIDI_START + oct * 12 + pc;
