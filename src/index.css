@@ -5898,6 +5898,8 @@ input, select, textarea { font: inherit; color: var(--text); }
   }
 
   .login-card {
+    /* Sign-in first on phones; the feature pitch follows below it. */
+    order: -1;
     border-radius: var(--radius-xl);
     padding: var(--space-xl);
     gap: var(--space-lg);
