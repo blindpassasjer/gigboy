@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import BrandLogo from '../components/BrandLogo';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function NotFoundPage() {
-  useDocumentTitle('Page not found');
+  const { t } = useTranslation();
+  useDocumentTitle(t('notFound.title'));
 
   return (
     <div className="app-status" role="alert">
       <BrandLogo size={72} />
-      <h1>Page not found</h1>
-      <p>The page you're looking for doesn't exist or may have moved.</p>
+      <h1>{t('notFound.title')}</h1>
+      <p>{t('notFound.description')}</p>
       <Link to="/" className="btn btn--primary" style={{ marginTop: '1rem' }}>
-        Go to Gigboy
+        {t('notFound.goHome')}
       </Link>
     </div>
   );
