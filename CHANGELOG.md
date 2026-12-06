@@ -18,6 +18,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   English until their strings are extracted. See docs/TRANSLATING.md to add a language.
 - **Norwegian (bokmål), Danish, Spanish and Italian interface translations.** Browsers set to
   `no` or `nn` get the bokmål translation.
+- **Your interface language is saved to your account.** Pick it once under Profile → Language and
+  it is applied wherever you sign in. Adds a nullable `language` column to `users` (migration 0018).
 
 ## [0.4.0] - 2026-10-20
 

@@ -7,7 +7,7 @@
   },
   "language": {
     "title": "Idioma",
-    "description": "Escolha o idioma dos menus e botões do Gigboy. O conteúdo das músicas não é traduzido.",
+    "description": "Escolha o idioma dos menus e botões do Gigboy. O conteúdo das músicas não é traduzido. A escolha fica salva na sua conta e vale em todos os seus dispositivos.",
     "label": "Idioma da interface",
     "helpTranslate": "Sentiu falta do seu idioma? As traduções ficam em src/i18n/locales — contribuições são bem-vindas no GitHub."
   },

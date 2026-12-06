@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { dataClient } from '../lib/dataClient';
+import i18n from '../i18n';
 
 export interface User {
   id: string;
@@ -9,6 +10,8 @@ export interface User {
   username: string | null;
   avatar: string | null;
   fullName: string | null;
+  /** Saved interface language; null/absent means follow the browser. */
+  language?: string | null;
   role: 'member' | 'admin';
   storageQuotaBytes: number;
 }
@@ -24,6 +27,8 @@ interface AuthContextValue {
   updateEmailAddress: (email: string) => Promise<string | null>;
   updateUsername: (username: string) => Promise<string | null>;
   updateFullName: (fullName: string) => Promise<string | null>;
+  /** Switches the interface language now and saves it to the account when signed in. */
+  updateLanguage: (language: string) => Promise<string | null>;
   updatePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   deleteAccount: () => Promise<string | null>;
   isDeletingAccount: boolean;
@@ -44,6 +49,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return unsubscribe;
   }, []);
+
+  // Apply the account's saved language whenever it loads or changes (e.g. on another device's sign-in).
+  const accountLanguage = user?.language ?? null;
+  useEffect(() => {
+    if (accountLanguage && accountLanguage !== i18n.resolvedLanguage) {
+      void i18n.changeLanguage(accountLanguage);
+    }
+  }, [accountLanguage]);
 
   const login = useCallback(async (email: string, password: string): Promise<string | null> => {
     const { user: loggedInUser, error } = await dataClient.auth.login(email, password);
@@ -81,6 +94,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (updatedUser) setUser(updatedUser);
     return error;
   }, []);
+
+  const updateLanguageValue = useCallback(async (language: string) => {
+    await i18n.changeLanguage(language);
+    if (!user) return null;
+    const { user: updatedUser, error } = await dataClient.auth.updateLanguage(language);
+    if (updatedUser) setUser(updatedUser);
+    return error;
+  }, [user]);
 
   const updatePasswordValue = useCallback(async (currentPassword: string, newPassword: string) => {
     const { error } = await dataClient.auth.updatePassword(currentPassword, newPassword);
@@ -120,6 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateEmailAddress,
       updateUsername: updateUsernameValue,
       updateFullName: updateFullNameValue,
+      updateLanguage: updateLanguageValue,
       updatePassword: updatePasswordValue,
       deleteAccount: deleteAccountValue,
       isDeletingAccount,
@@ -133,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateEmailAddress,
       updateUsernameValue,
       updateFullNameValue,
+      updateLanguageValue,
       updatePasswordValue,
       deleteAccountValue,
       isDeletingAccount,

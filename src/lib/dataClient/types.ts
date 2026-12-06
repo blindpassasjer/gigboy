@@ -65,6 +65,8 @@ export interface AuthClient {
   updateEmail(email: string): Promise<{ user: User | null; error: string | null }>;
   updateUsername(username: string): Promise<{ user: User | null; error: string | null }>;
   updateFullName(fullName: string): Promise<{ user: User | null; error: string | null }>;
+  /** Saves the preferred interface language (BCP 47 code) to the account. */
+  updateLanguage(language: string): Promise<{ user: User | null; error: string | null }>;
   /** Requires the current password (re-auth). */
   updatePassword(currentPassword: string, newPassword: string): Promise<{ error: string | null }>;
   /** Permanently deletes the account. Self-host cascades via FKs; hosted SaaS calls the existing server-side cascade. */

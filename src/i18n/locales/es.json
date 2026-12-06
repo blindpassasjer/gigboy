@@ -2,7 +2,7 @@
   "common": { "save": "Guardar", "saving": "Guardando…", "cancel": "Cancelar", "loading": "Cargando..." },
   "language": {
     "title": "Idioma",
-    "description": "Elige el idioma de los menús y botones de Gigboy. El contenido de las canciones no se traduce.",
+    "description": "Elige el idioma de los menús y botones de Gigboy. El contenido de las canciones no se traduce. Se guarda en tu cuenta, así que te acompaña en tus otros dispositivos.",
     "label": "Idioma de la interfaz",
     "helpTranslate": "¿Falta tu idioma? Las traducciones están en src/i18n/locales — las contribuciones son bienvenidas en GitHub."
   },
