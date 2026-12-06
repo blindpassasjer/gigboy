@@ -11,6 +11,7 @@ import toast from '../utils/anchoredToast';
 import UserAvatar from './UserAvatar';
 import BrandLogo from './BrandLogo';
 import { isDemoMode } from '../lib/demo/demoMode';
+import { useTranslation } from 'react-i18next';
 
 const DEMO_BANNER_HEIGHT = 36;
 
@@ -20,6 +21,7 @@ interface Props {
 
 
 export default function Layout({ children }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const {
@@ -118,10 +120,10 @@ export default function Layout({ children }: Props) {
     if (!routeBandId) return;
 
     const defaults = {
-      songlist: 'New songlist',
-      setlist: 'New setlist',
-      rider: 'New rider',
-      pressKit: 'New press kit',
+      songlist: t('layout.newSonglist'),
+      setlist: t('layout.newSetlist'),
+      rider: t('layout.newRider'),
+      pressKit: t('layout.newPressKit'),
     } as const;
 
     if (kind === 'songlist') {
@@ -199,6 +201,7 @@ export default function Layout({ children }: Props) {
     addBandInputList,
     navigate,
     routeBandId,
+    t,
   ]);
 
   const renderContextFab = () => {
@@ -210,8 +213,8 @@ export default function Layout({ children }: Props) {
           to="/songs/new"
           state={addSongFabState}
           className="fab-add-song"
-          title="Create song"
-          aria-label="Create song"
+          title={t('layout.createSong')}
+          aria-label={t('layout.createSong')}
         >
           <Music size={20} />
         </Link>
@@ -223,8 +226,8 @@ export default function Layout({ children }: Props) {
         <button
           type="button"
           className="fab-add-song"
-          title="Create songlist"
-          aria-label="Create songlist"
+          title={t('layout.createSonglist')}
+          aria-label={t('layout.createSonglist')}
           onClick={() => void createBandResource('songlist')}
         >
           <Folder size={20} />
@@ -237,8 +240,8 @@ export default function Layout({ children }: Props) {
         <button
           type="button"
           className="fab-add-song"
-          title="Create setlist"
-          aria-label="Create setlist"
+          title={t('layout.createSetlist')}
+          aria-label={t('layout.createSetlist')}
           onClick={() => void createBandResource('setlist')}
         >
           <ListMusic size={20} />
@@ -251,8 +254,8 @@ export default function Layout({ children }: Props) {
         <button
           type="button"
           className="fab-add-song"
-          title="Create press kit"
-          aria-label="Create press kit"
+          title={t('layout.createPressKit')}
+          aria-label={t('layout.createPressKit')}
           onClick={() => void createBandResource('pressKit')}
         >
           <Newspaper size={20} />
@@ -264,8 +267,8 @@ export default function Layout({ children }: Props) {
       <button
         type="button"
         className="fab-add-song"
-        title="Create input list"
-        aria-label="Create input list"
+        title={t('layout.createInputList')}
+        aria-label={t('layout.createInputList')}
         onClick={() => void createBandResource('rider')}
       >
         <ClipboardList size={20} />
@@ -442,7 +445,7 @@ export default function Layout({ children }: Props) {
       {isDemoMode ? (
         <div className="demo-banner" style={{ height: DEMO_BANNER_HEIGHT }}>
           <span>
-            You're viewing a live demo with sample data — nothing leaves your browser.
+            {t('layout.demoBanner')}
           </span>
           <a
             href="https://github.com/blindpassasjer/gigboy"
@@ -450,7 +453,7 @@ export default function Layout({ children }: Props) {
             rel="noreferrer"
             className="demo-banner-link"
           >
-            Self-host your own <ArrowUpRight size={13} />
+            {t('layout.selfHost')} <ArrowUpRight size={13} />
           </a>
         </div>
       ) : null}
@@ -471,8 +474,8 @@ export default function Layout({ children }: Props) {
           type="button"
           className="topbar-sidebar-toggle"
           onClick={() => setSidebarOpen((v) => !v)}
-          title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-          aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          title={sidebarOpen ? t('layout.closeSidebar') : t('layout.openSidebar')}
+          aria-label={sidebarOpen ? t('layout.closeSidebar') : t('layout.openSidebar')}
           aria-pressed={sidebarOpen}
           aria-controls="app-sidebar"
         >
@@ -488,8 +491,8 @@ export default function Layout({ children }: Props) {
               type="button"
               onClick={() => setCoffeeOpen((current) => !current)}
               className={['topbar-coffee-trigger', coffeeOpen ? 'active' : ''].filter(Boolean).join(' ')}
-              title="Buy me a coffee"
-              aria-label="Buy me a coffee"
+              title={t('layout.buyMeACoffee')}
+              aria-label={t('layout.buyMeACoffee')}
               aria-expanded={coffeeOpen}
               aria-haspopup="dialog"
               aria-controls="topbar-coffee-popover"
@@ -498,7 +501,7 @@ export default function Layout({ children }: Props) {
             </button>
 
             {coffeeOpen ? (
-              <div id="topbar-coffee-popover" className="topbar-coffee-popover" role="dialog" aria-label="Buy me a coffee">
+              <div id="topbar-coffee-popover" className="topbar-coffee-popover" role="dialog" aria-label={t('layout.buyMeACoffee')}>
                 <div className="topbar-coffee-popover-header">
                   <img
                     src="/assets/developer.jpg"
@@ -507,8 +510,8 @@ export default function Layout({ children }: Props) {
                     aria-hidden="true"
                   />
                   <div>
-                    <h2>Buy me a coffee</h2>
-                    <p>Support keeps Gigboy running</p>
+                    <h2>{t('layout.buyMeACoffee')}</h2>
+                    <p>{t('layout.coffeeSubtitle')}</p>
                   </div>
                 </div>
                 <div className="topbar-coffee-popover-content">
@@ -519,7 +522,7 @@ export default function Layout({ children }: Props) {
                       rel="noopener noreferrer"
                       className="topbar-coffee-option btn btn--accent"
                     >
-                      <span className="topbar-coffee-option-label">Vipps me</span>
+                      <span className="topbar-coffee-option-label">{t('layout.vippsMe')}</span>
                       <ArrowUpRight size={15} />
                     </a>
                     <a
@@ -528,7 +531,7 @@ export default function Layout({ children }: Props) {
                       rel="noopener noreferrer"
                       className="topbar-coffee-option btn btn--secondary"
                     >
-                      <span className="topbar-coffee-option-label">Buy me a coffee</span>
+                      <span className="topbar-coffee-option-label">{t('layout.buyMeACoffee')}</span>
                       <ArrowUpRight size={15} />
                     </a>
                   </div>
@@ -542,17 +545,17 @@ export default function Layout({ children }: Props) {
             className="topbar-icon-btn"
             title={
               mode === 'light'
-                ? 'Switch to dark mode'
+                ? t('layout.switchToDark')
                 : mode === 'dark'
-                  ? 'Switch to stage mode'
-                  : 'Switch to light mode'
+                  ? t('layout.switchToStage')
+                  : t('layout.switchToLight')
             }
             aria-label={
               mode === 'light'
-                ? 'Switch to dark mode'
+                ? t('layout.switchToDark')
                 : mode === 'dark'
-                  ? 'Switch to stage mode'
-                  : 'Switch to light mode'
+                  ? t('layout.switchToStage')
+                  : t('layout.switchToLight')
             }
             aria-pressed={dark}
           >
@@ -563,8 +566,8 @@ export default function Layout({ children }: Props) {
               type="button"
               onClick={toggleFullscreen}
               className="topbar-icon-btn"
-              title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              title={isFullscreen ? t('layout.exitFullscreen') : t('layout.enterFullscreen')}
+              aria-label={isFullscreen ? t('layout.exitFullscreen') : t('layout.enterFullscreen')}
               aria-pressed={isFullscreen}
             >
               {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -573,8 +576,8 @@ export default function Layout({ children }: Props) {
           <Link
             to="/help"
             className="topbar-icon-btn"
-            title="User guide"
-            aria-label="User guide"
+            title={t('layout.userGuide')}
+            aria-label={t('layout.userGuide')}
             aria-current={pathname.startsWith('/help') ? 'page' : undefined}
           >
             <CircleHelp size={16} />
@@ -583,11 +586,11 @@ export default function Layout({ children }: Props) {
             <Link
               to="/profile"
               className={pathname === '/profile' ? 'active topbar-profile-link' : 'topbar-profile-link'}
-              title={`Open profile (${user.email})`}
+              title={t('layout.openProfile', { email: user.email })}
               aria-current={pathname === '/profile' ? 'page' : undefined}
             >
               <UserAvatar label={user.fullName || user.username || user.email} size="sm" />
-              <span className="topbar-link-label">Profile</span>
+              <span className="topbar-link-label">{t('layout.profile')}</span>
             </Link>
           )}
         </nav>
@@ -624,7 +627,7 @@ export default function Layout({ children }: Props) {
           <button
             type="button"
             className="sidebar-backdrop"
-            aria-label="Close sidebar"
+            aria-label={t('layout.closeSidebar')}
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -636,13 +639,13 @@ export default function Layout({ children }: Props) {
         >
           {children}
           <footer className="footer">
-            <BrandLogo size={14} className="footer-logo" />From Norway {'<3'} with chords
+            <BrandLogo size={14} className="footer-logo" />{t('app.footerTagline')}
             <a
               className="footer-version"
               href="https://github.com/blindpassasjer/gigboy/blob/main/CHANGELOG.md"
               target="_blank"
               rel="noreferrer"
-              title="View changelog"
+              title={t('layout.viewChangelog')}
             >
               v{__APP_VERSION__}
             </a>

@@ -12,9 +12,15 @@ import { buildSongbookExportZip, triggerSongbookExportDownload, type PressKitIma
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { Gig, Tour } from '../types';
 import { writeStoredString } from '../lib/safeStorage';
+import { Trans, useTranslation } from 'react-i18next';
+import LanguagePicker from '../components/LanguagePicker';
+
+// Kept in English in every UI language so the confirmation phrase stays unambiguous.
+const DELETE_CONFIRM_PHRASE = 'DELETE MY ACCOUNT';
 
 export default function ProfilePage() {
-  useDocumentTitle('Profile');
+  const { t } = useTranslation();
+  useDocumentTitle(t('profile.pageTitle'));
   const { user, updateEmailAddress, updateUsername, updateFullName, updatePassword, deleteAccount, logout } = useAuth();
   const {
     bands,
@@ -45,18 +51,18 @@ export default function ProfilePage() {
   const [deleteStepOneConfirmed, setDeleteStepOneConfirmed] = useState(false);
   const [deleteStepTwoPhrase, setDeleteStepTwoPhrase] = useState('');
 
-  const displayName = useMemo(() => user?.fullName || user?.username || user?.email || 'User', [user?.email, user?.fullName, user?.username]);
-  const deletePhraseMatches = deleteStepTwoPhrase.trim().toUpperCase() === 'DELETE MY ACCOUNT';
+  const displayName = useMemo(() => user?.fullName || user?.username || user?.email || t('profile.fallbackName'), [t, user?.email, user?.fullName, user?.username]);
+  const deletePhraseMatches = deleteStepTwoPhrase.trim().toUpperCase() === DELETE_CONFIRM_PHRASE;
 
   if (!user) {
-    return <p className="profile-settings-status">You must be signed in to manage your profile.</p>;
+    return <p className="profile-settings-status">{t('profile.signInRequired')}</p>;
   }
 
   const onEmailSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextEmail = email.trim();
     if (!nextEmail) {
-      toast.error('Email is required.');
+      toast.error(t('profile.emailRequired'));
       return;
     }
 
@@ -68,7 +74,7 @@ export default function ProfilePage() {
       return;
     }
 
-    toast.success('Email updated.');
+    toast.success(t('profile.emailUpdated'));
   };
 
   const onUsernameSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -89,14 +95,14 @@ export default function ProfilePage() {
     }
 
     setUsername(candidate);
-    toast.success('Username updated.');
+    toast.success(t('profile.usernameUpdated'));
   };
 
   const onFullNameSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const candidate = fullName.trim();
     if (!candidate) {
-      toast.error('Full name is required.');
+      toast.error(t('profile.fullNameRequired'));
       return;
     }
 
@@ -109,13 +115,13 @@ export default function ProfilePage() {
     }
 
     setFullName(candidate);
-    toast.success('Full name updated.');
+    toast.success(t('profile.fullNameUpdated'));
   };
 
   const onPasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (newPassword.length < 8) {
-      toast.error('New password must be at least 8 characters.');
+      toast.error(t('profile.passwordTooShort'));
       return;
     }
 
@@ -129,7 +135,7 @@ export default function ProfilePage() {
 
     setCurrentPassword('');
     setNewPassword('');
-    toast.success('Password updated.');
+    toast.success(t('profile.passwordUpdated'));
   };
 
   const onLogout = async () => {
@@ -167,7 +173,7 @@ export default function ProfilePage() {
       return;
     }
 
-    toast.success('Account deleted.');
+    toast.success(t('profile.accountDeleted'));
   };
 
   const handleExportData = async () => {
@@ -224,7 +230,7 @@ export default function ProfilePage() {
       });
       triggerSongbookExportDownload(blob);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to export your data.';
+      const message = error instanceof Error ? error.message : t('profile.exportFailed');
       toast.error(message);
     } finally {
       setBusyExport(false);
@@ -253,26 +259,25 @@ export default function ProfilePage() {
           <div className="profile-welcome-card-icon">
             <Sparkles size={22} />
           </div>
-          <h2>Welcome to Gigboy!</h2>
+          <h2>{t('profile.welcomeTitle')}</h2>
           <p>
-            Gigboy is your digital songbook for musicians. Add songs in ChordPro format,
-            organize them into setlists, and use concert mode on stage.
+            {t('profile.welcomeBody')}
           </p>
           <p className="profile-welcome-card-cta">
-            👉 Start by naming your first workspace — solo artist or full band, either works.
+            {t('profile.welcomeCta')}
           </p>
           <form className="profile-welcome-card-form" onSubmit={handleCreateFirstBand}>
             <input
               type="text"
               value={newBandName}
               onChange={(e) => setNewBandName(e.target.value)}
-              placeholder="Band or artist name..."
-              aria-label="Band or artist name"
+              placeholder={t('profile.bandNamePlaceholder')}
+              aria-label={t('profile.bandNameLabel')}
               disabled={busyCreateBand}
               autoFocus
             />
             <button type="submit" disabled={busyCreateBand || !newBandName.trim()}>
-              {busyCreateBand ? 'Creating…' : 'Create workspace'}
+              {busyCreateBand ? t('profile.creating') : t('profile.createWorkspace')}
             </button>
           </form>
         </div>
@@ -289,7 +294,7 @@ export default function ProfilePage() {
               disabled={busyLogout}
               onClick={() => { void onLogout(); }}
             >
-              <LogOut size={16} /> {busyLogout ? 'Signing out…' : 'Log out'}
+              <LogOut size={16} /> {busyLogout ? t('profile.signingOut') : t('profile.logOut')}
             </button>
           </div>
         </div>
@@ -299,13 +304,13 @@ export default function ProfilePage() {
         <section className="profile-settings-card profile-settings-card--wide">
           <div className="profile-section-heading">
             <div>
-              <h2>Account information</h2>
-              <p className="profile-settings-muted">Keep your public profile and login details current.</p>
+              <h2>{t('profile.accountInfoTitle')}</h2>
+              <p className="profile-settings-muted">{t('profile.accountInfoDescription')}</p>
             </div>
           </div>
           <form className="profile-settings-form profile-settings-form--inline" onSubmit={onFullNameSubmit}>
             <label className="form-field">
-              <span>Full name</span>
+              <span>{t('profile.fullName')}</span>
               <input
                 type="text"
                 value={fullName}
@@ -316,12 +321,12 @@ export default function ProfilePage() {
               />
             </label>
             <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyFullName}>
-              {busyFullName ? 'Saving…' : 'Save'}
+              {busyFullName ? t('common.saving') : t('common.save')}
             </button>
           </form>
           <form className="profile-settings-form profile-settings-form--inline" onSubmit={onUsernameSubmit}>
             <label className="form-field">
-              <span>Username</span>
+              <span>{t('profile.username')}</span>
               <input
                 type="text"
                 value={username}
@@ -331,12 +336,12 @@ export default function ProfilePage() {
               />
             </label>
             <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyUsername}>
-              {busyUsername ? 'Saving…' : 'Save'}
+              {busyUsername ? t('common.saving') : t('common.save')}
             </button>
           </form>
           <form className="profile-settings-form profile-settings-form--inline" onSubmit={onEmailSubmit}>
             <label className="form-field">
-              <span>Email</span>
+              <span>{t('profile.email')}</span>
               <input
                 type="email"
                 value={email}
@@ -346,12 +351,12 @@ export default function ProfilePage() {
               />
             </label>
             <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyEmail}>
-              {busyEmail ? 'Saving…' : 'Save'}
+              {busyEmail ? t('common.saving') : t('common.save')}
             </button>
           </form>
           <form className="profile-settings-form profile-settings-form--inline" onSubmit={onPasswordSubmit}>
             <label className="form-field">
-              <span>Current password</span>
+              <span>{t('profile.currentPassword')}</span>
               <input
                 type="password"
                 value={currentPassword}
@@ -360,7 +365,7 @@ export default function ProfilePage() {
               />
             </label>
             <label className="form-field">
-              <span>New password</span>
+              <span>{t('profile.newPassword')}</span>
               <input
                 type="password"
                 value={newPassword}
@@ -371,7 +376,7 @@ export default function ProfilePage() {
               />
             </label>
             <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyPassword}>
-              {busyPassword ? 'Saving…' : 'Change password'}
+              {busyPassword ? t('common.saving') : t('profile.changePassword')}
             </button>
           </form>
         </section>
@@ -380,13 +385,13 @@ export default function ProfilePage() {
           <section className="profile-settings-card">
             <div className="profile-section-heading">
               <div>
-                <h2><ShieldCheck size={18} aria-hidden="true" /> Administration</h2>
-                <p className="profile-settings-muted">Manage who can use this Gigboy. Only admins see this.</p>
+                <h2><ShieldCheck size={18} aria-hidden="true" /> {t('profile.adminTitle')}</h2>
+                <p className="profile-settings-muted">{t('profile.adminDescription')}</p>
               </div>
             </div>
             <div className="profile-admin-links">
-              <Link to="/admin/invites" className="btn btn--secondary"><Mail size={16} /> Invites</Link>
-              <Link to="/admin/users" className="btn btn--secondary"><Users size={16} /> Users</Link>
+              <Link to="/admin/invites" className="btn btn--secondary"><Mail size={16} /> {t('profile.invites')}</Link>
+              <Link to="/admin/users" className="btn btn--secondary"><Users size={16} /> {t('profile.users')}</Link>
             </div>
           </section>
         )}
@@ -394,8 +399,8 @@ export default function ProfilePage() {
         <section className="profile-settings-card">
           <div className="profile-section-heading">
             <div>
-              <h2>Export your data</h2>
-              <p className="profile-settings-muted">Download your whole songbook — every band you belong to — as plain ChordPro files. Yours to keep, no matter what.</p>
+              <h2>{t('profile.exportTitle')}</h2>
+              <p className="profile-settings-muted">{t('profile.exportDescription')}</p>
             </div>
           </div>
           <button
@@ -404,20 +409,31 @@ export default function ProfilePage() {
             disabled={busyExport}
             onClick={() => { void handleExportData(); }}
           >
-            <Download size={16} /> {busyExport ? 'Preparing export…' : 'Export as ZIP'}
+            <Download size={16} /> {busyExport ? t('profile.preparingExport') : t('profile.exportZip')}
           </button>
+        </section>
+
+        <section className="profile-settings-card">
+          <div className="profile-section-heading">
+            <div>
+              <h2>{t('language.title')}</h2>
+              <p className="profile-settings-muted">{t('language.description')}</p>
+            </div>
+          </div>
+          <LanguagePicker />
+          <p className="profile-settings-muted">{t('language.helpTranslate')}</p>
         </section>
 
         <section className="profile-settings-card profile-danger-card">
           <div className="profile-section-heading">
             <div>
-              <h2>Danger zone</h2>
-              <p className="profile-settings-muted">Permanently delete your account and all bands you own.</p>
+              <h2>{t('profile.dangerTitle')}</h2>
+              <p className="profile-settings-muted">{t('profile.dangerDescription')}</p>
             </div>
           </div>
 
-          <div className="profile-account-danger-zone" aria-label="Account danger zone">
-            <p className="profile-settings-muted">Deleting your account permanently removes owned bands and profile data.</p>
+          <div className="profile-account-danger-zone" aria-label={t('profile.dangerZoneLabel')}>
+            <p className="profile-settings-muted">{t('profile.dangerWarning')}</p>
 
             {!deleteConfirmOpen ? (
               <button
@@ -425,7 +441,7 @@ export default function ProfilePage() {
                 className="btn btn--danger"
                 onClick={onStartDeleteAccount}
               >
-                <Trash2 size={16} /> Delete account
+                <Trash2 size={16} /> {t('profile.deleteAccount')}
               </button>
             ) : (
               <div className="profile-account-delete-confirm">
@@ -436,16 +452,16 @@ export default function ProfilePage() {
                     onChange={(event) => setDeleteStepOneConfirmed(event.target.checked)}
                     disabled={busyDeleteAccount}
                   />
-                  <span>I understand this action permanently deletes my account and all bands I own.</span>
+                  <span>{t('profile.deleteConfirmCheck')}</span>
                 </label>
 
                 <label className="form-field">
-                  <span>Type <strong>DELETE MY ACCOUNT</strong> to confirm</span>
+                  <span><Trans i18nKey="profile.deleteConfirmPhrase" values={{ phrase: DELETE_CONFIRM_PHRASE }} components={{ strong: <strong /> }} /></span>
                   <input
                     type="text"
                     value={deleteStepTwoPhrase}
                     onChange={(event) => setDeleteStepTwoPhrase(event.target.value)}
-                    placeholder="DELETE MY ACCOUNT"
+                    placeholder={DELETE_CONFIRM_PHRASE}
                     autoComplete="off"
                     disabled={busyDeleteAccount}
                   />
@@ -458,7 +474,7 @@ export default function ProfilePage() {
                     disabled={busyDeleteAccount || !deleteStepOneConfirmed || !deletePhraseMatches}
                     onClick={() => { void onDeleteAccount(); }}
                   >
-                    <Trash2 size={16} /> {busyDeleteAccount ? 'Deleting…' : 'Delete account permanently'}
+                    <Trash2 size={16} /> {busyDeleteAccount ? t('profile.deleting') : t('profile.deletePermanently')}
                   </button>
                   <button
                     type="button"
@@ -466,7 +482,7 @@ export default function ProfilePage() {
                     disabled={busyDeleteAccount}
                     onClick={onCancelDeleteAccount}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                 </div>
               </div>

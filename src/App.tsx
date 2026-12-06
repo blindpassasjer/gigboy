@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, type ReactElement } from 'react';
 import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useLocation, useRouteError } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Theme } from '@radix-ui/themes';
+import { useTranslation } from 'react-i18next';
 import { useBands } from './context/BandsContext';
 import { DarkModeProvider, useDarkModeContext } from './context/DarkModeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -45,6 +46,7 @@ function getRouteErrorMessage(error: unknown): string {
 }
 
 function RouterErrorFallback() {
+  const { t } = useTranslation();
   const routeError = useRouteError();
   const chunkFailure = isDynamicImportFailure(routeError);
   const errorMessage = getRouteErrorMessage(routeError);
@@ -64,18 +66,18 @@ function RouterErrorFallback() {
 
   return (
     <div className="app-status" role="alert" style={{ textAlign: 'left' }}>
-      <h2 style={{ marginBottom: '0.5rem', color: 'var(--text)' }}>We hit a loading problem</h2>
+      <h2 style={{ marginBottom: '0.5rem', color: 'var(--text)' }}>{t('app.loadingProblemTitle')}</h2>
       <p>
         {chunkFailure
-          ? 'A new version was deployed while this tab was open. Reload to sync the latest app files.'
-          : 'Something went wrong while opening this page. Try reloading the app.'}
+          ? t('app.newVersionDeployed')
+          : t('app.somethingWentWrong')}
       </p>
       <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem', flexWrap: 'wrap' }}>
         <Button variant="primary" onClick={handleReload}>
-          Reload app
+          {t('app.reloadApp')}
         </Button>
         <Button onClick={() => window.location.assign('/profile')}>
-          Go to profile
+          {t('app.goToProfile')}
         </Button>
       </div>
       {!chunkFailure && errorMessage && (

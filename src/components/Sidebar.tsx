@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { readStoredString, removeStoredString, writeStoredString } from '../lib/safeStorage';
 import { useStorageUsage } from '../hooks/useStorageUsage';
 import toast from '../utils/anchoredToast';
+import { useTranslation } from 'react-i18next';
 
 function formatStorageBytes(bytes: number): string {
   if (bytes >= 1024 * 1024 * 1024) {
@@ -56,6 +57,7 @@ function SidebarItemIcon({ icon, fallback, title }: { icon?: string; fallback: R
 }
 
 export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const stateBandId = (() => {
@@ -204,7 +206,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
   const storageUsage = useStorageUsage(user?.id ?? null, user?.storageQuotaBytes, activeBandId);
   const storagePercent = Math.round(storageUsage.usageRatio * 100);
   const storageLabel = storageUsage.loading
-    ? 'Loading...'
+    ? t('common.loading')
     : `${formatStorageBytes(storageUsage.usedBytes)} / ${formatStorageBytes(storageUsage.quotaBytes)} (${storagePercent}%)`;
   const visibleBands = bands;
 
@@ -607,8 +609,8 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
           type="button"
           className="sidebar-band-switcher-btn"
           onClick={() => setBandSwitcherOpen((o) => !o)}
-          title="Switch band"
-          aria-label="Switch band"
+          title={t('sidebar.switchBand')}
+          aria-label={t('sidebar.switchBand')}
           aria-haspopup="listbox"
           aria-expanded={bandSwitcherOpen}
         >
@@ -625,7 +627,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
           <div className="sidebar-band-switcher-dropdown" role="listbox">
             {visibleBands.length === 0 && (
               <div style={{ padding: '8px 12px', fontSize: '12px', color: '#999' }}>
-                {loading ? 'Loading bands...' : 'No bands yet'}
+                {loading ? t('sidebar.loadingBands') : t('sidebar.noBands')}
               </div>
             )}
             {visibleBands.map((band) => {
@@ -657,8 +659,8 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
           <button
             type="button"
             className="sidebar-icon-btn"
-            title="New band"
-            aria-label="Create new band"
+            title={t('sidebar.newBand')}
+            aria-label={t('sidebar.createNewBand')}
             onClick={() => {
               if (addingBand) {
                 setAddingBand(false);
@@ -679,11 +681,11 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
             type="button"
             className="topbar-storage sidebar-storage-btn"
             title={storageUsage.loading
-              ? 'Loading recording storage usage'
-              : `${formatStorageBytes(storageUsage.usedBytes)} used of ${formatStorageBytes(storageUsage.quotaBytes)} — click for breakdown`}
+              ? t('sidebar.storageLoadingTitle')
+              : t('sidebar.storageTitle', { used: formatStorageBytes(storageUsage.usedBytes), quota: formatStorageBytes(storageUsage.quotaBytes) })}
             aria-label={storageUsage.loading
-              ? 'Loading storage usage'
-              : `Storage usage ${storagePercent} percent, ${formatStorageBytes(storageUsage.usedBytes)} used of ${formatStorageBytes(storageUsage.quotaBytes)}. Click for breakdown.`}
+              ? t('sidebar.storageLoadingLabel')
+              : t('sidebar.storageAriaLabel', { percent: storagePercent, used: formatStorageBytes(storageUsage.usedBytes), quota: formatStorageBytes(storageUsage.quotaBytes) })}
             aria-expanded={storagePopupOpen}
             aria-haspopup="dialog"
             onClick={() => setStoragePopupOpen((o) => !o)}
@@ -704,10 +706,10 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
           </button>
 
           {storagePopupOpen && !storageUsage.loading && (
-            <div className="sidebar-storage-popup" role="dialog" aria-label="Storage breakdown">
-              <div className="sidebar-storage-popup-title">Storage breakdown</div>
+            <div className="sidebar-storage-popup" role="dialog" aria-label={t('sidebar.storageBreakdown')}>
+              <div className="sidebar-storage-popup-title">{t('sidebar.storageBreakdown')}</div>
               <div className="sidebar-storage-popup-row">
-                <span className="sidebar-storage-popup-label">Recordings</span>
+                <span className="sidebar-storage-popup-label">{t('sidebar.recordings')}</span>
                 <span className="sidebar-storage-popup-value">{formatStorageBytes(storageUsage.recordingBytes)}</span>
               </div>
               <div className="sidebar-storage-popup-bar">
@@ -717,7 +719,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                 />
               </div>
               <div className="sidebar-storage-popup-row">
-                <span className="sidebar-storage-popup-label">Images</span>
+                <span className="sidebar-storage-popup-label">{t('sidebar.images')}</span>
                 <span className="sidebar-storage-popup-value">{formatStorageBytes(storageUsage.imageBytes)}</span>
               </div>
               <div className="sidebar-storage-popup-bar">
@@ -727,7 +729,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                 />
               </div>
               <div className="sidebar-storage-popup-row">
-                <span className="sidebar-storage-popup-label">Attachments</span>
+                <span className="sidebar-storage-popup-label">{t('sidebar.attachments')}</span>
                 <span className="sidebar-storage-popup-value">{formatStorageBytes(storageUsage.attachmentBytes)}</span>
               </div>
               <div className="sidebar-storage-popup-bar">
@@ -738,7 +740,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
               </div>
               <div className="sidebar-storage-popup-divider" />
               <div className="sidebar-storage-popup-row sidebar-storage-popup-row--total">
-                <span className="sidebar-storage-popup-label">Total</span>
+                <span className="sidebar-storage-popup-label">{t('sidebar.total')}</span>
                 <span className="sidebar-storage-popup-value">{formatStorageBytes(storageUsage.usedBytes)} / {formatStorageBytes(storageUsage.quotaBytes)}</span>
               </div>
             </div>
@@ -754,7 +756,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
             onChange={setDraftName}
             onCommit={commitBand}
             onCancel={() => setAddingBand(false)}
-            placeholder="Band name..."
+            placeholder={t('sidebar.bandNamePlaceholder')}
           />
         )}
         <div className="sidebar-bands-list">
@@ -779,7 +781,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     onClick={() => { clearGlobalSelection(); navigate(`/bands/${band.id}/library`); onNavigate?.(); }}
                   >
                     <SidebarItemIcon fallback={<ListMusic size={14} />} />
-                    <span className="sidebar-list-name">Library</span>
+                    <span className="sidebar-list-name">{t('sidebar.library')}</span>
                     {(bandSongsByBandId[band.id]?.length ?? 0) > 0 && (
                       <span className="sidebar-list-count">{bandSongsByBandId[band.id]?.length ?? 0}</span>
                     )}
@@ -798,7 +800,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     }}
                   >
                     <Trash2 size={14} />
-                    <span className="sidebar-list-name">Trash</span>
+                    <span className="sidebar-list-name">{t('sidebar.trash')}</span>
                     {(bandTrashByBandId[band.id]?.length ?? 0) > 0 && (
                       <span className="sidebar-list-count">{bandTrashByBandId[band.id]?.length ?? 0}</span>
                     )}
@@ -813,13 +815,13 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     aria-expanded={isBandSonglistsExpanded(band.id)}
                   >
                     {isBandSonglistsExpanded(band.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                    <span className="sidebar-section-title">Songlists</span>
+                    <span className="sidebar-section-title">{t('sidebar.songlists')}</span>
                   </button>
                   <button
                     type="button"
                     className="sidebar-icon-btn"
-                    title="New band songlist"
-                    aria-label="Create new band songlist"
+                    title={t('sidebar.newSonglist')}
+                    aria-label={t('sidebar.createNewSonglist')}
                     onClick={() => {
                       setCollapsedBandSonglistIds((prev) => prev.filter((entry) => entry !== band.id));
                       setAddingBandSongListId(band.id);
@@ -833,7 +835,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                 {isBandSonglistsExpanded(band.id) && (
                   <div className="sidebar-nested-group">
                     {(bandSongListsByBandId[band.id] ?? []).length === 0 && addingBandSongListId !== band.id && (
-                      <p className="sidebar-empty-hint">No songlists yet.</p>
+                      <p className="sidebar-empty-hint">{t('sidebar.noSonglists')}</p>
                     )}
 
                     {(bandSongListsByBandId[band.id] ?? []).map((songList) => (
@@ -866,7 +868,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         onChange={setDraftName}
                         onCommit={() => void commitBandSongList(band.id)}
                         onCancel={() => setAddingBandSongListId(null)}
-                        placeholder="Band songlist name..."
+                        placeholder={t('sidebar.songlistNamePlaceholder')}
                       />
                     )}
                   </div>
@@ -880,13 +882,13 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     aria-expanded={isBandSetlistsExpanded(band.id)}
                   >
                     {isBandSetlistsExpanded(band.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                    <span className="sidebar-section-title">Setlists</span>
+                    <span className="sidebar-section-title">{t('sidebar.setlists')}</span>
                   </button>
                   <button
                     type="button"
                     className="sidebar-icon-btn"
-                    title="New band setlist"
-                    aria-label="Create new band setlist"
+                    title={t('sidebar.newSetlist')}
+                    aria-label={t('sidebar.createNewSetlist')}
                     onClick={() => {
                       setCollapsedBandSetlistIds((prev) => prev.filter((entry) => entry !== band.id));
                       setAddingBandSetlistId(band.id);
@@ -900,7 +902,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                 {isBandSetlistsExpanded(band.id) && (
                   <div className="sidebar-nested-group">
                     {(bandSetlistsByBandId[band.id] ?? []).length === 0 && addingBandSetlistId !== band.id && (
-                      <p className="sidebar-empty-hint">No setlists yet.</p>
+                      <p className="sidebar-empty-hint">{t('sidebar.noSetlists')}</p>
                     )}
 
                     {(bandSetlistsByBandId[band.id] ?? []).map((setlist) => (
@@ -933,7 +935,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         onChange={setDraftName}
                         onCommit={() => void commitBandSetlist(band.id)}
                         onCancel={() => setAddingBandSetlistId(null)}
-                        placeholder="Band setlist name..."
+                        placeholder={t('sidebar.setlistNamePlaceholder')}
                       />
                     )}
                   </div>
@@ -947,13 +949,13 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     aria-expanded={isBandInputListsExpanded(band.id)}
                   >
                     {isBandInputListsExpanded(band.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                    <span className="sidebar-section-title">Technical Riders</span>
+                    <span className="sidebar-section-title">{t('sidebar.riders')}</span>
                   </button>
                   <button
                     type="button"
                     className="sidebar-icon-btn"
-                    title="New technical rider"
-                    aria-label="Create new technical rider"
+                    title={t('sidebar.newRider')}
+                    aria-label={t('sidebar.createNewRider')}
                     onClick={() => {
                       setCollapsedBandInputListIds((prev) => prev.filter((id) => id !== band.id));
                       setAddingBandInputListId(band.id);
@@ -967,7 +969,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                 {isBandInputListsExpanded(band.id) && (
                   <div className="sidebar-nested-group">
                     {(bandInputListsByBandId[band.id] ?? []).length === 0 && addingBandInputListId !== band.id && (
-                      <p className="sidebar-empty-hint">No technical riders yet.</p>
+                      <p className="sidebar-empty-hint">{t('sidebar.noRiders')}</p>
                     )}
 
                     {(bandInputListsByBandId[band.id] ?? []).map((rider) => (
@@ -996,7 +998,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         onChange={setDraftName}
                         onCommit={() => void commitBandInputList(band.id)}
                         onCancel={() => setAddingBandInputListId(null)}
-                        placeholder="Technical rider name..."
+                        placeholder={t('sidebar.riderNamePlaceholder')}
                       />
                     )}
                   </div>
@@ -1010,13 +1012,13 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     aria-expanded={isBandPressKitsExpanded(band.id)}
                   >
                     {isBandPressKitsExpanded(band.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                    <span className="sidebar-section-title">Press Kits</span>
+                    <span className="sidebar-section-title">{t('sidebar.pressKits')}</span>
                   </button>
                   <button
                     type="button"
                     className="sidebar-icon-btn"
-                    title="New press kit"
-                    aria-label="Create new press kit"
+                    title={t('sidebar.newPressKit')}
+                    aria-label={t('sidebar.createNewPressKit')}
                     onClick={() => {
                       setCollapsedBandPressKitIds((prev) => prev.filter((id) => id !== band.id));
                       setAddingBandPressKitId(band.id);
@@ -1030,7 +1032,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                 {isBandPressKitsExpanded(band.id) && (
                   <div className="sidebar-nested-group">
                     {(bandPressKitsByBandId[band.id] ?? []).length === 0 && addingBandPressKitId !== band.id && (
-                      <p className="sidebar-empty-hint">No press kits yet.</p>
+                      <p className="sidebar-empty-hint">{t('sidebar.noPressKits')}</p>
                     )}
                     {(bandPressKitsByBandId[band.id] ?? []).map((kit) => (
                       <div
@@ -1058,7 +1060,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         onChange={setDraftName}
                         onCommit={() => void commitBandPressKit(band.id)}
                         onCancel={() => setAddingBandPressKitId(null)}
-                        placeholder="Press kit name..."
+                        placeholder={t('sidebar.pressKitNamePlaceholder')}
                       />
                     )}
                   </div>
@@ -1072,13 +1074,13 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                     aria-expanded={isBandToursExpanded(band.id)}
                   >
                     {isBandToursExpanded(band.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                    <span className="sidebar-section-title">Tours</span>
+                    <span className="sidebar-section-title">{t('sidebar.tours')}</span>
                   </button>
                   <button
                     type="button"
                     className="sidebar-icon-btn"
-                    title="New tour"
-                    aria-label="Create new tour"
+                    title={t('sidebar.newTour')}
+                    aria-label={t('sidebar.createNewTour')}
                     onClick={() => {
                       setCollapsedBandTourIds((prev) => prev.filter((id) => id !== band.id));
                       setAddingBandTourId(band.id);
@@ -1101,7 +1103,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         }}
                       >
                         <SidebarItemIcon fallback={<CalendarDays size={14} />} />
-                        <span className="sidebar-list-name">All gigs</span>
+                        <span className="sidebar-list-name">{t('sidebar.allGigs')}</span>
                         {(bandGigsByBandId[band.id]?.length ?? 0) > 0 && (
                           <span className="sidebar-list-count">{bandGigsByBandId[band.id]?.length ?? 0}</span>
                         )}
@@ -1136,7 +1138,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         onChange={setDraftName}
                         onCommit={() => void commitBandTour(band.id)}
                         onCancel={() => setAddingBandTourId(null)}
-                        placeholder="Tour name..."
+                        placeholder={t('sidebar.tourNamePlaceholder')}
                       />
                     )}
                   </div>
@@ -1156,12 +1158,12 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
         className="sidebar-resize-handle"
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize sidebar"
+        aria-label={t('sidebar.resizeSidebar')}
         aria-valuemin={SIDEBAR_MIN_WIDTH}
         aria-valuemax={SIDEBAR_MAX_WIDTH}
         aria-valuenow={Math.round(userWidth ?? SIDEBAR_DEFAULT_WIDTH)}
         tabIndex={0}
-        title="Drag to resize · double-click to fit names"
+        title={t('sidebar.resizeHint')}
         onPointerDown={startResize}
         onDoubleClick={fitWidthToNames}
         onKeyDown={handleResizeKey}

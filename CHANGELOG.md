@@ -12,6 +12,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **`scripts/backup.sh` for self-hosters.** One command backs up the database and the attachment
   files into a timestamped folder (`KEEP=N` prunes old ones), and `restore` puts them back. A
   failed run never leaves a half-written backup. See SELFHOSTING.md.
+- **Interface translations, starting with Brazilian Portuguese.** Pick a language under
+  Profile → Language; otherwise the browser's language is used, falling back to English. The
+  app shell, sidebar, login and profile pages are translated so far; other screens still show
+  English until their strings are extracted. See docs/TRANSLATING.md to add a language.
 
 ## [0.4.0] - 2026-10-20
 
