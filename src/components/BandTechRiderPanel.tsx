@@ -87,8 +87,10 @@ export default function BandTechRiderPanel({
 
   useEffect(() => {
     setActiveRiderId((current) => {
-      if (current && riders.some((entry) => entry.id === current)) return current;
+      // The URL is the source of truth for which rider is open, so a new
+      // initialRiderId must win over the rider that was already showing.
       if (initialRiderId && riders.some((entry) => entry.id === initialRiderId)) return initialRiderId;
+      if (current && riders.some((entry) => entry.id === current)) return current;
       return riders[0]?.id ?? null;
     });
   }, [initialRiderId, riders]);
