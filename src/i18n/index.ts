@@ -3,6 +3,10 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import ptBR from './locales/pt-BR.json';
+import nb from './locales/nb.json';
+import da from './locales/da.json';
+import es from './locales/es.json';
+import it from './locales/it.json';
 
 /**
  * UI languages. To add one: create `locales/<code>.json` with the same keys as
@@ -11,6 +15,10 @@ import ptBR from './locales/pt-BR.json';
  */
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English' },
+  { code: 'nb', label: 'Norsk (bokmål)' },
+  { code: 'da', label: 'Dansk' },
+  { code: 'es', label: 'Español' },
+  { code: 'it', label: 'Italiano' },
   { code: 'pt-BR', label: 'Português (Brasil)' },
 ] as const;
 
@@ -20,8 +28,17 @@ export const LANGUAGE_STORAGE_KEY = 'gigboy-language';
 
 export const resources = {
   en: { translation: en },
+  nb: { translation: nb },
+  da: { translation: da },
+  es: { translation: es },
+  it: { translation: it },
   'pt-BR': { translation: ptBR },
 } as const;
+
+/** Browsers report Norwegian as no, nb or nn; all of them get the Bokmål translation. */
+export function normalizeDetectedLanguage(code: string): string {
+  return /^(no|nn)(-|$)/i.test(code) ? 'nb' : code;
+}
 
 const isTest = import.meta.env.MODE === 'test';
 
@@ -33,7 +50,7 @@ void i18n
     // Tests assert on English copy, so never let the jsdom navigator pick a language.
     ...(isTest ? { lng: 'en' } : {}),
     fallbackLng: 'en',
-    // Detected codes are matched to the closest supported one (en-US -> en, pt / pt-PT -> pt-BR).
+    // Detected codes are matched to the closest supported one (en-US -> en, pt / pt-PT -> pt-BR, es-MX -> es).
     supportedLngs: SUPPORTED_LANGUAGES.map((language) => language.code),
     interpolation: { escapeValue: false },
     returnNull: false,
@@ -41,6 +58,7 @@ void i18n
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
       caches: ['localStorage'],
+      convertDetectedLanguage: normalizeDetectedLanguage,
     },
     react: { useSuspense: false },
   });

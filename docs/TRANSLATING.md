@@ -40,5 +40,5 @@ Add the new keys to `en.json` (grouped by screen) and to every other locale file
 
 1. The choice saved from Profile → Language (`localStorage` key `gigboy-language`).
 2. Otherwise the browser's language, matched to the closest supported one
-   (`pt` and `pt-PT` use `pt-BR`, `en-US` uses `en`).
+   (`pt` and `pt-PT` use `pt-BR`, `no` and `nn` use `nb`, `es-MX` uses `es`, `en-US` uses `en`).
 3. Otherwise English.

@@ -16,6 +16,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   Profile → Language; otherwise the browser's language is used, falling back to English. The
   app shell, sidebar, login and profile pages are translated so far; other screens still show
   English until their strings are extracted. See docs/TRANSLATING.md to add a language.
+- **Norwegian (bokmål), Danish, Spanish and Italian interface translations.** Browsers set to
+  `no` or `nn` get the bokmål translation.
 
 ## [0.4.0] - 2026-10-20
 
