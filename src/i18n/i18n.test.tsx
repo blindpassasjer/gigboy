@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import i18n, { LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES } from '.';
+import i18n, { LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES, normalizeDetectedLanguage } from '.';
 import en from './locales/en.json';
 import LanguagePicker from '../components/LanguagePicker';
 
@@ -39,6 +39,14 @@ describe('i18n', () => {
       }
     },
   );
+
+  it.each([
+    ['no', 'nb'], ['nb-NO', 'nb'], ['nn-NO', 'nb'], ['da-DK', 'da'], ['es-MX', 'es'],
+    ['it-IT', 'it'], ['pt-PT', 'pt-BR'], ['en-GB', 'en'], ['fr-FR', 'en'],
+  ])('resolves browser language %s to %s', async (detected, expected) => {
+    await i18n.changeLanguage(normalizeDetectedLanguage(detected));
+    expect(i18n.resolvedLanguage).toBe(expected);
+  });
 
   it('switches language from the picker and remembers it', async () => {
     render(<LanguagePicker />);
