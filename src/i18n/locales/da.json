@@ -2,7 +2,7 @@
   "common": { "save": "Gem", "saving": "Gemmer…", "cancel": "Annuller", "loading": "Indlæser..." },
   "language": {
     "title": "Sprog",
-    "description": "Vælg hvilket sprog Gigboys menuer og knapper vises på. Sangindhold bliver ikke oversat.",
+    "description": "Vælg hvilket sprog Gigboys menuer og knapper vises på. Sangindhold bliver ikke oversat. Valget gemmes på din konto, så det følger dig til andre enheder.",
     "label": "Sprog i brugerfladen",
     "helpTranslate": "Mangler dit sprog? Oversættelserne ligger i src/i18n/locales — bidrag er velkomne på GitHub."
   },

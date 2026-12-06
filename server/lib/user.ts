@@ -9,6 +9,7 @@ export interface PublicUser {
   username: string | null;
   avatar: string | null;
   fullName: string | null;
+  language: string | null;
   role: 'member' | 'admin';
   storageQuotaBytes: number;
 }
@@ -22,6 +23,7 @@ export function toPublicUser(row: UserRow): PublicUser {
     username: row.username,
     avatar: row.avatar,
     fullName: row.fullName,
+    language: row.language ?? null,
     role: row.role === 'admin' ? 'admin' : 'member',
     storageQuotaBytes: resolveStorageQuotaBytes(row.storageQuotaBytes),
   };

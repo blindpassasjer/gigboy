@@ -7,7 +7,7 @@
   },
   "language": {
     "title": "Language",
-    "description": "Choose the language Gigboy's menus and buttons are shown in. Song content isn't translated.",
+    "description": "Choose the language Gigboy's menus and buttons are shown in. Song content isn't translated. It's saved to your account, so it follows you to other devices.",
     "label": "Interface language",
     "helpTranslate": "Missing your language? Translations live in src/i18n/locales — contributions are welcome on GitHub."
   },

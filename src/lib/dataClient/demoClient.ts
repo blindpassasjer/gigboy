@@ -103,6 +103,7 @@ const authClient: AuthClient = {
     const user = { ...store.getDemoUser(), fullName };
     return delay({ user, error: null });
   },
+  updateLanguage: (language) => delay({ user: store.updateDemoUser({ language }), error: null }),
   updatePassword: () => delay({ error: null }),
   deleteAccount: async () => {
     store.resetDemoStore();

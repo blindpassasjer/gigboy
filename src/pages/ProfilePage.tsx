@@ -21,7 +21,7 @@ const DELETE_CONFIRM_PHRASE = 'DELETE MY ACCOUNT';
 export default function ProfilePage() {
   const { t } = useTranslation();
   useDocumentTitle(t('profile.pageTitle'));
-  const { user, updateEmailAddress, updateUsername, updateFullName, updatePassword, deleteAccount, logout } = useAuth();
+  const { user, updateEmailAddress, updateUsername, updateFullName, updateLanguage, updatePassword, deleteAccount, logout } = useAuth();
   const {
     bands,
     loading: bandsLoading,
@@ -420,7 +420,13 @@ export default function ProfilePage() {
               <p className="profile-settings-muted">{t('language.description')}</p>
             </div>
           </div>
-          <LanguagePicker />
+          <LanguagePicker
+            onChange={(language) => {
+              void updateLanguage(language).then((error) => {
+                if (error) toast.error(error);
+              });
+            }}
+          />
           <p className="profile-settings-muted">{t('language.helpTranslate')}</p>
         </section>
 

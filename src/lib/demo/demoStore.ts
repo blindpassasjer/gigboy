@@ -765,6 +765,12 @@ export function getDemoUser(): User {
   return state.user;
 }
 
+export function updateDemoUser(patch: Partial<User>): User {
+  state.user = { ...state.user, ...patch };
+  persist();
+  return state.user;
+}
+
 export function getDemoBand(): Band {
   return state.band;
 }

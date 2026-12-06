@@ -38,7 +38,9 @@ Add the new keys to `en.json` (grouped by screen) and to every other locale file
 
 ## How the language is chosen
 
-1. The choice saved from Profile → Language (`localStorage` key `gigboy-language`).
-2. Otherwise the browser's language, matched to the closest supported one
+1. The language saved on the signed-in account (`users.language`, set from Profile → Language).
+   It is applied on sign-in, so it follows the user across devices.
+2. Otherwise the last choice in this browser (`localStorage` key `gigboy-language`).
+3. Otherwise the browser's language, matched to the closest supported one
    (`pt` and `pt-PT` use `pt-BR`, `no` and `nn` use `nb`, `es-MX` uses `es`, `en-US` uses `en`).
-3. Otherwise English.
+4. Otherwise English.

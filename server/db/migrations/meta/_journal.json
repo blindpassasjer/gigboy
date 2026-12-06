@@ -127,6 +127,13 @@
       "when": 1791321041797,
       "tag": "0017_right_psylocke",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796589946700,
+      "tag": "0018_user_language",
+      "breakpoints": true
     }
   ]
 }

@@ -157,6 +157,18 @@ describe('profile', () => {
     expect(ok.json.user).toMatchObject({ fullName: 'Vee', username: 'vee' });
   });
 
+  it('saves, validates and clears the interface language', async () => {
+    const { cookie } = await login('v@x');
+    const patch = (body: Record<string, unknown>) => call('PATCH', '/api/auth/me', { cookie, body });
+    expect((await call('GET', '/api/auth/me', { cookie })).json.user.language).toBeNull();
+    for (const bad of ['', 'english', 'pt_BR', 'PT-br', 42, '<script>']) {
+      expect((await patch({ language: bad })).json.error, String(bad)).toMatch(/Invalid language/);
+    }
+    expect((await patch({ language: 'pt-BR' })).json.user.language).toBe('pt-BR');
+    expect((await call('GET', '/api/auth/me', { cookie })).json.user.language).toBe('pt-BR');
+    expect((await patch({ language: null })).json.user.language).toBeNull();
+  });
+
   it('ignores attempts to change role or id through the profile endpoint', async () => {
     const { cookie } = await login('o@x');
     await call('PATCH', '/api/auth/me', { cookie, body: { fullName: 'Oh', role: 'admin', id: 'admin' } });

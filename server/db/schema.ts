@@ -11,6 +11,8 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     avatar: text('avatar'),
     fullName: text('full_name'),
+    // Preferred interface language (BCP 47 code such as 'nb' or 'pt-BR'). Null means "follow the browser".
+    language: text('language'),
     role: text('role').notNull().default('member'),
     // Admin-assigned storage cap for this user's uploads. Null means "use the default"
     // (see DEFAULT_STORAGE_QUOTA_BYTES in server/lib/storageQuota.ts). bigint, not integer —

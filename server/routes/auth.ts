@@ -14,6 +14,9 @@ import {
 } from '../middleware/session.js';
 import { toPublicUser } from '../lib/user.js';
 
+/** BCP 47 language tag, e.g. 'en', 'nb' or 'pt-BR'. */
+const UI_LANGUAGE_PATTERN = /^[a-z]{2,3}(-[A-Z]{2})?$/;
+
 // A valid-looking bcrypt hash of a random string, compared against on the "no such user" login
 // path so response timing doesn't reveal whether an email is registered.
 const DUMMY_BCRYPT_HASH = '$2b$12$prhAtXV2Zu8T7dLYsqf0Du.LazNI20TWv/eaXn0/gzNSKEQE/AcxK';
@@ -96,7 +99,7 @@ authRouter.get('/me', async (req, res) => {
 
 authRouter.patch('/me', requireAuth, async (req, res) => {
   try {
-    const { email, username, avatar, fullName } = (req.body ?? {}) as Record<string, unknown>;
+    const { email, username, avatar, fullName, language } = (req.body ?? {}) as Record<string, unknown>;
     const updates: Partial<typeof users.$inferInsert> = {};
 
     if (email !== undefined) {
@@ -135,6 +138,16 @@ authRouter.patch('/me', requireAuth, async (req, res) => {
         return;
       }
       updates.fullName = trimmed;
+    }
+
+    if (language !== undefined) {
+      // The translations live in the client, so only check the shape of the code here.
+      // null clears the preference (the app then follows the browser language).
+      if (language !== null && (typeof language !== 'string' || !UI_LANGUAGE_PATTERN.test(language))) {
+        res.json({ user: null, error: 'Invalid language.' });
+        return;
+      }
+      updates.language = language;
     }
 
     if (Object.keys(updates).length === 0) {
