@@ -20,6 +20,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   `no` or `nn` get the bokmål translation.
 - **Your interface language is saved to your account.** Pick it once under Profile → Language and
   it is applied wherever you sign in. Adds a nullable `language` column to `users` (migration 0018).
+- **Import Songbook Pro backups.** The Library's upload button takes a `.sbpbackup` file. Songs come
+  in with their key, transpose and length; sets become setlists, with any per-set transpose
+  added as a song note; and PDF songs are created with the PDF attached.
 
 ## [0.4.0] - 2026-10-20
 
