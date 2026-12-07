@@ -62,8 +62,9 @@ const SECTION_TYPE_MAP: Array<[RegExp, string | null]> = [
 ];
 
 function getSectionType(label: string): string | null | undefined {
+  const name = label.replace(/\s*\(\s*[x×]\s*\d+\s*\)$/i, '').trim();
   for (const [re, type] of SECTION_TYPE_MAP) {
-    if (re.test(label.trim())) return type;
+    if (re.test(name)) return type;
   }
   return undefined; // unknown — not a recognised section
 }
@@ -75,10 +76,14 @@ function parseSectionMarker(line: string): string | null {
 
   // Square-bracket format: [Verse 1], [Chorus], [Bridge], [Estribillo]
   // Must have 2+ chars inside brackets and must NOT be a valid chord token.
-  const bracketMatch = trimmed.match(/^\[([^\]]{2,50})\]$/);
+  // A repeat count may follow it: [Bridge] (x2) → "Bridge (x2)".
+  const bracketMatch = trimmed.match(/^\[([^\]]{2,50})\](?:\s*(\(\s*[x×]\s*\d+\s*\)|[x×]\s*\d+))?$/i);
   if (bracketMatch) {
     const label = bracketMatch[1].trim();
-    if (!CHORD_TOKEN_RE.test(label) && getSectionType(label) !== undefined) return label;
+    const repeat = bracketMatch[2]?.replace(/\s+/g, '');
+    if (!CHORD_TOKEN_RE.test(label) && getSectionType(label) !== undefined) {
+      return repeat ? `${label} ${repeat}` : label;
+    }
   }
 
   // Colon-suffix format: Estribillo:, Verso:, Bridge: (only for recognised keywords)
@@ -299,20 +304,32 @@ function lineLooksLikeChordRow(line: string): boolean {
   // Strip repeat markers (x2, ×2) before checking — UG appends these to chord lines.
   const trimmed = stripRepeatAnnotations(line).trim();
   if (!trimmed) return false;
-  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  // Bars may sit right against the chords (`Em D|Am Em`), so they split tokens too.
+  const tokens = trimmed.replace(/\|/g, ' | ').split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return false;
   const chordTokens = tokens.filter((token) => CHORD_TOKEN_RE.test(token)).length;
   const separatorTokens = tokens.filter((token) => CHORD_ROW_SEPARATOR_RE.test(token)).length;
   return chordTokens > 0 && (chordTokens + separatorTokens) / tokens.length >= 0.8;
 }
 
+/**
+ * A row of chords with no lyrics under it (an intro, a riff): `[Em] [D] | [Am] [Em] (x4)`. Bar
+ * lines and a repeat count are kept, since they tell the player how the chords fall.
+ */
+function chordOnlyRow(chordRow: string, tokens: Array<{ chord: string; index: number }>): string {
+  const bars = [...chordRow.matchAll(/\|/g)].map((m) => ({ text: '|', index: m.index ?? 0 }));
+  const items = [...tokens.map((t) => ({ text: `[${t.chord}]`, index: t.index })), ...bars]
+    .sort((a, b) => a.index - b.index)
+    .map((item) => item.text);
+  const repeat = /\(?\s*[x×]\s*\d+\s*\)?/i.exec(chordRow)?.[0].replace(/\s+/g, '');
+  return [...items, repeat].filter(Boolean).join(' ');
+}
+
 function mergeChordRowWithLyrics(chordRow: string, lyricRow: string): string {
   const tokens = tokenizeWithIndexes(chordRow).sort((a, b) => a.index - b.index);
   if (tokens.length === 0) return lyricRow;
 
-  if (!lyricRow.trim()) {
-    return tokens.map((token) => `[${token.chord}]`).join(' ');
-  }
+  if (!lyricRow.trim()) return chordOnlyRow(chordRow, tokens);
 
   let out = '';
   let cursor = 0;

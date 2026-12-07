@@ -23,6 +23,25 @@ E|--3--|[/tab]`);
     expect(parsed.chordpro).toContain('{start_of_tab}');
   });
 
+  it('keeps bars and repeats in UG chord-only rows, and repeat counts on section labels', () => {
+    const parsed = parsePastedSong([
+      '[Intro]',
+      '[ch]Em[/ch] [ch]D[/ch]|[ch]Am[/ch] [ch]Em[/ch] (x4)',
+      '[ch]Em[/ch] [ch]D[/ch] [ch]Em[/ch]|[ch]Em[/ch] [ch]D[/ch] [ch]Em[/ch]',
+      '',
+      '[Verse]',
+      '[tab][ch]Em[/ch]          [ch]B[/ch]',
+      'Some words to sing here[/tab]',
+      '',
+      '[Bridge] (x2)',
+      '[tab][ch]Am[/ch]      [ch]Em[/ch]',
+      'More words to sing[/tab]',
+    ].join('\n'));
+
+    expect(parsed.chordpro).toContain('{comment: Intro}\n[Em] [D] | [Am] [Em] (x4)\n[Em] [D] [Em] | [Em] [D] [Em]');
+    expect(parsed.chordpro).toContain('{end_of_verse}\n\n{start_of_bridge: Bridge (x2)}\n[Am]More wor[Em]ds to sing');
+  });
+
   it('merges UG chord rows into lyrics when UG wraps each pair in [tab]', () => {
     // The shape of a real UG chords page: chord-only rows, and each chord row + lyric line
     // wrapped in [tab]…[/tab]. Columns count with the [ch] tags taking no width. The song is
