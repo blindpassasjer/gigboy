@@ -161,5 +161,36 @@
     "deleteConfirmPhrase": "Digita <strong>{{phrase}}</strong> per confermare",
     "deleting": "Eliminazione…",
     "deletePermanently": "Elimina account definitivamente"
+  },
+  "tuner": {
+    "start": "Avvia accordatore",
+    "stop": "Ferma accordatore",
+    "startAria": "Attiva il microfono dell'accordatore",
+    "stopAria": "Disattiva il microfono dell'accordatore",
+    "micDenied": "Accesso al microfono negato",
+    "instrument": "Strumento",
+    "instruments": {
+      "guitar": "Chitarra",
+      "bass": "Basso",
+      "ukulele": "Ukulele",
+      "chromatic": "Cromatico"
+    },
+    "strings": "Corde",
+    "stringTuned": "{{string}} accordata",
+    "stringNotTuned": "{{string}} non ancora accordata",
+    "note": "Nota",
+    "string": "Corda {{string}}",
+    "playNote": "Suona una corda",
+    "inTune": "Intonata",
+    "tuned": "Accordata!",
+    "tuneUp": "Alza",
+    "tuneDown": "Abbassa",
+    "allTuned": "Tutte le corde accordate",
+    "flat": "Calante",
+    "sharp": "Crescente",
+    "cents": "{{value}} cent",
+    "noCents": "-- cent",
+    "gaugeLabel": "Scostamento in cent",
+    "resetStrings": "Azzera corde"
   }
 }

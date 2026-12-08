@@ -23,6 +23,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Import Songbook Pro backups.** The Library's upload button takes a `.sbpbackup` file. Songs come
   in with their key, transpose and length; sets become setlists, with any per-set transpose
   added as a song note; and PDF songs are created with the PDF attached.
+- **The tuner tells you when each string is tuned.** Pick guitar, bass, ukulele or chromatic; the
+  string you're playing lights up, and once you hold it in tune for a moment the tuner turns green
+  with a "Tuned!" cue and ticks that string off. The tuner's text is translated.
+
+### Fixed
+- **The tuner no longer jumps around.** Readings are smoothed and stray spikes and noise are
+  ignored, the in-tune state no longer flickers at the edge, and low bass notes read accurately.
 
 ## [0.4.0] - 2026-10-20
 

@@ -3134,8 +3134,103 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--text);
 }
 
+.visual-tuner-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  transition: color .2s;
+}
+
 .visual-tuner-status.is-in-tune {
   color: #1f8b4c;
+}
+
+.visual-tuner {
+  transition: border-color .25s, box-shadow .25s, background-color .25s;
+}
+
+.visual-tuner.is-in-tune {
+  border-color: color-mix(in srgb, #1f8b4c 55%, var(--border));
+}
+
+.visual-tuner.is-confirmed {
+  border-color: #1f8b4c;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #1f8b4c 35%, transparent);
+  background: color-mix(in srgb, #1f8b4c 10%, var(--surface));
+}
+
+.visual-tuner-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+
+.visual-tuner-instrument {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3xs) var(--space-2xs);
+  font-size: var(--text-2xs);
+  color: var(--text);
+  background: var(--surface);
+}
+
+.visual-tuner-strings {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3xs);
+}
+
+.visual-tuner-string {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 1.7rem;
+  height: 1.5rem;
+  padding: 0 var(--space-3xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface);
+  transition: color .2s, background-color .2s, border-color .2s, transform .2s;
+}
+
+.visual-tuner-string.is-active {
+  color: var(--text);
+  border-color: var(--accent);
+  transform: scale(1.08);
+}
+
+.visual-tuner-string.is-tuned {
+  color: #fff;
+  border-color: #1f8b4c;
+  background: #1f8b4c;
+}
+
+.visual-tuner-string.is-active.is-in-tune:not(.is-tuned) {
+  color: #1f8b4c;
+  border-color: #1f8b4c;
+}
+
+.visual-tuner-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 1.2rem;
+}
+
+.visual-tuner-reset {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .visual-tuner-cue-row {
@@ -3165,6 +3260,13 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: #1f8b4c;
 }
 
+.visual-tuner-cue.is-confirmed {
+  color: #fff;
+  background: #1f8b4c;
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-xs);
+}
+
 .visual-tuner-cue.is-up {
   color: #2f6bd6;
 }
@@ -3176,7 +3278,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 .visual-tuner-gauge {
   position: relative;
   width: 100%;
-  height: .66rem;
+  height: .9rem;
   border-radius: var(--radius-pill);
   background:
     linear-gradient(to right,
@@ -3207,18 +3309,38 @@ input, select, textarea { font: inherit; color: var(--text); }
   inset: 0;
   margin: auto;
   width: 2px;
-  height: .66rem;
+  height: .9rem;
   background: color-mix(in srgb, var(--text) 55%, transparent);
 }
 
 .visual-tuner-needle {
   position: absolute;
-  top: .03rem;
+  top: 0;
   width: 2px;
-  height: .6rem;
+  height: .9rem;
   background: color-mix(in srgb, var(--text) 88%, transparent);
   transform: translateX(-50%);
-  transition: left .08s linear;
+  transition: left .15s ease-out, background-color .2s;
+}
+
+.visual-tuner-gauge.is-in-tune .visual-tuner-needle {
+  background: #1f8b4c;
+  width: 3px;
+}
+
+/* The in-tune window: about ±4 cents around the centre line. */
+.visual-tuner-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 46%;
+  width: 8%;
+  background: color-mix(in srgb, #1f8b4c 30%, transparent);
+  transition: background-color .2s;
+}
+
+.visual-tuner-gauge.is-in-tune .visual-tuner-zone {
+  background: color-mix(in srgb, #1f8b4c 75%, transparent);
 }
 
 .visual-tuner-cents {
@@ -3262,9 +3384,13 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--song-item-chip-text);
 }
 
+.song-view-header .visual-tuner-status.is-in-tune {
+  color: #1f8b4c;
+}
+
 .song-view-header .visual-tuner-side,
 .song-view-header .visual-tuner-hz,
-.song-view-header .visual-tuner-cue {
+.song-view-header .visual-tuner-cue:not(.is-confirmed) {
   color: var(--song-toolbar-elevated-text);
 }
 
@@ -8507,7 +8633,6 @@ input, select, textarea { font: inherit; color: var(--text); }
     flex-wrap: wrap;
   }
 
-  .visual-tuner-strings,
   .visual-tuner-readout,
   .visual-tuner-cue-row,
   .visual-tuner-direction-help {

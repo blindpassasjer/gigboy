@@ -161,5 +161,36 @@
     "deleteConfirmPhrase": "Skriv <strong>{{phrase}}</strong> for å bekrefte",
     "deleting": "Sletter…",
     "deletePermanently": "Slett kontoen for godt"
+  },
+  "tuner": {
+    "start": "Start stemmer",
+    "stop": "Stopp stemmer",
+    "startAria": "Start mikrofonen for stemmeren",
+    "stopAria": "Stopp mikrofonen for stemmeren",
+    "micDenied": "Fikk ikke tilgang til mikrofonen",
+    "instrument": "Instrument",
+    "instruments": {
+      "guitar": "Gitar",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "chromatic": "Kromatisk"
+    },
+    "strings": "Strenger",
+    "stringTuned": "{{string}} er stemt",
+    "stringNotTuned": "{{string}} er ikke stemt ennå",
+    "note": "Tone",
+    "string": "Streng {{string}}",
+    "playNote": "Spill en streng",
+    "inTune": "Stemt",
+    "tuned": "Stemt!",
+    "tuneUp": "Stram opp",
+    "tuneDown": "Slakk ned",
+    "allTuned": "Alle strengene er stemt",
+    "flat": "Lav",
+    "sharp": "Høy",
+    "cents": "{{value}} cent",
+    "noCents": "-- cent",
+    "gaugeLabel": "Avvik i cent",
+    "resetStrings": "Nullstill strenger"
   }
 }
