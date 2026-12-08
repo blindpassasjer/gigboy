@@ -166,5 +166,36 @@
     "deleteConfirmPhrase": "Type <strong>{{phrase}}</strong> to confirm",
     "deleting": "Deleting…",
     "deletePermanently": "Delete account permanently"
+  },
+  "tuner": {
+    "start": "Start tuner",
+    "stop": "Stop tuner",
+    "startAria": "Start tuner microphone",
+    "stopAria": "Stop tuner microphone",
+    "micDenied": "Microphone access denied",
+    "instrument": "Instrument",
+    "instruments": {
+      "guitar": "Guitar",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "chromatic": "Chromatic"
+    },
+    "strings": "Strings",
+    "stringTuned": "{{string}} tuned",
+    "stringNotTuned": "{{string}} not tuned yet",
+    "note": "Note",
+    "string": "String {{string}}",
+    "playNote": "Play a string",
+    "inTune": "In tune",
+    "tuned": "Tuned!",
+    "tuneUp": "Tune up",
+    "tuneDown": "Tune down",
+    "allTuned": "All strings tuned",
+    "flat": "Flat",
+    "sharp": "Sharp",
+    "cents": "{{value}} cents",
+    "noCents": "-- cents",
+    "gaugeLabel": "Tuning deviation in cents",
+    "resetStrings": "Reset strings"
   }
 }

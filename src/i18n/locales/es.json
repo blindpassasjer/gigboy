@@ -161,5 +161,36 @@
     "deleteConfirmPhrase": "Escribe <strong>{{phrase}}</strong> para confirmar",
     "deleting": "Eliminando…",
     "deletePermanently": "Eliminar cuenta definitivamente"
+  },
+  "tuner": {
+    "start": "Iniciar afinador",
+    "stop": "Detener afinador",
+    "startAria": "Activar el micrófono del afinador",
+    "stopAria": "Desactivar el micrófono del afinador",
+    "micDenied": "Acceso al micrófono denegado",
+    "instrument": "Instrumento",
+    "instruments": {
+      "guitar": "Guitarra",
+      "bass": "Bajo",
+      "ukulele": "Ukelele",
+      "chromatic": "Cromático"
+    },
+    "strings": "Cuerdas",
+    "stringTuned": "{{string}} afinada",
+    "stringNotTuned": "{{string}} sin afinar",
+    "note": "Nota",
+    "string": "Cuerda {{string}}",
+    "playNote": "Toca una cuerda",
+    "inTune": "Afinada",
+    "tuned": "¡Afinada!",
+    "tuneUp": "Sube",
+    "tuneDown": "Baja",
+    "allTuned": "Todas las cuerdas afinadas",
+    "flat": "Bemol",
+    "sharp": "Sostenido",
+    "cents": "{{value}} cents",
+    "noCents": "-- cents",
+    "gaugeLabel": "Desviación de afinación en cents",
+    "resetStrings": "Reiniciar cuerdas"
   }
 }
