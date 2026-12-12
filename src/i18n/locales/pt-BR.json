@@ -17,7 +17,7 @@
     "somethingWentWrong": "Algo deu errado ao abrir esta página. Tente recarregar o app.",
     "reloadApp": "Recarregar app",
     "goToProfile": "Ir para o perfil",
-    "footerTagline": "Da Noruega com <3 com acordes"
+    "footerTagline": "Da Noruega com <3 e acordes"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -28,12 +28,12 @@
     "newSonglist": "Nova lista de músicas",
     "newSetlist": "Novo setlist",
     "newRider": "Novo rider",
-    "newPressKit": "Novo press kit",
+    "newPressKit": "Novo kit de imprensa",
     "createSong": "Criar música",
     "createSonglist": "Criar lista de músicas",
     "createSetlist": "Criar setlist",
     "createPressKit": "Criar kit de imprensa",
-    "createInputList": "Criar lista de input",
+    "createInputList": "Criar lista de canais",
     "demoBanner": "Você está vendo uma demonstração com dados de exemplo — nada sai do seu navegador.",
     "selfHost": "Hospede o seu",
     "openSidebar": "Abrir barra lateral",
@@ -107,7 +107,7 @@
       "library": { "title": "Biblioteca de músicas", "description": "Cifras, tablaturas, letras e anotações em um só lugar." },
       "setlists": { "title": "Setlists", "description": "Monte sets rapidamente, com modos de ensaio e de show." },
       "collaboration": { "title": "Colaboração da banda", "description": "Um espaço compartilhado para todos os integrantes da banda." },
-      "stagePlots": { "title": "Mapas de palco e riders", "description": "Diagramas de palco, riders técnicos e input lists." },
+      "stagePlots": { "title": "Mapas de palco e riders", "description": "Diagramas de palco, riders técnicos e listas de canais." },
       "pressKits": { "title": "Kits de imprensa", "description": "Biografia, fotos e materiais da banda em um único link." },
       "tuner": { "title": "Afinador e metrônomo", "description": "Afinador cromático, metrônomo e gravações de ensaio." }
     },

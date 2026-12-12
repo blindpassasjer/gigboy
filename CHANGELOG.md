@@ -28,6 +28,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   with a "Tuned!" cue and ticks that string off. The tuner's text is translated.
 
 ### Fixed
+- **Brazilian Portuguese wording.** "Kit de imprensa" and "lista de canais" are now used
+  consistently, and the footer tagline reads naturally again.
 - **The tuner no longer jumps around.** Readings are smoothed and stray spikes and noise are
   ignored, the in-tune state no longer flickers at the edge, and low bass notes read accurately.
 
