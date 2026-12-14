@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
 import { Music2, ListMusic, Users, MonitorSpeaker, Newspaper, Activity, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,9 @@ import BrandLogo from '../components/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { isDemoMode } from '../lib/demo/demoMode';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { dataClient } from '../lib/dataClient';
+import type { BandInviteContext } from '../lib/dataClient/types';
+import { getPendingBandInvite } from '../lib/pendingBandInvite';
 import { useTranslation } from 'react-i18next';
 
 const REPO_URL = 'https://github.com/blindpassasjer/gigboy';
@@ -213,6 +216,20 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  // A band invite opened while signed out (remembered across the redirect to this page): say
+  // which band signing in joins, and offer sign-up instead when the link allows it.
+  const [pendingInviteId] = useState(() => getPendingBandInvite());
+  const [pendingInvite, setPendingInvite] = useState<BandInviteContext | null>(null);
+  useEffect(() => {
+    if (!pendingInviteId) return;
+    let cancelled = false;
+    void dataClient.bands.getInvite(pendingInviteId).then(({ invite }) => {
+      if (!cancelled) setPendingInvite(invite);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingInviteId]);
   const [email, setEmail] = useState(isDemoMode ? 'demo@example.com' : '');
   const [password, setPassword] = useState(isDemoMode ? 'demo' : '');
   const [error, setError] = useState('');
@@ -245,9 +262,18 @@ export default function LoginPage() {
         <div className="login-card">
           <h1 className="login-title">{t('login.title')}</h1>
 
-          {/band-invite\/|bandInvite=/.test(`${location.pathname}${location.search}`) && (
+          {(pendingInviteId || /band-invite\/|bandInvite=/.test(`${location.pathname}${location.search}`)) && (
             <p className="login-description">
-              {t('login.bandInviteHint')}
+              {pendingInvite?.allowSignup && pendingInviteId ? (
+                <>
+                  {t('login.bandInviteJoin', { band: pendingInvite.bandName })} {t('login.noAccountYet')}{' '}
+                  <Link to={`/band-invite/${encodeURIComponent(pendingInviteId)}/signup`}>{t('login.createAccount')}</Link>
+                </>
+              ) : pendingInvite ? (
+                `${t('login.bandInviteJoin', { band: pendingInvite.bandName })} ${t('login.bandInviteNoAccount')}`
+              ) : (
+                t('login.bandInviteHint')
+              )}
             </p>
           )}
 

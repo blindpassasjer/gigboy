@@ -26,6 +26,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **The tuner tells you when each string is tuned.** Pick guitar, bass, ukulele or chromatic; the
   string you're playing lights up, and once you hold it in tune for a moment the tuner turns green
   with a "Tuned!" cue and ticks that string off. The tuner's text is translated.
+- **New bandmates can sign up straight from a band invite link** (#10, ported from AThomsen's fork).
+  An admin decides per band, on the new Admin → Bands tab, who may create links that allow new
+  accounts: nobody (the default), the owner, or the owner and editors. Such a link creates the
+  account, joins the band and signs the person in, in one step. Band invite links can now last
+  1 to 365 days, and new accounts and band members record who invited them. Adds migration 0019.
 
 ### Fixed
 - **Brazilian Portuguese wording.** "Kit de imprensa" and "lista de canais" are now used

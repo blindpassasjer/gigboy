@@ -67,7 +67,7 @@ uploaded files.
 
 6. Open `http://localhost:6168` (or whatever `PORT` you set) and log in as the admin account
    you configured in step 4. There is no open self-registration — every other account is
-   created by an admin generating an invite link (see below).
+   created from an invite link (see below).
 
    **Accessing over plain HTTP (no reverse proxy / no TLS)** — the default and common case for
    a home NAS or LAN deployment (e.g. `http://192.168.1.50:6168`) — session cookies are set
@@ -92,7 +92,8 @@ uploaded files.
 ## Admin account and invites
 
 Gigboy has no open self-registration. The first account is bootstrapped from environment
-variables, and every account after that is created by an admin generating an invite link.
+variables, and every account after that is created from an invite link: a server invite from an
+admin, or a band invite link that allows sign-up, where an admin has allowed that for the band (see below).
 
 **Bootstrapping the first admin** — set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`
 before running `docker compose up` for the first time. On startup, `docker-entrypoint.sh` runs
@@ -109,6 +110,16 @@ nothing to do with site-wide admin access. Copy the link (it's copied to your cl
 automatically) and share it with the person you're inviting — they open it at
 `/invite/<token>` to set a username and password and create their account. Links expire after
 7 days and can be revoked from the same page before they're used.
+
+**Band invite links** — any band editor can create a link under the band's members page. They
+choose how many days it lasts (1–365, default 7) and, where allowed, whether people without an
+account may sign up through it: such a link creates a regular member account and joins it to the
+band in one step, without a separate server invite. Who may create sign-up links is set per band
+by an admin on the Bands tab (`/admin/bands`), under **Allow new member sign-up**: *No* (the
+default), *Owner* or *Editors* (owner and editors). Tightening it also stops sign-up through
+links already shared by people it no longer allows. Anyone holding such a link can create an
+account until it expires. New accounts remember who invited them (shown on the Users tab), and
+band members remember whose link they joined through (shown in the band's member list).
 
 **Promoting/demoting admins** — on the Users tab (`/admin/users`), each user (other than
 yourself) has a "Make admin" / "Remove admin" button to grant or revoke site-wide admin access
