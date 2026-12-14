@@ -5,9 +5,12 @@ import { bandInvites, bandMembers, bands } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { toBandApi } from '../lib/band.js';
+import { canInviteWithSignup } from '../lib/bandSignup.js';
 import { resolveOrigin } from '../lib/http.js';
 
-const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_INVITE_DAYS = 7;
+export const MAX_INVITE_DAYS = 365;
 
 export const bandsRouter = Router();
 bandsRouter.use(requireAuth);
@@ -103,9 +106,22 @@ bandsRouter.delete('/:id', async (req, res) => {
 
 bandsRouter.post('/:id/invite-link', requireBandEditor, async (req, res) => {
   try {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const days = body.expiresInDays ?? DEFAULT_INVITE_DAYS;
+    if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > MAX_INVITE_DAYS) {
+      res.status(400).json({ error: `expiresInDays must be a whole number from 1 to ${MAX_INVITE_DAYS}.` });
+      return;
+    }
+    const allowSignup = body.allowSignup === true;
     const bandId = req.params.id;
+    // A sign-up link lets anyone holding it create an account on the server, so who may make one
+    // is the band's admin-set policy; anyone else can still invite people who have accounts.
+    if (allowSignup && !(await canInviteWithSignup(bandId, req.userId!))) {
+      res.status(403).json({ error: 'You are not allowed to create invite links that let new people sign up for this band.' });
+      return;
+    }
     const id = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+    const expiresAt = new Date(Date.now() + days * DAY_MS);
 
     await db.insert(bandInvites).values({
       id,
@@ -113,6 +129,7 @@ bandsRouter.post('/:id/invite-link', requireBandEditor, async (req, res) => {
       inviterId: req.userId!,
       role: 'editor',
       status: 'pending',
+      allowSignup,
       expiresAt,
     });
 
@@ -121,6 +138,7 @@ bandsRouter.post('/:id/invite-link', requireBandEditor, async (req, res) => {
       inviteId: id,
       inviteUrl: `${origin}/band-invite/${id}`,
       expiresAt: expiresAt.toISOString(),
+      allowSignup,
     });
   } catch (err) {
     console.error('Failed to create invite link:', err);
@@ -153,7 +171,7 @@ bandsRouter.post('/invites/:inviteId/accept', async (req, res) => {
     // (stays 'pending' and reusable) — intentional, matches current Firestore behavior.
     await db
       .insert(bandMembers)
-      .values({ bandId: invite.bandId, userId: req.userId!, role: invite.role })
+      .values({ bandId: invite.bandId, userId: req.userId!, role: invite.role, invitedById: invite.inviterId })
       .onConflictDoNothing();
 
     const bandRows = await db.select().from(bands).where(eq(bands.id, invite.bandId)).limit(1);

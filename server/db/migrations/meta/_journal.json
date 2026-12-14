@@ -134,6 +134,13 @@
       "when": 1796589946700,
       "tag": "0018_user_language",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797277667642,
+      "tag": "0019_band_invite_signup",
+      "breakpoints": true
     }
   ]
 }
