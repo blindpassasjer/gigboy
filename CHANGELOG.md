@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
 ### Added
 - **`scripts/backup.sh` for self-hosters.** One command backs up the database and the attachment
   files into a timestamped folder (`KEEP=N` prunes old ones), and `restore` puts them back. A
