@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+
 /**
  * Scroll holds: `{hold: 16 bars, Guitar solo}` in a chart holds Concert Mode's autoscroll still
  * for that long (code calls them pauses). Called "hold" in charts, not "pause", which would read
@@ -52,7 +54,7 @@ export function pauseSeconds(pause: ScrollPause, tempo: number | undefined, time
 /** The marker's text in a chart, e.g. "Guitar solo · 16 bars", "Hold · 20 s", "Hold". */
 export function describePause(pause: ScrollPause): string {
   const amount = pause.bars !== undefined
-    ? `${pause.bars} bar${pause.bars === 1 ? '' : 's'}`
-    : pause.seconds !== undefined ? `${pause.seconds} s` : '';
-  return [pause.label ?? 'Hold', amount].filter(Boolean).join(' · ');
+    ? i18n.t('chords.holdBars', { count: pause.bars })
+    : pause.seconds !== undefined ? i18n.t('chords.holdSeconds', { count: pause.seconds }) : '';
+  return [pause.label ?? i18n.t('chords.hold'), amount].filter(Boolean).join(' · ');
 }

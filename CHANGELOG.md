@@ -39,6 +39,23 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Set a song's band transpose on the song form** (ported from AThomsen's fork). −/+ buttons next to
   the Key field set the transpose everyone in the band sees unless they've set their own.
 
+- **Concert mode, much expanded** (ported from AThomsen's fork). Pages turn sideways with a page
+  number, and you can swipe between pages and songs. A two-finger tap (or **M**) opens a quick-actions
+  menu with song skipping, autoscroll, edit song, beat flash and metronome click, and text size. The
+  cog offers Pages, Scroll or Autoscroll, Lyrics-only or Chords-only views, and a separate chord size.
+  The end of each song shows a cue for the next one. The metronome and beat flash are timed on the
+  audio clock and stay on the same beat across a lead/follow session, and followers stay on the
+  leader's page across screen and text sizes.
+- **New autoscroll** (ported from AThomsen's fork). A round button that you hold to slide the speed,
+  hand-scrolling while it plays, a speed saved per song for the whole band, reading ahead so the
+  current line sits a third down the screen, and `{hold: 16 bars}` markers that hold the scrolling
+  still.
+- **Preferences on the Profile page** (ported from AThomsen's fork), saved to your account: chord
+  diagram instrument (or none), letter or solfège chord names, beat-one colour, tap to turn pages,
+  and the Previous / Next buttons. The chord diagram and chord name toggles move here from the song
+  page. Adds migrations 0020 (`users.preferences`), 0021 (`songs.scroll_seconds`) and 0022
+  (`setlist_sessions.line_id`).
+
 ### Fixed
 - **Editing a song no longer drops its capo, band transpose or secondary languages**
   (ported from AThomsen's fork).

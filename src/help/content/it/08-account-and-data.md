@@ -14,6 +14,16 @@ Apri il **Profilo** dalla barra superiore.
 - **Esci** dalla parte alta della pagina.
 - Accetta gli **inviti alle band** in sospeso in **Inviti**.
 
+### Preferenze
+
+La scheda **Preferenze** raccoglie impostazioni salvate nel tuo account, quindi valgono su ogni dispositivo con cui accedi.
+
+- **Brani → Diagrammi degli accordi**: lo strumento il cui diagramma compare quando tocchi un accordo, nella pagina del brano e in modalità concerto: **Chitarra**, **Ukulele** o **Pianoforte**. È personale, quindi ognuno nella band può scegliere il proprio. Scegli **Nessuno** per rendere gli accordi non toccabili.
+- **Brani → Nomi degli accordi**: scrivi gli accordi con le lettere (**C D E**) o in solfeggio (**Do Re Mi**), nella pagina del brano e in modalità concerto.
+- **Modalità concerto → Colore del primo battito**: il colore del primo battito di ogni battuta nel lampeggio del tempo della modalità concerto. Scegli **Uguale agli altri battiti** per togliere l'evidenziazione.
+- **Modalità concerto → Pulsanti Precedente / Successivo**: se la modalità concerto mostra i pulsanti Precedente e Successivo in fondo allo schermo. Disattivali per avere più spazio se giri pagina toccando, scorrendo o con un pedale.
+- **Modalità concerto → Tocca per girare pagina**: se toccare lo spartito gira pagina (o, quando scorri senza scorrimento automatico, scorre su o giù). Toccare per avviare e mettere in pausa lo scorrimento automatico non cambia. Disattivalo se i tocchi accidentali ti danno fastidio; scorrimenti, tasti e pulsanti sullo schermo funzionano comunque.
+
 ## Spazio di archiviazione
 
 La barra sotto il nome della band nella barra laterale mostra quanto spazio ha usato la band. Cliccaci sopra per il dettaglio di **registrazioni**, **immagini** e **allegati**. Se lo spazio sta finendo, elimina le registrazioni o gli allegati che non ti servono più. Il limite lo stabilisce chi gestisce il tuo Gigboy.

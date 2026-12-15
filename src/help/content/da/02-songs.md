@@ -43,8 +43,8 @@ Sangsiden har tre dele:
 
 - Pilene ved **Toneart** flytter alle akkorder en halv tone op eller ned. Tonearten i midten viser, hvor du er. Det er din egen indstilling: den huskes for dig på alle enheder og ændrer ikke, hvad resten af bandet ser.
 - **Capo** viser de akkorder, du spiller med capo på det bånd.
-- **Guitar / Ukulele / Klaver** skifter, hvilke akkorddiagrammer der vises, når du trykker på en akkord.
-- **C D E / Do Re Mi** skifter mellem bogstavnavne og solfège.
+- Trykker du på en akkord, vises diagrammet for dit instrument: guitar, ukulele eller klaver. Vælg dit, eller ingen, under **Sange → Akkorddiagrammer** i dine [indstillinger](/help/account-and-data#indstillinger).
+- Akkorderne skrives med bogstaver (C D E) eller som solfège (Do Re Mi), som du vælger under **Sange → Akkordnavne** i dine [indstillinger](/help/account-and-data#indstillinger).
 
 ## Skriv en sang
 
@@ -63,6 +63,7 @@ Tekstfeltet bruger ChordPro: sæt akkorderne i firkantede parenteser lige der, h
 - **Akkord** markerer den valgte tekst som en akkord.
 - **Intro, Vers, Omkvæd, C-stykke…** indsætter afsnitsmarkører.
 - **Indsæt tab** og **Indsæt slagmønster** tilføjer en guitartab eller et slagmønster, der kan afspilles.
+- `{hold: 16 bars, Guitarsolo}` på en linje for sig selv markerer et sted, hvor autorulningen i koncerttilstand står stille, i et antal takter (tidsberegnet efter BPM), sekunder (`{hold: 20s}`) eller indtil du trykker (`{hold}`). Se [Koncerttilstand](/help/concert-mode).
 - **Forhåndsvisning** viser, hvordan sangen kommer til at se ud, og fortryd/annullér fortryd er altid ved hånden.
 
 Dit arbejde **gemmes automatisk**, mens du skriver.

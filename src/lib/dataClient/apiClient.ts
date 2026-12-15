@@ -442,7 +442,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ preferences }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Failed to save preferences.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.savePreferences') };
     }
   },
   async updatePassword(currentPassword, newPassword) {

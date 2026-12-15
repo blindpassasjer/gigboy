@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import toast from '../utils/anchoredToast';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -18,6 +19,7 @@ import {
  * and applied as soon as an option is picked. Group new options by the area they affect.
  */
 export default function ProfilePreferences() {
+  const { t } = useTranslation();
   const { user, updatePreferences } = useAuth();
   const [saving, setSaving] = useState(false);
   const prefs: UserPreferences = user?.preferences ?? {};
@@ -38,18 +40,16 @@ export default function ProfilePreferences() {
     <section className="profile-settings-card">
       <div className="profile-section-heading">
         <div>
-          <h2><SlidersHorizontal size={18} aria-hidden="true" /> Preferences</h2>
+          <h2><SlidersHorizontal size={18} aria-hidden="true" /> {t('profile.prefs.title')}</h2>
         </div>
       </div>
 
       <div className="profile-pref-group">
-        <h3>Songs</h3>
+        <h3>{t('profile.prefs.songs')}</h3>
         <div className="profile-pref-row">
           <div className="profile-pref-label" id="pref-chord-diagram-label">
-            Chord diagrams
-            <span className="profile-settings-muted">
-              The instrument whose diagram pops up when you tap a chord, on the song page and in concert mode. Choose None to leave chords untappable.
-            </span>
+            {t('profile.prefs.chordDiagrams')}
+            <span className="profile-settings-muted">{t('profile.prefs.chordDiagramsHint')}</span>
           </div>
           <div className="instrument-toggle" role="radiogroup" aria-labelledby="pref-chord-diagram-label">
             {CHORD_DIAGRAM_OPTIONS.map((option) => (
@@ -64,17 +64,15 @@ export default function ProfilePreferences() {
                   if (option.value !== chordDiagram) void save({ chordDiagramInstrument: option.value });
                 }}
               >
-                {option.label}
+                {t(`profile.prefs.diagram.${option.value}`)}
               </button>
             ))}
           </div>
         </div>
         <div className="profile-pref-row">
           <div className="profile-pref-label" id="pref-chord-names-label">
-            Chord names
-            <span className="profile-settings-muted">
-              Write chords as letters (C D E) or in solfège (Do Re Mi), on the song page and in concert mode.
-            </span>
+            {t('profile.prefs.chordNames')}
+            <span className="profile-settings-muted">{t('profile.prefs.chordNamesHint')}</span>
           </div>
           <div className="instrument-toggle" role="radiogroup" aria-labelledby="pref-chord-names-label">
             {CHORD_NAME_OPTIONS.map((option) => (
@@ -83,7 +81,7 @@ export default function ProfilePreferences() {
                 type="button"
                 role="radio"
                 aria-checked={chordNotation === option.value}
-                aria-label={`${option.label} (${option.description})`}
+                aria-label={`${option.label} (${t(`profile.prefs.chordNameKinds.${option.value}`)})`}
                 disabled={saving}
                 className={`instrument-toggle-btn${chordNotation === option.value ? ' instrument-toggle-btn--active' : ''}`}
                 onClick={() => {
@@ -98,11 +96,11 @@ export default function ProfilePreferences() {
       </div>
 
       <div className="profile-pref-group">
-        <h3>Concert mode</h3>
+        <h3>{t('profile.prefs.concertMode')}</h3>
         <div className="profile-pref-row">
           <div className="profile-pref-label" id="pref-downbeat-label">
-            Beat one colour
-            <span className="profile-settings-muted">Colour of the first beat of each bar in the beat flash.</span>
+            {t('profile.prefs.beatOneColor')}
+            <span className="profile-settings-muted">{t('profile.prefs.beatOneColorHint')}</span>
           </div>
           <div className="profile-pref-swatches" role="radiogroup" aria-labelledby="pref-downbeat-label">
             {DOWNBEAT_COLOR_OPTIONS.map((option) => (
@@ -111,8 +109,8 @@ export default function ProfilePreferences() {
                 type="button"
                 role="radio"
                 aria-checked={downbeatColor === option.value}
-                aria-label={option.label}
-                title={option.label}
+                aria-label={t(`profile.prefs.colors.${option.value}`)}
+                title={t(`profile.prefs.colors.${option.value}`)}
                 disabled={saving}
                 className={`profile-pref-swatch${downbeatColor === option.value ? ' is-selected' : ''}`}
                 style={{ '--swatch-color': option.css } as React.CSSProperties}
@@ -124,16 +122,14 @@ export default function ProfilePreferences() {
               />
             ))}
             <span className="profile-pref-current" aria-hidden="true">
-              {DOWNBEAT_COLOR_OPTIONS.find((o) => o.value === downbeatColor)?.label}
+              {t(`profile.prefs.colors.${downbeatColor}`)}
             </span>
           </div>
         </div>
         <div className="profile-pref-row">
           <div className="profile-pref-label" id="pref-tap-label">
-            Tap to turn pages
-            <span className="profile-settings-muted">
-              Tap the chart to turn pages (left half back, right half forward), or when scrolling, to scroll (upper half up, lower half down). Turn off if stray taps get in your way; swipes, keys and the buttons still work.
-            </span>
+            {t('profile.prefs.tapToTurn')}
+            <span className="profile-settings-muted">{t('profile.prefs.tapToTurnHint')}</span>
           </div>
           <label className="toggle-label">
             <input
@@ -143,15 +139,13 @@ export default function ProfilePreferences() {
               aria-labelledby="pref-tap-label"
               onChange={(e) => { void save({ concertTapToNavigate: e.target.checked }); }}
             />
-            {tapToNavigate ? 'On' : 'Off'}
+            {tapToNavigate ? t('profile.prefs.on') : t('profile.prefs.off')}
           </label>
         </div>
         <div className="profile-pref-row">
           <div className="profile-pref-label" id="pref-nav-buttons-label">
-            Previous / Next buttons
-            <span className="profile-settings-muted">
-              Show the Previous and Next buttons at the bottom of the screen. Turn off for more room if you turn pages by tapping, swiping or with a pedal.
-            </span>
+            {t('profile.prefs.navButtons')}
+            <span className="profile-settings-muted">{t('profile.prefs.navButtonsHint')}</span>
           </div>
           <label className="toggle-label">
             <input
@@ -161,7 +155,7 @@ export default function ProfilePreferences() {
               aria-labelledby="pref-nav-buttons-label"
               onChange={(e) => { void save({ concertShowNavButtons: e.target.checked }); }}
             />
-            {showNavButtons ? 'On' : 'Off'}
+            {showNavButtons ? t('profile.prefs.on') : t('profile.prefs.off')}
           </label>
         </div>
       </div>

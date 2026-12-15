@@ -33,7 +33,7 @@ Graba una toma directamente desde la página de la canción, o usa **Subir archi
 
 ![El panel de notas.](tool-notes)
 
-Abre **Notas**, toca en cualquier parte de la hoja y escribe. Con el panel de Notas abierto, tocar un acorde añade una nota en lugar de mostrar su diagrama; cierra el panel para recuperar los diagramas. Tus notas son tuyas; el mismo panel muestra a todas las personas que han dejado notas en la canción, así que puedes mostrar las notas de tus compañeros y activarlas o desactivarlas autor por autor. Las notas dibujadas a mano en versiones anteriores siguen viéndose, y **Borrar dibujos** elimina las tuyas.
+Tus propias notas siempre se ven en la hoja. Para añadirlas o cambiarlas, abre **Notas**, toca en cualquier parte de la hoja y escribe. Con el panel de Notas abierto, tocar un acorde añade una nota en lugar de mostrar su diagrama; cierra el panel para recuperar los diagramas. Tus notas son tuyas; el mismo panel muestra a todas las personas que han dejado notas en la canción, así que puedes mostrar las notas de tus compañeros y activarlas o desactivarlas autor por autor. Las notas dibujadas a mano en versiones anteriores siguen viéndose, y **Borrar dibujos** elimina las tuyas.
 
 ## Adjuntos
 

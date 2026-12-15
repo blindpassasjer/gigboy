@@ -23,16 +23,18 @@ export interface UserPreferences {
 
 export const DEFAULT_CHORD_DIAGRAM: ChordDiagramChoice = 'guitar';
 
-export const CHORD_DIAGRAM_OPTIONS: { value: ChordDiagramChoice; label: string }[] = [
-  { value: 'guitar', label: 'Guitar' },
-  { value: 'ukulele', label: 'Ukulele' },
-  { value: 'piano', label: 'Piano' },
-  { value: 'none', label: 'None' },
+/** Labels: profile.prefs.diagram.<value>. */
+export const CHORD_DIAGRAM_OPTIONS: { value: ChordDiagramChoice }[] = [
+  { value: 'guitar' },
+  { value: 'ukulele' },
+  { value: 'piano' },
+  { value: 'none' },
 ];
 
-export const CHORD_NAME_OPTIONS: { value: ChordNameChoice; label: string; description: string }[] = [
-  { value: 'anglo', label: 'C D E', description: 'Letter names' },
-  { value: 'spanish', label: 'Do Re Mi', description: 'Solfège' },
+/** The label is the notation itself; the description is profile.prefs.chordNames.<value>. */
+export const CHORD_NAME_OPTIONS: { value: ChordNameChoice; label: string }[] = [
+  { value: 'anglo', label: 'C D E' },
+  { value: 'spanish', label: 'Do Re Mi' },
 ];
 
 /** How to write chord names for these preferences. */
@@ -50,13 +52,14 @@ export function chordDiagramInstrument(
 
 export const DEFAULT_DOWNBEAT_COLOR: DownbeatColor = 'amber';
 
-export const DOWNBEAT_COLOR_OPTIONS: { value: DownbeatColor; label: string; css: string }[] = [
-  { value: 'amber', label: 'Amber', css: '#f5a524' },
-  { value: 'red', label: 'Red', css: '#ef4444' },
-  { value: 'green', label: 'Green', css: '#22c55e' },
-  { value: 'blue', label: 'Blue', css: '#3b82f6' },
-  { value: 'purple', label: 'Purple', css: '#a855f7' },
-  { value: 'accent', label: 'Same as other beats', css: 'var(--accent)' },
+/** Labels: profile.prefs.colors.<value>. */
+export const DOWNBEAT_COLOR_OPTIONS: { value: DownbeatColor; css: string }[] = [
+  { value: 'amber', css: '#f5a524' },
+  { value: 'red', css: '#ef4444' },
+  { value: 'green', css: '#22c55e' },
+  { value: 'blue', css: '#3b82f6' },
+  { value: 'purple', css: '#a855f7' },
+  { value: 'accent', css: 'var(--accent)' },
 ];
 
 export function downbeatColorCss(color: DownbeatColor | undefined): string {

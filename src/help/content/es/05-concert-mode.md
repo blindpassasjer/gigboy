@@ -16,21 +16,41 @@ El modo concierto es una vista limpia para tocar en el escenario. Muestra una ca
 
 - **Cabecera**: la posición de la canción en el setlist (1/4), su título y artista, la cejilla si la hay y tu nota del setlist para la canción.
 - **La partitura**: acordes sobre la letra. Toca un acorde para ver su diagrama y vuelve a tocar para cerrarlo. Las tablaturas y los patrones de rasgueo también se pueden reproducir ahí mismo.
-- Los botones **Anterior / Siguiente** abajo, con los botones de tamaño de texto **− A / + A** entre ellos.
+- **Tus notas**: las notas que has escrito en la canción (consulta Notas en [Herramientas de práctica y ensayo](/help/practice-tools)) se muestran sobre la partitura. Solo se muestran tus propias notas y aquí no se pueden editar.
+- **Aviso de la siguiente canción**: en un setlist, el final de cada canción (su última página, o el final al desplazar) muestra un pequeño aviso con la siguiente canción, su tonalidad y cejilla, y su nota del setlist. Tócalo para ir directamente a esa canción.
+- Los botones **Anterior / Siguiente** abajo, con los botones de tamaño de texto **− A / + A** entre ellos. Puedes ocultar Anterior y Siguiente en Preferencias, en tu página de perfil.
 
 ## Moverse entre páginas y canciones
 
-Por defecto, las canciones largas se dividen en **páginas**. Puedes:
+Por defecto, las canciones largas se dividen en **páginas**, que pasan de lado como en un libro. La página en la que estás y cuántas hay (2/3) aparecen arriba a la derecha. Puedes:
 
-- tocar la partitura, o pulsar **Siguiente**, para avanzar;
-- pulsar **Anterior**, o deslizar, para retroceder;
-- usar las flechas izquierda y derecha del teclado.
+- tocar la mitad derecha de la partitura, o pulsar **Siguiente**, para avanzar;
+- tocar la mitad izquierda de la partitura, o pulsar **Anterior**, para retroceder;
+- usar las flechas izquierda y derecha del teclado, o pulsar **Espacio** para avanzar (con el desplazamiento automático activado, Espacio inicia y pausa el desplazamiento).
 
-Al pasar de la última página de una canción vas al principio de la siguiente.
+Al pasar de la última página de una canción llegas al inicio de la siguiente.
+
+Si eliges **Desplazar** en el engranaje, la canción se desplaza en su lugar: toca la mitad inferior de la partitura para bajar y la mitad superior para subir. En ambos casos, la mitad que tocaste destella un instante.
+
+Si los toques accidentales pasan página cuando no quieres, desactiva **Tocar para pasar página** en Preferencias, en tu página de perfil. Los toques dejan de pasar página; las demás formas siguen funcionando.
+
+**Desliza a la izquierda** para avanzar y **a la derecha** para retroceder: con páginas es una página cada vez, y en los extremos continúa en la canción siguiente o anterior (una canción siempre empieza por el principio); al desplazar es una canción entera cada vez. La partitura sigue tu dedo, con la página o canción siguiente (o anterior) asomando al lado; si sueltas antes de llegar lo bastante lejos, vuelve a su sitio. Al deslizar más allá de la primera o la última canción aparece **Inicio del set** o **Fin del set**.
 
 ## Tamaño del texto
 
-**− A** y **+ A** hacen el texto más pequeño o más grande. El tamaño se recuerda en este dispositivo.
+**− A** y **+ A** hacen más pequeña o más grande toda la partitura: letra, acordes y nombres de sección a la vez. Para que los acordes sean más grandes o más pequeños que la letra, usa **Tamaño de los acordes** en el engranaje (consulta [Ajustes](#ajustes)). Tus tamaños se recuerdan en este dispositivo.
+
+## Acciones rápidas
+
+Toca la partitura con **dos dedos** para abrir un menú en el centro de la pantalla. La barra superior de la app (menú, perfil, etc.) está oculta en el modo concierto y aparece mientras este menú está abierto. Desde ahí puedes iniciar o pausar el desplazamiento automático, saltar a la canción anterior o siguiente, abrir la lista de canciones, **editar la canción**, activar o desactivar el **destello** del pulso y el **clic** del metrónomo, y cambiar el tamaño del texto. El destello y el clic siguen el BPM de la canción, así que solo aparecen en canciones que lo tienen. El destello es suave y silencioso, para que lleves el tiempo sin un clic en los oídos; el primer tiempo de cada compás destella más grande y en su propio color (ámbar, salvo que lo cambies en **Perfil → Preferencias**), según el compás de la canción (4/4 si no hay ninguno). El clic siempre está desactivado al entrar en el modo concierto. Toca fuera del menú para cerrarlo.
+
+**Editar canción** abre la página de edición de la canción. Al guardar o cancelar, vuelves al modo concierto en la misma canción.
+
+La primera vez que abres el modo concierto, una breve introducción muestra cómo abrir el menú.
+
+En un ordenador, pulsa **M** para abrir el menú, y **M** o **Esc** para cerrarlo. Sin nada abierto, **Esc** sale del modo concierto.
+
+Con un ratón, lleva el puntero contra el borde izquierdo de la pantalla para que aparezca la barra lateral de la app sobre la canción. Aleja el puntero y vuelve a ocultarse.
 
 ## Ajustes
 
@@ -38,20 +58,36 @@ Pulsa el engranaje arriba a la derecha.
 
 ![Ajustes del concierto.](concert-settings)
 
-- **Paginación**: muestra la canción en páginas (por defecto).
-- **Desplazamiento automático**: en lugar de páginas, la partitura se desplaza sola. Al activarlo aparece un control de velocidad.
-- **Pulso de BPM**: un destello suave y silencioso al tempo de la canción, para llevar el tiempo sin un clic en los oídos.
+- **Páginas / Desplazar / Desplazamiento automático**: cómo se muestra la canción:
+  - **Páginas** (por defecto): dividida en páginas que vas pasando.
+  - **Desplazar**: una página larga que desplazas tú.
+  - **Desplazamiento automático**: una página larga que se desplaza sola, con su propio botón para la velocidad (ver más abajo).
+- **Mostrar**: qué muestra la partitura:
+  - **Ambos** (por defecto): la letra con los acordes encima.
+  - **Letra**: solo la letra, para quien canta y no necesita los acordes. Las tablaturas y los rasgueos también se ocultan.
+  - **Acordes**: solo los acordes de cada línea, en fila, para quien ya se sabe la letra. Las líneas sin acordes se omiten.
+- **Tamaño de los acordes**: lo grandes que son los acordes respecto a la letra, del 60 % al 200 %. Se suma al tamaño del texto, así que **− A / + A** sigue agrandando o reduciendo todo a la vez.
 - **Solo / Seguir / Dirigir**: consulta [Tocar juntos](#tocar-juntos).
 
-La paginación y el desplazamiento automático son alternativas: activar uno desactiva el otro. Todos los ajustes se recuerdan por dispositivo.
+Todos los ajustes se recuerdan por dispositivo, así que el móvil de la cantante y la tableta del guitarrista pueden mostrar la canción cada uno a su manera.
 
 ### Desplazamiento automático
 
-Con el desplazamiento automático activado aparece arriba un botón verde de **reproducir que apunta hacia abajo**. Púlsalo, o simplemente **toca la partitura**, para iniciar y pausar el desplazamiento. Si tocas o desplazas la partitura tú mismo, el desplazamiento se pausa; vuelve a tocar para seguir. Ajusta la velocidad desde el engranaje.
+Con el desplazamiento automático activado, hay un botón redondo (una doble flecha hacia abajo) a la derecha de la partitura; muestra un signo de pausa mientras se desplaza. Tócalo, o simplemente **toca la partitura**, para iniciar y pausar el desplazamiento. **Mantén pulsado** el botón (o arrástralo enseguida) y se convierte en un control deslizante, que inicia el desplazamiento si estaba en pausa: arrástralo hacia arriba o hacia abajo para cambiar la velocidad mientras suena (abajo más rápido, arriba más lento) y suéltalo para devolverlo a su sitio. Si la canción se ha adelantado, sigue arrastrando hacia arriba más allá del control: la partitura retrocede, más rápido cuanto más arriba vayas, hasta que vuelvas a llevar el control a su carril.
+
+- **Arrastra con un dedo** (o usa la rueda del ratón) para desplazarte a mano, mirar más adelante o volver un poco. El desplazamiento automático se detiene mientras lo haces y luego sigue desde donde lo dejaste.
+
+**La velocidad es de la canción.** Mientras arrastras, el botón muestra cuánto tarda la canción entera en recorrerse, por ejemplo **3:20**. Ese tiempo es el mismo en cualquier pantalla y con cualquier tamaño de texto: un móvil y una tableta llevan el mismo ritmo. Una canción sin velocidad guardada empieza desde su **Duración**, si la tiene.
+
+**Leer por adelantado.** El desplazamiento automático mantiene la línea que estás tocando a un tercio de la pantalla, para que el resto muestre lo que viene. Al principio de una canción, la partitura no se mueve hasta que la música llega a esa línea (el botón cuenta los segundos) y luego se desplaza. Cerca del final se detiene en cuanto la última línea está en pantalla, y lees el resto sin desplazar.
+
+Cuando cambias la velocidad, una barra abajo pregunta **Velocidad de desplazamiento ajustada. ¿Guardar los cambios?** **Guardar** la conserva para toda la banda; si pasas a otra canción sin guardar, se vuelve a la velocidad guardada. Solo los miembros que pueden editar canciones pueden guardarla, así que quienes solo ven no reciben la barra: para ellos el cambio dura hasta que salen de la canción.
+
+**Pausas.** Escribe `{hold: 16 bars}` donde el desplazamiento deba quedarse quieto un rato, por ejemplo durante un solo. Cuando la música llega a la marca de pausa (a un tercio de la pantalla), la partitura se queda quieta ese tiempo, con la marca iluminada y los segundos contando en el botón, y luego continúa. Una pausa en la primera pantalla, como una intro, retiene el inicio. Una pausa en la última pantalla no detiene nada, porque el desplazamiento ya ha terminado. Los compases se calculan con el BPM y el compás de la canción (4/4 si no hay ninguno). También puedes indicar segundos, `{hold: 20s}`, añadir un nombre tras una coma, `{hold: 16 bars, Solo de guitarra}`, o escribir solo `{hold}` para esperar a que toques (el botón muestra la flecha de inicio). Una pausa en compases en una canción sin BPM también espera un toque. Tocar durante una pausa la termina antes. El tiempo de desplazamiento de la canción incluye sus pausas.
 
 ## La lista de canciones
 
-Pulsa el botón de lista para abrir el panel **Canciones del setlist** y saltar directamente a cualquier canción del setlist.
+Pulsa el botón de lista para abrir el panel **Canciones del setlist** y saltar directamente a cualquier canción del setlist. Toca en cualquier parte fuera del panel para cerrarlo; ese toque no hace nada más, así que no pasa página ni inicia el desplazamiento automático.
 
 ![La lista de canciones del setlist.](concert-navigator)
 
@@ -64,6 +100,8 @@ Cuando tocas un setlist, el engranaje también muestra **Solo / Seguir / Dirigir
 - **Seguir**: tu pantalla sigue a quien esté dirigiendo.
 
 Una persona (la cantante, por ejemplo) elige **Dirigir** y el resto elige **Seguir**. El panel muestra quién está dirigiendo en ese momento.
+
+Mientras diriges o sigues, el destello y el clic marcan el mismo pulso en todos los dispositivos de la sesión, con el primer tiempo del compás a la vez. Cada dispositivo solo necesita estar conectado, por wifi o datos móviles. Se alinean tanto como permite la conexión: normalmente con unos 10 ms de diferencia, y unas decenas de ms en el peor caso con una conexión móvil lenta. El pulso compartido va con su propio reloj, así que no se puede arrancar con una cuenta de entrada y no sigue a un batería que acelera o frena. (Un altavoz o unos auriculares Bluetooth añaden su propio retardo al clic.)
 
 ## Detenerlo
 

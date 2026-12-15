@@ -28,7 +28,7 @@ export default function SongConcertPage() {
   useDocumentTitle(song ? t('setlistPages.concertDocTitle', { name: song.title }) : t('setlistPages.concertMode'));
 
   if (loading) {
-    return <p className="bands-status">Loading song…</p>;
+    return <p className="bands-status">{t('songPages.loadingSong')}</p>;
   }
 
   if (!bandId) {

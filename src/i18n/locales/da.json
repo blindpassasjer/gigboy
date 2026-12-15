@@ -220,7 +220,42 @@
     "deleteConfirmCheck": "Jeg forstår, at dette permanent sletter min konto og alle bands, jeg ejer.",
     "deleteConfirmPhrase": "Skriv <strong>{{phrase}}</strong> for at bekræfte",
     "deleting": "Sletter…",
-    "deletePermanently": "Slet konto permanent"
+    "deletePermanently": "Slet konto permanent",
+    "prefs": {
+      "title": "Indstillinger",
+      "songs": "Sange",
+      "concertMode": "Koncerttilstand",
+      "chordDiagrams": "Akkorddiagrammer",
+      "chordDiagramsHint": "Det instrument, hvis diagram vises, når du trykker på en akkord, på sangsiden og i koncerttilstand. Vælg Ingen, hvis akkorderne ikke skal kunne trykkes på.",
+      "chordNames": "Akkordnavne",
+      "chordNamesHint": "Skriv akkorderne med bogstaver (C D E) eller som solfège (Do Re Mi), på sangsiden og i koncerttilstand.",
+      "chordNameKinds": {
+        "anglo": "Bogstavnavne",
+        "spanish": "Solfège"
+      },
+      "diagram": {
+        "guitar": "Guitar",
+        "ukulele": "Ukulele",
+        "piano": "Klaver",
+        "none": "Ingen"
+      },
+      "beatOneColor": "Farve på slag ét",
+      "beatOneColorHint": "Farven på første slag i hver takt i taktblinket.",
+      "colors": {
+        "amber": "Rav",
+        "red": "Rød",
+        "green": "Grøn",
+        "blue": "Blå",
+        "purple": "Lilla",
+        "accent": "Samme som de andre slag"
+      },
+      "tapToTurn": "Tryk for at bladre",
+      "tapToTurnHint": "Tryk på arket for at bladre (venstre halvdel tilbage, højre halvdel frem), eller ved rulning for at rulle (øverste halvdel op, nederste halvdel ned). Slå fra, hvis fejltryk kommer i vejen; swipe, taster og knapperne virker stadig.",
+      "navButtons": "Knapperne Forrige / Næste",
+      "navButtonsHint": "Vis knapperne Forrige og Næste nederst på skærmen. Slå fra for mere plads, hvis du bladrer ved at trykke, swipe eller med en pedal.",
+      "on": "Til",
+      "off": "Fra"
+    }
   },
   "tuner": {
     "start": "Start stemmeapparat",
@@ -505,7 +540,10 @@
     "backToSong": "Tilbage til sangen",
     "songNotFoundTitle": "Sangen blev ikke fundet",
     "returnTo": "Tilbage til {{label}}",
-    "allSongs": "Alle sange"
+    "allSongs": "Alle sange",
+    "backToConcert": "Tilbage til koncerten",
+    "loadingSong": "Indlæser sangen …",
+    "loadingSongTitle": "Indlæser sang"
   },
   "attachments": {
     "moveToTrashConfirm": "Flyt \"{{name}}\" til papirkurven?",
@@ -709,7 +747,12 @@
     "inversion_ordinal_one": "{{count}}. omv.",
     "inversion_ordinal_two": "{{count}}. omv.",
     "inversion_ordinal_few": "{{count}}. omv.",
-    "inversion_ordinal_other": "{{count}}. omv."
+    "inversion_ordinal_other": "{{count}}. omv.",
+    "hold": "Hold",
+    "holdBars_one": "{{count}} takt",
+    "holdBars_other": "{{count}} takter",
+    "holdSeconds_one": "{{count}} s",
+    "holdSeconds_other": "{{count}} s"
   },
   "tabs": {
     "stop": "Stop",
@@ -856,7 +899,58 @@
     "increaseText": "Større tekst",
     "nextPage": "Næste side",
     "next": "Næste",
-    "leadFailed": "Kunne ikke lede denne sætliste."
+    "leadFailed": "Kunne ikke lede denne sætliste.",
+    "autoscrollSpeedValue": "Autorulningshastighed {{speed}}",
+    "capo": "Capo {{fret}}",
+    "noCapo": "Uden capo",
+    "key": "Toneart {{key}}",
+    "carryOnHold": "Fortsæt rulningen (hold inde for at ændre hastighed)",
+    "startAutoscrollHold": "Start autorulning (hold inde for at ændre hastighed)",
+    "pauseAutoscrollHold": "Sæt autorulning på pause (hold inde for at ændre hastighed)",
+    "scrollingBack": "Ruller tilbage",
+    "scrollsThroughIn": "Ruller igennem på {{time}}",
+    "waitingForTap": "Venter: tryk for at fortsætte",
+    "scrollingAgainIn_one": "Ruller igen om {{count}} sekund",
+    "scrollingAgainIn_other": "Ruller igen om {{count}} sekunder",
+    "chordSize": "Akkordstørrelse",
+    "smallerChords": "Mindre akkorder",
+    "largerChords": "Større akkorder",
+    "click": "Klik",
+    "flash": "Blink",
+    "couldNotSave": "Kunne ikke gemme: {{error}}",
+    "speedAdjusted": "Rulningshastigheden er ændret. Gem ændringerne?",
+    "unsavedSpeed": "Ikke-gemt rulningshastighed",
+    "editSong": "Rediger sang",
+    "startOfSet": "Starten af sættet",
+    "endOfSet": "Slutningen af sættet",
+    "gotIt": "Forstået",
+    "quickActions": "Hurtige handlinger",
+    "introTouch": "Tryk på skærmen med <strong>to fingre</strong> for at åbne hurtigmenuen.",
+    "introKeyboard": "Tryk på <kbd>M</kbd> (eller tryk med to fingre på en touchskærm) for at åbne hurtigmenuen.",
+    "introDetail": "Skift sang, start autorulning, rediger sangen, slå metronomen til og fra og skift tekststørrelse, uden at forlade arket.",
+    "leaderContinues": "Lederens side fortsætter",
+    "leaderContinuesAria": "Næste side: lederens side fortsætter der",
+    "turnYourself": "bladr selv",
+    "metronomeAria": "Metronom, {{bpm}} BPM",
+    "nextSongAria": "Næste sang: {{title}}",
+    "nextSongLabel": "næste {{position}}/{{total}}",
+    "pause": "Pause",
+    "show": "Vis",
+    "showSongAs": "Vis sangen som",
+    "songs": "Sange",
+    "viewPages": "Sider",
+    "viewScroll": "Rulning",
+    "viewPagesTitle": "Del sangen op i sider, du bladrer i",
+    "viewScrollTitle": "Én lang side, du selv ruller",
+    "viewAutoscrollTitle": "Én lang side, der ruller af sig selv",
+    "content": {
+      "both": "Begge",
+      "lyrics": "Tekst",
+      "chords": "Akkorder",
+      "bothTitle": "Tekst med akkorderne over",
+      "lyricsTitle": "Kun teksten, uden akkorder, tabs eller slagmønstre",
+      "chordsTitle": "Kun akkorderne på hver linje, uden tekst"
+    }
   },
   "bandDetail": {
     "band": "Band",
@@ -1522,7 +1616,9 @@
     "demoNoDeleteBand": "Sletning af demobandet er slået fra i demoen.",
     "demoNoInvites": "Invitationer er slået fra i demoen.",
     "demoNoMembers": "Administration af medlemmer er slået fra i demoen.",
-    "demoNoAdmin": "Administratorhandlinger er slået fra i demoen."
+    "demoNoAdmin": "Administratorhandlinger er slået fra i demoen.",
+    "savePreferences": "Kunne ikke gemme indstillingerne.",
+    "saveScrollSpeed": "Kunne ikke gemme rulningshastigheden."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "En gyldig e-mailadresse er påkrævet.",
@@ -1608,7 +1704,9 @@
     "storageQuotaExceeded": "Lagerkvoten er overskredet. Du har brugt {{used}} MB af din grænse på {{quota}} MB.",
     "setlistAlreadyLed": "{{name}} leder allerede denne sætliste.",
     "requestFailed": "Anmodningen mislykkedes med status {{status}}",
-    "someoneElseIsLeadingThisSetlist": "En anden leder allerede denne sætliste."
+    "someoneElseIsLeadingThisSetlist": "En anden leder allerede denne sætliste.",
+    "invalidPreferences": "Ugyldige indstillinger.",
+    "scrollSecondsInvalid": "Rulletiden skal være et tal."
   },
   "inviteQr": {
     "scanToJoin": "Scan for at blive medlem",

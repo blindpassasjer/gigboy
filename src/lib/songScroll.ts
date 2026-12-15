@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import * as demoStore from './demo/demoStore';
 
@@ -22,10 +24,10 @@ export async function saveSongScrollSeconds(bandId: string, songId: string, scro
     body: JSON.stringify({ scrollSeconds: value }),
   });
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    let message = i18n.t('serverErrors.requestFailed', { status: response.status });
     try {
       const body = (await response.json()) as { error?: string };
-      if (body?.error) message = body.error;
+      if (body?.error) message = translateServerError(body.error);
     } catch {
       // not JSON
     }

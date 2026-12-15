@@ -41,7 +41,7 @@ import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { clampScrollSeconds } from '../lib/songScroll';
 import { parsePause, pauseSeconds } from '../utils/scrollPause';
 import { formatDuration } from '../utils/duration';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 const noop = () => {};
 // Space between a song and the next/previous one peeking in while swiping (see .concert-swipe-peek).
@@ -226,10 +226,11 @@ const CHORD_SCALE_STEP = 0.1;
 
 /** What the chart shows: a lead singer may want just the lyrics, a guitarist just the chords. */
 type ChartContent = 'both' | 'lyrics' | 'chords';
-const CHART_CONTENT_OPTIONS: { value: ChartContent; label: string; title: string }[] = [
-  { value: 'both', label: 'Both', title: 'Lyrics with the chords above them' },
-  { value: 'lyrics', label: 'Lyrics', title: 'Just the lyrics, without chords, tabs or strumming' },
-  { value: 'chords', label: 'Chords', title: 'Just the chords of each line, without lyrics' },
+// Labels: concert.content.<value> and concert.content.<value>Title.
+const CHART_CONTENT_OPTIONS: { value: ChartContent }[] = [
+  { value: 'both' },
+  { value: 'lyrics' },
+  { value: 'chords' },
 ];
 
 function readStoredChartContent(): ChartContent {
@@ -1617,7 +1618,7 @@ export default function ConcertModeView({
       return (
         <div key={dir} className={`concert-swipe-peek concert-swipe-peek--${dir < 0 ? 'prev' : 'next'}`} aria-hidden="true">
           {song ? render(song, currentIndex + dir) : (
-            <h2 className="concert-set-edge">{dir < 0 ? 'Start of set' : 'End of set'}</h2>
+            <h2 className="concert-set-edge">{dir < 0 ? t('concert.startOfSet') : t('concert.endOfSet')}</h2>
           )}
         </div>
       );
@@ -1635,18 +1636,18 @@ export default function ConcertModeView({
     const key = next.key?.trim() ? transposeChord(next.key.trim(), nextTranspose) : null;
     const nextCapo = next.capo ?? 0;
     const thisCapo = songs[index]?.capo ?? 0;
-    const capo = nextCapo > 0 ? `Capo ${nextCapo}` : thisCapo > 0 ? 'No capo' : null;
-    const hints = [key && `Key ${key}`, capo].filter(Boolean).join(' · ');
+    const capo = nextCapo > 0 ? t('concert.capo', { fret: nextCapo }) : thisCapo > 0 ? t('concert.noCapo') : null;
+    const hints = [key && t('concert.key', { key }), capo].filter(Boolean).join(' · ');
     const note = songNotes?.[next.id]?.trim();
     return (
       <button
         type="button"
         className={`concert-next-song${overlay ? ' concert-next-song--overlay' : ''}${overlay && showNavButtons ? ' concert-next-song--above-nav' : ''}`}
         onClick={() => goToSong(index + 1)}
-        aria-label={`Next song: ${next.title}`}
+        aria-label={t('concert.nextSongAria', { title: next.title })}
       >
         <span className="concert-next-song-line">
-          <span className="concert-next-song-label">next {index + 2}/{songs.length}</span>
+          <span className="concert-next-song-label">{t('concert.nextSongLabel', { position: index + 2, total: songs.length })}</span>
           <strong className="concert-next-song-title">{next.title}</strong>
           <ChevronRight size={16} aria-hidden="true" />
         </span>
@@ -1722,7 +1723,7 @@ export default function ConcertModeView({
               {(() => {
                 const shown = pagePreview ?? (continuous ? null : { page: currentPageInSong + 1, count: currentPageCount });
                 return shown && shown.count > 1 && (
-                  <span className="concert-page-count" aria-label={`Page ${shown.page} of ${shown.count}`}>
+                  <span className="concert-page-count" aria-label={t('concert.pageOf', { page: shown.page, total: shown.count })}>
                     {shown.page}/{shown.count}
                   </span>
                 );
@@ -1767,8 +1768,8 @@ export default function ConcertModeView({
                 <Settings size={18} />
               </button>
               {showSettings && (
-                <div className="concert-settings-panel" role="dialog" aria-label="Concert settings">
-                  <span className="concert-settings-caption" id="concert-settings-view">Show song as</span>
+                <div className="concert-settings-panel" role="dialog" aria-label={t('concert.settings')}>
+                  <span className="concert-settings-caption" id="concert-settings-view">{t('concert.showSongAs')}</span>
                   <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-view">
                     {(['pages', 'scroll', 'autoscroll'] as const).map((mode) => (
                       <button
@@ -1779,16 +1780,16 @@ export default function ConcertModeView({
                         className={viewMode === mode ? 'is-active' : ''}
                         onClick={() => changeViewMode(mode)}
                         title={
-                          mode === 'pages' ? 'Split the song into pages you turn'
-                            : mode === 'scroll' ? 'One long page you scroll yourself'
-                              : 'One long page that scrolls by itself'
+                          mode === 'pages' ? t('concert.viewPagesTitle')
+                            : mode === 'scroll' ? t('concert.viewScrollTitle')
+                              : t('concert.viewAutoscrollTitle')
                         }
                       >
-                        {mode === 'pages' ? 'Pages' : mode === 'scroll' ? 'Scroll' : 'Autoscroll'}
+                        {mode === 'pages' ? t('concert.viewPages') : mode === 'scroll' ? t('concert.viewScroll') : t('concert.autoscroll')}
                       </button>
                     ))}
                   </div>
-                  <span className="concert-settings-caption" id="concert-settings-content">Show</span>
+                  <span className="concert-settings-caption" id="concert-settings-content">{t('concert.show')}</span>
                   <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-content">
                     {CHART_CONTENT_OPTIONS.map((option) => (
                       <button
@@ -1798,21 +1799,21 @@ export default function ConcertModeView({
                         aria-checked={chartContent === option.value}
                         className={chartContent === option.value ? 'is-active' : ''}
                         onClick={() => changeChartContent(option.value)}
-                        title={option.title}
+                        title={t(`concert.content.${option.value}Title`)}
                       >
-                        {option.label}
+                        {t(`concert.content.${option.value}`)}
                       </button>
                     ))}
                   </div>
                   {showChords && (
                     <>
-                      <span className="concert-settings-caption" id="concert-settings-chord-size">Chord size</span>
+                      <span className="concert-settings-caption" id="concert-settings-chord-size">{t('concert.chordSize')}</span>
                       <div className="concert-settings-stepper" role="group" aria-labelledby="concert-settings-chord-size">
                         <button
                           type="button"
                           onClick={() => changeChordScale(-CHORD_SCALE_STEP)}
                           disabled={chordScale <= CHORD_SCALE_MIN}
-                          aria-label="Smaller chords"
+                          aria-label={t('concert.smallerChords')}
                         >
                           <Minus size={14} />
                         </button>
@@ -1821,7 +1822,7 @@ export default function ConcertModeView({
                           type="button"
                           onClick={() => changeChordScale(CHORD_SCALE_STEP)}
                           disabled={chordScale >= CHORD_SCALE_MAX}
-                          aria-label="Larger chords"
+                          aria-label={t('concert.largerChords')}
                         >
                           <Plus size={14} />
                         </button>
@@ -1829,7 +1830,7 @@ export default function ConcertModeView({
                     </>
                   )}
                   {session && (
-                    <span className="concert-settings-caption" id="concert-settings-sync">Setlist sync</span>
+                    <span className="concert-settings-caption" id="concert-settings-sync">{t('concert.setlistSync')}</span>
                   )}
                   {session && (
                     <div className="concert-session-toggle" role="group" aria-labelledby="concert-settings-sync">
@@ -1934,11 +1935,11 @@ export default function ConcertModeView({
                   type="button"
                   className={`concert-next-song concert-next-song--overlay concert-leader-continues${showNavButtons ? ' concert-next-song--above-nav' : ''}`}
                   onClick={goToNextPage}
-                  aria-label="Next page: the leader's page continues there"
+                  aria-label={t('concert.leaderContinuesAria')}
                 >
                   <span className="concert-next-song-line">
-                    <span className="concert-next-song-label">turn yourself</span>
-                    <strong className="concert-next-song-title">Leader's page continues</strong>
+                    <span className="concert-next-song-label">{t('concert.turnYourself')}</span>
+                    <strong className="concert-next-song-title">{t('concert.leaderContinues')}</strong>
                     <ChevronRight size={16} aria-hidden="true" />
                   </span>
                 </button>
@@ -1987,11 +1988,11 @@ export default function ConcertModeView({
           </div>
 
           {showScrollSaveBar && (
-            <div className="concert-scroll-save-bar" role="region" aria-label="Unsaved scroll speed" ref={scrollSaveBarRef}>
+            <div className="concert-scroll-save-bar" role="region" aria-label={t('concert.unsavedSpeed')} ref={scrollSaveBarRef}>
               <span className="concert-scroll-save-bar-text">
                 {scrollSaveState.error
-                  ? `Couldn't save: ${scrollSaveState.error}`
-                  : 'Scroll speed adjusted. Save changes?'}
+                  ? t('concert.couldNotSave', { error: scrollSaveState.error })
+                  : t('concert.speedAdjusted')}
               </span>
               <button
                 type="button"
@@ -1999,7 +2000,7 @@ export default function ConcertModeView({
                 onClick={() => { void saveScrollSpeed(); }}
                 disabled={scrollSaveState.saving}
               >
-                {scrollSaveState.saving ? 'Saving…' : 'Save'}
+                {scrollSaveState.saving ? t('common.saving') : t('common.save')}
               </button>
             </div>
           )}
@@ -2024,7 +2025,7 @@ export default function ConcertModeView({
         </article>
 
         {isMultiSong && showSongNavigator && (
-          <aside className="concert-song-navigator" ref={songNavigatorRef} aria-label="Setlist songs navigator">
+          <aside className="concert-song-navigator" ref={songNavigatorRef} aria-label={t('concert.navigator')}>
             <div className="concert-song-navigator-header">
               <h3>{t('concert.setlistSongs')}</h3>
               <button
@@ -2072,12 +2073,12 @@ export default function ConcertModeView({
             className="concert-nav-btn"
             onClick={goToPrevPage}
             disabled={!canGoPrev}
-            aria-label="Previous page"
+            aria-label={t('concert.previousPage')}
           >
-            <ChevronLeft size={18} /> Previous
+            <ChevronLeft size={18} /> {t('concert.previous')}
           </button>
         )}
-        <div className="concert-font-size" role="group" aria-label="Text size">
+        <div className="concert-font-size" role="group" aria-label={t('concert.textSize')}>
           <button
             type="button"
             onClick={() => changeFontScale(-FONT_SCALE_STEP)}
@@ -2101,9 +2102,9 @@ export default function ConcertModeView({
             className="concert-nav-btn concert-nav-btn--primary"
             onClick={goToNextPage}
             disabled={!canGoNext}
-            aria-label="Next page"
+            aria-label={t('concert.nextPage')}
           >
-            Next <ChevronRight size={18} />
+            {t('concert.next')} <ChevronRight size={18} />
           </button>
         )}
       </footer>
@@ -2137,20 +2138,19 @@ export default function ConcertModeView({
             <div className="concert-intro-fingers" aria-hidden="true">
               <span /><span />
             </div>
-            <h2 id="concert-intro-title">Quick actions</h2>
+            <h2 id="concert-intro-title">{t('concert.quickActions')}</h2>
             <p>
               {isCoarsePointer ? (
-                <>Tap the screen with <strong>two fingers</strong> to open the quick menu.</>
+                <Trans i18nKey="concert.introTouch" components={{ strong: <strong /> }} />
               ) : (
-                <>Press <kbd>M</kbd> (or tap with two fingers on a touch screen) to open the quick menu.</>
+                <Trans i18nKey="concert.introKeyboard" components={{ kbd: <kbd /> }} />
               )}
             </p>
             <p className="concert-intro-detail">
-              Change song, start autoscroll, edit the song, toggle the metronome and change the text size —
-              without leaving the chart.
+              {t('concert.introDetail')}
             </p>
             <button type="button" className="btn btn--primary" onClick={dismissIntro} autoFocus>
-              Got it
+              {t('concert.gotIt')}
             </button>
           </div>
         </div>
@@ -2163,10 +2163,10 @@ export default function ConcertModeView({
           onPointerDown={onQuickMenuPointerDown}
           className="concert-quick-menu"
           role="menu"
-          aria-label="Quick actions"
+          aria-label={t('concert.quickActions')}
         >
           {isMultiSong && (
-            <div className="concert-quick-menu-row" role="group" aria-label="Songs">
+            <div className="concert-quick-menu-row" role="group" aria-label={t('concert.songs')}>
               <button
                 type="button"
                 role="menuitem"
@@ -2174,7 +2174,7 @@ export default function ConcertModeView({
                 disabled={currentIndex === 0}
                 onClick={() => { goToSong(currentIndex - 1); setQuickMenu(false); }}
               >
-                <SkipBack size={20} /><span>Previous</span>
+                <SkipBack size={20} /><span>{t('concert.previous')}</span>
               </button>
               <button
                 type="button"
@@ -2191,7 +2191,7 @@ export default function ConcertModeView({
                 disabled={currentIndex >= songs.length - 1}
                 onClick={() => { goToSong(currentIndex + 1); setQuickMenu(false); }}
               >
-                <SkipForward size={20} /><span>Next</span>
+                <SkipForward size={20} /><span>{t('concert.next')}</span>
               </button>
             </div>
           )}
@@ -2205,7 +2205,7 @@ export default function ConcertModeView({
                   onClick={() => { toggleScrolling(); setQuickMenu(false); }}
                 >
                   {scrolling ? <Pause size={20} /> : <Play size={20} style={{ transform: 'rotate(90deg)' }} />}
-                  <span>{scrolling ? 'Pause' : 'Autoscroll'}</span>
+                  <span>{scrolling ? t('concert.pause') : t('concert.autoscroll')}</span>
                 </button>
               )}
               {canEditSongs && (
@@ -2215,14 +2215,14 @@ export default function ConcertModeView({
                   className="concert-quick-tile"
                   onClick={editCurrentSong}
                 >
-                  <SquarePen size={20} /><span>Edit song</span>
+                  <SquarePen size={20} /><span>{t('concert.editSong')}</span>
                 </button>
               )}
             </div>
           )}
           {/* Metronome toggles stay open so the new state is visible. */}
           {canUseMetronome && Boolean(currentSong.tempo) && (
-            <div className="concert-quick-menu-row" role="group" aria-label={`Metronome, ${Math.round(currentSong.tempo ?? 0)} BPM`}>
+            <div className="concert-quick-menu-row" role="group" aria-label={t('concert.metronomeAria', { bpm: Math.round(currentSong.tempo ?? 0) })}>
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -2230,7 +2230,7 @@ export default function ConcertModeView({
                 className={`concert-quick-tile${pulse ? ' is-on' : ''}`}
                 onClick={() => changePulse(!pulse)}
               >
-                <Zap size={20} /><span>Flash</span>
+                <Zap size={20} /><span>{t('concert.flash')}</span>
               </button>
               <button
                 type="button"
@@ -2239,30 +2239,30 @@ export default function ConcertModeView({
                 className={`concert-quick-tile${clickSound ? ' is-on' : ''}`}
                 onClick={() => changeClickSound(!clickSound)}
               >
-                {clickSound ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>Click</span>
+                {clickSound ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>{t('concert.click')}</span>
               </button>
             </div>
           )}
           {/* Text size stays open so it can be stepped several times. */}
-          <div className="concert-quick-menu-row concert-quick-menu-row--size" role="group" aria-label="Text size">
+          <div className="concert-quick-menu-row concert-quick-menu-row--size" role="group" aria-label={t('concert.textSize')}>
             <button
               type="button"
               role="menuitem"
               className="concert-quick-tile"
               onClick={() => changeFontScale(-FONT_SCALE_STEP)}
               disabled={fontScale <= FONT_SCALE_MIN}
-              aria-label="Decrease text size"
+              aria-label={t('concert.decreaseText')}
             >
               <span className="concert-quick-tile-glyph"><Minus size={14} />A</span>
             </button>
-            <span className="concert-quick-menu-label">Text size</span>
+            <span className="concert-quick-menu-label">{t('concert.textSize')}</span>
             <button
               type="button"
               role="menuitem"
               className="concert-quick-tile"
               onClick={() => changeFontScale(FONT_SCALE_STEP)}
               disabled={fontScale >= FONT_SCALE_MAX}
-              aria-label="Increase text size"
+              aria-label={t('concert.increaseText')}
             >
               <span className="concert-quick-tile-glyph"><Plus size={14} />A</span>
             </button>

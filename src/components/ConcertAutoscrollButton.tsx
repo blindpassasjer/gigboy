@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ChevronsDown, ChevronsUp, Pause } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   scrolling: boolean;
@@ -41,6 +42,7 @@ const REWIND_MAX_PX_PER_S = 400;
  * faster the further up: for when the song ran ahead. Back on the track, autoscroll carries on.
  */
 export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, countdown, waitingForTap, min, max, onToggle, onSpeedChange, onRewind }: Props) {
+  const { t } = useTranslation();
   const [adjusting, setAdjusting] = useState(false);
   // How far the handle is above the track (0 = on it).
   const [overshoot, setOvershoot] = useState(0);
@@ -86,23 +88,23 @@ export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, 
   // the chart is holding still for a while, the start arrow when it waits for a tap, else the
   // pause sign; the start arrow when paused.
   const face = () => {
-    if (adjusting && overshoot > 0) return <ChevronsUp size={22} aria-label="Scrolling back" />;
+    if (adjusting && overshoot > 0) return <ChevronsUp size={22} aria-label={t('concert.scrollingBack')} />;
     if (adjusting) {
       return (
         <span
           className="concert-autoscroll-speed"
           role="status"
-          aria-label={speedLabel ? `Scrolls through in ${speedLabel}` : `Autoscroll speed ${speed}`}
+          aria-label={speedLabel ? t('concert.scrollsThroughIn', { time: speedLabel }) : t('concert.autoscrollSpeedValue', { speed })}
         >
           {speedLabel ?? speed}
         </span>
       );
     }
     if (!scrolling) return <ChevronsDown size={20} />;
-    if (waitingForTap) return <ChevronsDown size={20} aria-label="Waiting: tap to carry on" />;
+    if (waitingForTap) return <ChevronsDown size={20} aria-label={t('concert.waitingForTap')} />;
     if (countdown != null) {
       return (
-        <span className="concert-autoscroll-speed" role="timer" aria-label={`Scrolling again in ${countdown} seconds`}>
+        <span className="concert-autoscroll-speed" role="timer" aria-label={t('concert.scrollingAgainIn', { count: countdown })}>
           {countdown}
         </span>
       );
@@ -131,9 +133,9 @@ export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, 
       <button
         type="button"
         className={`concert-autoscroll-btn${scrolling ? ' is-playing' : ''}${adjusting ? ' is-adjusting' : ''}`}
-        aria-label={!scrolling ? 'Start autoscroll (hold to change speed)'
-          : waitingForTap ? 'Carry on scrolling (hold to change speed)'
-            : 'Pause autoscroll (hold to change speed)'}
+        aria-label={!scrolling ? t('concert.startAutoscrollHold')
+          : waitingForTap ? t('concert.carryOnHold')
+            : t('concert.pauseAutoscrollHold')}
         aria-pressed={scrolling}
         style={{ transform: `translateY(${offset}px)` }}
         onPointerDown={(e) => {

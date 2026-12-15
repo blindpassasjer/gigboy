@@ -16,21 +16,41 @@ Koncerttilstand er en ren visning til scenen. Den viser én sang ad gangen med s
 
 - **Toppen**: sangens plads i sætlisten (1/4), titel og kunstner, capo hvis der er en, og din sætlistenote til sangen.
 - **Arket**: akkorder over teksten. Tryk på en akkord for at se diagrammet, og tryk igen for at lukke det. Tabs og slagmønstre kan også afspilles lige der.
-- Knapperne **Forrige / Næste** nederst med tekststørrelsesknapperne **− A / + A** imellem.
+- **Dine noter**: de noter, du har skrevet på sangen (se Noter i [Værktøjer til øvning og prøver](/help/practice-tools)), vises på arket. Kun dine egne noter vises, og de kan ikke redigeres her.
+- **Næste sang**: i en sætliste viser slutningen af hver sang (sidste side, eller bunden når du ruller) et lille vink om næste sang med toneart, capo og sætlistenote. Tryk på det for at gå direkte til den sang.
+- Knapperne **Forrige / Næste** nederst med tekststørrelsesknapperne **− A / + A** imellem. Du kan skjule Forrige og Næste under Indstillinger på din profilside.
 
 ## Skift mellem sider og sange
 
-Som standard deles lange sange op i **sider**. Du kan:
+Som standard deles lange sange op i **sider**, der bladres sidelæns som i en bog. Den side, du er på, og hvor mange der er (2/3), vises øverst til højre. Du kan:
 
-- trykke på arket eller på **Næste** for at gå frem;
-- trykke på **Forrige** eller stryge for at gå tilbage;
-- bruge venstre og højre piletast på et tastatur.
+- trykke på højre halvdel af arket, eller på **Næste**, for at gå frem;
+- trykke på venstre halvdel af arket, eller på **Forrige**, for at gå tilbage;
+- bruge venstre og højre piletast på et tastatur, eller trykke på **mellemrum** for at gå frem (med autorulning slået til starter og pauser mellemrum rulningen i stedet).
 
-Går du forbi sidste side i en sang, kommer du til begyndelsen af næste sang.
+Går du forbi sidste side i en sang, kommer du til starten af næste sang.
+
+Vælger du **Rulning** under tandhjulet, ruller sangen i stedet: tryk på nederste halvdel af arket for at rulle ned og øverste halvdel for at rulle op. Uanset hvad blinker den halvdel, du trykkede på, et øjeblik.
+
+Hvis fejltryk bladrer, når du ikke vil, kan du slå **Tryk for at bladre** fra under Indstillinger på din profilside. Så bladrer tryk ikke længere; de andre måder virker stadig.
+
+**Swipe mod venstre** for at gå frem og **mod højre** for at gå tilbage: med sider er det én side ad gangen, og du fortsætter ind i næste eller forrige sang i hver ende (en sang starter altid fra begyndelsen); når du ruller, er det en hel sang ad gangen. Arket følger din finger, med næste (eller forrige) side eller sang på vej ind ved siden af; slipper du, før det er nået langt nok, springer det tilbage. Swiper du forbi første eller sidste sang, vises **Starten af sættet** eller **Slutningen af sættet**.
 
 ## Tekststørrelse
 
-**− A** og **+ A** gør teksten mindre eller større. Størrelsen huskes på denne enhed.
+**− A** og **+ A** gør hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
+
+## Hurtige handlinger
+
+Tryk på arket med **to fingre** for at åbne en menu midt på skærmen. Appens topbjælke (menu, profil og så videre) er skjult i koncerttilstand og dukker op, mens menuen er åben. Herfra kan du starte eller sætte autorulning på pause, springe til forrige eller næste sang, åbne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klik** til og fra og ændre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises kun på sange, der har et. Blinket er blødt og lydløst, så du kan holde takten uden klik i ørerne; første slag i hver takt blinker større og i sin egen farve (rav, medmindre du ændrer det under **Profil → Indstillinger**), efter sangens taktart (4/4, hvis ingen er angivet). Klikket er altid slået fra, når du går ind i koncerttilstand. Tryk uden for menuen for at lukke den.
+
+**Rediger sang** åbner sangens redigeringsside. Når du gemmer eller annullerer, kommer du tilbage til koncerttilstand på samme sang.
+
+Første gang du åbner koncerttilstand, viser en kort introduktion, hvordan du åbner menuen.
+
+På en computer trykker du på **M** for at åbne menuen og på **M** eller **Esc** for at lukke den. Når intet er åbent, forlader **Esc** koncerttilstand.
+
+Med en mus kan du skubbe markøren mod skærmens venstre kant for at hente appens sidepanel frem over sangen. Flyt markøren væk, så glider det tilbage.
 
 ## Indstillinger
 
@@ -38,20 +58,36 @@ Tryk på tandhjulet øverst til højre.
 
 ![Koncertindstillinger.](concert-settings)
 
-- **Sidevisning**: viser sangen i sider (standard).
-- **Autorulning**: i stedet for sider ruller arket af sig selv. Når du slår det til, får du en skyder til hastighed.
-- **BPM-puls**: et blødt, lydløst blink i sangens tempo, så du kan holde takten uden klik i ørerne.
+- **Sider / Rulning / Autorulning**: hvordan sangen vises:
+  - **Sider** (standard): delt op i sider, som du bladrer i.
+  - **Rulning**: én lang side, som du selv ruller.
+  - **Autorulning**: én lang side, der ruller af sig selv, med sin egen knap til hastigheden (se nedenfor).
+- **Vis**: hvad arket viser:
+  - **Begge** (standard): teksten med akkorderne over.
+  - **Tekst**: kun teksten, til en sanger, der ikke har brug for akkorderne. Tabs og slagmønstre skjules også.
+  - **Akkorder**: kun akkorderne på hver linje, på række, til en musiker, der kan teksten. Linjer uden akkorder udelades.
+- **Akkordstørrelse**: hvor store akkorderne er i forhold til teksten, fra 60 % til 200 %. Den lægges oven i tekststørrelsen, så **− A / + A** stadig gør det hele større eller mindre sammen.
 - **Alene / Følg / Led**: se [Spil sammen](#spil-sammen).
 
-Sidevisning og autorulning er alternativer: slår du den ene til, slås den anden fra. Alle indstillinger huskes pr. enhed.
+Alle indstillinger huskes pr. enhed, så sangerens telefon og guitaristens tablet kan vise sangen hver på sin måde.
 
 ### Autorulning
 
-Med autorulning slået til vises en grøn **afspilknap, der peger nedad**, øverst. Tryk på den, eller bare **tryk på arket**, for at starte og sætte rulningen på pause. Hvis du selv rører eller ruller arket, holder autorulningen pause; tryk igen for at fortsætte. Justér hastigheden via tandhjulet.
+Med autorulning slået til sidder der en rund knap (en dobbelt pil nedad) til højre for arket; den viser et pausetegn, mens der rulles. Tryk på den, eller bare **tryk på arket**, for at starte og sætte rulningen på pause. **Hold** knappen inde (eller træk den med det samme), så bliver den til en skyder og starter autorulningen, hvis den var sat på pause: træk op eller ned for at ændre hastigheden, mens den kører (ned for hurtigere, op for langsommere), og slip for at lægge den tilbage. Er sangen løbet fra dig, trækker du videre op forbi toppen af skyderen: arket ruller tilbage, hurtigere jo længere op du trækker, indtil du fører håndtaget tilbage på skyderen.
+
+- **Træk med én finger** (eller brug musehjulet) for at rulle i hånden, for at kigge frem eller gå lidt tilbage. Autorulningen holder stille imens og fortsætter så, hvor du slap.
+
+**Hastigheden hører til sangen.** Mens du trækker, viser knappen, hvor lang tid hele sangen tager at spille igennem, for eksempel **3:20**. Den tid er den samme på alle skærme og i alle tekststørrelser: en telefon og en tablet holder samme tempo. En sang uden gemt hastighed starter fra sin **Varighed**, hvis den har en.
+
+**Læs forud.** Autorulningen holder den linje, du spiller, cirka en tredjedel nede på skærmen, så resten af skærmen viser, hvad der kommer. I starten af en sang står arket stille, indtil musikken når den linje (knappen tæller sekunderne ned), og så ruller det. Mod slutningen stopper det, når sidste linje er på skærmen, og du læser resten uden rulning.
+
+Når du ændrer hastigheden, spørger en bjælke nederst **Rulningshastigheden er ændret. Gem ændringerne?** **Gem** beholder den for alle i bandet; går du videre til en anden sang uden at gemme, går den tilbage til den gemte hastighed. Kun medlemmer, der kan redigere sange, kan gemme den, så læsere får ikke bjælken: for dem gælder ændringen, indtil de forlader sangen.
+
+**Hold.** Skriv `{hold: 16 bars}` i en sang, hvor rulningen skal stå stille et stykke tid, for eksempel under en solo. Når musikken når holdmarkøren (en tredjedel nede på skærmen), står arket stille så længe, med markøren lyst op og sekunderne talt ned på knappen, og så fortsætter det. Et hold på første skærmbillede, som en intro, holder starten. Et hold i sidste skærmbillede stopper ingenting, da rulningen allerede er færdig. Takter tidsberegnes efter sangens BPM og taktart (4/4, hvis ingen er angivet). Du kan også angive sekunder, `{hold: 20s}`, tilføje et navn efter et komma, `{hold: 16 bars, Guitarsolo}`, eller skrive bare `{hold}` for at vente, til du trykker (knappen viser startpilen). Et hold i takter på en sang uden BPM venter også på et tryk. Trykker du under et hold, slutter det før tid. Sangens rulletid inkluderer holdene.
 
 ## Sanglisten
 
-Tryk på listeknappen for at åbne panelet **Sange i sætlisten** og springe direkte til en hvilken som helst sang i sætlisten.
+Tryk på listeknappen for at åbne panelet **Sange i sætlisten** og springe direkte til en hvilken som helst sang i sætlisten. Tryk hvor som helst uden for panelet for at lukke det; det tryk gør ikke andet, så det bladrer ikke og starter ikke autorulning.
 
 ![Sætlistens sangliste.](concert-navigator)
 
@@ -64,6 +100,8 @@ Når du spiller en sætliste, viser tandhjulet også **Alene / Følg / Led**:
 - **Følg**: din skærm følger den, der leder.
 
 Én person (for eksempel forsangeren) vælger **Led**, og alle andre vælger **Følg**. Panelet viser, hvem der leder lige nu.
+
+Mens du leder eller følger, holder taktblinket og klikket samme takt på alle enheder i sessionen, med første slag i takten samtidig. Hver enhed skal bare være online, via Wi-Fi eller mobildata. De rammer så præcist, som forbindelsen tillader: som regel inden for cirka 10 ms og i værste fald et par snese ms på en langsom mobilforbindelse. Den fælles takt kører på sit eget ur, så den kan ikke startes på en indtælling, og den følger ikke en trommeslager, der speeder op eller sætter ned. (En Bluetooth-højttaler eller -hovedtelefoner lægger sin egen forsinkelse til klikket.)
 
 ## Stop
 

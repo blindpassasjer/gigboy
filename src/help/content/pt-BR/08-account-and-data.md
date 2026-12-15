@@ -14,6 +14,16 @@ Abra o **Perfil** pela barra superior.
 - **Saia** pelo topo da página.
 - Aceite **convites de banda** pendentes em **Convites**.
 
+### Preferências
+
+O cartão **Preferências** reúne configurações salvas na sua conta, então elas valem em todos os aparelhos em que você entrar.
+
+- **Músicas → Diagramas de acordes**: o instrumento cujo diagrama aparece quando você toca em um acorde, na página da música e no modo show: **Violão**, **Ukulele** ou **Piano**. É pessoal, então cada pessoa da banda pode escolher o seu. Escolha **Nenhum** para que os acordes não sejam tocáveis.
+- **Músicas → Nomes dos acordes**: escreva os acordes com letras (**C D E**) ou em solfejo (**Do Re Mi**), na página da música e no modo show.
+- **Modo show → Cor do primeiro tempo**: a cor do primeiro tempo de cada compasso no piscar do pulso do modo show. Escolha **Igual aos outros tempos** para desligar o destaque.
+- **Modo show → Botões Anterior / Próxima**: se o modo show mostra os botões Anterior e Próxima na parte de baixo da tela. Desligue para ter mais espaço se você vira a página tocando, deslizando ou com um pedal.
+- **Modo show → Tocar para virar a página**: se tocar na cifra vira a página (ou, ao rolar sem rolagem automática, rola para cima ou para baixo). Tocar para iniciar e pausar a rolagem automática não muda. Desligue se toques acidentais atrapalharem; deslizar, as teclas e os botões da tela continuam funcionando.
+
 ## Armazenamento
 
 A barra abaixo do nome da banda na barra lateral mostra quanto armazenamento a banda já usou. Clique nela para ver os detalhes de **gravações**, **imagens** e **anexos**. Se estiver ficando sem espaço, exclua gravações ou anexos de que não precisa mais. O limite é definido por quem administra o seu Gigboy.

@@ -914,7 +914,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return null;
     } catch (error) {
-      return error instanceof Error ? error.message : 'Failed to save the scroll speed.';
+      return error instanceof Error ? error.message : i18n.t('dataErrors.saveScrollSpeed');
     }
   }, []);
 
