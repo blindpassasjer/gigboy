@@ -41,7 +41,7 @@ Sangsiden har tre deler:
 
 ### Transponering, capo og akkordnavn
 
-- Pilene ved **Toneart** flytter alle akkordene opp eller ned en halvtone. Tonearten i midten viser hvor du er.
+- Pilene ved **Toneart** flytter alle akkordene opp eller ned en halvtone. Tonearten i midten viser hvor du er. Dette er din egen innstilling: den huskes for deg på alle enheter og endrer ikke hva resten av bandet ser.
 - **Capo** viser akkordene du spiller med capo på det båndet.
 - **Gitar / Ukulele / Piano** bytter hvilke akkorddiagrammer som vises når du trykker på en akkord.
 - **C D E / Do Re Mi** bytter mellom bokstavnavn og solfège.
@@ -53,6 +53,8 @@ Trykk på blyanten ved tittelen, eller **Rediger** på sangsiden.
 ![Sangskjemaet.](song-edit)
 
 Fyll inn tittel, artist, språk, toneart, BPM, taktart, varighet og stikkord. Legg til en YouTube- eller Spotify-lenke for å få en liten spiller i sangens verktøylinje.
+
+Knappene **− / +** ved tonearten setter bandets transponering for sangen: alle ser den i den tonearten, med mindre de har valgt sin egen transponering på sangsiden. Selve arket endres ikke.
 
 ![ChordPro-redigereren.](song-edit-lyrics)
 

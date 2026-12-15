@@ -41,7 +41,7 @@ A página da música tem três partes:
 
 ### Transposição, capotraste e nomes dos acordes
 
-- As setas de **Tom** sobem ou descem todos os acordes um semitom. O tom no meio mostra onde você está.
+- As setas de **Tom** sobem ou descem todos os acordes um semitom. O tom no meio mostra onde você está. Essa configuração é só sua: fica salva para você, em todos os dispositivos, e não muda o que o resto da banda vê.
 - **Capotraste** mostra os acordes que você toca com o capotraste naquela casa.
 - **Violão / Ukulele / Piano** escolhe quais diagramas de acorde aparecem quando você toca em um acorde.
 - **C D E / Do Re Mi** alterna entre cifras com letras e solfejo.
@@ -53,6 +53,8 @@ Aperte o lápis ao lado do título, ou **Editar** na página da música.
 ![O formulário da música.](song-edit)
 
 Preencha título, artista, idioma, tom, BPM, fórmula de compasso, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música.
+
+Os botões **− / +** ao lado do tom definem a transposição da banda para a música: todos a veem nesse tom, a menos que tenham definido a própria transposição na página da música. A cifra em si não é alterada.
 
 ![O editor ChordPro.](song-edit-lyrics)
 

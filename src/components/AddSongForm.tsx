@@ -2,7 +2,7 @@ import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBeforeUnload, useLocation, useNavigate, useBlocker } from 'react-router-dom';
 import { flushSync } from 'react-dom';
-import { ChevronDown, FileUp, Redo2, Save, Undo2, Wand2, X } from 'lucide-react';
+import { ChevronDown, FileUp, Minus, Plus, Redo2, Save, Undo2, Wand2, X } from 'lucide-react';
 import toast from '../utils/anchoredToast';
 import { generateId } from '../lib/uuid';
 import type { Song } from '../types';
@@ -13,6 +13,8 @@ import TabDisplay from './TabDisplay';
 import TabSequencerModal from './TabSequencerModal';
 import { LANGUAGE_NAMES } from '../utils/languages';
 import { parsePastedSong } from '../utils/chordFormatParser';
+import { transposeChord } from '../utils/chordParser';
+import { normalizeKey } from '../utils/songFilters';
 import { extractTabBlocks } from '../utils/tabParser';
 import StrumEditorModal from './StrumEditorModal';
 import StrumDisplay from './StrumDisplay';
@@ -59,6 +61,8 @@ type SongFormValues = {
   language: string;
   tags: string;
   key: string;
+  /** The band's default transpose (`preferredTranspose`); members can override it for themselves. */
+  transpose: number;
   tempo: string;
   timeSignature: string;
   date: string;
@@ -88,6 +92,12 @@ export default function AddSongForm({
   const [language, setLanguage] = useState(initialSong?.language ?? 'en');
   const [tags, setTags] = useState((initialSong?.tags ?? []).join(', '));
   const [key, setKey] = useState(initialSong?.key ?? '');
+  const [transpose, setTranspose] = useState(initialSong?.preferredTranspose ?? 0);
+  // Keys are free text; anything the library's key filter can't read is flagged. For the
+  // transpose hint, a plainly written key (Bb, F#m) is kept as typed, others normalized.
+  const normalizedKey = normalizeKey(key);
+  const keyInvalid = key.trim() !== '' && !normalizedKey;
+  const hintKey = /^[A-G][#b]?m?$/.test(key.trim()) ? key.trim() : normalizedKey;
 const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(initialSong.tempo) : '');
   const [timeSignature, setTimeSignature] = useState(initialSong?.timeSignature ?? '');
   const [date, setDate] = useState(initialSong?.date ?? '');
@@ -147,6 +157,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     language: initialSong?.language ?? 'en',
     tags: initialTags,
     key: initialSong?.key ?? '',
+    transpose: initialSong?.preferredTranspose ?? 0,
     tempo: initialSong?.tempo !== undefined ? String(initialSong.tempo) : '',
     timeSignature: initialSong?.timeSignature ?? '',
     date: initialSong?.date ?? '',
@@ -161,6 +172,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     initialSong?.language,
     initialTags,
     initialSong?.key,
+    initialSong?.preferredTranspose,
     initialSong?.tempo,
     initialSong?.timeSignature,
     initialSong?.date,
@@ -183,6 +195,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     language,
     tags,
     key,
+    transpose,
     tempo,
     timeSignature,
     date,
@@ -197,6 +210,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     language,
     tags,
     key,
+    transpose,
     tempo,
     timeSignature,
     date,
@@ -225,6 +239,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       || formValues.language !== lastSavedValues.language
       || formValues.tags !== lastSavedValues.tags
       || formValues.key !== lastSavedValues.key
+      || formValues.transpose !== lastSavedValues.transpose
       || formValues.tempo !== lastSavedValues.tempo
       || formValues.timeSignature !== lastSavedValues.timeSignature
       || formValues.date !== lastSavedValues.date
@@ -273,6 +288,10 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       language: values.language.trim() || 'other',
       tags: values.tags.split(',').map((t) => t.trim()).filter(Boolean),
       key: values.key.trim() || undefined,
+      preferredTranspose: values.transpose || undefined,
+      // Not edited here, but the save replaces the whole song, so carry them over.
+      capo: initialSong?.capo,
+      secondaryLanguages: initialSong?.secondaryLanguages,
       tempo: values.tempo && !Number.isNaN(parseInt(values.tempo, 10)) ? parseInt(values.tempo, 10) : undefined,
       timeSignature: values.timeSignature.trim() || undefined,
       date: values.date.trim() || undefined,
@@ -281,7 +300,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       createdAt: initialSong?.createdAt ?? new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-  }, [initialSong?.id, initialSong?.createdAt]);
+  }, [initialSong?.id, initialSong?.createdAt, initialSong?.capo, initialSong?.secondaryLanguages]);
 
   function applyParsedSong(rawText: string, source: 'manual' | 'paste') {
     const parsed = parsePastedSong(rawText);
@@ -315,6 +334,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       }
       setTags((imported.tags ?? []).join(', '));
       setKey(imported.key ?? '');
+      setTranspose(imported.preferredTranspose ?? 0);
       setTempo(typeof imported.tempo === 'number' ? String(imported.tempo) : '');
       setTimeSignature(imported.timeSignature ?? '');
       setChordpro(imported.chordpro);
@@ -383,6 +403,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     setLanguage(values.language);
     setTags(values.tags);
     setKey(values.key);
+    setTranspose(values.transpose);
     setTempo(values.tempo);
     setTimeSignature(values.timeSignature);
     setDate(values.date);
@@ -689,7 +710,42 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
                 </div>
                 <div className="form-field">
                   <label>{t('songForm.key')}</label>
-                  <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="e.g. G" maxLength={4} />
+                  <div className="key-transpose">
+                    <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="e.g. G" maxLength={4} />
+                    <Button
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      icon={<Minus size={14} />}
+                      aria-label={t('songForm.transposeDown')}
+                      disabled={transpose <= -11}
+                      onClick={() => setTranspose((n) => n - 1)}
+                    />
+                    <span className="key-transpose-value" aria-live="polite">
+                      {transpose === 0 ? '±0' : `${transpose > 0 ? '+' : ''}${transpose}`}
+                    </span>
+                    <Button
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      icon={<Plus size={14} />}
+                      aria-label={t('songForm.transposeUp')}
+                      disabled={transpose >= 11}
+                      onClick={() => setTranspose((n) => n + 1)}
+                    />
+                  </div>
+                  {keyInvalid && (
+                    <p className="form-hint form-hint--error" role="alert">
+                      {t('songForm.keyInvalid', { key: key.trim() })}
+                    </p>
+                  )}
+                  {transpose !== 0 && (
+                    <p className="form-hint">
+                      {hintKey
+                        ? t('songForm.bandSeesIn', { key: transposeChord(hintKey, transpose) })
+                        : t(transpose > 0 ? 'songForm.bandSeesUp' : 'songForm.bandSeesDown', { count: Math.abs(transpose) })}
+                    </p>
+                  )}
                 </div>
                 <div className="form-field">
                   <label>{t('songForm.bpm')}</label>

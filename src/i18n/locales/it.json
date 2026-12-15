@@ -495,7 +495,17 @@
     "contentHintAdd": "Incolla il testo con accordi per convertirlo automaticamente, oppure scrivi direttamente in ChordPro e usa Analizza per il testo esistente:",
     "contentHintEdit": "Incolla il testo con accordi per convertirlo automaticamente, oppure scrivi direttamente in ChordPro:",
     "importedFrom": "Importato da {{file}}.",
-    "metadata": "Metadati"
+    "metadata": "Metadati",
+    "transposeDown": "Trasponi giù per la band",
+    "transposeUp": "Trasponi su per la band",
+    "keyInvalid": "“{{key}}” non è una tonalità. Usa una nota da A a G (o H), con # o b e m per minore, come G, Bb o F#m.",
+    "bandSeesIn": "La band la vede in {{key}}, a meno che non abbiano impostato una propria trasposizione.",
+    "bandSeesUp_one": "La band la vede {{count}} semitono sopra, a meno che non abbiano impostato una propria trasposizione.",
+    "bandSeesUp_other": "La band la vede {{count}} semitoni sopra, a meno che non abbiano impostato una propria trasposizione.",
+    "bandSeesUp_many": "La band la vede {{count}} semitoni sopra, a meno che non abbiano impostato una propria trasposizione.",
+    "bandSeesDown_one": "La band la vede {{count}} semitono sotto, a meno che non abbiano impostato una propria trasposizione.",
+    "bandSeesDown_other": "La band la vede {{count}} semitoni sotto, a meno che non abbiano impostato una propria trasposizione.",
+    "bandSeesDown_many": "La band la vede {{count}} semitoni sotto, a meno che non abbiano impostato una propria trasposizione."
   },
   "songPages": {
     "addSong": "Aggiungi brano",
@@ -1637,5 +1647,13 @@
     "setlistAlreadyLed": "{{name}} sta già guidando questa scaletta.",
     "requestFailed": "Richiesta non riuscita con stato {{status}}",
     "someoneElseIsLeadingThisSetlist": "Qualcun altro sta già guidando questa scaletta."
+  },
+  "inviteQr": {
+    "scanToJoin": "Scansiona per unirti",
+    "joinBand": "Unisciti a {{band}}",
+    "imageAlt": "Codice QR del link di invito",
+    "show": "Mostra codice QR",
+    "showLink": "Mostra il link di invito come codice QR",
+    "qrCode": "Codice QR"
   }
 }

@@ -491,7 +491,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   {song.key
                     ? transpose === 0
                       ? t('songView.keyOf', { key: song.key })
-                      : t('songView.keyOf', { key: transposeChord(song.key, transpose) })
+                      : t('songView.keyOf', { key: transposeChord(song.key.replace(/^H/i, 'B'), transpose) })
                     : transpose === 0
                       ? t('songView.originalKey')
                       : t('songView.semitones', { count: Math.abs(transpose), value: `${transpose > 0 ? '+' : ''}${transpose}` })}

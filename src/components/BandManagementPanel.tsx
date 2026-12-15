@@ -1,11 +1,12 @@
 import { formatDate as formatLocaleDate } from '../i18n/format';
 import { useState } from 'react';
 import { copyText } from '../utils/copyText';
-import { Copy, Share2, UserPlus } from 'lucide-react';
+import { Copy, QrCode, Share2, UserPlus } from 'lucide-react';
 import toast from '../utils/anchoredToast';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
 import UserAvatar from './UserAvatar';
+import InviteQrModal from './InviteQrModal';
 import { dataClient } from '../lib/dataClient';
 import type { Band } from '../types';
 import { useTranslation } from 'react-i18next';
@@ -47,6 +48,7 @@ export default function BandManagementPanel({
     : false;
   const inviteDaysNumber = Number(inviteDays);
   const inviteDaysValid = Number.isInteger(inviteDaysNumber) && inviteDaysNumber >= 1 && inviteDaysNumber <= 365;
+  const [showInviteQr, setShowInviteQr] = useState(false);
 
   const handleRemoveMember = async (memberId: string) => {
     setBusyMemberId(memberId);
@@ -195,6 +197,15 @@ export default function BandManagementPanel({
             >
               <Copy size={15} />
             </button>
+            <button
+              type="button"
+              className="share-menu-input-action"
+              onClick={() => setShowInviteQr(true)}
+              title={t('inviteQr.show')}
+              aria-label={t('inviteQr.showLink')}
+            >
+              <QrCode size={15} />
+            </button>
             {canNativeShare ? (
               <button
                 type="button"
@@ -213,6 +224,9 @@ export default function BandManagementPanel({
             </span>
           ) : null}
         </label>
+      ) : null}
+      {showInviteQr && lastInviteLink ? (
+        <InviteQrModal url={lastInviteLink} title={t('inviteQr.joinBand', { band: band.name })} onClose={() => setShowInviteQr(false)} />
       ) : null}
 
       <h3 style={{ marginTop: '1rem' }}>{t('bandMembers.members')}</h3>

@@ -34,12 +34,27 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   accounts: nobody (the default), the owner, or the owner and editors. Such a link creates the
   account, joins the band and signs the person in, in one step. Band invite links can now last
   1 to 365 days, and new accounts and band members record who invited them. Adds migration 0019.
+- **QR code for invite links** (ported from AThomsen's fork). The band and admin invite links get a
+  QR button, so a bandmate can scan the link from your screen.
+- **Set a song's band transpose on the song form** (ported from AThomsen's fork). −/+ buttons next to
+  the Key field set the transpose everyone in the band sees unless they've set their own.
 
 ### Fixed
+- **Editing a song no longer drops its capo, band transpose or secondary languages**
+  (ported from AThomsen's fork).
+- **The metronome and tab playback stay audible on an iPhone in silent mode** (ported from
+  AThomsen's fork).
+- **German "H" is accepted as a song key**, and the song form flags a key it can't read
+  (ported from AThomsen's fork).
+- **Ctrl+Z undoes text inserted by the song editor's toolbar buttons** (ported from AThomsen's fork).
 - **Brazilian Portuguese wording.** "Kit de imprensa" and "lista de canais" are now used
   consistently, and the footer tagline reads naturally again.
 - **The tuner no longer jumps around.** Readings are smoothed and stray spikes and noise are
   ignored, the in-tune state no longer flickers at the edge, and low bass notes read accurately.
+
+### Changed
+- **bcrypt 6 and ESLint 10** (ported from AThomsen's fork). bcrypt 6 drops a dependency on a
+  vulnerable `tar`; ESLint moves to the flat config in `eslint.config.js`.
 
 ## [0.4.0] - 2026-10-20
 

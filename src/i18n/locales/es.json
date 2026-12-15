@@ -495,7 +495,17 @@
     "contentHintAdd": "Pega la letra con acordes para convertirla automáticamente, o escribe ChordPro directamente y usa Analizar para el texto existente:",
     "contentHintEdit": "Pega la letra con acordes para convertirla automáticamente, o escribe ChordPro directamente:",
     "importedFrom": "Importado de {{file}}.",
-    "metadata": "Metadatos"
+    "metadata": "Metadatos",
+    "transposeDown": "Transportar hacia abajo para la banda",
+    "transposeUp": "Transportar hacia arriba para la banda",
+    "keyInvalid": "“{{key}}” no es una tonalidad. Usa una nota de A a G (o H), con # o b y m para menor, como G, Bb o F#m.",
+    "bandSeesIn": "La banda la ve en {{key}}, salvo que cada uno haya fijado su propio transporte.",
+    "bandSeesUp_one": "La banda la ve {{count}} semitono más arriba, salvo que cada uno haya fijado su propio transporte.",
+    "bandSeesUp_other": "La banda la ve {{count}} semitonos más arriba, salvo que cada uno haya fijado su propio transporte.",
+    "bandSeesUp_many": "La banda la ve {{count}} semitonos más arriba, salvo que cada uno haya fijado su propio transporte.",
+    "bandSeesDown_one": "La banda la ve {{count}} semitono más abajo, salvo que cada uno haya fijado su propio transporte.",
+    "bandSeesDown_other": "La banda la ve {{count}} semitonos más abajo, salvo que cada uno haya fijado su propio transporte.",
+    "bandSeesDown_many": "La banda la ve {{count}} semitonos más abajo, salvo que cada uno haya fijado su propio transporte."
   },
   "songPages": {
     "addSong": "Añadir canción",
@@ -1636,5 +1646,13 @@
     "setlistAlreadyLed": "{{name}} ya está dirigiendo este setlist.",
     "requestFailed": "La solicitud falló con el estado {{status}}",
     "someoneElseIsLeadingThisSetlist": "Otra persona ya está dirigiendo este setlist."
+  },
+  "inviteQr": {
+    "scanToJoin": "Escanea para unirte",
+    "joinBand": "Únete a {{band}}",
+    "imageAlt": "Código QR del enlace de invitación",
+    "show": "Mostrar código QR",
+    "showLink": "Mostrar el enlace de invitación como código QR",
+    "qrCode": "Código QR"
   }
 }

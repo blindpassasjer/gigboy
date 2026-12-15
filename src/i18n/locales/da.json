@@ -487,7 +487,15 @@
     "contentHintAdd": "Indsæt tekst med akkorder for at konvertere automatisk, eller skriv ChordPro direkte og brug Fortolk til eksisterende tekst:",
     "contentHintEdit": "Indsæt tekst med akkorder for at konvertere automatisk, eller skriv ChordPro direkte:",
     "importedFrom": "Importeret fra {{file}}.",
-    "metadata": "Metadata"
+    "metadata": "Metadata",
+    "transposeDown": "Transponér ned for bandet",
+    "transposeUp": "Transponér op for bandet",
+    "keyInvalid": "\"{{key}}\" er ikke en toneart. Brug en tone fra A til G (eller H) med # eller b og m for mol, som G, Bb eller F#m.",
+    "bandSeesIn": "Bandet ser den i {{key}}, medmindre de har valgt deres egen transponering.",
+    "bandSeesUp_one": "Bandet ser den {{count}} halvtone op, medmindre de har valgt deres egen transponering.",
+    "bandSeesUp_other": "Bandet ser den {{count}} halvtoner op, medmindre de har valgt deres egen transponering.",
+    "bandSeesDown_one": "Bandet ser den {{count}} halvtone ned, medmindre de har valgt deres egen transponering.",
+    "bandSeesDown_other": "Bandet ser den {{count}} halvtoner ned, medmindre de har valgt deres egen transponering."
   },
   "songPages": {
     "addSong": "Tilføj sang",
@@ -1601,5 +1609,13 @@
     "setlistAlreadyLed": "{{name}} leder allerede denne sætliste.",
     "requestFailed": "Anmodningen mislykkedes med status {{status}}",
     "someoneElseIsLeadingThisSetlist": "En anden leder allerede denne sætliste."
+  },
+  "inviteQr": {
+    "scanToJoin": "Scan for at blive medlem",
+    "joinBand": "Bliv en del af {{band}}",
+    "imageAlt": "QR-kode til invitationslinket",
+    "show": "Vis QR-kode",
+    "showLink": "Vis invitationslinket som QR-kode",
+    "qrCode": "QR-kode"
   }
 }

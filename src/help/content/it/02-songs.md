@@ -41,7 +41,7 @@ La pagina del brano ha tre parti:
 
 ### Trasposizione, capotasto e nomi degli accordi
 
-- Le frecce di **Tonalità** spostano ogni accordo su o giù di un semitono. La tonalità al centro mostra dove ti trovi.
+- Le frecce di **Tonalità** spostano ogni accordo su o giù di un semitono. La tonalità al centro mostra dove ti trovi. È un'impostazione solo tua: viene ricordata per te su tutti i dispositivi e non cambia ciò che vede il resto della band.
 - **Capotasto** mostra gli accordi che suoni con il capotasto a quel tasto.
 - **Chitarra / Ukulele / Pianoforte** sceglie quali diagrammi degli accordi compaiono quando tocchi un accordo.
 - **C D E / Do Re Mi** passa dai nomi con le lettere al solfeggio.
@@ -53,6 +53,8 @@ Premi la matita accanto al titolo, oppure **Modifica** nella pagina del brano.
 ![Il modulo del brano.](song-edit)
 
 Compila titolo, artista, lingua, tonalità, BPM, tempo (metro), durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano.
+
+I pulsanti **− / +** accanto alla tonalità impostano la trasposizione della band per il brano: tutti lo vedono in quella tonalità, a meno che non abbiano impostato una propria trasposizione nella pagina del brano. Lo spartito in sé non cambia.
 
 ![L'editor ChordPro.](song-edit-lyrics)
 

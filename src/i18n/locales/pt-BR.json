@@ -495,7 +495,17 @@
     "contentHintAdd": "Cole a letra com acordes para converter automaticamente, ou escreva ChordPro diretamente e use Converter para texto existente:",
     "contentHintEdit": "Cole a letra com acordes para converter automaticamente, ou escreva ChordPro diretamente:",
     "importedFrom": "Importado de {{file}}.",
-    "metadata": "Metadados"
+    "metadata": "Metadados",
+    "transposeDown": "Transpor para baixo para a banda",
+    "transposeUp": "Transpor para cima para a banda",
+    "keyInvalid": "“{{key}}” não é um tom. Use uma nota de A a G (ou H), com # ou b e m para menor, como G, Bb ou F#m.",
+    "bandSeesIn": "A banda vê em {{key}}, a menos que cada um tenha definido a própria transposição.",
+    "bandSeesUp_one": "A banda vê {{count}} semitom acima, a menos que cada um tenha definido a própria transposição.",
+    "bandSeesUp_other": "A banda vê {{count}} semitons acima, a menos que cada um tenha definido a própria transposição.",
+    "bandSeesUp_many": "A banda vê {{count}} semitons acima, a menos que cada um tenha definido a própria transposição.",
+    "bandSeesDown_one": "A banda vê {{count}} semitom abaixo, a menos que cada um tenha definido a própria transposição.",
+    "bandSeesDown_other": "A banda vê {{count}} semitons abaixo, a menos que cada um tenha definido a própria transposição.",
+    "bandSeesDown_many": "A banda vê {{count}} semitons abaixo, a menos que cada um tenha definido a própria transposição."
   },
   "songPages": {
     "addSong": "Adicionar música",
@@ -1636,5 +1646,13 @@
     "setlistAlreadyLed": "{{name}} já está liderando este setlist.",
     "requestFailed": "A solicitação falhou com o status {{status}}",
     "someoneElseIsLeadingThisSetlist": "Outra pessoa já está liderando este setlist."
+  },
+  "inviteQr": {
+    "scanToJoin": "Escaneie para entrar",
+    "joinBand": "Entre em {{band}}",
+    "imageAlt": "QR code do link de convite",
+    "show": "Mostrar QR code",
+    "showLink": "Mostrar link de convite como QR code",
+    "qrCode": "QR code"
   }
 }

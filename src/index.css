@@ -5434,6 +5434,28 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .chord-finder-modal-body { padding: var(--space-xl); }
 
+/* ─── Invite QR Modal ─────────────────────────────────────────────────────────── */
+.invite-qr-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+.invite-qr-image {
+  width: min(100%, 320px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  background: #fff;
+}
+.invite-qr-url {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-align: center;
+  word-break: break-all;
+}
+
 .chord-finder-match--selectable {
   cursor: pointer;
   font-family: inherit;
@@ -5742,6 +5764,22 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 .form-hint { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-2xs); }
+.form-hint--error { color: var(--danger); }
+
+/* Key field with the band's default transpose beside it. */
+.key-transpose {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.key-transpose input { flex: 1; min-width: 0; }
+.key-transpose-value {
+  min-width: 2.2em;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
 .form-hint code {
   background: var(--chord-bg);
   color: var(--accent);

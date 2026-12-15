@@ -657,7 +657,15 @@
     "contentHintAdd": "Paste plain lyrics with chords to convert automatically, or write ChordPro directly and use Parse for existing text:",
     "contentHintEdit": "Paste plain lyrics with chords to convert automatically, or write ChordPro directly:",
     "importedFrom": "Imported from {{file}}.",
-    "metadata": "Metadata"
+    "metadata": "Metadata",
+    "transposeDown": "Transpose down for the band",
+    "transposeUp": "Transpose up for the band",
+    "keyInvalid": "“{{key}}” isn't a key — use a note A–G (or H), with # or b and m for minor, like G, Bb or F#m.",
+    "bandSeesIn": "The band sees it in {{key}}, unless they've set their own transpose.",
+    "bandSeesUp_one": "The band sees it up {{count}} semitone, unless they've set their own transpose.",
+    "bandSeesUp_other": "The band sees it up {{count}} semitones, unless they've set their own transpose.",
+    "bandSeesDown_one": "The band sees it down {{count}} semitone, unless they've set their own transpose.",
+    "bandSeesDown_other": "The band sees it down {{count}} semitones, unless they've set their own transpose."
   },
   "songPages": {
     "addSong": "Add song",
@@ -1601,5 +1609,13 @@
     "notSonglistExport": "This file is not a gigboy songlist export.",
     "notPressKitExport": "This file is not a gigboy press kit export.",
     "notSetlistExport": "This file is not a gigboy setlist export."
+  },
+  "inviteQr": {
+    "scanToJoin": "Scan to join",
+    "joinBand": "Join {{band}}",
+    "imageAlt": "QR code for the invite link",
+    "show": "Show QR code",
+    "showLink": "Show invite link as QR code",
+    "qrCode": "QR code"
   }
 }

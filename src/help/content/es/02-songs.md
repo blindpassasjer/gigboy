@@ -41,7 +41,7 @@ La página de la canción tiene tres partes:
 
 ### Transporte, cejilla y nombres de acordes
 
-- Las flechas de **Tonalidad** suben o bajan cada acorde un semitono. La tonalidad del centro muestra dónde estás.
+- Las flechas de **Tonalidad** suben o bajan cada acorde un semitono. La tonalidad del centro muestra dónde estás. Es un ajuste solo tuyo: se recuerda para ti en todos tus dispositivos y no cambia lo que ve el resto de la banda.
 - **Cejilla** muestra los acordes que tocas con la cejilla en ese traste.
 - **Guitarra / Ukelele / Piano** cambia qué diagramas de acordes aparecen al tocar un acorde.
 - **C D E / Do Re Mi** cambia entre nombres con letras y solfeo.
@@ -53,6 +53,8 @@ Pulsa el lápiz junto al título, o **Editar** en la página de la canción.
 ![El formulario de la canción.](song-edit)
 
 Rellena título, artista, idioma, tonalidad, BPM, compás, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción.
+
+Los botones **− / +** junto a la tonalidad fijan el transporte de la banda para la canción: todos la ven en esa tonalidad, salvo que hayan fijado su propio transporte en la página de la canción. La partitura en sí no cambia.
 
 ![El editor ChordPro.](song-edit-lyrics)
 
