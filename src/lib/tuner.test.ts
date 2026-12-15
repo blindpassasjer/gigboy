@@ -59,9 +59,8 @@ describe('detectPitch', () => {
 describe('PitchSmoother', () => {
   it('ignores a one-frame octave jump', () => {
     const smoother = new PitchSmoother();
-    let value: number | null = null;
-    for (let frame = 0; frame < 10; frame += 1) value = smoother.update(40, frame * 16);
-    value = smoother.update(52, 160);
+    for (let frame = 0; frame < 10; frame += 1) smoother.update(40, frame * 16);
+    const value = smoother.update(52, 160);
     expect(value).toBeCloseTo(40, 5);
   });
 
