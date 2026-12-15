@@ -12,6 +12,7 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
 import { saveBlob } from '../lib/download';
 import { generatePressKitZip } from '../lib/pressKitZip';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   bandId: string;
@@ -40,6 +41,7 @@ export default function BandTechRiderPanel({
   initialRiderId = null,
   autoStartRenameToken = null,
 }: Props) {
+  const { t } = useTranslation();
   const [activeRiderId, setActiveRiderId] = useState<string | null>(null);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
@@ -164,8 +166,8 @@ export default function BandTechRiderPanel({
 
   const handleDeleteActiveRider = async () => {
     if (!activeRider || !canEdit) return;
-    const confirmed = await showConfirmToast(`Move rider "${activeRider.name}" to trash?`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('rider.moveToTrashConfirm', { name: activeRider.name }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
     const error = await deleteBandInputList(bandId, activeRider.id);
@@ -187,9 +189,9 @@ export default function BandTechRiderPanel({
     );
     try {
       await navigator.clipboard.writeText(publicUrl);
-      toast.success('Public link copied to clipboard!');
+      toast.success(t('rider.linkCopied'));
     } catch {
-      toast.error(`Failed to copy. Share this link: ${publicUrl}`);
+      toast.error(t('rider.copyFailedShare', { url: publicUrl }));
     }
   };
 
@@ -224,7 +226,7 @@ export default function BandTechRiderPanel({
       });
       await saveBlob(blob, `${slugifyFileName(activeRider.name)}-technical-rider.zip`);
     } catch {
-      toast.error('Failed to generate ZIP.');
+      toast.error(t('rider.zipFailed'));
     } finally {
       setBusyDownload(false);
     }
@@ -233,7 +235,7 @@ export default function BandTechRiderPanel({
   const handleDisableRiderPublicLink = async (riderId: string) => {
     const error = await setBandInputListPublicShare(bandId, riderId, false);
     if (error) { toast.error(error); return; }
-    toast.success('Public link disabled.');
+    toast.success(t('rider.linkDisabled'));
   };
 
   const handleImportRider = async (files: FileList | null) => {
@@ -267,9 +269,9 @@ export default function BandTechRiderPanel({
         if (iconError) toast.error(iconError);
       }
 
-      toast.success(`Imported "${draft.name}" into this rider.`);
+      toast.success(t('rider.imported', { name: draft.name }));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to import technical rider.');
+      toast.error(error instanceof Error ? error.message : t('rider.importFailed'));
     } finally {
       setIsImportingRider(false);
       if (riderImportInputRef.current) riderImportInputRef.current.value = '';
@@ -316,16 +318,16 @@ export default function BandTechRiderPanel({
                           aria-haspopup="dialog"
                           aria-expanded={showIconEditor}
                           onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title="Change rider icon"
-                          aria-label="Change rider icon"
+                          title={t('rider.changeIcon')}
+                          aria-label={t('rider.changeIcon')}
                         >
                           <span className="resource-title-icon" aria-hidden="true">
                             {activeRider.icon ? activeRider.icon : <ClipboardList size={20} />}
                           </span>
                         </button>
                         {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label="Choose rider icon">
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label="Rider icon options">
+                          <div className="icon-picker-popover" role="dialog" aria-label={t('rider.chooseIcon')}>
+                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('rider.iconOptions')}>
                               <button
                                 type="button"
                                 className={`emoji-choice-btn${!activeRider.icon ? ' active' : ''}`}
@@ -354,7 +356,7 @@ export default function BandTechRiderPanel({
                               className="icon-picker-reset-btn"
                               onClick={() => void handleUpdateRiderIcon(undefined)}
                             >
-                              Reset to default
+                              {t('songList.resetToDefault')}
                             </button>
                           </div>
                         )}
@@ -362,21 +364,21 @@ export default function BandTechRiderPanel({
                     ) : activeRider?.icon ? (
                       <span className="resource-title-icon" aria-hidden="true">{activeRider.icon}</span>
                     ) : null}
-                    {activeRider?.name ?? 'Technical Rider'}
+                    {activeRider?.name ?? t('rider.technicalRider')}
                   </h1>
                   {canEdit && activeRider ? (
                     <button
                       type="button"
                       className="title-rename-btn"
                       onClick={() => setIsRenaming(true)}
-                      title="Rename rider"
+                      title={t('rider.rename')}
                     >
                       <PenLine size={14} />
                     </button>
                   ) : null}
                 </div>
               )}
-              <p className="setlist-subtitle">Manage input lists and stageplots for your band.</p>
+              <p className="setlist-subtitle">{t('rider.subtitle')}</p>
             </div>
             <div className="resource-header-actions">
               {activeRider ? (
@@ -386,17 +388,17 @@ export default function BandTechRiderPanel({
                       type="button"
                       className="btn btn--accent"
                       onClick={() => void handleCopyRiderPublicLink(activeRider.id, true)}
-                      title="Copy public link"
+                      title={t('rider.copyPublicLink')}
                     >
-                      <Link2 size={14} /> Copy link
+                      <Link2 size={14} /> {t('gigs.copyLink')}
                     </button>
                     <button
                       type="button"
                       className="btn btn--secondary"
                       onClick={() => void handleDisableRiderPublicLink(activeRider.id)}
-                      title="Disable public link"
+                      title={t('rider.disablePublicLink')}
                     >
-                      <Link2Off size={14} /> Disable link
+                      <Link2Off size={14} /> {t('rider.disableLink')}
                     </button>
                   </>
                 ) : (
@@ -404,9 +406,9 @@ export default function BandTechRiderPanel({
                     type="button"
                     className="btn btn--accent"
                     onClick={() => void handleCopyRiderPublicLink(activeRider.id, false)}
-                    title="Create & copy public link"
+                    title={t('rider.createPublicLink')}
                   >
-                    <Link2 size={14} /> Share
+                    <Link2 size={14} /> {t('rider.share')}
                   </button>
                 )
               ) : null}
@@ -416,8 +418,8 @@ export default function BandTechRiderPanel({
                   className="btn btn--secondary"
                   onClick={() => riderImportInputRef.current?.click()}
                   disabled={isImportingRider}
-                  title={isImportingRider ? 'Importing rider…' : 'Import rider from file'}
-                  aria-label="Import rider from file"
+                  title={isImportingRider ? t('rider.importing') : t('rider.importFromFile')}
+                  aria-label={t('rider.importFromFile')}
                 >
                   <Upload size={14} />
                 </button>
@@ -428,7 +430,7 @@ export default function BandTechRiderPanel({
                   className="btn btn--secondary"
                   onClick={() => void handleDownloadRider()}
                   disabled={busyDownload}
-                  title="Download ZIP"
+                  title={t('rider.downloadZip')}
                 >
                   <Download size={14} />
                 </button>
@@ -438,7 +440,7 @@ export default function BandTechRiderPanel({
                   type="button"
                   className="btn btn--secondary"
                   onClick={() => void handleDeleteActiveRider()}
-                  title={`Delete rider ${activeRider.name}`}
+                  title={t('rider.deleteRider', { name: activeRider.name })}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -448,10 +450,10 @@ export default function BandTechRiderPanel({
         </div>
 
         <div className="tech-rider-panels">
-          <section className="tech-rider-panel" aria-label="Stageplot view">
+          <section className="tech-rider-panel" aria-label={t('rider.stageplotView')}>
             <section className="technical-rider-section">
               <div className="technical-rider-section-header">
-                <h2>Stage Plot</h2>
+                <h2>{t('rider.stagePlot')}</h2>
               </div>
             <div ref={toolbarPortalRef} />
             {activeRiderAsStageplot ? (
@@ -490,7 +492,7 @@ export default function BandTechRiderPanel({
             </section>
           </section>
 
-          <section className="tech-rider-panel" aria-label="Technical rider view">
+          <section className="tech-rider-panel" aria-label={t('rider.riderView')}>
             {activeRider ? (
               <InputListEditor
                 rider={activeRider}
@@ -523,7 +525,7 @@ export default function BandTechRiderPanel({
                 showHeader={false}
               />
             ) : (
-              <p className="bands-status">No technical riders available yet.</p>
+              <p className="bands-status">{t('rider.none')}</p>
             )}
           </section>
         </div>

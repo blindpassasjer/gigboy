@@ -5,9 +5,11 @@ import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { normalizeUsername, validateUsername } from '../lib/userProfiles';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTranslation } from 'react-i18next';
 
 export default function UsernameSetupPage() {
-  useDocumentTitle('Choose your username');
+  const { t } = useTranslation();
+  useDocumentTitle(t('invite.chooseUsername'));
   const { completeUsername, user, logout } = useAuth();
   const [username, setUsername] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,15 +43,15 @@ export default function UsernameSetupPage() {
           <BrandLogo size={36} />
             <BrandMark size={28} />
         </div>
-        <h1 className="login-title">Choose your username</h1>
+        <h1 className="login-title">{t('invite.chooseUsername')}</h1>
         <p className="login-subtitle">
-          {user?.email ? `Signed in as ${user.email}. ` : ''}
-          You need a username before you can use bands and invites.
+          {user?.email ? `${t('invite.signedInAs', { email: user.email })} ` : ''}
+          {t('invite.usernameNeeded')}
         </p>
 
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
-            <label htmlFor="setup-username">Username</label>
+            <label htmlFor="setup-username">{t('bandSignup.username')}</label>
             <input
               id="setup-username"
               type="text"
@@ -61,13 +63,13 @@ export default function UsernameSetupPage() {
           </div>
           {error ? <p className="login-error">{error}</p> : null}
           <Button type="submit" variant="primary" className="login-submit" disabled={busy}>
-            {busy ? 'Saving username…' : 'Continue'}
+            {busy ? t('invite.savingUsername') : t('invite.continue')}
           </Button>
           <Button className="login-submit" onClick={() => { void logout(); }} disabled={busy}>
-            Sign out
+            {t('invite.signOut')}
           </Button>
         </form>
-        <footer className="footer"><BrandLogo size={14} className="footer-logo" />From Norway {'<3'} with chords</footer>
+        <footer className="footer"><BrandLogo size={14} className="footer-logo" />{t('app.footerTagline')}</footer>
       </div>
     </div>
   );

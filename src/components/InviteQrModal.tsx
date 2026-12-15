@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   url: string;
@@ -9,7 +10,9 @@ interface Props {
 }
 
 /** Shows an invite link as a scannable QR code so someone in the room can join from their phone. */
-export default function InviteQrModal({ url, title = 'Scan to join', onClose }: Props) {
+export default function InviteQrModal({ url, title: titleProp, onClose }: Props) {
+  const { t } = useTranslation();
+  const title = titleProp ?? t('inviteQr.scanToJoin');
   const [dataUrl, setDataUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,13 +39,13 @@ export default function InviteQrModal({ url, title = 'Scan to join', onClose }: 
       <div className="chord-finder-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="chord-finder-modal-header">
           <span className="chord-finder-modal-title">{title}</span>
-          <button className="chord-finder-modal-close" onClick={onClose} aria-label="Close">
+          <button className="chord-finder-modal-close" onClick={onClose} aria-label={t('common.close')}>
             <X size={16} />
           </button>
         </div>
         <div className="chord-finder-modal-body invite-qr-body">
           {dataUrl ? (
-            <img className="invite-qr-image" src={dataUrl} alt="QR code for the invite link" width={320} height={320} />
+            <img className="invite-qr-image" src={dataUrl} alt={t('inviteQr.imageAlt')} width={320} height={320} />
           ) : (
             <div className="invite-qr-image" aria-hidden="true" />
           )}

@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, type CSSProperties } from 'react';
 import toast from 'react-hot-toast';
+import i18n from '../i18n';
 import { getActiveToastAnchor, getAnchoredToastStyle } from './toastAnchor';
 
 const toastCardStyle = {
@@ -65,10 +66,10 @@ export function showConfirmToast(
           <p>{message}</p>
           <div style={toastActionsStyle}>
             <button style={toastBtnStyle} onClick={() => settle(false)}>
-              {options?.cancelLabel ?? 'Cancel'}
+              {options?.cancelLabel ?? i18n.t('common.cancel')}
             </button>
             <button style={toastConfirmBtnStyle} onClick={() => settle(true)}>
-              {options?.confirmLabel ?? 'Confirm'}
+              {options?.confirmLabel ?? i18n.t('common.confirm')}
             </button>
           </div>
         </div>
@@ -178,8 +179,8 @@ export function showPromptToast(
           label={label}
           initialValue={options?.initialValue ?? ''}
           placeholder={options?.placeholder}
-          confirmLabel={options?.confirmLabel ?? 'Save'}
-          cancelLabel={options?.cancelLabel ?? 'Cancel'}
+          confirmLabel={options?.confirmLabel ?? i18n.t('common.save')}
+          cancelLabel={options?.cancelLabel ?? i18n.t('common.cancel')}
           anchorStyle={getAnchoredToastStyle(anchor)}
           onSubmit={settle}
         />

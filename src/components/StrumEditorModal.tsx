@@ -11,6 +11,7 @@ import {
   type StrumSlot,
 } from '../utils/strumParser';
 import { parseBeatsPerBar } from '../utils/metronome';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   /** Existing block when editing; omitted when inserting a new one. */
@@ -27,14 +28,14 @@ const MAX_BARS = 4;
 const SLOT_OPTIONS = [4, 6, 8, 12, 16];
 const DEFAULT_CHORDS = ['C', 'G', 'Am', 'F', 'D', 'Em'];
 
-const PRESETS: { name: string; bar: string }[] = [
-  { name: 'Folk', bar: 'D . D U . U D U' },
-  { name: 'Pop', bar: 'D . D U . U D U' },
-  { name: 'Down-up', bar: 'D U D U D U D U' },
-  { name: 'Quarter downs', bar: 'D . D . D . D .' },
-  { name: 'Reggae', bar: '. . Dx . . . Dx .' },
-  { name: 'Ballad', bar: 'D . . U . U D U' },
-  { name: 'Waltz (3/4)', bar: 'D . D U D U' },
+const PRESETS: { id: string; name: string; bar: string }[] = [
+  { id: 'folk', name: 'Folk', bar: 'D . D U . U D U' },
+  { id: 'pop', name: 'Pop', bar: 'D . D U . U D U' },
+  { id: 'downUp', name: 'Down-up', bar: 'D U D U D U D U' },
+  { id: 'quarterDowns', name: 'Quarter downs', bar: 'D . D . D . D .' },
+  { id: 'reggae', name: 'Reggae', bar: '. . Dx . . . Dx .' },
+  { id: 'ballad', name: 'Ballad', bar: 'D . . U . U D U' },
+  { id: 'waltz', name: 'Waltz (3/4)', bar: 'D . D U D U' },
 ];
 
 /** Tap order: rest → down → up → accented down → accented up → muted → rest. */
@@ -72,6 +73,7 @@ function resizeBar(bar: StrumBar, count: number): StrumBar {
 }
 
 export default function StrumEditorModal({ initial, chords = [], tempo, timeSignature, onInsert, onClose }: Props) {
+  const { t } = useTranslation();
   const beatsPerBar = parseBeatsPerBar(timeSignature);
   const isEditing = !!initial;
   const [label, setLabel] = useState(initial?.label ?? '');
@@ -157,10 +159,10 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
 
   return (
     <div className="tab-seq-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="tab-seq-modal strum-modal" role="dialog" aria-modal="true" aria-label="Strumming pattern">
+      <div className="tab-seq-modal strum-modal" role="dialog" aria-modal="true" aria-label={t('tabs.strumPattern')}>
         <div className="tab-seq-header">
-          <span className="tab-seq-title">{isEditing ? 'Edit Strumming Pattern' : 'Insert Strumming Pattern'}</span>
-          <button className="tab-seq-close" onClick={onClose} aria-label="Close">
+          <span className="tab-seq-title">{isEditing ? t('tabs.editStrumTitle') : t('tabs.insertStrumTitle')}</span>
+          <button className="tab-seq-close" onClick={onClose} aria-label={t('common.close')}>
             <X size={16} />
           </button>
         </div>
@@ -168,17 +170,17 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
         <div className="tab-seq-body strum-editor-body">
           <div className="strum-editor-row">
             <label className="strum-editor-field">
-              <span>Label</span>
+              <span>{t('tabs.label')}</span>
               <input
                 type="text"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                placeholder="e.g. Verse feel"
+                placeholder={t('tabs.labelPlaceholder')}
                 maxLength={60}
               />
             </label>
             <label className="strum-editor-field">
-              <span>Slots per bar</span>
+              <span>{t('tabs.slotsPerBar')}</span>
               <select value={slotCount} onChange={(e) => changeSlotCount(Number(e.target.value))}>
                 {Array.from(new Set([...SLOT_OPTIONS, slotCount])).sort((a, b) => a - b).map((n) => (
                   <option key={n} value={n}>{n}</option>
@@ -187,10 +189,10 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
             </label>
           </div>
 
-          <div className="strum-editor-presets" role="group" aria-label="Presets">
+          <div className="strum-editor-presets" role="group" aria-label={t('tabs.presetsLabel')}>
             {PRESETS.map((p) => (
               <button key={p.name} type="button" className="strum-preset-btn" onClick={() => applyPreset(p.bar)}>
-                {p.name}
+                {t(`tabs.presets.${p.id}`)}
               </button>
             ))}
           </div>
@@ -212,7 +214,7 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
                           active?.bar === barIdx && active.slot === slotIdx ? 'strum-slot--active' : '',
                         ].filter(Boolean).join(' ')}
                         onClick={() => cycleSlot(barIdx, slotIdx)}
-                        aria-label={`Bar ${barIdx + 1} slot ${slotIdx + 1}`}
+                        aria-label={t('tabs.barSlot', { bar: barIdx + 1, slot: slotIdx + 1 })}
                       >
                         {glyph(slot)}
                       </button>
@@ -232,25 +234,25 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
               className="tab-seq-bar-ctrl-btn"
               onClick={() => updateBars(bars.slice(0, -1))}
               disabled={bars.length <= 1}
-              aria-label="Remove bar"
+              aria-label={t('tabs.removeBar')}
             >
-              <Minus size={12} /> Bar
+              <Minus size={12} /> {t('tabs.bar')}
             </button>
-            <span className="tab-seq-bar-count">{bars.length} bar{bars.length !== 1 ? 's' : ''}</span>
+            <span className="tab-seq-bar-count">{t('tabs.barCount', { count: bars.length })}</span>
             <button
               type="button"
               className="tab-seq-bar-ctrl-btn"
               onClick={() => updateBars([...bars, emptyBar(slotCount)])}
               disabled={bars.length >= MAX_BARS}
-              aria-label="Add bar"
+              aria-label={t('tabs.addBar')}
             >
-              <Plus size={12} /> Bar
+              <Plus size={12} /> {t('tabs.bar')}
             </button>
           </div>
         </div>
 
         <div className="tab-seq-hint">
-          Tap a slot to cycle: <strong>↓</strong> down · <strong>↑</strong> up · accented (bold) · <strong>×</strong> muted · rest
+          {t('tabs.strumHintPrefix')} <strong>↓</strong> {t('tabs.strumHintDown')} · <strong>↑</strong> {t('tabs.strumHintUp')} · {t('tabs.strumHintAccent')} · <strong>×</strong> {t('tabs.strumHintMuted')} · {t('tabs.strumHintRest')}
         </div>
 
         <div className="tab-seq-footer">
@@ -260,16 +262,16 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
               className={`tab-seq-btn tab-seq-btn--play${isPlaying ? ' tab-seq-btn--playing' : ''}`}
               onClick={handlePlay}
               disabled={isEmpty}
-              title={isPlaying ? 'Stop' : 'Play preview'}
+              title={isPlaying ? t('tabs.stop') : t('tabs.playPreview')}
             >
               {isPlaying ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
-              {isPlaying ? 'Stop' : 'Play'}
+              {isPlaying ? t('tabs.stop') : t('tabs.play')}
             </button>
             <select
               className="strum-chord-select"
               value={chord}
               onChange={(e) => { setChord(e.target.value); if (isPlaying) stop(); }}
-              aria-label="Chord to preview on"
+              aria-label={t('tabs.chordToPreviewOn')}
             >
               {chordOptions.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -280,11 +282,11 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
               className="tab-seq-btn tab-seq-btn--ghost"
               onClick={() => updateBars(bars.map((b) => emptyBar(b.length)))}
             >
-              Clear
+              {t('tabs.clear')}
             </button>
             <span className="tab-seq-footer-sep" aria-hidden="true" />
             <button type="button" className="tab-seq-btn tab-seq-btn--ghost" onClick={onClose}>
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -292,7 +294,7 @@ export default function StrumEditorModal({ initial, chords = [], tempo, timeSign
               onClick={() => onInsert({ label: label.trim() || undefined, bars })}
               disabled={isEmpty}
             >
-              {isEditing ? 'Update Pattern' : 'Insert Pattern'}
+              {isEditing ? t('tabs.updatePattern') : t('tabs.insertPattern')}
             </button>
           </div>
         </div>

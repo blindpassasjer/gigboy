@@ -4,6 +4,7 @@ import ConcertModeView from '../components/ConcertModeView';
 import { useSongBand } from '../hooks/useSongBand';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useBandTransposePrefs } from '../hooks/useBandTransposePrefs';
+import { useTranslation } from 'react-i18next';
 
 type SongPageState = {
   backTo?: string;
@@ -11,6 +12,7 @@ type SongPageState = {
 };
 
 export default function SongConcertPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const pageState = location.state as SongPageState | null;
@@ -23,7 +25,7 @@ export default function SongConcertPage() {
 
   const transposeBySongId = useBandTransposePrefs(bandId);
 
-  useDocumentTitle(song ? `${song.title} — Concert Mode` : 'Concert Mode');
+  useDocumentTitle(song ? t('setlistPages.concertDocTitle', { name: song.title }) : t('setlistPages.concertMode'));
 
   if (loading) {
     return <p className="bands-status">Loading song…</p>;
@@ -36,8 +38,8 @@ export default function SongConcertPage() {
   if (!song) {
     return (
       <div className="not-found">
-        <p>Song not found.</p>
-        <Link to={backRoute} className="back-link"><ArrowLeft size={16} /> Back</Link>
+        <p>{t('songPages.songNotFound')}</p>
+        <Link to={backRoute} className="back-link"><ArrowLeft size={16} /> {t('setlistPages.back')}</Link>
       </div>
     );
   }

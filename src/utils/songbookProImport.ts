@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import type JSZip from 'jszip';
 import { parsePastedSong } from './chordFormatParser';
 import type { ImportedSongDraft } from './songImport';
@@ -105,17 +106,17 @@ function shiftNote(shift: number | undefined): string | undefined {
 export function parseSongbookProDataFile(raw: string): { songs: SongbookProSong[]; sets: SongbookProSet[] } {
   const text = raw.replace(/^\uFEFF/, '');
   const jsonStart = text.indexOf('{');
-  if (jsonStart < 0) throw new Error('This is not a Songbook Pro backup.');
+  if (jsonStart < 0) throw new Error(i18n.t('importErrors.thisIsNotASongbookPro'));
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(text.slice(jsonStart));
   } catch {
-    throw new Error('Could not read the Songbook Pro backup data.');
+    throw new Error(i18n.t('importErrors.couldNotReadTheSongbookPro'));
   }
 
   const record = (typeof parsed === 'object' && parsed !== null ? parsed : {}) as Record<string, unknown>;
-  if (!Array.isArray(record.songs)) throw new Error('This is not a Songbook Pro backup.');
+  if (!Array.isArray(record.songs)) throw new Error(i18n.t('importErrors.thisIsNotASongbookPro'));
   return {
     songs: record.songs as SongbookProSong[],
     sets: Array.isArray(record.sets) ? record.sets as SongbookProSet[] : [],
@@ -142,7 +143,7 @@ function songDraft(song: SongbookProSong, chordpro: string, warnings: string[], 
 /** Read the songs and sets out of an already-opened Songbook Pro backup archive. */
 export async function readSongbookProBackup(zip: JSZip, archiveName: string): Promise<SongbookProBackup> {
   const dataEntry = zip.file(SONGBOOK_PRO_DATA_FILE);
-  if (!dataEntry) throw new Error('This is not a Songbook Pro backup.');
+  if (!dataEntry) throw new Error(i18n.t('importErrors.thisIsNotASongbookPro'));
   const data = parseSongbookProDataFile(await dataEntry.async('string'));
 
   const result: SongbookProBackup = { songs: [], setlists: [], errors: [] };
@@ -156,7 +157,7 @@ export async function readSongbookProBackup(zip: JSZip, archiveName: string): Pr
       const pdfName = song.content?.trim() ?? '';
       const pdfEntry = pdfName ? zip.file(`pdf/${pdfName}`) : null;
       if (!pdfEntry) {
-        result.errors.push({ name: label, message: 'The PDF for this song is missing from the backup.' });
+        result.errors.push({ name: label, message: i18n.t('importErrors.thePdfForThisSongIs') });
         continue;
       }
       const blob = await pdfEntry.async('blob');
@@ -166,13 +167,13 @@ export async function readSongbookProBackup(zip: JSZip, archiveName: string): Pr
     }
 
     if (song.type !== undefined && song.type !== SONG_TYPE_CHORDPRO) {
-      result.errors.push({ name: label, message: 'This Songbook Pro song type is not supported.' });
+      result.errors.push({ name: label, message: i18n.t('importErrors.thisSongbookProSongTypeIs') });
       continue;
     }
 
     const content = (song.content ?? '').replace(/\r\n?/g, '\n');
     if (!content.trim()) {
-      result.errors.push({ name: label, message: 'This song is empty.' });
+      result.errors.push({ name: label, message: i18n.t('importErrors.thisSongIsEmpty') });
       continue;
     }
     const parsed = parsePastedSong(content);

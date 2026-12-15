@@ -1,3 +1,4 @@
+import { formatDate as formatLocaleDate } from '../i18n/format';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { Song } from '../types';
@@ -5,6 +6,19 @@ import { loadSongRevisions, restoreSongRevision, type SongRevision } from '../li
 import { diffLines, fieldChanges } from '../utils/textDiff';
 import { showConfirmToast } from '../utils/toastDialogs';
 import toast from '../utils/anchoredToast';
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
+
+/** Field labels arrive in English from the server and from `fieldChanges`; show them in the UI language. */
+const FIELD_LABEL_KEYS: Record<string, string> = {
+  Title: 'title', Artist: 'artist', Author: 'author', Language: 'language', Languages: 'languages', Tags: 'tags',
+  'Lyrics & chords': 'lyrics', Capo: 'capo', Key: 'key', Tempo: 'tempo', 'Time signature': 'timeSignature', Date: 'date', Duration: 'duration',
+};
+
+function fieldLabel(label: string): string {
+  const key = FIELD_LABEL_KEYS[label];
+  return key ? i18n.t(`songHistory.fields.${key}`) : label;
+}
 
 interface Props {
   bandId: string;
@@ -18,16 +32,17 @@ function relativeTime(iso: string): string {
   const then = new Date(iso).getTime();
   const diffMs = Date.now() - then;
   const mins = Math.round(diffMs / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return i18n.t('songHistory.justNow');
+  if (mins < 60) return i18n.t('songHistory.minutesAgo', { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return i18n.t('songHistory.hoursAgo', { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  if (days < 30) return i18n.t('songHistory.daysAgo', { count: days });
+  return formatLocaleDate(iso);
 }
 
 export default function SongHistoryPanel({ bandId, song, canRestore, onRestored }: Props) {
+  const { t } = useTranslation();
   const [revisions, setRevisions] = useState<SongRevision[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -37,7 +52,7 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
     setLoading(true);
     loadSongRevisions(bandId, song.id)
       .then((rows) => setRevisions(rows))
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load history.'))
+      .catch((err) => toast.error(err instanceof Error ? err.message : i18n.t('songHistory.loadFailed')))
       .finally(() => setLoading(false));
   }, [bandId, song.id]);
 
@@ -67,18 +82,18 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
   const handleRestore = useCallback(
     async (revision: SongRevision) => {
       const ok = await showConfirmToast(
-        `Restore this version from ${relativeTime(revision.createdAt)}? The current version is kept in history.`,
-        { confirmLabel: 'Restore' },
+        i18n.t('songHistory.restoreConfirm', { when: relativeTime(revision.createdAt) }),
+        { confirmLabel: i18n.t('songHistory.restore') },
       );
       if (!ok) return;
       setRestoringId(revision.id);
       try {
         const updated = await restoreSongRevision(bandId, song.id, revision.id);
         onRestored(updated);
-        toast.success('Version restored.');
+        toast.success(i18n.t('songHistory.restored'));
         refresh();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to restore.');
+        toast.error(err instanceof Error ? err.message : i18n.t('songHistory.restoreFailed'));
       } finally {
         setRestoringId(null);
       }
@@ -86,8 +101,8 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
     [bandId, song.id, onRestored, refresh],
   );
 
-  if (loading) return <p className="song-history-empty">Loading history…</p>;
-  if (revisions.length === 0) return <p className="song-history-empty">No edit history yet.</p>;
+  if (loading) return <p className="song-history-empty">{t('songHistory.loading')}</p>;
+  if (revisions.length === 0) return <p className="song-history-empty">{t('songHistory.empty')}</p>;
 
   return (
     <div className="song-history">
@@ -100,13 +115,13 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
               onClick={() => setSelectedId((cur) => (cur === revision.id ? null : revision.id))}
             >
               <span className="song-history-item-main">
-                <strong>{revision.editorDisplayName || 'Someone'}</strong>
+                <strong>{revision.editorDisplayName || t('songHistory.someone')}</strong>
                 <span className="song-history-item-changed">
                   {i === revisions.length - 1 && revision.changed[0] === 'Created'
-                    ? 'created the song'
+                    ? t('songHistory.created')
                     : revision.changed.length
-                      ? `changed ${revision.changed.join(', ')}`
-                      : 'saved (no changes)'}
+                      ? t('songHistory.changed', { fields: revision.changed.map(fieldLabel).join(', ') })
+                      : t('songHistory.savedNoChanges')}
                 </span>
               </span>
               <span className="song-history-item-time">{relativeTime(revision.createdAt)}</span>
@@ -118,7 +133,7 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
                     <tbody>
                       {metaChanges.map((change) => (
                         <tr key={change.label}>
-                          <th>{change.label}</th>
+                          <th>{fieldLabel(change.label)}</th>
                           <td className="song-history-before">{change.before}</td>
                           <td className="song-history-after">{change.after}</td>
                         </tr>
@@ -138,7 +153,7 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
                   </pre>
                 )}
                 {!lyricDiff && metaChanges.length === 0 && (
-                  <p className="song-history-empty">No field-level differences from the previous version.</p>
+                  <p className="song-history-empty">{t('songHistory.noFieldDiffs')}</p>
                 )}
                 {canRestore && i !== 0 && (
                   <button
@@ -147,7 +162,7 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
                     onClick={() => { void handleRestore(revision); }}
                     disabled={restoringId === revision.id}
                   >
-                    <RotateCcw size={13} /> {restoringId === revision.id ? 'Restoring…' : 'Restore this version'}
+                    <RotateCcw size={13} /> {restoringId === revision.id ? t('songHistory.restoring') : t('songHistory.restoreThis')}
                   </button>
                 )}
               </div>

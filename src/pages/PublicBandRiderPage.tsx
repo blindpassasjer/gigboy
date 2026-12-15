@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import BrandMark from '../components/BrandMark';
@@ -14,6 +15,7 @@ import {
   stageplotIsOutputKind,
   compareStageplotItemsByChannel,
 } from '../lib/stageplotIcons';
+import { useTranslation } from 'react-i18next';
 
 type Status = 'loading' | 'not-found' | 'error' | 'ready';
 
@@ -29,7 +31,7 @@ function normalizeItem(raw: unknown): StageplotItem | null {
   return {
     id: data.id,
     kind: typeof data.kind === 'string' ? data.kind : 'custom',
-    label: typeof data.label === 'string' ? data.label : 'Item',
+    label: typeof data.label === 'string' ? data.label : i18n.t('publicRider.item'),
     x: typeof data.x === 'number' ? data.x : 0.5,
     y: typeof data.y === 'number' ? data.y : 0.5,
     rotation: typeof data.rotation === 'number' && Number.isFinite(data.rotation)
@@ -81,7 +83,7 @@ function renderPublicLegendRow(item: StageplotItem, index: number) {
             aria-hidden="true"
             className="stageplot-instrument-icon stageplot-instrument-icon--legend"
           />
-          <span className="stageplot-legend-label">{item.label || 'Untitled item'}</span>
+          <span className="stageplot-legend-label">{item.label || i18n.t('stageplot.untitled')}</span>
         </span>
         {meta ? <span className="stageplot-legend-meta">{meta}</span> : null}
       </div>
@@ -102,19 +104,20 @@ function renderPublicReferenceRow(item: StageplotItem) {
         aria-hidden="true"
         className="stageplot-instrument-icon stageplot-instrument-icon--legend"
       />
-      <span className="stageplot-legend-label">{item.label || 'Untitled item'}</span>
+      <span className="stageplot-legend-label">{item.label || i18n.t('stageplot.untitled')}</span>
     </li>
   );
 }
 
 export default function PublicBandRiderPage() {
+  const { t } = useTranslation();
   const { bandId, riderId } = useParams<{ bandId: string; riderId: string }>();
   const [status, setStatus] = useState<Status>('loading');
   const [rider, setRider] = useState<InputList | null>(null);
   const [stageplot, setStageplot] = useState<StageplotData | null>(null);
   const [bandLogo, setBandLogo] = useState<string | undefined>();
 
-  useDocumentTitle(rider ? `${rider.name}${rider.bandName ? ` — ${rider.bandName}` : ''}` : 'Technical Rider');
+  useDocumentTitle(rider ? `${rider.name}${rider.bandName ? ` — ${rider.bandName}` : ''}` : t('rider.technicalRider'));
 
   useEffect(() => {
     if (!bandId || !riderId) {
@@ -161,15 +164,15 @@ export default function PublicBandRiderPage() {
   }, [bandId, riderId]);
 
   if (status === 'loading') {
-    return <div className="public-setlist-page public-setlist-page--wide"><p className="public-setlist-status">Loading technical rider...</p></div>;
+    return <div className="public-setlist-page public-setlist-page--wide"><p className="public-setlist-status">{t('publicRider.loading')}</p></div>;
   }
 
   if (status === 'not-found') {
-    return <div className="public-setlist-page public-setlist-page--wide"><p className="public-setlist-status">Technical rider not found.</p></div>;
+    return <div className="public-setlist-page public-setlist-page--wide"><p className="public-setlist-status">{t('bandErrors.technicalRiderNotFound')}</p></div>;
   }
 
   if (status === 'error' || !rider) {
-    return <div className="public-setlist-page public-setlist-page--wide"><p className="public-setlist-status">Failed to load technical rider.</p></div>;
+    return <div className="public-setlist-page public-setlist-page--wide"><p className="public-setlist-status">{t('publicRider.loadFailed')}</p></div>;
   }
 
   const stageplotItems = stageplot?.items ?? [];
@@ -193,7 +196,7 @@ export default function PublicBandRiderPage() {
               {bandLogo ? (
                 <img
                   src={bandLogo}
-                  alt={`${rider.bandName ?? 'Band'} logo`}
+                  alt={t('publicPressKit.logoAlt', { band: rider.bandName ?? t('bandDetail.band') })}
                   className="public-setlist-band-logo public-setlist-band-logo--large"
                   loading="lazy"
                 />
@@ -211,13 +214,13 @@ export default function PublicBandRiderPage() {
       <div className="public-presskit-body">
         {stageplot && (stageplot.items.length > 0 || stageplot.drawingLayers.length > 0) ? (
           <section className="technical-rider-section technical-rider-public-section">
-            <h2>Stage Plot</h2>
+            <h2>{t('rider.stagePlot')}</h2>
           <div className="stageplot-content-row">
           <div className="stageplot-stage song-notes-stage stageplot-stage--public">
             <div className="stageplot-stage-grid" />
             <div className="stageplot-front-edge" aria-hidden="true" />
-            <div className="stageplot-audience-marker" aria-label="Audience-facing side">
-              Audience
+            <div className="stageplot-audience-marker" aria-label={t('stageplot.audienceSide')}>
+              {t('stageplot.audience')}
             </div>
             {stageplot.items.map((item, index) => {
               const badge = stageplotItemBadge(item, index);
@@ -266,7 +269,7 @@ export default function PublicBandRiderPage() {
             <div className="stageplot-legend-section">
               {stageplotInputListItems.length > 0 ? (
                 <div className="stageplot-legend-group">
-                  <div className="stageplot-legend-heading">Technical Inputs</div>
+                  <div className="stageplot-legend-heading">{t('stageplot.inputs')}</div>
                   <ol className="stageplot-legend">
                     {stageplotInputListItems.map(({ item, index }) => renderPublicLegendRow(item, index))}
                   </ol>
@@ -277,7 +280,7 @@ export default function PublicBandRiderPage() {
               ) : null}
               {stageplotOutputListItems.length > 0 ? (
                 <div className="stageplot-legend-group">
-                  <div className="stageplot-legend-heading">Monitors</div>
+                  <div className="stageplot-legend-heading">{t('stageplot.monitors')}</div>
                   <ol className="stageplot-legend">
                     {stageplotOutputListItems.map(({ item, index }) => renderPublicLegendRow(item, index))}
                   </ol>
@@ -288,7 +291,7 @@ export default function PublicBandRiderPage() {
           </div>
           {stageplotReferenceItems.length > 0 ? (
             <div className="stageplot-reference-group">
-              <div className="stageplot-legend-heading">Also on stage</div>
+              <div className="stageplot-legend-heading">{t('stageplot.alsoOnStage')}</div>
               <ul className="stageplot-reference-list">
                 {stageplotReferenceItems.map((item) => renderPublicReferenceRow(item))}
               </ul>
@@ -299,20 +302,20 @@ export default function PublicBandRiderPage() {
 
         {rider.logisticsNotes ? (
           <section className="technical-rider-section technical-rider-public-section">
-            <h2>Logistics</h2>
+            <h2>{t('rider.logistics')}</h2>
             <p className="technical-rider-notes-view">{rider.logisticsNotes}</p>
           </section>
         ) : null}
 
         {rider.hospitalityNotes ? (
           <section className="technical-rider-section technical-rider-public-section">
-            <h2>Hospitality</h2>
+            <h2>{t('rider.hospitality')}</h2>
             <p className="technical-rider-notes-view">{rider.hospitalityNotes}</p>
           </section>
         ) : null}
       </div>
 
-      <footer className="footer"><BrandLogo size={14} className="footer-logo" />From Norway {'<3'} with chords</footer>
+      <footer className="footer"><BrandLogo size={14} className="footer-logo" />{t('app.footerTagline')}</footer>
     </main>
   );
 }

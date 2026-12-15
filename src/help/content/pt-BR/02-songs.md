@@ -1,0 +1,80 @@
+---
+title: Músicas e a biblioteca
+summary: Adicione, importe, encontre, transponha e edite músicas.
+---
+
+Toda música no Gigboy é guardada como texto **ChordPro** simples, então suas músicas nunca ficam presas ao app: você sempre pode baixá-las como arquivos comuns.
+
+## A biblioteca
+
+A **Biblioteca** reúne todas as músicas da sua banda. Clique em uma música para abri-la. A chave lista/grade no canto superior direito muda a forma como as músicas aparecem.
+
+![A biblioteca da banda.](library)
+
+### Buscar, ordenar e filtrar
+
+- Digite na caixa de busca para procurar por **título, artista, tags ou idioma**.
+- O menu de ordenação organiza as músicas por nome, artista, idioma ou data de inclusão.
+- **Filtros** restringe a lista por tom e por andamento (lento, médio, animado, rápido).
+
+![Filtrando por tom e andamento.](library-filters)
+
+## Adicionando músicas
+
+Há três formas de incluir uma música:
+
+- **Escrever**: aperte o botão redondo **+** na Biblioteca e preencha o formulário (veja [Escrevendo uma música](#escrevendo-uma-musica)).
+- **Importar arquivos**: use o botão de envio no topo da Biblioteca ("Importar arquivos de música ou um backup zip"). Solte arquivos ChordPro ou OnSong, ou um backup `.zip` inteiro ou um backup do SongbookPro (`.sbpbackup`), e o Gigboy os converte.
+- **Colar uma cifra**: cole uma cifra do Ultimate Guitar, Chordify ou CifraClub na caixa da letra e o Gigboy a converte para ChordPro. Acordes escritos em solfejo (Dó Ré Mi) também são reconhecidos.
+
+> **Dica:** Escolha uma lista em **Salvar na lista de músicas** no formulário, ou adicione a música enquanto estiver vendo uma lista de músicas, para já deixá-la organizada.
+
+## Lendo uma música
+
+![Uma música: ajustes, ferramentas e a cifra.](song-view)
+
+A página da música tem três partes:
+
+- **Ajustes**: mudam como *você* vê a música. Essas escolhas ficam salvas na música para você, e cada colega de banda tem as suas, então o naipe de metais pode ler em Mi♭ sem mexer na cifra de mais ninguém.
+- **Ferramentas**: [modo show, afinador, metrônomo, notas, gravador e mais](/help/practice-tools).
+- **Ações**: adicionar a uma lista, atualizar a partir de um arquivo, baixar, histórico, editar e excluir.
+
+### Transposição, capotraste e nomes dos acordes
+
+- As setas de **Tom** sobem ou descem todos os acordes um semitom. O tom no meio mostra onde você está. Essa configuração é só sua: fica salva para você, em todos os dispositivos, e não muda o que o resto da banda vê.
+- **Capotraste** mostra os acordes que você toca com o capotraste naquela casa.
+- **Violão / Ukulele / Piano** escolhe quais diagramas de acorde aparecem quando você toca em um acorde.
+- **C D E / Do Re Mi** alterna entre cifras com letras e solfejo.
+
+## Escrevendo uma música
+
+Aperte o lápis ao lado do título, ou **Editar** na página da música.
+
+![O formulário da música.](song-edit)
+
+Preencha título, artista, idioma, tom, BPM, fórmula de compasso, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música.
+
+Os botões **− / +** ao lado do tom definem a transposição da banda para a música: todos a veem nesse tom, a menos que tenham definido a própria transposição na página da música. A cifra em si não é alterada.
+
+![O editor ChordPro.](song-edit-lyrics)
+
+A caixa da letra usa ChordPro: coloque os acordes entre colchetes exatamente onde caem na letra, como `[G]Amazing [C]grace`. Os botões acima da caixa ajudam:
+
+- **Acorde** marca o texto selecionado como acorde.
+- **Intro, Verso, Refrão, Ponte…** inserem marcadores de seção.
+- **Inserir tablatura** e **Inserir batida** adicionam uma tablatura ou um padrão de batida que pode ser tocado.
+- **Prévia** mostra como a música vai ficar, e desfazer/refazer estão sempre à mão.
+
+Seu trabalho é **salvo automaticamente** enquanto você digita.
+
+## Histórico de edições
+
+Cada salvamento fica guardado. Abra o **Histórico** de uma música para ver quem mudou o quê, comparar duas versões linha a linha e restaurar uma versão antiga.
+
+## Excluindo e restaurando
+
+Excluir uma música a move para a **Lixeira** na barra lateral. Músicas, listas de músicas, setlists e kits de imprensa na lixeira podem ser restaurados por 30 dias; depois disso, somem de vez.
+
+## Baixando
+
+**Baixar** em uma música entrega um arquivo ChordPro simples. Para levar tudo de uma vez, veja [Sua conta e seus dados](/help/account-and-data).

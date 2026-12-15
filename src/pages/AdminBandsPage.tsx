@@ -1,9 +1,11 @@
+import i18n from '../i18n';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from '../utils/anchoredToast';
 import { dataClient } from '../lib/dataClient';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { AdminBandListing, MemberSignupPolicy } from '../lib/dataClient/types';
+import { Trans, useTranslation } from 'react-i18next';
 
 const SIGNUP_OPTIONS: { value: MemberSignupPolicy; label: string }[] = [
   { value: 'none', label: 'No' },
@@ -16,6 +18,7 @@ const SIGNUP_OPTIONS: { value: MemberSignupPolicy; label: string }[] = [
  * invite links that let newcomers create an account. Mirrors `server/routes/adminBands.ts`.
  */
 export default function AdminBandsPage() {
+  const { t } = useTranslation();
   useDocumentTitle('Bands (admin)');
 
   const [bands, setBands] = useState<AdminBandListing[]>([]);
@@ -30,7 +33,7 @@ export default function AdminBandsPage() {
         if (!cancelled) setBands(list);
       })
       .catch((error: unknown) => {
-        toast.error(error instanceof Error ? error.message : 'Failed to load bands.');
+        toast.error(error instanceof Error ? error.message : i18n.t('admin.loadBandsFailed'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -45,9 +48,9 @@ export default function AdminBandsPage() {
     try {
       await dataClient.adminBands.setMemberSignup(band.id, memberSignup);
       setBands((prev) => prev.map((b) => (b.id === band.id ? { ...b, memberSignup } : b)));
-      toast.success(`Updated sign-up for ${band.name}.`);
+      toast.success(t('admin.signupUpdated', { band: band.name }));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update band.');
+      toast.error(error instanceof Error ? error.message : t('admin.updateBandFailed'));
     } finally {
       setBusyId(null);
     }
@@ -56,26 +59,24 @@ export default function AdminBandsPage() {
   return (
     <section className="profile-invites-page">
       <header className="profile-invites-header">
-        <h1>Bands</h1>
+        <h1>{t('admin.tabBands')}</h1>
         <p>
-          Every band on this instance. <strong>Allow new member sign-up</strong> decides who in a band may
-          create invite links that let people without an account create one and join: nobody, the band&rsquo;s
-          owner, or its owner and editors. Tightening it also stops sign-up through links already shared.
+          <Trans i18nKey="admin.bandsIntro" components={{ strong: <strong /> }} />
         </p>
       </header>
 
       <nav className="admin-tabs">
-        <Link to="/admin/invites">Invites</Link>
-        <Link to="/admin/users">Users</Link>
-        <Link to="/admin/bands" className="active" aria-current="page">Bands</Link>
+        <Link to="/admin/invites">{t('admin.tabInvites')}</Link>
+        <Link to="/admin/users">{t('admin.tabUsers')}</Link>
+        <Link to="/admin/bands" className="active" aria-current="page">{t('admin.tabBands')}</Link>
       </nav>
 
       <section className="profile-invites-section">
-        <h2>All bands</h2>
+        <h2>{t('admin.allBands')}</h2>
         {loading ? (
-          <p className="profile-invites-status">Loading bands…</p>
+          <p className="profile-invites-status">{t('sidebar.loadingBands')}</p>
         ) : bands.length === 0 ? (
-          <p className="profile-invites-status">No bands yet.</p>
+          <p className="profile-invites-status">{t('sidebar.noBands')}</p>
         ) : (
           <ul className="profile-invites-list">
             {bands.map((band) => (
@@ -83,19 +84,19 @@ export default function AdminBandsPage() {
                 <div className="profile-invite-main">
                   <strong>{band.name}</strong>
                   <span>
-                    Owned by {band.ownerName} · {band.memberCount} {band.memberCount === 1 ? 'member' : 'members'}
+                    {t('admin.ownedBy', { name: band.ownerName })} · {t('admin.memberCount', { count: band.memberCount })}
                   </span>
                 </div>
                 <div className="profile-invite-actions">
                   <label className="admin-band-signup">
-                    Allow new member sign-up
+                    {t('admin.allowSignup')}
                     <select
                       value={band.memberSignup}
                       onChange={(e) => void handleChange(band, e.target.value as MemberSignupPolicy)}
                       disabled={busyId === band.id}
                     >
                       {SIGNUP_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
+                        <option key={o.value} value={o.value}>{t(`admin.signup.${o.value}`)}</option>
                       ))}
                     </select>
                   </label>

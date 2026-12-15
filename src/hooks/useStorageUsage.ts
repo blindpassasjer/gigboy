@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { isDemoMode } from '../lib/demo/demoMode';
 import { getStorageUsage } from '../lib/demo/demoStore';
@@ -30,7 +31,7 @@ async function fetchStorageUsage(bandId?: string | null): Promise<StorageUsageRe
   const url = bandId ? `/api/storage-usage?bandId=${encodeURIComponent(bandId)}` : '/api/storage-usage';
   const response = await fetch(url, { credentials: 'include' });
   if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
+    throw new Error(i18n.t('serverErrors.requestFailed', { status: response.status }));
   }
   return response.json() as Promise<StorageUsageResponse>;
 }

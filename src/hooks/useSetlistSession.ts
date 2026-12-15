@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   claimSetlistHost,
@@ -47,7 +48,7 @@ export function useSetlistSession({ bandId, setlistId, currentUserId }: Params) 
     claimSetlistHost(bandId, setlistId)
       .then((s) => setState(s))
       .catch((err) => {
-        setError(err instanceof Error ? err.message : 'Could not lead this setlist.');
+        setError(err instanceof Error ? err.message : i18n.t('concert.leadFailed'));
         setModeState('follow');
       });
     return () => {

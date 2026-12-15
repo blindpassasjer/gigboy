@@ -1,6 +1,8 @@
+import { dateTimeFormat } from '../i18n/format';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Gig } from '../types';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   gigs: Gig[];
@@ -19,14 +21,14 @@ function dayKey(d: Date): string {
 }
 
 /** Monday-first weekday labels, localized. 2024-01-01 was a Monday. */
-const WEEKDAY_LABELS = (() => {
-  const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+function weekdayLabels(): string[] {
+  const fmt = dateTimeFormat({ weekday: 'short' });
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 1 + i)));
-})();
+}
 
 // Constructing a formatter per call (what toLocale*String does) is slow; the calendar formats a time per chip.
-const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
-const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+const TIME_OPTIONS: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+const MONTH_OPTIONS: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' };
 
 /** The visible weeks of `month`, each a Monday-first row of 7 days (spilling into neighbouring months). */
 function buildWeeks(month: Date): Date[][] {
@@ -41,10 +43,11 @@ function buildWeeks(month: Date): Date[][] {
 }
 
 function timeLabel(iso: string): string {
-  return TIME_FORMAT.format(new Date(iso));
+  return dateTimeFormat(TIME_OPTIONS).format(new Date(iso));
 }
 
 export default function GigsCalendar({ gigs, month, onMonthChange, selectedId, onSelect }: Props) {
+  const { t } = useTranslation();
   // Days whose "+N more" has been opened show every gig instead of the first few.
   const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
   const toggleDay = (key: string) =>
@@ -69,16 +72,16 @@ export default function GigsCalendar({ gigs, month, onMonthChange, selectedId, o
   const nowMs = Date.now();
   const todayKey = dayKey(new Date());
   const shiftMonth = (delta: number) => onMonthChange(new Date(month.getFullYear(), month.getMonth() + delta, 1));
-  const title = MONTH_FORMAT.format(month);
+  const title = dateTimeFormat(MONTH_OPTIONS).format(month);
 
   return (
     <div className="gigs-calendar">
       <div className="gigs-calendar-nav">
-        <button type="button" className="btn btn--secondary" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+        <button type="button" className="btn btn--secondary" onClick={() => shiftMonth(-1)} aria-label={t('gigs.previousMonth')}>
           <ChevronLeft size={14} />
         </button>
         <h3 className="gigs-calendar-title" aria-live="polite">{title}</h3>
-        <button type="button" className="btn btn--secondary" onClick={() => shiftMonth(1)} aria-label="Next month">
+        <button type="button" className="btn btn--secondary" onClick={() => shiftMonth(1)} aria-label={t('gigs.nextMonth')}>
           <ChevronRight size={14} />
         </button>
         <button
@@ -86,12 +89,12 @@ export default function GigsCalendar({ gigs, month, onMonthChange, selectedId, o
           className="btn btn--secondary gigs-calendar-today"
           onClick={() => onMonthChange(new Date())}
         >
-          Today
+          {t('gigs.today')}
         </button>
       </div>
 
       <div className="gigs-calendar-grid" role="grid" aria-label={title}>
-        {WEEKDAY_LABELS.map((label) => (
+        {weekdayLabels().map((label) => (
           <div key={label} className="gigs-calendar-weekday" role="columnheader">{label}</div>
         ))}
         {weeks.flat().map((day) => {
@@ -127,7 +130,7 @@ export default function GigsCalendar({ gigs, month, onMonthChange, selectedId, o
                   aria-expanded={expandedDays.has(key)}
                   onClick={() => toggleDay(key)}
                 >
-                  {expandedDays.has(key) ? 'Show less' : `+${dayGigs.length - MAX_CHIPS_PER_DAY} more`}
+                  {expandedDays.has(key) ? t('gigs.showLess') : t('gigs.more', { count: dayGigs.length - MAX_CHIPS_PER_DAY })}
                 </button>
               )}
             </div>

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { dataClient } from '../lib/dataClient';
 import type { SongAttachment } from '../lib/songAttachments';
@@ -33,7 +34,7 @@ export function useSongAttachments({ bandId, songId }: Params) {
         const attachment = await dataClient.bandAttachments.upload(bandId, songId, file);
         setAttachments((prev) => [attachment, ...prev]);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Failed to save attachment';
+        const msg = err instanceof Error ? err.message : i18n.t('attachments.saveFailed');
         console.error('Failed to upload attachment', err);
         setUploadError(msg);
         throw err;

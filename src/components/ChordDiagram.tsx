@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -6,6 +7,7 @@ import { UKULELE_CHORDS } from '../data/ukuleleChords';
 import { normalizeChordForLookup, normalizeChordBassForLookup } from '../utils/chordLookup';
 import { checkVoicingAgainstChordName } from '../utils/chordVoicingCheck';
 import { convertChordNotation, type ChordNotation } from '../utils/chordParser';
+import { useTranslation } from 'react-i18next';
 
 export type DiagramInstrument = 'guitar' | 'piano' | 'ukulele';
 
@@ -54,6 +56,7 @@ function VoicingEditor({
   value: number[];
   onChange: (next: number[]) => void;
 }) {
+  const { t } = useTranslation();
   const labels = STRINGS_FOR_INSTRUMENT[instrument];
   const setString = (i: number, next: number) => {
     const copy = [...value];
@@ -61,7 +64,7 @@ function VoicingEditor({
     onChange(copy);
   };
   return (
-    <div className="voicing-editor" role="group" aria-label="Edit chord voicing">
+    <div className="voicing-editor" role="group" aria-label={t('chords.editVoicing')}>
       {labels.map((label, i) => {
         const current = value[i] ?? -1;
         return (
@@ -69,7 +72,7 @@ function VoicingEditor({
             <span className="voicing-editor-label">{label}</span>
             <button
               type="button"
-              aria-label={`Lower ${label} string`}
+              aria-label={t('chords.lowerString', { string: label })}
               onClick={() => setString(i, Math.max(-1, current - 1))}
             >
               −
@@ -77,7 +80,7 @@ function VoicingEditor({
             <span className="voicing-editor-value">{fretLabel(current)}</span>
             <button
               type="button"
-              aria-label={`Raise ${label} string`}
+              aria-label={t('chords.raiseString', { string: label })}
               onClick={() => setString(i, Math.min(15, current + 1))}
             >
               +
@@ -210,11 +213,8 @@ function parseChordModel(chord: string): ChordModel | null {
 }
 
 function inversionLabel(index: number): string {
-  if (index === 0) return 'Root';
-  if (index === 1) return '1st inv';
-  if (index === 2) return '2nd inv';
-  if (index === 3) return '3rd inv';
-  return `${index}th inv`;
+  if (index === 0) return i18n.t('chords.root');
+  return i18n.t('chords.inversion', { count: index, ordinal: true });
 }
 
 function buildPianoNotes(rootPc: number, intervals: number[], inversion: number): number[] {
@@ -502,6 +502,7 @@ export default function ChordDiagram({
   onResetVoicing,
   onRenameOccurrence,
 }: Props) {
+  const { t } = useTranslation();
   const popupRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ top: anchorRect.bottom + 8, left: anchorRect.left + anchorRect.width / 2 });
   const [showInversions, setShowInversions] = useState(false);
@@ -618,7 +619,7 @@ export default function ChordDiagram({
     >
       <div className="chord-diagram-header">
         <span className="chord-diagram-name">{displayedChordName}</span>
-        <button className="chord-diagram-close" onClick={onClose} aria-label="Close diagram">
+        <button className="chord-diagram-close" onClick={onClose} aria-label={t('chords.closeDiagram')}>
           <X size={13} />
         </button>
       </div>
@@ -634,15 +635,15 @@ export default function ChordDiagram({
               ) : frets ? (
                 <Diagram frets={frets} />
               ) : (
-                <p className="chord-diagram-unavailable">No {instrument === 'ukulele' ? 'ukulele ' : ''}diagram for {displayedChord}</p>
+                <p className="chord-diagram-unavailable">{instrument === 'ukulele' ? t('chords.noUkuleleDiagram', { chord: displayedChord }) : t('chords.noDiagram', { chord: displayedChord })}</p>
               )}
 
               {voicingOverride && !editingVoicing && (
-                <p className="chord-diagram-hint">Custom band voicing</p>
+                <p className="chord-diagram-hint">{t('chords.customVoicing')}</p>
               )}
 
               {editingVoicing && displayedChordName !== chord && (
-                <p className="chord-diagram-hint">Renamed to {displayedChordName}</p>
+                <p className="chord-diagram-hint">{t('chords.renamedTo', { name: displayedChordName })}</p>
               )}
 
               {editingVoicing && (
@@ -657,7 +658,7 @@ export default function ChordDiagram({
                 <div className="chord-diagram-voicing-actions">
                   {editingVoicing ? (
                     <button type="button" className="piano-inversion-btn" onClick={() => setEditingVoicing(null)}>
-                      Done
+                      {t('common.done')}
                     </button>
                   ) : (
                     <>
@@ -666,7 +667,7 @@ export default function ChordDiagram({
                         className="piano-inversion-btn"
                         onClick={() => setEditingVoicing(frets ? [...frets] : Array(stringCount).fill(-1))}
                       >
-                        Edit voicing
+                        {t('chords.editVoicingButton')}
                       </button>
                       {voicingOverride && onResetVoicing && (
                         <button
@@ -674,7 +675,7 @@ export default function ChordDiagram({
                           className="piano-inversion-btn"
                           onClick={() => { void onResetVoicing(); }}
                         >
-                          Reset to default
+                          {t('songList.resetToDefault')}
                         </button>
                       )}
                     </>
@@ -694,10 +695,10 @@ export default function ChordDiagram({
                   checked={showInversions}
                   onChange={(e) => setShowInversions(e.target.checked)}
                 />
-                Inverted chords
+                {t('chords.invertedChords')}
               </label>
               {showInversions && inversionSteps > 1 && (
-                <div className="piano-inversion-group" role="group" aria-label="Piano inversion">
+                <div className="piano-inversion-group" role="group" aria-label={t('chords.pianoInversion')}>
                   {Array.from({ length: inversionSteps }, (_, idx) => (
                     <button
                       key={idx}
@@ -713,13 +714,13 @@ export default function ChordDiagram({
             </div>
             <PianoDiagram activeNotes={activePianoNotes} />
             <p className="chord-diagram-hint">
-              Triad view
+              {t('chords.triadView')}
               {showInversions && inversionSteps > 1 ? ` (${inversionLabel(inversionIndex)})` : ''}
-              {chordModel.fullIntervals.length > triadIntervals.length ? ' from extended chord' : ''}
+              {chordModel.fullIntervals.length > triadIntervals.length ? ` ${t('chords.fromExtended')}` : ''}
             </p>
           </>
         ) : (
-          <p className="chord-diagram-unavailable">No piano diagram for {displayedChord}</p>
+          <p className="chord-diagram-unavailable">{t('chords.noPianoDiagram', { chord: displayedChord })}</p>
         )
       )}
     </div>,

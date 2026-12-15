@@ -13,6 +13,7 @@ import { SETLIST_ICON_OPTIONS } from '../lib/iconOptions';
 import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { formatDuration } from '../utils/duration';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   setlistId: string;
@@ -79,6 +80,7 @@ export default function SetlistsView({
   autoStartRenameToken = null,
   headerVariant = 'default',
 }: Props) {
+  const { t } = useTranslation();
   const { bandSetlistsByBandId, renameBandSetlist, updateBandSetlistIcon, deleteBandSetlist } = useBands();
   const { pathname } = useLocation();
   const { user } = useAuth();
@@ -258,7 +260,7 @@ export default function SetlistsView({
       await onUpdateSongNote(songId, songNoteDraft);
       cancelEditingSongNote();
     } catch {
-      toast.error('Failed to save song note.');
+      toast.error(t('setlists.saveNoteFailed'));
     }
   };
 
@@ -269,13 +271,13 @@ export default function SetlistsView({
       await onUpdateSongNote(songId, '');
       cancelEditingSongNote();
     } catch {
-      toast.error('Failed to delete song note.');
+      toast.error(t('setlists.deleteNoteFailed'));
     }
   };
 
   const handleDeleteSetlist = async () => {
     if (!canDeleteSetlist) {
-      toast.error('Only the setlist owner can move this setlist to trash.');
+      toast.error(t('setlists.onlyOwnerCanTrash'));
       return;
     }
 
@@ -284,8 +286,8 @@ export default function SetlistsView({
       return;
     }
 
-    const confirmed = await showConfirmToast(`Move setlist "${setlistName}" to trash? It will be automatically deleted after 30 days.`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('setlists.moveToTrashConfirm', { name: setlistName }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
 
@@ -351,8 +353,8 @@ export default function SetlistsView({
                       aria-haspopup="dialog"
                       aria-expanded={showIconEditor}
                       onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                      title="Change setlist icon"
-                      aria-label="Change setlist icon"
+                      title={t('setlists.changeIcon')}
+                      aria-label={t('setlists.changeIcon')}
                     >
                       {effectiveIcon
                         ? <span className="resource-title-icon" aria-hidden="true">{effectiveIcon}</span>
@@ -364,8 +366,8 @@ export default function SetlistsView({
                         : <ListMusic size={16} aria-hidden="true" />
                     )}
                     {canEdit && showIconEditor && (
-                      <div className="icon-picker-popover" role="dialog" aria-label="Choose setlist icon">
-                        <div className="emoji-choice-grid" role="radiogroup" aria-label="Setlist icon options">
+                      <div className="icon-picker-popover" role="dialog" aria-label={t('setlists.chooseIcon')}>
+                        <div className="emoji-choice-grid" role="radiogroup" aria-label={t('setlists.iconOptions')}>
                           <button
                             type="button"
                             className={`emoji-choice-btn${!effectiveIcon ? ' active' : ''}`}
@@ -378,7 +380,7 @@ export default function SetlistsView({
                               setIconDraft('');
                               setShowIconEditor(false);
                             }}
-                            aria-label="Choose default icon"
+                            aria-label={t('songList.chooseDefaultIcon')}
                             aria-pressed={!effectiveIcon}
                           >
                             <ListMusic size={16} />
@@ -400,7 +402,7 @@ export default function SetlistsView({
                                   setIconDraft(emoji);
                                   setShowIconEditor(false);
                                 }}
-                                aria-label={`Choose icon ${emoji}`}
+                                aria-label={t('songList.chooseIconEmoji', { emoji })}
                                 aria-pressed={selected}
                               >
                                 {emoji}
@@ -421,7 +423,7 @@ export default function SetlistsView({
                             setShowIconEditor(false);
                           }}
                         >
-                          Reset to default
+                          {t('songList.resetToDefault')}
                         </button>
                       </div>
                     )}
@@ -433,8 +435,8 @@ export default function SetlistsView({
                     type="button"
                     className="title-rename-btn"
                     onClick={startRenaming}
-                    title="Rename setlist"
-                    aria-label="Rename setlist"
+                    title={t('setlists.rename')}
+                    aria-label={t('setlists.rename')}
                   >
                     <PenLine size={14} />
                   </button>
@@ -442,7 +444,7 @@ export default function SetlistsView({
               </div>
             )}
             <p className="song-list-summary setlist-song-count">
-              {songs.length} song{songs.length === 1 ? '' : 's'}
+              {t('songList.songCount', { count: songs.length })}
               {totalDurationSeconds > 0 && ` · ${formatDuration(totalDurationSeconds)}`}
             </p>
           </div>
@@ -451,7 +453,7 @@ export default function SetlistsView({
               <Link
                 className="btn btn--concert"
                 to={effectiveConcertRoute}
-                title={`Start concert for ${setlistName}`}
+                title={t('setlists.startConcert', { name: setlistName })}
               >
                 <Play size={14} fill="currentColor" />
               </Link>
@@ -460,7 +462,7 @@ export default function SetlistsView({
                 className="btn btn--concert"
                 type="button"
                 disabled
-                title="Add songs to enable concert mode"
+                title={t('setlists.addSongsForConcert')}
               >
                 <Play size={14} fill="currentColor" />
               </button>
@@ -469,8 +471,8 @@ export default function SetlistsView({
               <Link
                 className="btn btn--secondary"
                 to={`/bands/${bandId}/setlists/${setlistId}/print`}
-                title={`Print / export ${setlistName} as PDF`}
-                aria-label={`Print ${setlistName}`}
+                title={t('setlists.printTitle', { name: setlistName })}
+                aria-label={t('setlists.printAria', { name: setlistName })}
               >
                 <Printer size={14} />
               </Link>
@@ -479,7 +481,7 @@ export default function SetlistsView({
             <button
               className="btn btn--secondary"
               onClick={openSongPicker}
-              title="Add songs"
+              title={t('songList.addSongs')}
             >
               <Plus size={14} />
             </button>
@@ -487,8 +489,8 @@ export default function SetlistsView({
               <button
                 className={`btn${reorderMode ? ' btn--accent' : ' btn--secondary'}`}
                 onClick={() => setReorderMode((v) => !v)}
-                title={reorderMode ? 'Done reordering' : 'Reorder songs'}
-                aria-label={reorderMode ? 'Done reordering' : 'Reorder songs'}
+                title={reorderMode ? t('setlists.doneReordering') : t('setlists.reorder')}
+                aria-label={reorderMode ? t('setlists.doneReordering') : t('setlists.reorder')}
                 aria-pressed={reorderMode}
               >
                 <ArrowUpDown size={14} />
@@ -498,8 +500,8 @@ export default function SetlistsView({
               <button
                 className="btn btn--secondary"
                 onClick={() => void handleDeleteSetlist()}
-                title={`Delete setlist ${setlistName}`}
-                aria-label={`Delete setlist ${setlistName}`}
+                title={t('setlists.deleteSetlist', { name: setlistName })}
+                aria-label={t('setlists.deleteSetlist', { name: setlistName })}
               >
                 <Trash2 size={14} />
               </button>
@@ -512,7 +514,7 @@ export default function SetlistsView({
       {songs.length === 0 ? (
         <div className="empty-state">
           <Music size={48} />
-          <p>No songs in this setlist yet.</p>
+          <p>{t('setlists.empty')}</p>
         </div>
       ) : (
         <ul className={`setlist-songs${reorderMode ? ' is-reordering' : ''}`}>
@@ -531,7 +533,7 @@ export default function SetlistsView({
                         className="setlist-reorder-btn"
                         onClick={() => moveSongUp(index)}
                         disabled={index === 0}
-                        aria-label={`Move ${song.title} up`}
+                        aria-label={t('setlists.moveUp', { title: song.title })}
                       >
                         <ChevronUp size={16} />
                       </button>
@@ -540,7 +542,7 @@ export default function SetlistsView({
                         className="setlist-reorder-btn"
                         onClick={() => moveSongDown(index)}
                         disabled={index === songs.length - 1}
-                        aria-label={`Move ${song.title} down`}
+                        aria-label={t('setlists.moveDown', { title: song.title })}
                       >
                         <ChevronDown size={16} />
                       </button>
@@ -556,7 +558,7 @@ export default function SetlistsView({
                     <div className="setlist-song-info">
                       <span className="setlist-song-title">{song.title}</span>
                       {song.artist && <span className="setlist-song-artist">{song.artist}</span>}
-                      {note ? <span className="setlist-song-note-preview">Note: {note}</span> : null}
+                      {note ? <span className="setlist-song-note-preview">{t('setlists.notePreview', { note })}</span> : null}
                     </div>
                     <div className="setlist-song-meta">
                       <LanguageBadge code={song.language} size="sm" />
@@ -580,8 +582,8 @@ export default function SetlistsView({
                           startEditingSongNote(song.id);
                         }
                       }}
-                      title={note ? `Edit note for ${song.title}` : `Add note for ${song.title}`}
-                      aria-label={note ? `Edit note for ${song.title}` : `Add note for ${song.title}`}
+                      title={note ? t('setlists.editNote', { title: song.title }) : t('setlists.addNote', { title: song.title })}
+                      aria-label={note ? t('setlists.editNote', { title: song.title }) : t('setlists.addNote', { title: song.title })}
                     >
                       <FileText size={14} />
                     </button>
@@ -590,21 +592,21 @@ export default function SetlistsView({
                   <button
                     className="setlist-remove-btn"
                     onClick={() => onRemoveSong(song.id)}
-                    title={`Remove ${song.title} from setlist`}
-                    aria-label={`Remove ${song.title}`}
+                    title={t('setlists.removeFromSetlist', { title: song.title })}
+                    aria-label={t('songList.removeSong', { title: song.title })}
                   >
                     <Trash2 size={16} />
                   </button>
                 </div>
                   {isEditingNote ? (
                     <div className="setlist-song-note-editor">
-                      <label htmlFor={`song-note-${song.id}`} className="setlist-song-note-label">Song note</label>
+                      <label htmlFor={`song-note-${song.id}`} className="setlist-song-note-label">{t('setlists.songNote')}</label>
                       <textarea
                         id={`song-note-${song.id}`}
                         className="setlist-song-note-input"
                         value={songNoteDraft}
                         onChange={(event) => setSongNoteDraft(event.target.value)}
-                        placeholder="Example: Add trumpet in chorus / 2 extra vocal mics"
+                        placeholder={t('setlists.songNotePlaceholder')}
                         rows={2}
                       />
                       <div className="setlist-song-note-actions">
@@ -613,21 +615,21 @@ export default function SetlistsView({
                           className="btn btn--primary"
                           onClick={() => void saveSongNote(song.id)}
                         >
-                          Save note
+                          {t('setlists.saveNote')}
                         </button>
                         <button
                           type="button"
                           className="btn btn--secondary"
                           onClick={() => void deleteSongNote(song.id)}
                         >
-                          Delete note
+                          {t('notes.delete')}
                         </button>
                         <button
                           type="button"
                           className="btn btn--secondary"
                           onClick={cancelEditingSongNote}
                         >
-                          Cancel
+                          {t('common.cancel')}
                         </button>
                       </div>
                     </div>
@@ -640,11 +642,11 @@ export default function SetlistsView({
       )}
 
       {showSongPicker && (
-        <div className="song-picker-overlay" role="dialog" aria-modal="true" aria-label="Add songs to setlist">
+        <div className="song-picker-overlay" role="dialog" aria-modal="true" aria-label={t('setlists.addSongsToSetlist')}>
           <div className="song-picker-panel">
             <div className="song-picker-header">
-              <h2>Add songs to {setlistName}</h2>
-              <button className="song-picker-close" onClick={closeSongPicker} aria-label="Close song picker">
+              <h2>{t('songList.addSongsTo', { name: setlistName })}</h2>
+              <button className="song-picker-close" onClick={closeSongPicker} aria-label={t('songList.closeSongPicker')}>
                 <X size={16} />
               </button>
             </div>
@@ -656,7 +658,7 @@ export default function SetlistsView({
                 className="song-picker-search"
                 value={pickerQuery}
                 onChange={(event) => setPickerQuery(event.target.value)}
-                placeholder="Search by title, artist, or tag"
+                placeholder={t('songList.pickerSearchPlaceholder')}
               />
               <SearchClearButton value={pickerQuery} onClear={() => setPickerQuery('')} className="search-clear--picker" />
             </div>
@@ -664,7 +666,7 @@ export default function SetlistsView({
             <div className="song-picker-results" role="list">
               {songListPickerEntries.length > 0 ? (
                 <>
-                  <p className="song-picker-section-title">Songlists</p>
+                  <p className="song-picker-section-title">{t('songView.songlists')}</p>
                   {songListPickerEntries.map(({ songList, addableSongIds }) => (
                     <div
                       key={songList.id}
@@ -674,16 +676,16 @@ export default function SetlistsView({
                       <div className="song-picker-item-main">
                         <span className="song-picker-song-title">{songList.name}</span>
                         <span className="song-picker-song-artist">
-                          Add {addableSongIds.length} song{addableSongIds.length === 1 ? '' : 's'} from this list
+                          {t('setlists.addFromList', { count: addableSongIds.length })}
                         </span>
                       </div>
                       <button
                         className="song-picker-add-btn"
                         onClick={() => void handleAddSongList(songList.id, addableSongIds)}
                         disabled={addingSongListId === songList.id}
-                        title={`Add all available songs from ${songList.name}`}
+                        title={t('setlists.addAllFrom', { name: songList.name })}
                       >
-                        <Plus size={14} /> {addingSongListId === songList.id ? 'Adding...' : 'Add list'}
+                        <Plus size={14} /> {addingSongListId === songList.id ? t('setlists.adding') : t('setlists.addList')}
                       </button>
                     </div>
                   ))}
@@ -691,11 +693,11 @@ export default function SetlistsView({
               ) : null}
 
               {songListPickerEntries.length > 0 && filteredAvailableSongs.length > 0 ? (
-                <p className="song-picker-section-title">Songs</p>
+                <p className="song-picker-section-title">{t('setlists.songs')}</p>
               ) : null}
 
               {filteredAvailableSongs.length === 0 ? (
-                <p className="song-picker-empty">No songs available to add.</p>
+                <p className="song-picker-empty">{t('songList.noSongsToAdd')}</p>
               ) : (
                 filteredAvailableSongs.map((song) => (
                   <div
@@ -710,9 +712,9 @@ export default function SetlistsView({
                     <button
                       className="song-picker-add-btn"
                       onClick={() => onAddSong(song.id)}
-                      title={`Add ${song.title}`}
+                      title={t('songList.addSong', { title: song.title })}
                     >
-                      <Plus size={14} /> Add
+                      <Plus size={14} /> {t('common.add')}
                     </button>
                   </div>
                 ))
@@ -720,7 +722,7 @@ export default function SetlistsView({
             </div>
 
             <div className="song-picker-footer">
-              <button className="btn btn--primary" onClick={closeSongPicker}>Done</button>
+              <button className="btn btn--primary" onClick={closeSongPicker}>{t('common.done')}</button>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import JSZip from 'jszip';
 import type { Song } from '../types';
 import { parsePastedSong } from './chordFormatParser';
@@ -76,7 +77,7 @@ export const SONG_IMPORT_ACCEPT = `${SONG_TEXT_IMPORT_ACCEPT},.zip,application/z
 /** Parse a single song's raw text (already read from a file or zip entry) into a draft. */
 export function parseImportedSongText(fileName: string, raw: string): ImportedSongDraft {
   if (!raw.trim()) {
-    throw new Error('This file is empty.');
+    throw new Error(i18n.t('importErrors.emptyFile'));
   }
 
   const fallbackTitle = fileNameToTitle(fileName);
@@ -116,7 +117,7 @@ export function parseImportedSongText(fileName: string, raw: string): ImportedSo
 
 export async function parseImportedSongFile(file: File): Promise<ImportedSongDraft> {
   if (!supportsTextImport(file)) {
-    throw new Error('Only text song files are supported here (.txt, .md, .chordpro, .pro, .cho, .crd, .lyrics, .onsong).');
+    throw new Error(i18n.t('importErrors.onlyTextSongFilesAreSupported'));
   }
   return parseImportedSongText(file.name, await file.text());
 }
@@ -148,7 +149,7 @@ async function expandZipArchive(file: File, result: ExpandSongImportResult): Pro
   try {
     zip = await JSZip.loadAsync(await file.arrayBuffer());
   } catch {
-    result.errors.push({ name: file.name, message: 'Could not read this .zip archive.' });
+    result.errors.push({ name: file.name, message: i18n.t('importErrors.couldNotReadThisZipArchive') });
     return;
   }
 
@@ -162,7 +163,7 @@ async function expandZipArchive(file: File, result: ExpandSongImportResult): Pro
   );
 
   if (entries.length === 0) {
-    result.errors.push({ name: file.name, message: 'No song files found inside this archive.' });
+    result.errors.push({ name: file.name, message: i18n.t('importErrors.noSongFilesFoundInsideThis') });
     return;
   }
 
@@ -172,7 +173,7 @@ async function expandZipArchive(file: File, result: ExpandSongImportResult): Pro
       const raw = await entry.async('string');
       result.items.push({ name: label, draft: parseImportedSongText(entry.name, raw) });
     } catch (err) {
-      result.errors.push({ name: label, message: err instanceof Error ? err.message : 'Failed to parse.' });
+      result.errors.push({ name: label, message: err instanceof Error ? err.message : i18n.t('importErrors.failedToParse') });
     }
   }
 }
@@ -182,7 +183,7 @@ async function expandSongbookProBackup(zip: JSZip, archiveName: string, result: 
   try {
     backup = await readSongbookProBackup(zip, archiveName);
   } catch (err) {
-    result.errors.push({ name: archiveName, message: err instanceof Error ? err.message : 'Failed to parse.' });
+    result.errors.push({ name: archiveName, message: err instanceof Error ? err.message : i18n.t('importErrors.failedToParse') });
     return;
   }
 
@@ -220,7 +221,7 @@ export async function expandSongImportSelection(files: File[] | FileList): Promi
     try {
       result.items.push({ name: file.name, draft: await parseImportedSongFile(file) });
     } catch (err) {
-      result.errors.push({ name: file.name, message: err instanceof Error ? err.message : 'Failed to parse.' });
+      result.errors.push({ name: file.name, message: err instanceof Error ? err.message : i18n.t('importErrors.failedToParse') });
     }
   }
 

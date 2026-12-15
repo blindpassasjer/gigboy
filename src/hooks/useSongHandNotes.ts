@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '../context/AuthContext';
 import {
@@ -14,7 +15,7 @@ import type {
 } from '../types';
 
 function displayNameForUser(user: User) {
-  return user.fullName?.trim() || user.username?.trim() || user.email || 'Unknown user';
+  return user.fullName?.trim() || user.username?.trim() || user.email || i18n.t('notes.unknownUser');
 }
 
 export function useSongHandNotes(params: {

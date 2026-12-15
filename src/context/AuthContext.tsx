@@ -131,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (err: unknown) {
       setIsDeletingAccount(false);
-      return err instanceof Error ? err.message : 'Failed to delete account.';
+      return err instanceof Error ? err.message : i18n.t('bandErrors.failedToDeleteAccount');
     }
   }, []);
 

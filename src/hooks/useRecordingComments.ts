@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import {
   addRecordingComment,
@@ -28,7 +29,7 @@ export function useRecordingComments({ bandId, songId, recordingId, enabled }: P
         if (!cancelled) setComments(rows);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load comments.');
+        if (!cancelled) setError(err instanceof Error ? err.message : i18n.t('recorder.loadCommentsFailed'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

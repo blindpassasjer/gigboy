@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import SongView from '../components/SongView';
 import { useSongBand } from '../hooks/useSongBand';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTranslation } from 'react-i18next';
 
 type SongPageState = {
   backTo?: string;
@@ -11,15 +12,16 @@ type SongPageState = {
 };
 
 export default function SongPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const pageState = location.state as SongPageState | null;
   const { bandId, song, loading } = useSongBand(id);
 
-  useDocumentTitle(song ? song.title : loading ? 'Loading song' : 'Song not found');
+  useDocumentTitle(song ? song.title : loading ? t('songPages.loadingSongTitle') : t('songPages.songNotFoundTitle'));
 
   if (loading) {
-    return <p className="bands-status">Loading song…</p>;
+    return <p className="bands-status">{t('songPages.loadingSong')}</p>;
   }
 
   if (!bandId) {
@@ -28,12 +30,12 @@ export default function SongPage() {
 
   const backTo = pageState?.backTo ?? '/';
   const backLabel = pageState?.backLabel?.trim();
-  const backLinkText = backLabel ? `Return to ${backLabel}` : 'All songs';
+  const backLinkText = backLabel ? t('songPages.returnTo', { label: backLabel }) : t('songPages.allSongs');
 
   if (!song) {
     return (
       <div className="not-found">
-        <p>Song not found.</p>
+        <p>{t('songPages.songNotFound')}</p>
         <Link to={backTo} className="back-link"><ArrowLeft size={16} /> {backLinkText}</Link>
       </div>
     );

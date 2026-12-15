@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 interface ThumbnailOptions {
   maxEdge?: number;
   quality?: number;
@@ -20,7 +21,7 @@ async function loadImageElement(source: Blob): Promise<HTMLImageElement | null> 
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
       const next = new Image();
       next.onload = () => resolve(next);
-      next.onerror = () => reject(new Error('Failed to decode image.'));
+      next.onerror = () => reject(new Error(i18n.t('importErrors.failedToDecodeImage')));
       next.src = objectUrl;
     });
     return image;

@@ -8,8 +8,10 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useBandTransposePrefs } from '../hooks/useBandTransposePrefs';
 import { useSetlistSession } from '../hooks/useSetlistSession';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 export default function BandSetlistConcertPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { bandId, setlistId } = useParams<{ bandId: string; setlistId: string }>();
   const {
@@ -57,13 +59,13 @@ export default function BandSetlistConcertPage() {
   const { user } = useAuth();
   const session = useSetlistSession({ bandId, setlistId, currentUserId: user?.id });
 
-  useDocumentTitle(setlist ? `${setlist.name} — Concert Mode` : 'Concert Mode');
+  useDocumentTitle(setlist ? t('setlistPages.concertDocTitle', { name: setlist.name }) : t('setlistPages.concertMode'));
 
   if (!setlist) {
     return (
       <div className="not-found">
-        <p>Setlist not found.</p>
-        <Link to={setlistRoute} className="back-link"><ArrowLeft size={16} /> Back to setlist</Link>
+        <p>{t('setlistPages.notFound')}</p>
+        <Link to={setlistRoute} className="back-link"><ArrowLeft size={16} /> {t('setlistPages.backToSetlist')}</Link>
       </div>
     );
   }
@@ -71,8 +73,8 @@ export default function BandSetlistConcertPage() {
   if (setlistSongs.length === 0) {
     return (
       <div className="not-found">
-        <p>This setlist has no songs yet.</p>
-        <button type="button" className="btn btn--primary" onClick={() => navigate(setlistRoute)}>Back to setlist</button>
+        <p>{t('setlistPages.noSongs')}</p>
+        <button type="button" className="btn btn--primary" onClick={() => navigate(setlistRoute)}>{t('setlistPages.backToSetlist')}</button>
       </div>
     );
   }

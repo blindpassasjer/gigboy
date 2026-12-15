@@ -1,0 +1,48 @@
+---
+title: Sanglister og sætlister
+summary: Saml sange i lister, byg en sætliste til en koncert, og udskriv den.
+---
+
+Gigboy har to slags lister. De ligner hinanden, men har forskellige opgaver:
+
+- **Sanglister** er frie samlinger: "Keltiske ballader", "Sange vi lærer", "Jul". En sang kan være i lige så mange sanglister, du vil.
+- **Sætlister** er ordnede lister til en rigtig koncert. De viser den samlede spilletid, kan have en note pr. sang og kan spilles i [koncerttilstand](/help/concert-mode).
+
+Begge ligger i sidepanelet. Tryk på **+** ved **Sanglister** eller **Sætlister** for at oprette en.
+
+## Byg en sætliste
+
+![En sætliste.](setlist)
+
+- **Tilføj sange** (**+** øverst til højre) åbner dit bibliotek; vælg de sange, du vil have.
+- **Skift rækkefølge** (pilene op/ned) viser knapper til at flytte op og ned på hver sang. Tryk på knappen igen, når du er færdig.
+- Hver sang viser toneart, længde og tempo, og den samlede spilletid står under sætlistens navn.
+- Brug det lille noteikon på en sang til at skrive en **note til scenen** ("Start akustisk, ingen trommer"). Noterne vises på det udskrevne ark og øverst i sangen i koncerttilstand.
+- Skraldespandsikonet på en række fjerner sangen fra sætlisten. Sangen bliver i dit bibliotek.
+
+> **Tip:** Du kan også tilføje en sang til en liste fra selve sangen: åbn den, tryk på **Tilføj til**, og markér de lister, den skal være i.
+
+![Menuen Tilføj til på en sang.](add-to-menu)
+
+## Navn og ikon
+
+Tryk på blyanten ved listens navn for at omdøbe den, eller klik på det lille ikon for at vælge en emoji til sidepanelet.
+
+## Udskrift og PDF
+
+![Udskriftsvisningen.](setlist-print)
+
+Printerknappen åbner en udskriftsvisning med to layouts:
+
+- **Sætlisteark**: én side med stor skrift, som kan tapes på gulvet: rækkefølge, toneart, BPM og dine noter.
+- **Fulde noder**: hele arket for hver sang, én sang pr. side.
+
+Tryk på **Udskriv / Gem som PDF** for at udskrive eller gemme en PDF.
+
+## Import
+
+Uploadknappen på en liste importerer en liste fra en fil, hvilket er praktisk til at flytte en liste mellem bands eller gendanne en sikkerhedskopi.
+
+## Spil den live
+
+Den grønne **afspil**-knap øverst i en sætliste starter [koncerttilstand](/help/concert-mode) med den.

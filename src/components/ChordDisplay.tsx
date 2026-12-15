@@ -8,6 +8,7 @@ import StrumDisplay from './StrumDisplay';
 import { uniqueChords } from '../utils/strumParser';
 import { describePause, parsePause, SCROLL_HOLD_DIRECTIVE } from '../utils/scrollPause';
 import { Pause } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Identifies exactly which chord instance was clicked, so a rename can rewrite that one
@@ -110,16 +111,7 @@ function assignLineIds(lines: ParsedLine[]): ParsedLine[] {
 
 const METADATA_DIRECTIVES = new Set(['key', 'capo', 'tempo', 'time', 'duration']);
 
-const SECTION_LABELS: Record<string, string> = {
-  verse: 'Verse',
-  chorus: 'Chorus',
-  intro: 'Intro',
-  bridge: 'Bridge',
-  pre_chorus: 'Pre-Chorus',
-  interlude: 'Interlude',
-  solo: 'Solo',
-  outro: 'Outro',
-};
+const SECTION_TYPES = new Set(['verse', 'chorus', 'intro', 'bridge', 'pre_chorus', 'interlude', 'solo', 'outro']);
 
 interface LineRendererProps {
   line: ParsedLine;
@@ -148,6 +140,7 @@ function LineRenderer({
   pinnedLineIds,
   hideMetaDirectives,
 }: LineRendererProps) {
+  const { t } = useTranslation();
   if (line.type === 'empty') {
     return <div className="chord-line chord-line--empty" data-line-id={line.lineId} />;
   }
@@ -180,7 +173,7 @@ function LineRenderer({
   }
 
   if (line.type === 'section') {
-    const label = line.sectionLabel || SECTION_LABELS[line.sectionType ?? ''] || line.sectionType || '';
+    const label = line.sectionLabel || (SECTION_TYPES.has(line.sectionType ?? '') ? t(`chords.sections.${line.sectionType}`) : line.sectionType) || '';
     return (
       <div className={`chord-section chord-section--${line.sectionType}`}>
         {label && <div className="section-label">{label}</div>}
@@ -219,13 +212,13 @@ function LineRenderer({
       );
     }
     // Short-form section labels (e.g. {chorus} without start/end)
-    if (dir === 'chorus') return <div className="section-label">Chorus</div>;
-    if (dir === 'intro') return <div className="section-label">Intro</div>;
-    if (dir === 'verse') return <div className="section-label">Verse</div>;
-    if (dir === 'bridge') return <div className="section-label">Bridge</div>;
-    if (dir === 'interlude') return <div className="section-label">Interlude</div>;
-    if (dir === 'solo') return <div className="section-label">Solo</div>;
-    if (dir === 'outro') return <div className="section-label">Outro</div>;
+    if (dir === 'chorus') return <div className="section-label">{t('chords.sections.chorus')}</div>;
+    if (dir === 'intro') return <div className="section-label">{t('chords.sections.intro')}</div>;
+    if (dir === 'verse') return <div className="section-label">{t('chords.sections.verse')}</div>;
+    if (dir === 'bridge') return <div className="section-label">{t('chords.sections.bridge')}</div>;
+    if (dir === 'interlude') return <div className="section-label">{t('chords.sections.interlude')}</div>;
+    if (dir === 'solo') return <div className="section-label">{t('chords.sections.solo')}</div>;
+    if (dir === 'outro') return <div className="section-label">{t('chords.sections.outro')}</div>;
     // Pure metadata directives (key, tempo, capo, etc.) are already surfaced via the
     // song's own fields/toolbar — don't dump their raw value as a stray, unlabeled line.
     if (METADATA_DIRECTIVES.has(dir)) return null;

@@ -1,0 +1,80 @@
+---
+title: I brani e la libreria
+summary: Aggiungi, importa, trova, trasponi e modifica i brani.
+---
+
+Ogni brano in Gigboy è salvato come semplice testo **ChordPro**, quindi i tuoi brani non restano mai bloccati nell'app: puoi sempre scaricarli come normali file.
+
+## La libreria
+
+La **Libreria** contiene tutti i brani della tua band. Clicca su un brano per aprirlo. Il selettore elenco/griglia in alto a destra cambia il modo in cui i brani vengono mostrati.
+
+![La libreria della band.](library)
+
+### Cercare, ordinare e filtrare
+
+- Scrivi nella casella di ricerca per cercare per **titolo, artista, tag o lingua**.
+- Il menu di ordinamento ordina i brani per nome, artista, lingua o data di aggiunta.
+- **Filtri** restringe l'elenco per tonalità e per tempo (lento, medio, movimentato, veloce).
+
+![Filtrare per tonalità e tempo.](library-filters)
+
+## Aggiungere brani
+
+Hai tre modi per aggiungere un brano:
+
+- **Scriverlo**: premi il pulsante rotondo **+** nella Libreria e compila il modulo (vedi [Scrivere un brano](#scrivere-un-brano)).
+- **Importare file**: usa il pulsante di caricamento in cima alla Libreria ("Importa file di brani o un backup zip"). Trascina file ChordPro o OnSong, oppure un intero backup `.zip` o un backup di SongbookPro (`.sbpbackup`), e Gigboy li converte.
+- **Incollare uno spartito**: incolla un foglio di accordi da Ultimate Guitar, Chordify o CifraClub nella casella del testo e Gigboy lo converte in ChordPro. Vengono riconosciuti anche gli accordi scritti con il solfeggio (Do Re Mi).
+
+> **Suggerimento:** Scegli una lista in **Salva nella lista di brani** nel modulo, oppure aggiungi il brano mentre stai guardando una lista di brani, per archiviarlo subito.
+
+## Leggere un brano
+
+![Un brano: impostazioni, strumenti e lo spartito.](song-view)
+
+La pagina del brano ha tre parti:
+
+- **Impostazioni**: cambiano come lo vedi *tu*. Queste scelte restano salvate sul brano per te, e ogni compagno ha le sue, così il fiatista può leggere in Mi♭ senza toccare lo spartito di nessun altro.
+- **Strumenti**: [modalità concerto, accordatore, metronomo, note, registratore e altro](/help/practice-tools).
+- **Azioni**: aggiungere a una lista, aggiornare da file, scaricare, cronologia, modificare ed eliminare.
+
+### Trasposizione, capotasto e nomi degli accordi
+
+- Le frecce di **Tonalità** spostano ogni accordo su o giù di un semitono. La tonalità al centro mostra dove ti trovi. È un'impostazione solo tua: viene ricordata per te su tutti i dispositivi e non cambia ciò che vede il resto della band.
+- **Capotasto** mostra gli accordi che suoni con il capotasto a quel tasto.
+- **Chitarra / Ukulele / Pianoforte** sceglie quali diagrammi degli accordi compaiono quando tocchi un accordo.
+- **C D E / Do Re Mi** passa dai nomi con le lettere al solfeggio.
+
+## Scrivere un brano
+
+Premi la matita accanto al titolo, oppure **Modifica** nella pagina del brano.
+
+![Il modulo del brano.](song-edit)
+
+Compila titolo, artista, lingua, tonalità, BPM, tempo (metro), durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano.
+
+I pulsanti **− / +** accanto alla tonalità impostano la trasposizione della band per il brano: tutti lo vedono in quella tonalità, a meno che non abbiano impostato una propria trasposizione nella pagina del brano. Lo spartito in sé non cambia.
+
+![L'editor ChordPro.](song-edit-lyrics)
+
+La casella del testo usa ChordPro: metti gli accordi tra parentesi quadre proprio dove cadono nel testo, come `[G]Amazing [C]grace`. I pulsanti sopra la casella ti aiutano:
+
+- **Accordo** segna il testo selezionato come accordo.
+- **Intro, Strofa, Ritornello, Bridge…** inseriscono i marcatori di sezione.
+- **Inserisci tablatura** e **Inserisci ritmica** aggiungono una tablatura o uno schema ritmico che si può riprodurre.
+- **Anteprima** mostra come apparirà il brano, e annulla/ripeti sono sempre disponibili.
+
+Il tuo lavoro viene **salvato automaticamente** mentre scrivi.
+
+## Cronologia delle modifiche
+
+Ogni salvataggio viene conservato. Apri la **Cronologia** di un brano per vedere chi ha cambiato cosa, confrontare due versioni riga per riga e ripristinarne una precedente.
+
+## Eliminare e ripristinare
+
+Eliminare un brano lo sposta nel **Cestino** nella barra laterale. Brani, liste di brani, scalette e cartelle stampa nel cestino si possono ripristinare per 30 giorni; dopo spariscono definitivamente.
+
+## Scaricare
+
+**Scarica** su un brano ti dà un semplice file ChordPro. Per portare via tutto in una volta, vedi [Il tuo account e i tuoi dati](/help/account-and-data).

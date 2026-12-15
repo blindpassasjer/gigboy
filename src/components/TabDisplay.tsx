@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { Pencil, Play, Repeat, Square } from 'lucide-react';
 import { playTab, stopPlayback, preloadSampler } from '../lib/midiPlayer';
 import { transposeTabLines } from '../utils/tabParser';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   tabLines: string[];
@@ -26,6 +27,7 @@ export default function TabDisplay({
   showPlayback = true,
   onEdit,
 }: Props) {
+  const { t } = useTranslation();
   useEffect(() => { void preloadSampler(); }, []);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -91,18 +93,18 @@ export default function TabDisplay({
             type="button"
             className={`tab-play-btn${isPlaying ? ' tab-play-btn--playing' : ''}`}
             onClick={handlePlay}
-            title={isPlaying ? 'Stop playback' : 'Play tab'}
+            title={isPlaying ? t('tabs.stopPlayback') : t('tabs.playTab')}
           >
             {isPlaying
               ? <Square size={12} fill="currentColor" />
               : <Play size={12} fill="currentColor" />}
-            {isPlaying ? 'Stop' : 'Play'}
+            {isPlaying ? t('tabs.stop') : t('tabs.play')}
           </button>
           <button
             type="button"
             className={`tab-loop-btn${isLooping ? ' tab-loop-btn--active' : ''}`}
             onClick={toggleLoop}
-            title={isLooping ? 'Disable loop' : 'Enable loop'}
+            title={isLooping ? t('tabs.disableLoop') : t('tabs.enableLoop')}
           >
             <Repeat size={12} />
           </button>
@@ -111,7 +113,7 @@ export default function TabDisplay({
               type="button"
               className="tab-edit-btn"
               onClick={onEdit}
-              title="Edit tab"
+              title={t('tabs.editTab')}
             >
               <Pencil size={12} />
             </button>

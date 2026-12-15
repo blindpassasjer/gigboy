@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 export type ImportedSetlistDraft = {
   name: string;
   icon?: string;
@@ -19,28 +20,28 @@ export const SETLIST_JSON_IMPORT_ACCEPT = ['application/json', '.json'].join(','
 
 export async function parseImportedSetlistFile(file: File): Promise<ImportedSetlistDraft> {
   if (!supportsJsonImport(file)) {
-    throw new Error('Only .json setlist exports are supported.');
+    throw new Error(i18n.t('importErrors.onlyJsonSetlistExportsAreSupported'));
   }
 
   const raw = await file.text();
   if (!raw.trim()) {
-    throw new Error('This file is empty.');
+    throw new Error(i18n.t('importErrors.emptyFile'));
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error('This file is not valid JSON.');
+    throw new Error(i18n.t('importErrors.invalidJson'));
   }
 
   if (typeof parsed !== 'object' || parsed === null) {
-    throw new Error('This file is not a gigboy setlist export.');
+    throw new Error(i18n.t('importErrors.notSetlistExport'));
   }
 
   const record = parsed as Record<string, unknown>;
   if (record.type !== 'gigboy.setlist') {
-    throw new Error('This file is not a gigboy setlist export.');
+    throw new Error(i18n.t('importErrors.notSetlistExport'));
   }
 
   const fallbackName = fileNameToName(file.name);
@@ -58,7 +59,7 @@ export async function parseImportedSetlistFile(file: File): Promise<ImportedSetl
     .filter((song) => song.title.trim().length > 0);
 
   if (songs.length === 0) {
-    throw new Error('This setlist export has no songs to import.');
+    throw new Error(i18n.t('importErrors.thisSetlistExportHasNoSongs'));
   }
 
   return { name, icon, songs };

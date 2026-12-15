@@ -1,0 +1,50 @@
+---
+title: Verktøy for øving og prøver
+summary: Stemmeapparat, metronom, opptaker, notater, vedlegg og akkordfinneren.
+---
+
+**Verktøy**-raden på hver sangside gjør det du trenger på øving tilgjengelig med ett trykk. Hvert verktøy åpnes i et panel rett på sangen; trykk på **×** for å lukke det.
+
+## Metronom
+
+![Metronompanelet.](tool-metronome)
+
+Trykk på play for å starte klikket. Det starter på sangens egen BPM; endre tempo med **−** og **+** eller ved å skrive det inn. Prikkene viser slaget, og høyttalerknappen demper klikket hvis du bare vil ha den visuelle pulsen.
+
+## Stemmeapparat
+
+![Stemmeapparatpanelet.](tool-tuner)
+
+Trykk på **Start stemmer**, gi tilgang til mikrofonen når nettleseren spør, og spill en streng.
+
+> **Tips:** På iPhone og iPad fungerer mikrofonen, stemmeapparatet og opptakeren bare når Gigboy-en din serveres over HTTPS.
+
+## Opptaker
+
+![Opptakerpanelet.](tool-recorder)
+
+Ta opp et take rett fra sangsiden, eller bruk **Last opp fil** for å legge til et du allerede har. Opptakene lagres på sangen, så hele bandet kan lytte.
+
+- Trykk på play på et opptak for å lytte.
+- Legg igjen en **kommentar på et tidspunkt i opptaket** («fiks overgangen på 1:12»). Klikker du på kommentaren senere, hopper spilleren til akkurat det stedet.
+- Opptak teller med i bandets lagring, som vises i sidepanelet.
+
+## Notater
+
+![Notatpanelet.](tool-notes)
+
+Åpne **Notater**, trykk hvor som helst på arket og skriv. Mens Notater-panelet er åpent, legger et trykk på en akkord til et notat i stedet for å vise diagrammet; lukk panelet for å få diagrammene tilbake. Notatene dine er dine; det samme panelet viser alle som har lagt igjen notater på sangen, så du kan vise bandkameratenes notater og slå dem av og på én forfatter om gangen. Notater som ble tegnet for hånd i tidligere versjoner, vises fortsatt, og **Fjern tegninger** fjerner dine egne.
+
+## Vedlegg
+
+Legg ved PDF-er til en sang: skannede noter, et tekstark, et blåsearrangement. Hver fil kan være opptil 20 MB. Åpne **Vedlegg** for å se eller laste dem ned.
+
+## Akkordfinner
+
+![Akkordfinneren.](tool-chord-finder)
+
+Slå opp et akkordgrep for gitar, ukulele eller piano. Hvis bandet ditt spiller en akkord annerledes enn det innebygde diagrammet, kan du feste ditt eget grep: det erstatter det innebygde diagrammet overalt, også i [konsertmodus](/help/concert-mode).
+
+## Tabs og slagmønstre
+
+Sanger kan inneholde **tabs** og **slagmønstre**. Trykk på **Spill av** under et av dem for å høre det, og på **løkke**-knappen for å gjenta det; den samme knappen blir til **Stopp** mens det spilles. Legg dem til fra sangredigereren med **Sett inn tab** og **Sett inn slagmønster**.

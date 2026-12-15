@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import ChordFinder from './ChordFinder';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onSelect: (chordName: string) => void;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function ChordFinderModal({ onSelect, onClose }: Props) {
+  const { t } = useTranslation();
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Escape') return;
@@ -23,10 +25,10 @@ export default function ChordFinderModal({ onSelect, onClose }: Props) {
 
   return (
     <div className="chord-finder-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="chord-finder-modal" role="dialog" aria-modal="true" aria-label="Find a Chord">
+      <div className="chord-finder-modal" role="dialog" aria-modal="true" aria-label={t('chords.findChord')}>
         <div className="chord-finder-modal-header">
-          <span className="chord-finder-modal-title">Find a Chord</span>
-          <button className="chord-finder-modal-close" onClick={onClose} aria-label="Close">
+          <span className="chord-finder-modal-title">{t('chords.findChord')}</span>
+          <button className="chord-finder-modal-close" onClick={onClose} aria-label={t('common.close')}>
             <X size={16} />
           </button>
         </div>
