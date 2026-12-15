@@ -3,6 +3,7 @@ import { useBands } from '../context/BandsContext';
 import AddSongForm from '../components/AddSongForm';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { Song } from '../types';
+import { useTranslation } from 'react-i18next';
 
 type AddSongScopeState = {
   addSongScope?: {
@@ -13,7 +14,8 @@ type AddSongScopeState = {
 };
 
 export default function AddSongPage() {
-  useDocumentTitle('Add Song');
+  const { t } = useTranslation();
+  useDocumentTitle(t('songPages.addSong'));
   const location = useLocation();
   const {
     bands,
@@ -43,7 +45,7 @@ export default function AddSongPage() {
   const initialSongListId = pageState?.initialSongListId ?? '';
   const songPageState = {
     backTo: `/bands/${bandId}/library`,
-    backLabel: 'Band library',
+    backLabel: t('songView.bandLibrary'),
     bandId,
   };
 

@@ -1,3 +1,5 @@
+import { formatDate as formatLocaleDate } from '../i18n/format';
+import i18n from '../i18n';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, QrCode, UserPlus } from 'lucide-react';
@@ -6,6 +8,7 @@ import { dataClient } from '../lib/dataClient';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import InviteQrModal from '../components/InviteQrModal';
 import type { UserInvite } from '../lib/dataClient/types';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Admin-only page for generating invite links so new accounts can join. Self-host has no open
@@ -13,6 +16,7 @@ import type { UserInvite } from '../lib/dataClient/types';
  * Mirrors `server/routes/invites.ts`'s `adminInvitesRouter`, which rejects non-admins with 403.
  */
 export default function AdminInvitesPage() {
+  const { t } = useTranslation();
   useDocumentTitle('Invites (admin)');
 
   const [invites, setInvites] = useState<UserInvite[]>([]);
@@ -28,7 +32,7 @@ export default function AdminInvitesPage() {
     try {
       setInvites(await dataClient.adminInvites.list());
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to load invites.';
+      const message = error instanceof Error ? error.message : i18n.t('admin.loadInvitesFailed');
       toast.error(message);
     } finally {
       setLoading(false);
@@ -51,12 +55,12 @@ export default function AdminInvitesPage() {
       await refreshInvites();
       try {
         await navigator.clipboard.writeText(result.inviteUrl);
-        toast.success('Invite link created and copied to clipboard.');
+        toast.success(t('admin.inviteCreatedCopied'));
       } catch {
-        toast.success('Invite link created. Copy it from the field below.');
+        toast.success(t('bandMembers.inviteCreated'));
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to create invite.';
+      const message = error instanceof Error ? error.message : t('admin.createInviteFailed');
       toast.error(message);
     } finally {
       setBusyCreate(false);
@@ -66,9 +70,9 @@ export default function AdminInvitesPage() {
   const handleCopyLink = async (link: string) => {
     try {
       await navigator.clipboard.writeText(link);
-      toast.success('Invite link copied to clipboard.');
+      toast.success(t('bandMembers.inviteCopied'));
     } catch {
-      toast.error('Could not copy the link. Select and copy it manually.');
+      toast.error(t('bandMembers.copyFailed'));
     }
   };
 
@@ -77,9 +81,9 @@ export default function AdminInvitesPage() {
     try {
       await dataClient.adminInvites.revoke(invite.id);
       setInvites((prev) => prev.filter((entry) => entry.id !== invite.id));
-      toast.success('Invite revoked.');
+      toast.success(t('admin.revoked'));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to revoke invite.';
+      const message = error instanceof Error ? error.message : t('admin.revokeFailed');
       toast.error(message);
     } finally {
       setBusyRevokeId(null);
@@ -91,45 +95,45 @@ export default function AdminInvitesPage() {
   return (
     <section className="profile-invites-page">
       <header className="profile-invites-header">
-        <h1>Invites</h1>
-        <p>Generate invite links so new users can create an account. Self-host has no open registration.</p>
+        <h1>{t('admin.tabInvites')}</h1>
+        <p>{t('admin.invitesIntro')}</p>
       </header>
 
       <nav className="admin-tabs">
-        <Link to="/admin/invites" className="active" aria-current="page">Invites</Link>
-        <Link to="/admin/users">Users</Link>
-        <Link to="/admin/bands">Bands</Link>
+        <Link to="/admin/invites" className="active" aria-current="page">{t('admin.tabInvites')}</Link>
+        <Link to="/admin/users">{t('admin.tabUsers')}</Link>
+        <Link to="/admin/bands">{t('admin.tabBands')}</Link>
       </nav>
 
       <section className="profile-invites-section">
-        <h2>Create an invite</h2>
+        <h2>{t('admin.createInvite')}</h2>
         <form className="bands-invite-form" onSubmit={(e) => void handleCreateInvite(e)}>
           <label className="share-menu-field">
-            <span>Email (optional — leave blank for a link anyone can use)</span>
+            <span>{t('admin.emailOptional')}</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
+              placeholder={t('admin.emailPlaceholder')}
               disabled={busyCreate}
             />
           </label>
           <button type="submit" className="btn btn--primary" disabled={busyCreate}>
-            <UserPlus size={15} /> {busyCreate ? 'Creating link…' : 'Create invite link'}
+            <UserPlus size={15} /> {busyCreate ? t('bandMembers.creatingLink') : t('bandMembers.createLink')}
           </button>
         </form>
 
         {lastInviteLink ? (
           <label className="share-menu-field" style={{ marginTop: '0.75rem' }}>
-            <span>Invite link (expires in 7 days)</span>
+            <span>{t('admin.inviteLink7Days')}</span>
             <div className="share-menu-input-wrap">
               <input type="text" value={lastInviteLink} readOnly />
               <button
                 type="button"
                 className="share-menu-input-action"
                 onClick={() => void handleCopyLink(lastInviteLink)}
-                title="Copy invite link"
-                aria-label="Copy invite link"
+                title={t('bandMembers.copyInvite')}
+                aria-label={t('bandMembers.copyInvite')}
               >
                 <Copy size={15} />
               </button>
@@ -137,8 +141,8 @@ export default function AdminInvitesPage() {
                 type="button"
                 className="share-menu-input-action"
                 onClick={() => setQrLink(lastInviteLink)}
-                title="Show QR code"
-                aria-label="Show invite link as QR code"
+                title={t('inviteQr.show')}
+                aria-label={t('inviteQr.showLink')}
               >
                 <QrCode size={15} />
               </button>
@@ -148,11 +152,11 @@ export default function AdminInvitesPage() {
       </section>
 
       <section className="profile-invites-section">
-        <h2>Pending invites</h2>
+        <h2>{t('admin.pendingInvites')}</h2>
         {loading ? (
-          <p className="profile-invites-status">Loading invites…</p>
+          <p className="profile-invites-status">{t('admin.loadingInvites')}</p>
         ) : invites.length === 0 ? (
-          <p className="profile-invites-status">No pending invites.</p>
+          <p className="profile-invites-status">{t('admin.noInvites')}</p>
         ) : (
           <ul className="profile-invites-list">
             {invites.map((invite) => {
@@ -160,10 +164,9 @@ export default function AdminInvitesPage() {
               return (
                 <li key={invite.id} className="profile-invite-card">
                   <div className="profile-invite-main">
-                    <strong>{invite.email ?? 'Any email'}</strong>
+                    <strong>{invite.email ?? t('admin.anyEmail')}</strong>
                     <span>
-                      {invite.role === 'admin' ? 'Admin' : 'Member'} · expires{' '}
-                      {new Date(invite.expiresAt).toLocaleDateString()}
+                      {invite.role === 'admin' ? t('admin.roleAdmin') : t('admin.roleMember')} · {t('admin.expiresOn', { date: formatLocaleDate(invite.expiresAt) })}
                     </span>
                   </div>
                   <div className="profile-invite-actions">
@@ -171,17 +174,17 @@ export default function AdminInvitesPage() {
                       type="button"
                       className="btn btn--secondary"
                       onClick={() => void handleCopyLink(inviteLinkFor(invite))}
-                      title="Copy invite link"
+                      title={t('bandMembers.copyInvite')}
                     >
-                      <Copy size={15} /> Copy link
+                      <Copy size={15} /> {t('gigs.copyLink')}
                     </button>
                     <button
                       type="button"
                       className="btn btn--secondary"
                       onClick={() => setQrLink(inviteLinkFor(invite))}
-                      title="Show invite link as QR code"
+                      title={t('inviteQr.showLink')}
                     >
-                      <QrCode size={15} /> QR code
+                      <QrCode size={15} /> {t('inviteQr.qrCode')}
                     </button>
                     <button
                       type="button"
@@ -189,7 +192,7 @@ export default function AdminInvitesPage() {
                       disabled={busy}
                       onClick={() => void handleRevoke(invite)}
                     >
-                      {busy ? 'Working…' : 'Revoke'}
+                      {busy ? t('bandMembers.working') : t('admin.revoke')}
                     </button>
                   </div>
                 </li>

@@ -39,3 +39,26 @@ export function parseArticle(path: string, source: string): HelpArticle {
 export const helpArticles: HelpArticle[] = Object.keys(rawArticles)
   .sort()
   .map((path) => parseArticle(path, rawArticles[path]));
+
+/**
+ * Translations live next to the English originals as `content/<language>/<same file name>.md`.
+ * An article without a translation falls back to English.
+ */
+const translatedArticles = import.meta.glob('./content/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const articlesByLanguage = new Map<string, HelpArticle[]>();
+
+/** Guide articles in the given interface language, in reading order. */
+export function getHelpArticles(language: string | undefined): HelpArticle[] {
+  if (!language || language === 'en') return helpArticles;
+  const cached = articlesByLanguage.get(language);
+  if (cached) return cached;
+  const articles = Object.keys(rawArticles)
+    .sort()
+    .map((path) => {
+      const translatedPath = path.replace('./content/', `./content/${language}/`);
+      const translated = translatedArticles[translatedPath];
+      return translated ? parseArticle(translatedPath, translated) : parseArticle(path, rawArticles[path]);
+    });
+  articlesByLanguage.set(language, articles);
+  return articles;
+}

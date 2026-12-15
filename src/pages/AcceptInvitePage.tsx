@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import BrandMark from '../components/BrandMark';
@@ -8,6 +9,7 @@ import { dataClient } from '../lib/dataClient';
 import type { InviteContext } from '../lib/dataClient/types';
 import { normalizeUsername, validateUsername } from '../lib/userProfiles';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTranslation } from 'react-i18next';
 
 type LookupState =
   | { status: 'loading' }
@@ -15,7 +17,8 @@ type LookupState =
   | { status: 'valid'; invite: InviteContext };
 
 export default function AcceptInvitePage() {
-  useDocumentTitle('Accept invite');
+  const { t } = useTranslation();
+  useDocumentTitle(t('invite.docTitle'));
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { setUser } = useAuth();
@@ -31,7 +34,7 @@ export default function AcceptInvitePage() {
 
   useEffect(() => {
     if (!token) {
-      setLookup({ status: 'invalid', message: 'This invite link is missing a token.' });
+      setLookup({ status: 'invalid', message: i18n.t('invite.missingToken') });
       return;
     }
 
@@ -41,7 +44,7 @@ export default function AcceptInvitePage() {
       if (invite) {
         setLookup({ status: 'valid', invite });
       } else {
-        setLookup({ status: 'invalid', message: lookupError ?? 'This invite is no longer valid.' });
+        setLookup({ status: 'invalid', message: lookupError ?? i18n.t('bandSignup.noLongerValid') });
       }
     });
     return () => {
@@ -62,17 +65,17 @@ export default function AcceptInvitePage() {
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError(t('bandSignup.passwordTooShort'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('bandSignup.passwordMismatch'));
       return;
     }
 
     if (!lookup.invite.email && !email.includes('@')) {
-      setError('A valid email is required.');
+      setError(t('bandSignup.emailInvalid'));
       return;
     }
 
@@ -85,7 +88,7 @@ export default function AcceptInvitePage() {
     });
 
     if (acceptError || !user) {
-      setError(acceptError ?? 'Failed to accept invite.');
+      setError(acceptError ?? t('dataErrors.acceptInvite'));
       setBusy(false);
       return;
     }
@@ -104,7 +107,7 @@ export default function AcceptInvitePage() {
             <BrandLogo size={36} />
             <BrandMark size={28} />
           </div>
-          <p>Checking your invite&hellip;</p>
+          <p>{t('bandSignup.checking')}</p>
         </div>
       </div>
     );
@@ -118,11 +121,11 @@ export default function AcceptInvitePage() {
             <BrandLogo size={36} />
             <BrandMark size={28} />
           </div>
-          <h1 className="login-title">Invite unavailable</h1>
+          <h1 className="login-title">{t('bandSignup.unavailableTitle')}</h1>
           <p className="login-description">{lookup.message}</p>
           <footer className="footer">
             <span className="footer-links">
-              <Link to="/">Go to sign in</Link>
+              <Link to="/">{t('bandSignup.goToSignIn')}</Link>
             </span>
           </footer>
         </div>
@@ -139,16 +142,16 @@ export default function AcceptInvitePage() {
           <BrandLogo size={36} />
             <BrandMark size={28} />
         </div>
-        <h1 className="login-title">Join GIGBOY</h1>
+        <h1 className="login-title">{t('invite.joinTitle')}</h1>
         <p className="login-description">
           {lookup.invite.email
-            ? `You've been invited as ${lookup.invite.email}. Create your account below.`
-            : "You've been invited to join. Create your account below."}
+            ? t('invite.invitedAs', { email: lookup.invite.email })
+              : t('invite.invitedGeneric')}
         </p>
 
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">{t('bandSignup.username')}</label>
             <input
               id="username"
               type="text"
@@ -159,7 +162,7 @@ export default function AcceptInvitePage() {
             />
           </div>
           <div className="form-field">
-            <label htmlFor="fullName">Full name</label>
+            <label htmlFor="fullName">{t('bandSignup.fullName')}</label>
             <input
               id="fullName"
               type="text"
@@ -170,7 +173,7 @@ export default function AcceptInvitePage() {
           </div>
           {needsEmail ? (
             <div className="form-field">
-              <label htmlFor="email">Email</label>
+              <label htmlFor="email">{t('bandSignup.email')}</label>
               <input
                 id="email"
                 type="email"
@@ -182,7 +185,7 @@ export default function AcceptInvitePage() {
             </div>
           ) : null}
           <div className="form-field">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t('bandSignup.password')}</label>
             <input
               id="password"
               type="password"
@@ -193,7 +196,7 @@ export default function AcceptInvitePage() {
             />
           </div>
           <div className="form-field">
-            <label htmlFor="confirm-password">Confirm password</label>
+            <label htmlFor="confirm-password">{t('bandSignup.confirmPassword')}</label>
             <input
               id="confirm-password"
               type="password"
@@ -205,15 +208,15 @@ export default function AcceptInvitePage() {
           </div>
           {error && <p className="login-error">{error}</p>}
           <Button type="submit" variant="primary" className="login-submit" disabled={busy}>
-            {busy ? 'Creating account...' : 'Create account'}
+            {busy ? t('bandSignup.creating') : t('bandSignup.submit')}
           </Button>
         </form>
 
         <p className="login-description">
-          Already have an account? <Link to="/">Sign in</Link>
+          {t('bandSignup.haveAccount')} <Link to="/">{t('login.submit')}</Link>
         </p>
 
-        <footer className="footer"><BrandLogo size={14} className="footer-logo" />From Norway {'<3'} with chords</footer>
+        <footer className="footer"><BrandLogo size={14} className="footer-logo" />{t('app.footerTagline')}</footer>
       </div>
     </div>
   );

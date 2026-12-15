@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from '../utils/anchoredToast';
@@ -18,8 +19,10 @@ import { expandSongImportSelection, SONG_IMPORT_ACCEPT } from '../utils/songImpo
 import { parseImportedSongListFile, SONGLIST_JSON_IMPORT_ACCEPT } from '../utils/songListImport';
 import { parseImportedSetlistFile, SETLIST_JSON_IMPORT_ACCEPT } from '../utils/setlistImport';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTranslation } from 'react-i18next';
 
 export default function BandDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { pathname, state } = useLocation();
   const navigate = useNavigate();
@@ -62,7 +65,7 @@ export default function BandDetailPage() {
 
   const band = bands.find((entry) => entry.id === id) ?? null;
 
-  useDocumentTitle(band ? band.name : 'Band');
+  useDocumentTitle(band ? band.name : t('bandDetail.band'));
 
   const bandSongs = useMemo(() => (id ? (bandSongsByBandId[id] ?? []) : []), [bandSongsByBandId, id]);
   const bandSongLists = id ? (bandSongListsByBandId[id] ?? []) : [];
@@ -147,7 +150,7 @@ export default function BandDetailPage() {
     if (!id || !band) return;
     void refreshBandSongs(id).catch((error) => {
       console.error('Failed to load band songs.', error);
-      toast.error('Failed to load band library.');
+      toast.error(i18n.t('bandDetail.loadLibraryFailed'));
     });
   }, [band, id, refreshBandSongs]);
 
@@ -185,14 +188,14 @@ export default function BandDetailPage() {
   }, [band, id, refreshBandPressKits]);
 
   if (loading && !band) {
-    return <p className="bands-status">Loading band…</p>;
+    return <p className="bands-status">{t('bandDetail.loading')}</p>;
   }
 
   if (!band || !id) {
     return (
       <section className="bands-page">
-        <p className="bands-status">Band not found.</p>
-        <Link to="/profile" className="btn btn--secondary">Back to bands</Link>
+        <p className="bands-status">{t('serverErrors.bandNotFound')}</p>
+        <Link to="/profile" className="btn btn--secondary">{t('bandDetail.backToBands')}</Link>
       </section>
     );
   }
@@ -203,7 +206,7 @@ export default function BandDetailPage() {
   const handleAddSong = async (songId: string) => {
     const selectedSong = allBandsSongs.find((song) => song.id === songId);
     if (!selectedSong) {
-      toast.error('Select a song to add.');
+      toast.error(t('bandDetail.selectSong'));
       return;
     }
 
@@ -217,12 +220,12 @@ export default function BandDetailPage() {
 
   const handleDeleteSong = async (song: Song) => {
     if (!canEditBand) {
-      toast.error('You do not have permission to edit this band library.');
+      toast.error(t('bandErrors.noPermissionLibrary'));
       return;
     }
 
-    const confirmed = await showConfirmToast(`Remove "${song.title}" from this band library? It will be moved to band trash and automatically deleted after 30 days.`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('bandDetail.removeSongConfirm', { title: song.title }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
 
@@ -232,13 +235,13 @@ export default function BandDetailPage() {
       return;
     }
 
-    toast.success('Song moved to band trash.');
+    toast.success(t('songView.movedToTrash'));
   };
 
   const handleImportSongs = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     if (!canEditBand) {
-      toast.error('You do not have permission to edit this band library.');
+      toast.error(t('bandErrors.noPermissionLibrary'));
       return;
     }
 
@@ -302,7 +305,7 @@ export default function BandDetailPage() {
       }
       const { error } = await addBandSetlist(band.id, setlist.name, { songIds, songNotes });
       if (error) {
-        failedFiles.push(`setlist "${setlist.name}"`);
+        failedFiles.push(t('bandDetail.failedSetlistItem', { name: setlist.name }));
       } else {
         importedSetlists += 1;
       }
@@ -318,22 +321,22 @@ export default function BandDetailPage() {
     });
 
     const setlistSuffix = importedSetlists > 0
-      ? ` and ${importedSetlists} setlist${importedSetlists === 1 ? '' : 's'}`
+      ? t('bandDetail.importSetlistSuffix', { count: importedSetlists })
       : '';
     if (importedCount > 0 && failedFiles.length === 0) {
-      toast.success(`Imported ${importedCount} song${importedCount === 1 ? '' : 's'}${setlistSuffix} to ${band.name}.`);
+      toast.success(t('bandDetail.importedTo', { count: importedCount, suffix: setlistSuffix, band: band.name }));
     } else if (importedCount > 0) {
-      toast.success(`Imported ${importedCount} song${importedCount === 1 ? '' : 's'}${setlistSuffix}. ${failedFiles.length} failed.`);
+      toast.success(t('bandDetail.importedWithFailures', { count: importedCount, suffix: setlistSuffix, failed: failedFiles.length }));
     } else {
-      toast.error('No songs were imported.');
+      toast.error(t('bandDetail.noneImported'));
     }
 
     if (failedFiles.length > 0) {
       const examples = failedFiles.slice(0, 2).join(', ');
-      toast.error(`Failed: ${examples}${failedFiles.length > 2 ? '…' : ''}`);
+      toast.error(t('bandDetail.failedExamples', { examples: `${examples}${failedFiles.length > 2 ? '…' : ''}` }));
     }
     if (failedAttachments > 0) {
-      toast.error(`${failedAttachments} PDF attachment${failedAttachments === 1 ? '' : 's'} could not be uploaded.`);
+      toast.error(t('bandDetail.attachmentsFailed', { count: failedAttachments }));
     }
 
     setIsImportingSongs(false);
@@ -346,7 +349,7 @@ export default function BandDetailPage() {
     const file = files?.[0];
     if (!file || !activeBandSongList) return;
     if (!canEditBand) {
-      toast.error('You do not have permission to edit this songlist.');
+      toast.error(t('bandDetail.noPermissionSonglist'));
       return;
     }
 
@@ -371,12 +374,12 @@ export default function BandDetailPage() {
         addedCount += 1;
       }
 
-      const parts = [`${addedCount} song${addedCount === 1 ? '' : 's'} added`];
-      if (alreadyPresentCount > 0) parts.push(`${alreadyPresentCount} already in this songlist`);
-      if (unmatchedCount > 0) parts.push(`${unmatchedCount} not found in this band's library`);
-      toast.success(`Imported "${draft.name}" — ${parts.join(', ')}.`, { duration: 8000 });
+      const parts = [t('bandDetail.songsAdded', { count: addedCount })];
+      if (alreadyPresentCount > 0) parts.push(t('bandDetail.alreadyInSonglist', { count: alreadyPresentCount }));
+      if (unmatchedCount > 0) parts.push(t('bandDetail.notInLibrary', { count: unmatchedCount }));
+      toast.success(t('bandDetail.importedList', { name: draft.name, details: parts.join(', ') }), { duration: 8000 });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to import songlist.', { duration: 8000 });
+      toast.error(error instanceof Error ? error.message : t('bandDetail.importSonglistFailed'), { duration: 8000 });
     } finally {
       setIsImportingSongList(false);
       if (songListImportInputRef.current) songListImportInputRef.current.value = '';
@@ -387,7 +390,7 @@ export default function BandDetailPage() {
     const file = files?.[0];
     if (!file || !activeBandSetlist) return;
     if (!canEditBand) {
-      toast.error('You do not have permission to edit this setlist.');
+      toast.error(t('bandDetail.noPermissionSetlist'));
       return;
     }
 
@@ -415,12 +418,12 @@ export default function BandDetailPage() {
         addedCount += 1;
       }
 
-      const parts = [`${addedCount} song${addedCount === 1 ? '' : 's'} added`];
-      if (alreadyPresentCount > 0) parts.push(`${alreadyPresentCount} already in this setlist`);
-      if (unmatchedCount > 0) parts.push(`${unmatchedCount} not found in this band's library`);
-      toast.success(`Imported "${draft.name}" — ${parts.join(', ')}.`, { duration: 8000 });
+      const parts = [t('bandDetail.songsAdded', { count: addedCount })];
+      if (alreadyPresentCount > 0) parts.push(t('bandDetail.alreadyInSetlist', { count: alreadyPresentCount }));
+      if (unmatchedCount > 0) parts.push(t('bandDetail.notInLibrary', { count: unmatchedCount }));
+      toast.success(t('bandDetail.importedList', { name: draft.name, details: parts.join(', ') }), { duration: 8000 });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to import setlist.', { duration: 8000 });
+      toast.error(error instanceof Error ? error.message : t('bandDetail.importSetlistFailed'), { duration: 8000 });
     } finally {
       setIsImportingSetlist(false);
       if (setlistImportInputRef.current) setlistImportInputRef.current.value = '';
@@ -434,15 +437,15 @@ export default function BandDetailPage() {
       return;
     }
 
-    toast.success('Band renamed.');
+    toast.success(t('bandDetail.renamed'));
   };
 
   const handleDeleteBandSongList = async () => {
     if (!activeBandSongList) return;
 
     const confirmed = await showConfirmToast(
-      `Move songlist "${activeBandSongList.name}" to trash? It will be automatically deleted after 30 days.`,
-      { confirmLabel: 'Move to trash' }
+      t('bandDetail.trashSonglistConfirm', { name: activeBandSongList.name }),
+        { confirmLabel: t('common.moveToTrash') }
     );
     if (!confirmed) return;
 
@@ -459,8 +462,8 @@ export default function BandDetailPage() {
     if (!activeBandSetlist) return;
 
     const confirmed = await showConfirmToast(
-      `Move setlist "${activeBandSetlist.name}" to trash? It will be automatically deleted after 30 days.`,
-      { confirmLabel: 'Move to trash' }
+      t('setlists.moveToTrashConfirm', { name: activeBandSetlist.name }),
+        { confirmLabel: t('common.moveToTrash') }
     );
     if (!confirmed) return;
 
@@ -477,8 +480,8 @@ export default function BandDetailPage() {
     if (!activeBandSongList) {
       return (
         <section className="bands-page">
-          <p className="bands-status">Band songlist not found.</p>
-          <Link to={`/bands/${band.id}/library`} className="btn btn--secondary">Back to band library</Link>
+          <p className="bands-status">{t('bandDetail.songlistNotFound')}</p>
+          <Link to={`/bands/${band.id}/library`} className="btn btn--secondary">{t('bandDetail.backToLibrary')}</Link>
         </section>
       );
     }
@@ -503,14 +506,14 @@ export default function BandDetailPage() {
           headerMeta={undefined}
           headerVariant="bands"
           allSongs={bandSongs}
-          pickerSourceNote="Showing songs from this band's library."
+          pickerSourceNote={t('bandDetail.pickerSourceNote')}
           headerActions={canEditBand ? (
             <button
               type="button"
               className="btn btn--secondary"
               onClick={() => songListImportInputRef.current?.click()}
-              title={isImportingSongList ? 'Importing songlist…' : 'Import songlist from file'}
-              aria-label="Import songlist from file"
+              title={isImportingSongList ? t('bandDetail.importingSonglist') : t('bandDetail.importSonglist')}
+              aria-label={t('bandDetail.importSonglist')}
               disabled={isImportingSongList}
             >
               <Upload size={14} />
@@ -536,7 +539,7 @@ export default function BandDetailPage() {
             }
           } : undefined}
           onDeleteList={canEditBand ? () => void handleDeleteBandSongList() : undefined}
-          deleteListLabel={`Delete songlist ${activeBandSongList.name}`}
+          deleteListLabel={t('bandDetail.deleteSonglist', { name: activeBandSongList.name })}
           onRemoveSong={canEditBand ? async (song) => {
             const error = await removeSongFromBandSongList(band.id, activeBandSongList.id, song.id);
             if (error) {
@@ -558,8 +561,8 @@ export default function BandDetailPage() {
     if (!activeBandSetlist) {
       return (
         <section className="bands-page">
-          <p className="bands-status">Band setlist not found.</p>
-          <Link to={`/bands/${band.id}/library`} className="btn btn--secondary">Back to band library</Link>
+          <p className="bands-status">{t('bandDetail.setlistNotFound')}</p>
+          <Link to={`/bands/${band.id}/library`} className="btn btn--secondary">{t('bandDetail.backToLibrary')}</Link>
         </section>
       );
     }
@@ -595,8 +598,8 @@ export default function BandDetailPage() {
               type="button"
               className="btn btn--secondary"
               onClick={() => setlistImportInputRef.current?.click()}
-              title={isImportingSetlist ? 'Importing setlist…' : 'Import setlist from file'}
-              aria-label="Import setlist from file"
+              title={isImportingSetlist ? t('bandDetail.importingSetlist') : t('bandDetail.importSetlist')}
+              aria-label={t('bandDetail.importSetlist')}
               disabled={isImportingSetlist}
             >
               <Upload size={14} />
@@ -701,8 +704,8 @@ export default function BandDetailPage() {
     return (
       <TrashView
         headerVariant="bands"
-        title={`${band.name} Trash`}
-        emptyMessage="Trash is empty."
+        title={t('bandDetail.trashTitle', { band: band.name })}
+        emptyMessage={t('bandDetail.trashEmpty')}
         items={bandTrashItems}
         onRestore={canEditBand ? async (trashId) => {
           const error = await restoreBandTrashItem(band.id, trashId);
@@ -744,7 +747,7 @@ export default function BandDetailPage() {
         songs={bandSongs}
         listName={band.name}
         listEntityLabel="band"
-        headerMeta={`${band.memberIds.length} member${band.memberIds.length === 1 ? '' : 's'} in this band.`}
+        headerMeta={t('bandDetail.memberCount', { count: band.memberIds.length })}
         headerVariant="bands"
         onRenameList={canEditBand ? (name) => void handleRenameBand(name) : undefined}
         headerActions={(
@@ -754,8 +757,8 @@ export default function BandDetailPage() {
                 type="button"
                 className="btn btn--secondary"
                 onClick={() => setShowBandPicker(true)}
-                title="Add song from another band library"
-                aria-label="Add song from another band library"
+                title={t('bandDetail.addFromOtherBand')}
+                aria-label={t('bandDetail.addFromOtherBand')}
               >
                 <FolderInput size={14} />
               </button>
@@ -765,8 +768,8 @@ export default function BandDetailPage() {
                 type="button"
                 className="btn btn--secondary"
                 onClick={() => importInputRef.current?.click()}
-                title={isImportingSongs ? 'Importing songs…' : 'Import song files, a .zip backup (ChordPro, OnSong, Ultimate Guitar, Songbook Pro…)'}
-                aria-label={isImportingSongs ? 'Importing songs' : 'Import song files or a zip backup'}
+                title={isImportingSongs ? t('bandDetail.importingSongs') : t('bandDetail.importSongsTitle')}
+                aria-label={isImportingSongs ? t('bandDetail.importingSongs') : t('bandDetail.importSongsAria')}
                 disabled={isImportingSongs}
               >
                 <Upload size={14} />
@@ -776,7 +779,7 @@ export default function BandDetailPage() {
               type="button"
               className="btn btn--secondary"
               onClick={() => navigate(isOwner ? `/bands/${band.id}/settings` : `/bands/${band.id}/members`)}
-              title="Band settings"
+              title={t('bandDetail.settings')}
             >
               <Settings size={14} />
             </button>
@@ -787,15 +790,15 @@ export default function BandDetailPage() {
       />
 
       {showBandPicker && (
-        <div className="song-picker-overlay" role="dialog" aria-modal="true" aria-label="Add song from another band library">
+        <div className="song-picker-overlay" role="dialog" aria-modal="true" aria-label={t('bandDetail.addFromOtherBand')}>
           <div className="song-picker-panel">
             <div className="song-picker-header">
-              <h2>Add song from another band</h2>
-              <button className="song-picker-close" onClick={closeBandPicker} aria-label="Close">
+              <h2>{t('bandDetail.addFromOtherBandHeading')}</h2>
+              <button className="song-picker-close" onClick={closeBandPicker} aria-label={t('common.close')}>
                 <X size={16} />
               </button>
             </div>
-            <p className="song-picker-source-note">Showing songs from your other band libraries.</p>
+            <p className="song-picker-source-note">{t('bandDetail.otherBandsNote')}</p>
             <div className="song-picker-search-wrap">
               <Search size={15} className="song-picker-search-icon" />
               <input
@@ -803,14 +806,14 @@ export default function BandDetailPage() {
                 className="song-picker-search"
                 value={bandPickerQuery}
                 onChange={(e) => setBandPickerQuery(e.target.value)}
-                placeholder="Search by title, artist, or tag"
+                placeholder={t('songList.pickerSearchPlaceholder')}
                 autoFocus
               />
               <SearchClearButton value={bandPickerQuery} onClear={() => setBandPickerQuery('')} className="search-clear--picker" />
             </div>
             <div className="song-picker-results" role="list">
               {availableForImport.length === 0 ? (
-                <p className="song-picker-empty">No songs available to add.</p>
+                <p className="song-picker-empty">{t('songList.noSongsToAdd')}</p>
               ) : (
                 availableForImport.map((song) => (
                   <div key={song.id} className="song-picker-item" role="listitem">
@@ -821,16 +824,16 @@ export default function BandDetailPage() {
                     <button
                       className="song-picker-add-btn"
                       onClick={() => void handleAddSong(song.id)}
-                      title={`Add ${song.title}`}
+                      title={t('songList.addSong', { title: song.title })}
                     >
-                      <Plus size={14} /> Add
+                      <Plus size={14} /> {t('common.add')}
                     </button>
                   </div>
                 ))
               )}
             </div>
             <div className="song-picker-footer">
-              <button className="btn btn--primary" onClick={closeBandPicker}>Done</button>
+              <button className="btn btn--primary" onClick={closeBandPicker}>{t('common.done')}</button>
             </div>
           </div>
         </div>

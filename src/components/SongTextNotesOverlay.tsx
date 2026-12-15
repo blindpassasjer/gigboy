@@ -5,6 +5,7 @@ import { anchorFromClientPoint, findContentStage, pointFromAnchor, resolveLineRe
 import { getUserNoteColor } from '../lib/userColors';
 import { generateId } from '../lib/uuid';
 import type { LineAnchor, LyricNoteDocument, LyricTextNote } from '../types';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   visible: boolean;
@@ -90,6 +91,7 @@ export default function SongTextNotesOverlay({
   noteColor,
   onMyTextNotesChange,
 }: Props) {
+  const { t } = useTranslation();
   const stageRef = useRef<HTMLDivElement>(null);
   const [pendingNew, setPendingNew] = useState<PendingNew | null>(null);
   const [pendingNewText, setPendingNewText] = useState('');
@@ -422,7 +424,7 @@ export default function SongTextNotesOverlay({
             onPointerUp={(e) => handleBubblePointerUp(e, note)}
             onPointerCancel={handleBubblePointerCancel}
           >
-            {isEditing && <div className="song-text-bubble-grip" title="Drag to move" />}
+            {isEditing && <div className="song-text-bubble-grip" title={t('notes.dragToMove')} />}
             {isEditing ? (
               <textarea
                 className="song-text-bubble-input"
@@ -447,8 +449,8 @@ export default function SongTextNotesOverlay({
                 onPointerMove={(e) => handleResizePointerMove(e, note)}
                 onPointerUp={(e) => handleResizePointerUp(e, note)}
                 onPointerCancel={handleResizePointerCancel}
-                aria-label="Resize note"
-                title="Resize note"
+                aria-label={t('notes.resize')}
+                title={t('notes.resize')}
               />
             )}
             {typeEnabled && !isEditing && (
@@ -456,8 +458,8 @@ export default function SongTextNotesOverlay({
                 className="song-text-bubble-delete"
                 onClick={(e) => handleDeleteNote(note.id, e)}
                 onPointerDown={(e) => e.stopPropagation()}
-                aria-label="Delete note"
-                title="Delete note"
+                aria-label={t('notes.delete')}
+                title={t('notes.delete')}
               >
                 <X size={10} />
               </button>
@@ -481,11 +483,11 @@ export default function SongTextNotesOverlay({
           onPointerUp={(e) => handleBubblePointerUp(e, { id: pendingNew.id, text: pendingNewText })}
           onPointerCancel={handleBubblePointerCancel}
         >
-          <div className="song-text-bubble-grip" title="Drag to move" />
+          <div className="song-text-bubble-grip" title={t('notes.dragToMove')} />
           <textarea
             className="song-text-bubble-input"
             autoFocus
-            placeholder="Type a note…"
+            placeholder={t('notes.placeholder')}
             value={pendingNewText}
             onChange={(e) => setPendingNewText(e.target.value)}
             onBlur={commitPendingNew}
@@ -500,8 +502,8 @@ export default function SongTextNotesOverlay({
             onPointerMove={(e) => handleResizePointerMove(e, pendingNew)}
             onPointerUp={(e) => handleResizePointerUp(e, pendingNew)}
             onPointerCancel={handleResizePointerCancel}
-            aria-label="Resize note"
-            title="Resize note"
+            aria-label={t('notes.resize')}
+            title={t('notes.resize')}
           />
         </div>
       )}

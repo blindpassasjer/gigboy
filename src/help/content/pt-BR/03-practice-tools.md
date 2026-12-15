@@ -1,0 +1,50 @@
+---
+title: Ferramentas de estudo e ensaio
+summary: Afinador, metrônomo, gravador, notas, anexos e o localizador de acordes.
+---
+
+A linha de **Ferramentas** em cada página de música deixa a um toque o que você mais usa no ensaio. Cada ferramenta abre em um painel na própria música; aperte o **×** para fechá-la.
+
+## Metrônomo
+
+![O painel do metrônomo.](tool-metronome)
+
+Aperte play para começar o clique. Ele começa no BPM da própria música; mude o andamento com **−** e **+** ou digitando o valor. Os pontos mostram o tempo, e o botão do alto-falante silencia o clique se você quiser só o pulso visual.
+
+## Afinador
+
+![O painel do afinador.](tool-tuner)
+
+Aperte **Iniciar afinador**, permita o acesso ao microfone quando o navegador pedir e toque uma corda.
+
+> **Dica:** No iPhone e no iPad, o microfone, o afinador e o gravador só funcionam quando o seu Gigboy é servido via HTTPS.
+
+## Gravador
+
+![O painel do gravador.](tool-recorder)
+
+Grave um take direto da página da música, ou use **Enviar arquivo** para adicionar um que você já tem. As gravações ficam salvas na música, para a banda toda poder ouvir.
+
+- Aperte play em um take para ouvir.
+- Deixe um **comentário em um momento do take** ("arrumar a virada em 1:12"). Clicar no comentário depois leva o player direto para aquele ponto.
+- As gravações contam no armazenamento da banda, mostrado na barra lateral.
+
+## Notas
+
+![O painel de notas.](tool-notes)
+
+Abra **Notas**, toque em qualquer lugar da cifra e digite. Com o painel de Notas aberto, tocar em um acorde adiciona uma nota em vez de mostrar o diagrama; feche o painel para ver os diagramas de novo. Suas notas são suas; o mesmo painel lista todos que deixaram notas na música, então você pode mostrar as notas dos colegas e ligá-las ou desligá-las autor por autor. Notas desenhadas à mão em versões anteriores continuam aparecendo, e **Limpar desenhos** remove as suas.
+
+## Anexos
+
+Anexe PDFs a uma música: partitura escaneada, folha de letra, arranjo de metais. Cada arquivo pode ter até 20 MB. Abra **Anexos** para ver ou baixar.
+
+## Localizador de acordes
+
+![O localizador de acordes.](tool-chord-finder)
+
+Procure o desenho de um acorde para violão, ukulele ou piano. Se a sua banda toca um acorde de um jeito diferente do diagrama embutido, fixe a sua digitação: ela substitui o diagrama embutido em todo lugar, inclusive no [modo show](/help/concert-mode).
+
+## Tablaturas e padrões de batida
+
+As músicas podem conter **tablaturas** e **padrões de batida**. Aperte **Tocar** abaixo de um deles para ouvir e o botão de **repetição** para repetir; o mesmo botão vira **Parar** enquanto toca. Adicione-os no editor da música com **Inserir tablatura** e **Inserir batida**.

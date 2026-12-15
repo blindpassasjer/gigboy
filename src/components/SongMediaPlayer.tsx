@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { parseSongMedia } from '../utils/songMedia';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   mediaUrl: string;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function SongMediaPlayer({ mediaUrl, autoPlay = false, onAutoPlayHandled }: Props) {
+  const { t } = useTranslation();
   const media = useMemo(() => parseSongMedia(mediaUrl), [mediaUrl]);
   const youtubeEmbedUrl = useMemo(() => {
     if (!media || media.provider !== 'youtube') return null;
@@ -43,7 +45,7 @@ export default function SongMediaPlayer({ mediaUrl, autoPlay = false, onAutoPlay
             src={media.embedUrl}
             width="100%"
             height={media.embedHeight}
-            title="Spotify player"
+            title={t('mediaPlayer.spotify')}
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
           />
@@ -66,7 +68,7 @@ export default function SongMediaPlayer({ mediaUrl, autoPlay = false, onAutoPlay
         <iframe
           src={youtubeEmbedUrl ?? undefined}
           width="100%"
-          title="YouTube player"
+          title={t('mediaPlayer.youtube')}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           loading="lazy"
           allowFullScreen

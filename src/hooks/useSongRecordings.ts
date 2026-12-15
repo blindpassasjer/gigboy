@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import {
   deleteSongRecording,
@@ -39,7 +40,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
         const rec = await uploadSongRecording(bandId, songId, blob, name, durationMs, recorder, waveformBars);
         setRecordings((prev) => [rec, ...prev]);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Failed to save recording';
+        const msg = err instanceof Error ? err.message : i18n.t('recorder.saveFailed');
         console.error('Failed to upload recording', err);
         setUploadError(msg);
         throw err; // re-throw so SongRecorder can skip discardPreview

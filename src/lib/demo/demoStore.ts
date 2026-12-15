@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 import type {
   Band,
   Gig,
@@ -777,7 +778,7 @@ export function getDemoBand(): Band {
 
 function assertBand(bandId: string): void {
   if (bandId !== state.band.id) {
-    throw new Error('Band not found in demo data.');
+    throw new Error(i18n.t('importErrors.bandNotFoundInDemoData'));
   }
 }
 
@@ -1431,10 +1432,10 @@ export function getSongRevision(bandId: string, songId: string, id: string): Dem
 export function restoreSongRevision(bandId: string, songId: string, id: string): Song {
   assertBand(bandId);
   const revision = getSongRevision(bandId, songId, id);
-  if (!revision) throw new Error('Revision not found.');
+  if (!revision) throw new Error(i18n.t('serverErrors.revisionNotFound'));
   const songs = state.songs;
   const idx = songs.findIndex((s) => s.id === songId);
-  if (idx === -1) throw new Error('Song not found.');
+  if (idx === -1) throw new Error(i18n.t('serverErrors.songNotFound'));
   songs[idx] = { ...songs[idx], ...(revision.snapshot as Partial<Song>), updatedAt: now() };
   recordDemoSongRevision(songs[idx]);
   persist();

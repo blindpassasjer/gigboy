@@ -1,0 +1,38 @@
+---
+title: Cartelle stampa, rider e piante del palco
+summary: Preparali una volta e condividili con un link.
+---
+
+Promoter e fonici chiedono sempre le stesse cose. Preparale una volta in Gigboy e manda un link.
+
+## Cartelle stampa
+
+Le cartelle stampa sono nella barra laterale, in **Cartelle stampa**. Premi **+** per crearne una.
+
+![Una cartella stampa.](press-kit)
+
+- **Testo**: scrivi la bio e la descrizione della band, con una formattazione semplice: grassetto, corsivo, titoli ed elenchi.
+- **Immagini**: trascina dentro le foto, spunta quelle da includere e trascinale nell'ordine che preferisci. Viene usato anche il **logo della band**.
+- **Date del tour**: spunta i prossimi concerti da elencare. Spuntare un tour elenca tutti i suoi concerti; aprilo per scegliere i singoli. Compaiono solo i concerti confermati e in arrivo, con titolo, data e locale.
+
+Crea tutte le cartelle che ti servono: un foglio breve per i locali e una cartella più lunga per i festival, ad esempio.
+
+### Condividere
+
+Premi **Condividi** per ottenere un link pubblico. Chiunque abbia il link può leggere la cartella senza account, e l'anteprima si vede bene quando la incolli in un'email o in una chat. Il pulsante di download salva l'intera cartella come ZIP.
+
+## Rider tecnici
+
+I rider tecnici sono nella barra laterale, in **Rider tecnici**. Un rider contiene la tua **lista canali** (ciò che entra nel mixer) e la tua **pianta del palco**.
+
+### Pianta del palco
+
+![L'editor della pianta del palco.](stage-plot)
+
+Premi uno strumento, un pezzo della batteria o un amplificatore per metterlo sul palco, poi trascinalo al suo posto. I marcatori numerati corrispondono alla tua lista canali. Usa **+ Personalizzato** per tutto ciò che non è in elenco.
+
+### Condividere un rider
+
+Come per la cartella stampa, premi **Condividi** per ottenere un link pubblico da mandare al locale, oppure scarica il rider come ZIP.
+
+> **Suggerimento:** Collega il rider e la cartella stampa giusti a ogni concerto nella [pagina Concerti](/help/bands-and-gigs), così tutto quello che serve per lo spettacolo sta in un unico posto.

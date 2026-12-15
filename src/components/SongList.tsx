@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -39,6 +40,7 @@ import { SONGLIST_ICON_OPTIONS } from '../lib/iconOptions';
 import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { readStoredString, removeStoredString, writeStoredString } from '../lib/safeStorage';
+import { useTranslation } from 'react-i18next';
 
 type SortBy =
   | 'name-asc'
@@ -67,7 +69,7 @@ function getSongPreview(song: Song): string {
     .filter(Boolean);
 
   if (lyricLines.length === 0) {
-    return 'No lyric preview available yet.';
+    return i18n.t('songList.noLyricPreview');
   }
 
   const preview = lyricLines.slice(0, 2).join(' ');
@@ -126,6 +128,7 @@ export default function SongList({
   bandId,
   autoStartRenameToken = null,
 }: Props) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
@@ -434,16 +437,16 @@ export default function SongList({
                         aria-haspopup="dialog"
                         aria-expanded={showListAppearanceEditor}
                         onClick={(e) => { e.stopPropagation(); setShowListAppearanceEditor((v) => !v); }}
-                        title={`Change ${listEntityLabel} icon`}
-                        aria-label={`Change ${listEntityLabel} icon`}
+                        title={t('songList.changeIcon', { context: listEntityLabel })}
+                        aria-label={t('songList.changeIcon', { context: listEntityLabel })}
                       >
                         {listIcon
                           ? <span className="resource-title-icon" aria-hidden="true">{listIcon}</span>
                           : <Folder size={16} aria-hidden="true" />}
                       </button>
                       {showListAppearanceEditor && (
-                        <div className="icon-picker-popover" role="dialog" aria-label={`Choose ${listEntityLabel} icon`}>
-                          <div className="emoji-choice-grid" role="radiogroup" aria-label={`${listEntityLabel} icon options`}>
+                        <div className="icon-picker-popover" role="dialog" aria-label={t('songList.chooseIcon', { context: listEntityLabel })}>
+                          <div className="emoji-choice-grid" role="radiogroup" aria-label={t('songList.iconOptions', { context: listEntityLabel })}>
                             <button
                               type="button"
                               className={`emoji-choice-btn${!listIcon ? ' active' : ''}`}
@@ -452,7 +455,7 @@ export default function SongList({
                                 void onUpdateListAppearance({ icon: undefined });
                                 setShowListAppearanceEditor(false);
                               }}
-                              aria-label="Choose default icon"
+                              aria-label={t('songList.chooseDefaultIcon')}
                               aria-pressed={!listIcon}
                             >
                               <Folder size={16} />
@@ -469,7 +472,7 @@ export default function SongList({
                                     void onUpdateListAppearance({ icon: normalizeEmojiIcon(emoji) });
                                     setShowListAppearanceEditor(false);
                                   }}
-                                  aria-label={`Choose icon ${emoji}`}
+                                  aria-label={t('songList.chooseIconEmoji', { emoji })}
                                   aria-pressed={selected}
                                 >
                                   {emoji}
@@ -486,7 +489,7 @@ export default function SongList({
                               setShowListAppearanceEditor(false);
                             }}
                           >
-                            Reset to default
+                            {t('songList.resetToDefault')}
                           </button>
                         </div>
                       )}
@@ -501,8 +504,8 @@ export default function SongList({
                     type="button"
                     className="title-rename-btn"
                     onClick={() => setIsRenaming(true)}
-                    title={`Rename ${listEntityLabel}`}
-                    aria-label={`Rename ${listEntityLabel}`}
+                    title={t('songList.rename', { context: listEntityLabel })}
+                    aria-label={t('songList.rename', { context: listEntityLabel })}
                   >
                     <PenLine size={14} />
                   </button>
@@ -510,7 +513,7 @@ export default function SongList({
               </div>
             )
           )}
-          <p className="song-list-summary setlist-song-count">{filtered.length} song{filtered.length === 1 ? '' : 's'}</p>
+          <p className="song-list-summary setlist-song-count">{t('songList.songCount', { count: filtered.length })}</p>
           {headerMeta ? <p className="song-list-summary setlist-song-count">{headerMeta}</p> : null}
         </div>
         <div className="resource-header-actions">
@@ -519,7 +522,7 @@ export default function SongList({
               type="button"
               className="btn btn--secondary btn--accent"
               onClick={canAddSongsToList ? openSongPicker : onAddSongsClick}
-              title="Add songs"
+              title={t('songList.addSongs')}
             >
               <Plus size={14} />
             </button>
@@ -530,13 +533,13 @@ export default function SongList({
               type="button"
               className="btn btn--secondary btn--ghost"
               onClick={() => void onDeleteList()}
-              title={deleteListLabel ?? `Delete ${listEntityLabel}`}
-              aria-label={deleteListLabel ?? `Delete ${listEntityLabel}`}
+              title={deleteListLabel ?? t('songList.delete', { context: listEntityLabel })}
+              aria-label={deleteListLabel ?? t('songList.delete', { context: listEntityLabel })}
             >
               <Trash2 size={14} />
             </button>
           )}
-          <div className="view-toggle" role="tablist" aria-label="Song view mode">
+          <div className="view-toggle" role="tablist" aria-label={t('songList.viewMode')}>
             <button
               type="button"
               className={`view-toggle-btn${viewMode === 'list' ? ' active' : ''}`}
@@ -561,7 +564,7 @@ export default function SongList({
           <Search size={16} className="search-icon" />
           <input
             type="text"
-            placeholder="Search songs, artists, tags, language…"
+            placeholder={t('songList.searchPlaceholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="search-input"
@@ -574,15 +577,15 @@ export default function SongList({
             value={sortBy}
             onChange={(e) => handleSetSortBy(e.target.value as SortBy)}
             className="lang-select sort-select"
-            aria-label="Sort songs"
+            aria-label={t('songList.sortSongs')}
           >
-            <option value="name-asc">Song name A → Z</option>
-            <option value="name-desc">Song name Z → A</option>
-            <option value="artist-asc">Artist A → Z</option>
-            <option value="artist-desc">Artist Z → A</option>
-            <option value="language">Language</option>
-            <option value="date-desc">Date added (newest first)</option>
-            <option value="date-asc">Date added (oldest first)</option>
+            <option value="name-asc">{t('songList.sortNameAsc')}</option>
+            <option value="name-desc">{t('songList.sortNameDesc')}</option>
+            <option value="artist-asc">{t('songList.sortArtistAsc')}</option>
+            <option value="artist-desc">{t('songList.sortArtistDesc')}</option>
+            <option value="language">{t('songList.sortLanguage')}</option>
+            <option value="date-desc">{t('songList.sortDateDesc')}</option>
+            <option value="date-asc">{t('songList.sortDateAsc')}</option>
           </select>
         </div>
         {(filterOptions.languages.length > 1 || filterOptions.keys.length > 0 || filterOptions.hasTempo || filterOptions.artists.length > 1) && (
@@ -592,8 +595,8 @@ export default function SongList({
             onClick={() => setShowFilters((v) => !v)}
             aria-expanded={showFilters}
             aria-controls="song-filter-panel"
-            aria-label={`Filters${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ''}`}
-            title="Filters"
+            aria-label={activeFilterCount > 0 ? t('songList.filtersActive', { count: activeFilterCount }) : t('songList.filters')}
+            title={t('songList.filters')}
           >
             <SlidersHorizontal size={14} />
             {activeFilterCount > 0 && activeFilterCount}
@@ -624,9 +627,9 @@ export default function SongList({
           songs.length === 0 && !query.trim() ? (
             <div className="empty-state">
               <Music size={48} />
-              <p>No songs yet.</p>
+              <p>{t('songList.noSongsYet')}</p>
               <p className="empty-state-hint">
-                Songs use ChordPro format — write chords inline like{' '}
+                {t('songList.chordProHint')}{' '}
                 <span className="chordpro-example">[G]Amazing [C]grace</span>.
               </p>
               {bandId && (
@@ -635,14 +638,14 @@ export default function SongList({
                   state={{ addSongScope: { kind: 'band', bandId } }}
                   className="btn btn--primary"
                 >
-                  Add your first song
+                  {t('songList.addFirstSong')}
                 </Link>
               )}
             </div>
           ) : (
             <div className="empty-state">
               <Music size={48} />
-              <p>No songs found.</p>
+              <p>{t('songList.noSongsFound')}</p>
             </div>
           )
         ) : viewMode === 'cards' ? (
@@ -679,8 +682,8 @@ export default function SongList({
                     draggable={false}
                     state={songPageState}
                     className="song-action-btn song-action-btn--edit"
-                    title={`Edit ${song.title}`}
-                    aria-label={`Edit ${song.title}`}
+                    title={t('songList.editSong', { title: song.title })}
+                    aria-label={t('songList.editSong', { title: song.title })}
                   >
                     <SquarePen size={14} />
                   </Link>
@@ -688,8 +691,8 @@ export default function SongList({
                     <button
                       className="song-action-btn song-action-btn--remove"
                       onClick={() => onRemoveSong(song)}
-                      title={`Remove ${song.title}`}
-                      aria-label={`Remove ${song.title}`}
+                      title={t('songList.removeSong', { title: song.title })}
+                      aria-label={t('songList.removeSong', { title: song.title })}
                     >
                       <ListMinus size={14} />
                     </button>
@@ -698,8 +701,8 @@ export default function SongList({
                     <button
                       className="song-action-btn song-action-btn--delete"
                       onClick={() => onDeleteSong(song)}
-                      title={`Delete ${song.title}`}
-                      aria-label={`Delete ${song.title}`}
+                      title={t('songList.deleteSong', { title: song.title })}
+                      aria-label={t('songList.deleteSong', { title: song.title })}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -742,8 +745,8 @@ export default function SongList({
                       draggable={false}
                       state={songPageState}
                       className="song-action-btn song-action-btn--edit"
-                      title={`Edit ${song.title}`}
-                      aria-label={`Edit ${song.title}`}
+                      title={t('songList.editSong', { title: song.title })}
+                      aria-label={t('songList.editSong', { title: song.title })}
                     >
                       <SquarePen size={14} />
                     </Link>
@@ -751,8 +754,8 @@ export default function SongList({
                       <button
                         className="song-action-btn song-action-btn--remove"
                         onClick={() => onRemoveSong(song)}
-                        title={`Remove ${song.title}`}
-                        aria-label={`Remove ${song.title}`}
+                        title={t('songList.removeSong', { title: song.title })}
+                        aria-label={t('songList.removeSong', { title: song.title })}
                       >
                         <ListMinus size={14} />
                       </button>
@@ -761,8 +764,8 @@ export default function SongList({
                       <button
                         className="song-action-btn song-action-btn--delete"
                         onClick={() => onDeleteSong(song)}
-                        title={`Delete ${song.title}`}
-                        aria-label={`Delete ${song.title}`}
+                        title={t('songList.deleteSong', { title: song.title })}
+                        aria-label={t('songList.deleteSong', { title: song.title })}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -777,11 +780,11 @@ export default function SongList({
       </div>
 
       {showSongPicker && canAddSongsToList && (
-        <div className="song-picker-overlay" role="dialog" aria-modal="true" aria-label="Add songs to songlist">
+        <div className="song-picker-overlay" role="dialog" aria-modal="true" aria-label={t('songList.addSongsToSonglist')}>
           <div className="song-picker-panel">
             <div className="song-picker-header">
-              <h2>Add songs to {listName ?? 'songlist'}</h2>
-              <button className="song-picker-close" onClick={closeSongPicker} aria-label="Close song picker">
+              <h2>{listName ? t('songList.addSongsTo', { name: listName }) : t('songList.addSongsToSonglist')}</h2>
+              <button className="song-picker-close" onClick={closeSongPicker} aria-label={t('songList.closeSongPicker')}>
                 <X size={16} />
               </button>
             </div>
@@ -796,7 +799,7 @@ export default function SongList({
                 className="song-picker-search"
                 value={pickerQuery}
                 onChange={(event) => setPickerQuery(event.target.value)}
-                placeholder="Search by title, artist, or tag"
+                placeholder={t('songList.pickerSearchPlaceholder')}
               />
               <SearchClearButton value={pickerQuery} onClear={() => setPickerQuery('')} className="search-clear--picker" />
               {(pickerFilterOptions.languages.length > 1 || pickerFilterOptions.keys.length > 0 || pickerFilterOptions.hasTempo || pickerFilterOptions.hasDuration) && (
@@ -805,7 +808,7 @@ export default function SongList({
                   className={`song-filter-toggle song-filter-toggle--compact${pickerActiveFilterCount > 0 ? ' active' : ''}`}
                   onClick={() => setShowPickerFilters((v) => !v)}
                   aria-expanded={showPickerFilters}
-                  aria-label={`Filters${pickerActiveFilterCount > 0 ? ` (${pickerActiveFilterCount} active)` : ''}`}
+                  aria-label={pickerActiveFilterCount > 0 ? t('songList.filtersActive', { count: pickerActiveFilterCount }) : t('songList.filters')}
                 >
                   <SlidersHorizontal size={14} />
                   {pickerActiveFilterCount > 0 && pickerActiveFilterCount}
@@ -824,7 +827,7 @@ export default function SongList({
 
             <div className="song-picker-results" role="list">
               {filteredAvailableSongs.length === 0 ? (
-                <p className="song-picker-empty">{pickerActiveFilterCount > 0 || pickerQuery.trim() ? 'No songs match.' : 'No songs available to add.'}</p>
+                <p className="song-picker-empty">{pickerActiveFilterCount > 0 || pickerQuery.trim() ? t('songList.noSongsMatch') : t('songList.noSongsToAdd')}</p>
               ) : (
                 filteredAvailableSongs.map((song) => (
                   <div
@@ -839,9 +842,9 @@ export default function SongList({
                     <button
                       className="song-picker-add-btn"
                       onClick={() => onAddSong?.(song.id)}
-                      title={`Add ${song.title}`}
+                      title={t('songList.addSong', { title: song.title })}
                     >
-                      <Plus size={14} /> Add
+                      <Plus size={14} /> {t('common.add')}
                     </button>
                   </div>
                 ))
@@ -849,7 +852,7 @@ export default function SongList({
             </div>
 
             <div className="song-picker-footer">
-              <button className="btn btn--primary" onClick={closeSongPicker}>Done</button>
+              <button className="btn btn--primary" onClick={closeSongPicker}>{t('common.done')}</button>
             </div>
           </div>
         </div>

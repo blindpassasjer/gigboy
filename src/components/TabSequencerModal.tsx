@@ -3,6 +3,7 @@ import { Minus, Play, Plus, Repeat, Square, Timer, X } from 'lucide-react';
 import { playTab, stopPlayback } from '../lib/midiPlayer';
 import { stripStringLabel } from '../utils/tabParser';
 import VisualMetronome from './VisualMetronome';
+import { useTranslation } from 'react-i18next';
 
 // String order: high e at top → low E at bottom (standard tab notation)
 const STRING_LABELS = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -123,6 +124,7 @@ interface Props {
 }
 
 export default function TabSequencerModal({ onInsert, onClose, initialTabLines, tempo }: Props) {
+  const { t } = useTranslation();
   const isEditing = !!initialTabLines?.length;
   const [numBars, setNumBars] = useState(() => {
     if (initialTabLines?.length) return tabLinesToGrid(initialTabLines).numBars;
@@ -341,7 +343,7 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
 
   return (
     <div className="tab-seq-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="tab-seq-modal" role="dialog" aria-modal="true" aria-label="Insert Guitar Tab">
+      <div className="tab-seq-modal" role="dialog" aria-modal="true" aria-label={t('tabs.insertGuitarTab')}>
         {/* Hidden input to capture keyboard while a cell is selected */}
         <input
           ref={hiddenInputRef}
@@ -354,8 +356,8 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
         />
 
         <div className="tab-seq-header">
-          <span className="tab-seq-title">Insert Guitar Tab</span>
-          <button className="tab-seq-close" onClick={onClose} aria-label="Close">
+          <span className="tab-seq-title">{t('tabs.insertGuitarTab')}</span>
+          <button className="tab-seq-close" onClick={onClose} aria-label={t('common.close')}>
             <X size={16} />
           </button>
         </div>
@@ -398,7 +400,7 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
                     ].filter(Boolean).join(' ')}
                     onClick={() => handleCellClick(si, step)}
                     onContextMenu={(e) => handleCellRightClick(e, si, step)}
-                    title={`${STRING_LABELS[si]} string · step ${step + 1}${isMuted ? ' · muted' : isActive ? ` · fret ${fret}` : ''}`}
+                    title={`${t('tabs.cellTitle', { string: STRING_LABELS[si], step: step + 1 })}${isMuted ? ` · ${t('tabs.cellMuted')}` : isActive ? ` · ${t('tabs.cellFret', { fret })}` : ''}`}
                   >
                     {isActive || isSelected
                       ? cellLabel(si, step)
@@ -417,21 +419,21 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
               className="tab-seq-bar-ctrl-btn"
               onClick={removeBar}
               disabled={numBars <= MIN_BARS}
-              aria-label="Remove bar"
+              aria-label={t('tabs.removeBar')}
             >
               <Minus size={12} />
-              Bar
+              {t('tabs.bar')}
             </button>
-            <span className="tab-seq-bar-count">{numBars} bar{numBars !== 1 ? 's' : ''}</span>
+            <span className="tab-seq-bar-count">{t('tabs.barCount', { count: numBars })}</span>
             <button
               type="button"
               className="tab-seq-bar-ctrl-btn"
               onClick={addBar}
               disabled={numBars >= MAX_BARS}
-              aria-label="Add bar"
+              aria-label={t('tabs.addBar')}
             >
               <Plus size={12} />
-              Bar
+              {t('tabs.bar')}
             </button>
           </div>
         </div>
@@ -443,7 +445,7 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
         )}
 
         <div className="tab-seq-hint">
-          Click to select · type fret (0–24) or <strong>x</strong> (mute) · Backspace to clear · Arrow keys / Tab to navigate · Right-click to clear
+          {t('tabs.tabHintA')} <strong>x</strong> {t('tabs.tabHintB')}
         </div>
 
         <div className="tab-seq-footer">
@@ -453,37 +455,37 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
               className={`tab-seq-btn tab-seq-btn--play${isPlaying ? ' tab-seq-btn--playing' : ''}`}
               onClick={handlePlay}
               disabled={isEmpty}
-              title={isPlaying ? 'Stop' : 'Play preview'}
+              title={isPlaying ? t('tabs.stop') : t('tabs.playPreview')}
             >
               {isPlaying ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
-              {isPlaying ? 'Stop' : 'Play'}
+              {isPlaying ? t('tabs.stop') : t('tabs.play')}
             </button>
             <button
               type="button"
               className={`tab-seq-btn tab-seq-btn--loop${isLooping ? ' tab-seq-btn--loop-active' : ''}`}
               onClick={toggleLoop}
-              title={isLooping ? 'Disable loop' : 'Enable loop'}
+              title={isLooping ? t('tabs.disableLoop') : t('tabs.enableLoop')}
             >
               <Repeat size={12} />
-              Loop
+              {t('tabs.loop')}
             </button>
             <button
               type="button"
               className={`tab-seq-btn tab-seq-btn--metronome${showMetronome ? ' tab-seq-btn--metronome-active' : ''}`}
               onClick={() => setShowMetronome(v => !v)}
-              title={showMetronome ? 'Hide metronome' : 'Show metronome'}
+              title={showMetronome ? t('songView.hideMetronome') : t('songView.showMetronome')}
             >
               <Timer size={12} />
-              Metro
+              {t('tabs.metro')}
             </button>
           </div>
           <div className="tab-seq-footer-actions">
             <button type="button" className="tab-seq-btn tab-seq-btn--ghost" onClick={handleClear}>
-              Clear
+              {t('tabs.clear')}
             </button>
             <span className="tab-seq-footer-sep" aria-hidden="true" />
             <button type="button" className="tab-seq-btn tab-seq-btn--ghost" onClick={onClose}>
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -491,7 +493,7 @@ export default function TabSequencerModal({ onInsert, onClose, initialTabLines, 
               onClick={handleInsert}
               disabled={isEmpty}
             >
-              {isEditing ? 'Update Tab' : 'Insert Tab'}
+              {isEditing ? t('tabs.updateTab') : t('chords.insertTab')}
             </button>
           </div>
         </div>

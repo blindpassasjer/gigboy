@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { suggestChordNames } from '../utils/chordNames';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   keyChords: string[];
@@ -19,6 +20,7 @@ interface Props {
  * cleanly each time it's mounted.
  */
 export default function ChordSearchPanel({ keyChords, keyLabel, recentChords, onSelect, onRequestFinder, onEscape }: Props) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const suggestions = useMemo(() => suggestChordNames(query), [query]);
 
@@ -64,8 +66,8 @@ export default function ChordSearchPanel({ keyChords, keyLabel, recentChords, on
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search chords"
-          aria-label="Search chords"
+          placeholder={t('chords.search')}
+          aria-label={t('chords.search')}
           autoComplete="off"
         />
         <span className="toolbar-chord-bracket">]</span>
@@ -74,8 +76,8 @@ export default function ChordSearchPanel({ keyChords, keyLabel, recentChords, on
           className="chord-caret-popover-finder-btn"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onRequestFinder}
-          title="Find a chord by fretboard, ukulele, or piano"
-          aria-label="Find a chord"
+          title={t('chords.findChordTitle')}
+          aria-label={t('chords.findChord')}
         >
           <Search size={13} />
         </button>
@@ -93,14 +95,14 @@ export default function ChordSearchPanel({ keyChords, keyLabel, recentChords, on
               ))}
             </ul>
           ) : (
-            <p className="chord-caret-popover-empty">No matches</p>
+            <p className="chord-caret-popover-empty">{t('chords.noMatches')}</p>
           )
         ) : (
           <>
             {chipRow(keyLabel, keyChords)}
-            {chipRow('Recent', recentChords)}
+            {chipRow(t('chords.recent'), recentChords)}
             {keyChords.length === 0 && recentChords.length === 0 && (
-              <p className="chord-caret-popover-empty">Type to search, e.g. &ldquo;Am&rdquo;</p>
+              <p className="chord-caret-popover-empty">{t('chords.typeToSearch')}</p>
             )}
           </>
         )}

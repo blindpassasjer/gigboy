@@ -1,3 +1,5 @@
+import i18n from '../../i18n';
+import { translateServerError } from '../../i18n/serverErrors';
 import type { Band, Gig, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type { User } from '../../context/AuthContext';
 import type { SongAttachment } from '../songAttachments';
@@ -38,6 +40,15 @@ import type {
  */
 const API_BASE = '/api';
 
+/** Some endpoints answer 200 with an `error` field for form validation; show it in the user's language. */
+function translateErrorField(data: unknown): unknown {
+  if (data && typeof data === 'object' && typeof (data as { error?: unknown }).error === 'string') {
+    const record = data as { error: string };
+    return { ...record, error: translateServerError(record.error) };
+  }
+  return data;
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -49,17 +60,17 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    let message = i18n.t('serverErrors.requestFailed', { status: response.status });
     try {
       const body = (await response.json()) as { error?: string };
-      if (body?.error) message = body.error;
+      if (body?.error) message = translateServerError(body.error);
     } catch {
       // Response wasn't JSON; fall back to the generic message.
     }
     throw new Error(message);
   }
 
-  return response.json() as Promise<T>;
+  return translateErrorField(await response.json()) as T;
 }
 
 function createBandScopedCrudClient<T extends { id: string }>(
@@ -129,7 +140,7 @@ const bandsClient: BandsClient = {
       const invite = await apiFetch<BandInviteContext>(`/band-invites/${encodeURIComponent(inviteId)}`);
       return { invite, error: null };
     } catch (err) {
-      return { invite: null, error: err instanceof Error ? err.message : 'Failed to look up invite.' };
+      return { invite: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.lookUpInvite') };
     }
   },
   async signUpWithInvite(inviteId, input: AcceptInviteInput) {
@@ -139,7 +150,7 @@ const bandsClient: BandsClient = {
         { method: 'POST', body: JSON.stringify(input) },
       );
     } catch (err) {
-      return { user: null, bandId: null, error: err instanceof Error ? err.message : 'Failed to create account.' };
+      return { user: null, bandId: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.createAccount') };
     }
   },
   async removeMember(bandId, userId) {
@@ -153,10 +164,10 @@ const publicRidersClient: PublicRidersClient = {
     if (response.status === 404) return null;
 
     if (!response.ok) {
-      let message = `Request failed with status ${response.status}`;
+      let message = i18n.t('serverErrors.requestFailed', { status: response.status });
       try {
         const body = (await response.json()) as { error?: string };
-        if (body?.error) message = body.error;
+        if (body?.error) message = translateServerError(body.error);
       } catch {
         // Response wasn't JSON; fall back to the generic message.
       }
@@ -173,10 +184,10 @@ const publicPressKitsClient: PublicPressKitsClient = {
     if (response.status === 404) return null;
 
     if (!response.ok) {
-      let message = `Request failed with status ${response.status}`;
+      let message = i18n.t('serverErrors.requestFailed', { status: response.status });
       try {
         const body = (await response.json()) as { error?: string };
-        if (body?.error) message = body.error;
+        if (body?.error) message = translateServerError(body.error);
       } catch {
         // Response wasn't JSON; fall back to the generic message.
       }
@@ -242,10 +253,10 @@ async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
   });
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    let message = i18n.t('serverErrors.requestFailed', { status: response.status });
     try {
       const body = (await response.json()) as { error?: string };
-      if (body?.error) message = body.error;
+      if (body?.error) message = translateServerError(body.error);
     } catch {
       // Response wasn't JSON; fall back to the generic message.
     }
@@ -318,19 +329,19 @@ const bandTrashClient: BandTrashClient = {
   restore(bandId, trashId) {
     return runTrashMutation(
       () => apiFetch(`/bands/${bandId}/trash/${trashId}/restore`, { method: 'POST' }),
-      'Failed to restore item.'
+      i18n.t('dataErrors.restoreItem')
     );
   },
   remove(bandId, trashId) {
     return runTrashMutation(
       () => apiFetch(`/bands/${bandId}/trash/${trashId}`, { method: 'DELETE' }),
-      'Failed to permanently delete item.'
+      i18n.t('dataErrors.deleteItemForever')
     );
   },
   empty(bandId) {
     return runTrashMutation(
       () => apiFetch(`/bands/${bandId}/trash`, { method: 'DELETE' }),
-      'Failed to empty trash.'
+      i18n.t('dataErrors.emptyTrash')
     );
   },
 };
@@ -360,7 +371,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ email, password }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Login failed' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.login') };
     }
   },
   async getInvite(token) {
@@ -368,7 +379,7 @@ const authClient: AuthClient = {
       const invite = await apiFetch<InviteContext>(`/invites/${token}`);
       return { invite, error: null };
     } catch (err) {
-      return { invite: null, error: err instanceof Error ? err.message : 'Failed to look up invite.' };
+      return { invite: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.lookUpInvite') };
     }
   },
   async acceptInvite(token, input: AcceptInviteInput) {
@@ -378,7 +389,7 @@ const authClient: AuthClient = {
         body: JSON.stringify(input),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Failed to accept invite.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.acceptInvite') };
     }
   },
   async logout() {
@@ -391,7 +402,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ email }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Failed to update email.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.updateEmail') };
     }
   },
   async updateUsername(username) {
@@ -401,7 +412,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ username }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Failed to update username.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.updateUsername') };
     }
   },
   async updateFullName(fullName) {
@@ -411,7 +422,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ fullName }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Failed to update full name.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.updateFullName') };
     }
   },
   async updateLanguage(language) {
@@ -421,7 +432,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ language }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Failed to save language.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.saveLanguage') };
     }
   },
   async updatePassword(currentPassword, newPassword) {
@@ -431,14 +442,14 @@ const authClient: AuthClient = {
         body: JSON.stringify({ currentPassword, newPassword }),
       });
     } catch (err) {
-      return { error: err instanceof Error ? err.message : 'Failed to update password.' };
+      return { error: err instanceof Error ? err.message : i18n.t('dataErrors.updatePassword') };
     }
   },
   async deleteAccount() {
     try {
       return await apiFetch<{ error: string | null }>('/auth/me', { method: 'DELETE' });
     } catch (err) {
-      return { error: err instanceof Error ? err.message : 'Failed to delete account.' };
+      return { error: err instanceof Error ? err.message : i18n.t('dataErrors.deleteAccount') };
     }
   },
 };

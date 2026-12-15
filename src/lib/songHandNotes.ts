@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { translateServerError } from '../i18n/serverErrors';
 import type { LyricNoteDocument } from '../types';
 import { isDemoMode } from './demo/demoMode';
 import * as demoStore from './demo/demoStore';
@@ -27,10 +29,10 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    let message = i18n.t('serverErrors.requestFailed', { status: response.status });
     try {
       const body = (await response.json()) as { error?: string };
-      if (body?.error) message = body.error;
+      if (body?.error) message = translateServerError(body.error);
     } catch {
       // Response wasn't JSON; fall back to the generic message.
     }

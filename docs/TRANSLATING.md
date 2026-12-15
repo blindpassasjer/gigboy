@@ -18,12 +18,19 @@ translated, only the app's own menus, buttons and messages.
 2. In `src/i18n/index.ts`, import the file, add it to `resources`, and add
    `{ code, label }` to `SUPPORTED_LANGUAGES`. Write `label` in the language itself (for example
    `Deutsch`).
-3. Run `npm test`. `src/i18n/i18n.test.tsx` checks that every English key is translated and
-   that placeholders match.
+3. Translate the user guide: copy each file in `src/help/content/` to
+   `src/help/content/<code>/` with the same file name and translate it. Keep the image names
+   and `/help/...` links as they are; in-page links (`#...`) must point at the translated
+   heading. A missing article falls back to English.
+4. Run `npm test`. `src/i18n/i18n.test.tsx` checks that every English key is translated and
+   that placeholders match, and `src/help/help.test.tsx` checks the guide translations.
 
-## Translating a screen that still shows English
+Languages with more plural forms need them too: for example `es`, `it` and `pt-BR` have a
+`_many` form next to `_one` and `_other`.
 
-Not every screen has been converted yet. To convert one:
+## Adding new text
+
+All screens go through i18next. When you add text:
 
 ```tsx
 import { useTranslation } from 'react-i18next';
@@ -35,6 +42,14 @@ export default function Example() {
 ```
 
 Add the new keys to `en.json` (grouped by screen) and to every other locale file.
+
+- Outside React components (and inside `useEffect`/`useCallback` bodies, to keep the hooks lint
+  rule happy), use `i18n.t(...)` from `src/i18n`.
+- Format dates with `formatDate`/`formatDateTime` from `src/i18n/format.ts`, so they follow the
+  app language rather than the browser.
+- The server answers in English. `src/i18n/serverErrors.ts` maps each server message to a key
+  in the `serverErrors` section; when you add a server error, add its English text there too.
+- Exported files (songbook README, press kit ZIP) are deliberately left in English.
 
 ## How the language is chosen
 

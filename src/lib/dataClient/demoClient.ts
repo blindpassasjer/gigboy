@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 import type { Gig, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type {
   AdminInvitesClient,
@@ -41,20 +42,20 @@ function crudClient<T extends { id: string }>(crud: {
 const bandsClient: BandsClient = {
   list: () => delay(store.listBands()),
   create: async () => {
-    throw new Error('Creating additional bands is disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoNewBands'));
   },
   update: (id, input) => {
     const band = store.getDemoBand();
-    if (id !== band.id) throw new Error('Band not found.');
+    if (id !== band.id) throw new Error(i18n.t('serverErrors.bandNotFound'));
     Object.assign(band, input);
     return delay(band);
   },
   remove: async () => {
-    throw new Error('Deleting the demo band is disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoDeleteBand'));
   },
   createInviteLink: (bandId, options = {}) => {
     const band = store.getDemoBand();
-    if (bandId !== band.id) throw new Error('Band not found.');
+    if (bandId !== band.id) throw new Error(i18n.t('serverErrors.bandNotFound'));
     return delay({
       inviteId: 'demo-invite',
       inviteUrl: `${window.location.origin}${window.location.pathname}#/invite/demo-invite`,
@@ -63,10 +64,10 @@ const bandsClient: BandsClient = {
     });
   },
   acceptInvite: () => delay(store.getDemoBand()),
-  getInvite: () => delay({ invite: null, error: 'Invites are disabled in the demo.' }),
-  signUpWithInvite: () => delay({ user: null, bandId: null, error: 'Invites are disabled in the demo.' }),
+  getInvite: () => delay({ invite: null, error: i18n.t('dataErrors.demoNoInvites') }),
+  signUpWithInvite: () => delay({ user: null, bandId: null, error: i18n.t('dataErrors.demoNoInvites') }),
   removeMember: async () => {
-    throw new Error('Managing members is disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoMembers'));
   },
 };
 
@@ -85,7 +86,7 @@ const authClient: AuthClient = {
     store.setDemoSignedIn(true);
     return delay({ user: store.getDemoUser(), error: null });
   },
-  getInvite: () => delay({ invite: null, error: 'Invites are disabled in the demo.' }),
+  getInvite: () => delay({ invite: null, error: i18n.t('dataErrors.demoNoInvites') }),
   acceptInvite: () => {
     store.setDemoSignedIn(true);
     return delay({ user: store.getDemoUser(), error: null });
@@ -163,30 +164,30 @@ const bandPressKitSharesClient: PressKitSharesClient = {
 const adminInvitesClient: AdminInvitesClient = {
   list: () => delay([]),
   create: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
   revoke: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
 };
 
 const adminBandsClient: AdminBandsClient = {
   list: () => delay([]),
   setMemberSignup: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
 };
 
 const adminUsersClient: AdminUsersClient = {
   list: () => delay([]),
   setQuota: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
   setRole: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
   remove: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
 };
 

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import type { StageplotItem } from '../types';
 
 export type ImportedRiderDraft = {
@@ -24,28 +25,28 @@ export const RIDER_JSON_IMPORT_ACCEPT = ['application/json', '.json'].join(',');
 
 export async function parseImportedRiderFile(file: File): Promise<ImportedRiderDraft> {
   if (!supportsJsonImport(file)) {
-    throw new Error('Only .json technical rider exports are supported.');
+    throw new Error(i18n.t('importErrors.onlyJsonTechnicalRiderExportsAre'));
   }
 
   const raw = await file.text();
   if (!raw.trim()) {
-    throw new Error('This file is empty.');
+    throw new Error(i18n.t('importErrors.emptyFile'));
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error('This file is not valid JSON.');
+    throw new Error(i18n.t('importErrors.invalidJson'));
   }
 
   if (typeof parsed !== 'object' || parsed === null) {
-    throw new Error('This file is not a gigboy technical rider export.');
+    throw new Error(i18n.t('importErrors.notRiderExport'));
   }
 
   const record = parsed as Record<string, unknown>;
   if (record.type !== 'gigboy.technicalRider') {
-    throw new Error('This file is not a gigboy technical rider export.');
+    throw new Error(i18n.t('importErrors.notRiderExport'));
   }
 
   const fallbackName = fileNameToName(file.name);

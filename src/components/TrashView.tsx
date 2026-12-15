@@ -1,7 +1,10 @@
+import { formatDateTime } from '../i18n/format';
+import i18n from '../i18n';
 import { useMemo, useState } from 'react';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import toast from '../utils/anchoredToast';
 import { showConfirmToast } from '../utils/toastDialogs';
+import { useTranslation } from 'react-i18next';
 
 export interface TrashListItem {
   trashId: string;
@@ -23,22 +26,22 @@ interface Props {
 
 function formatDate(iso: string) {
   const value = Date.parse(iso);
-  if (Number.isNaN(value)) return 'Unknown date';
-  return new Date(value).toLocaleString();
+  if (Number.isNaN(value)) return i18n.t('trash.unknownDate');
+  return formatDateTime(value);
 }
 
 function labelForType(itemType: TrashListItem['itemType']) {
-  if (itemType === 'song') return 'Song';
-  if (itemType === 'songlist') return 'Songlist';
-  if (itemType === 'gig') return 'Gig';
-  if (itemType === 'tour') return 'Tour';
-  if (itemType === 'stageplot') return 'Stageplot';
-  if (itemType === 'technicalRider') return 'Input list';
-  if (itemType === 'pressKit') return 'Press kit';
-  if (itemType === 'pressKitImage') return 'Press kit image';
-  if (itemType === 'bandLogo') return 'Band logo';
-  if (itemType === 'attachment') return 'Attachment';
-  return 'Setlist';
+  if (itemType === 'song') return i18n.t('trash.types.song');
+  if (itemType === 'songlist') return i18n.t('trash.types.songlist');
+  if (itemType === 'gig') return i18n.t('trash.types.gig');
+  if (itemType === 'tour') return i18n.t('trash.types.tour');
+  if (itemType === 'stageplot') return i18n.t('trash.types.stageplot');
+  if (itemType === 'technicalRider') return i18n.t('trash.types.technicalRider');
+  if (itemType === 'pressKit') return i18n.t('trash.types.pressKit');
+  if (itemType === 'pressKitImage') return i18n.t('trash.types.pressKitImage');
+  if (itemType === 'bandLogo') return i18n.t('trash.types.bandLogo');
+  if (itemType === 'attachment') return i18n.t('trash.types.attachment');
+  return i18n.t('trash.types.setlist');
 }
 
 export default function TrashView({
@@ -50,6 +53,7 @@ export default function TrashView({
   onEmptyTrash,
   headerVariant = 'default',
 }: Props) {
+  const { t } = useTranslation();
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
   const [isEmptyingTrash, setIsEmptyingTrash] = useState(false);
 
@@ -71,13 +75,13 @@ export default function TrashView({
       return;
     }
 
-    toast.success('Item restored.');
+    toast.success(t('trash.restored'));
   };
 
   const handleDeletePermanently = async (trashId: string) => {
     if (!onDeletePermanently) return;
-    const confirmed = await showConfirmToast('Delete permanently? This cannot be undone.', {
-      confirmLabel: 'Delete forever',
+    const confirmed = await showConfirmToast(t('trash.deleteConfirm'), {
+      confirmLabel: t('trash.deleteForever'),
     });
     if (!confirmed) return;
 
@@ -90,16 +94,16 @@ export default function TrashView({
       return;
     }
 
-    toast.success('Item permanently deleted.');
+    toast.success(t('trash.deleted'));
   };
 
   const handleEmptyTrash = async () => {
     if (!onEmptyTrash || sortedItems.length === 0) return;
 
     const confirmed = await showConfirmToast(
-      `Empty trash and permanently delete ${sortedItems.length} item${sortedItems.length === 1 ? '' : 's'}? This cannot be undone.`,
+      t('trash.emptyConfirm', { count: sortedItems.length }),
       {
-        confirmLabel: 'Empty trash',
+        confirmLabel: t('trash.emptyTrash'),
       }
     );
     if (!confirmed) return;
@@ -113,7 +117,7 @@ export default function TrashView({
       return;
     }
 
-    toast.success('Trash emptied.');
+    toast.success(t('trash.emptied'));
   };
 
   return (
@@ -121,7 +125,7 @@ export default function TrashView({
       <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header`}>
         <div className="setlist-title-block">
           <h1 className="resource-title">{title}</h1>
-          <p className="song-list-summary">Deleted items are automatically removed after 30 days.</p>
+          <p className="song-list-summary">{t('trash.autoRemoveNote')}</p>
         </div>
         {onEmptyTrash && sortedItems.length > 0 ? (
           <div className="resource-header-actions">
@@ -132,7 +136,7 @@ export default function TrashView({
               disabled={isBusy}
             >
               <Trash2 size={14} />
-              Empty trash
+              {t('trash.emptyTrash')}
             </button>
           </div>
         ) : null}
@@ -141,7 +145,7 @@ export default function TrashView({
       {sortedItems.length === 0 ? (
         <p className="bands-status">{emptyMessage}</p>
       ) : (
-        <ul className="trash-list" aria-label="Deleted items">
+        <ul className="trash-list" aria-label={t('trash.deletedItems')}>
           {sortedItems.map((item) => (
             <li key={item.trashId} className="trash-list-item">
               <div className="trash-item-copy">
@@ -149,9 +153,9 @@ export default function TrashView({
                 <p className="trash-item-meta">
                   {labelForType(item.itemType)}
                   {' · '}
-                  Deleted {formatDate(item.deletedAt)}
+                  {t('trash.deletedAt', { date: formatDate(item.deletedAt) })}
                   {' · '}
-                  Expires {formatDate(item.purgeAt)}
+                  {t('trash.expiresAt', { date: formatDate(item.purgeAt) })}
                 </p>
               </div>
               {onRestore || onDeletePermanently ? (
@@ -164,7 +168,7 @@ export default function TrashView({
                       disabled={isBusy}
                     >
                       <RotateCcw size={14} />
-                      Restore
+                      {t('songHistory.restore')}
                     </button>
                   ) : null}
                   {onDeletePermanently ? (
@@ -175,7 +179,7 @@ export default function TrashView({
                       disabled={isBusy}
                     >
                       <Trash2 size={14} />
-                      Delete forever
+                      {t('trash.deleteForever')}
                     </button>
                   ) : null}
                 </div>

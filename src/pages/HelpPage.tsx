@@ -1,20 +1,23 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
-import { helpArticles, resolveHelpImage } from '../help/articles';
+import { getHelpArticles, resolveHelpImage } from '../help/articles';
 import Markdown from '../help/markdown';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import NotFoundPage from './NotFoundPage';
+import { useTranslation } from 'react-i18next';
 
 function HelpIndex() {
-  useDocumentTitle('User guide');
+  const { t, i18n } = useTranslation();
+  const helpArticles = getHelpArticles(i18n.resolvedLanguage);
+  useDocumentTitle(t('layout.userGuide'));
   return (
     <div className="help-page">
       <header className="help-hero">
         <BrandLogo size={44} />
         <div>
-          <h1>User guide</h1>
-          <p>How to do things in Gigboy, from your first song to walking on stage.</p>
+          <h1>{t('layout.userGuide')}</h1>
+          <p>{t('help.intro')}</p>
         </div>
       </header>
       <div className="help-index">
@@ -31,17 +34,19 @@ function HelpIndex() {
 }
 
 function HelpArticleView({ slug }: { slug: string }) {
+  const { t, i18n } = useTranslation();
+  const helpArticles = getHelpArticles(i18n.resolvedLanguage);
   const index = helpArticles.findIndex((article) => article.slug === slug);
   const article = helpArticles[index];
-  useDocumentTitle(article ? `${article.title} — User guide` : null);
+  useDocumentTitle(article ? t('help.articleDocTitle', { title: article.title }) : null);
   if (!article) return <NotFoundPage />;
   const previous = helpArticles[index - 1];
   const next = helpArticles[index + 1];
 
   return (
     <div className="help-page help-page--article">
-      <nav className="help-nav" aria-label="User guide">
-        <Link to="/help" className="help-nav-home">User guide</Link>
+      <nav className="help-nav" aria-label={t('layout.userGuide')}>
+        <Link to="/help" className="help-nav-home">{t('layout.userGuide')}</Link>
         <ol>
           {helpArticles.map((entry) => (
             <li key={entry.slug}>
@@ -71,12 +76,12 @@ function HelpArticleView({ slug }: { slug: string }) {
           {previous ? (
             <Link to={`/help/${previous.slug}`} className="help-pager-link">
               <ArrowLeft size={16} aria-hidden="true" />
-              <span><small>Previous</small>{previous.title}</span>
+              <span><small>{t('concert.previous')}</small>{previous.title}</span>
             </Link>
           ) : <span />}
           {next ? (
             <Link to={`/help/${next.slug}`} className="help-pager-link help-pager-link--next">
-              <span><small>Next</small>{next.title}</span>
+              <span><small>{t('concert.next')}</small>{next.title}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           ) : <span />}

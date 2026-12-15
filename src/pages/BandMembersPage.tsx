@@ -5,8 +5,10 @@ import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
 import BandManagementPanel from '../components/BandManagementPanel';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { Trans, useTranslation } from 'react-i18next';
 
 export default function BandMembersPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -19,20 +21,20 @@ export default function BandMembersPage() {
 
   const band = bands.find((entry) => entry.id === id) ?? null;
 
-  useDocumentTitle(band ? `${band.name} Members` : 'Band Members');
+  useDocumentTitle(band ? t('bandSettings.membersDocTitle', { band: band.name }) : t('bandSettings.membersTitle'));
   const [busyDeleteBand, setBusyDeleteBand] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
 
   if (loading && !band) {
-    return <p className="bands-status">Loading band…</p>;
+    return <p className="bands-status">{t('bandDetail.loading')}</p>;
   }
 
   if (!band || !id) {
     return (
       <section className="bands-page">
-        <p className="bands-status">Band not found.</p>
-        <Link to="/bands" className="btn btn--secondary">Back to bands</Link>
+        <p className="bands-status">{t('serverErrors.bandNotFound')}</p>
+        <Link to="/bands" className="btn btn--secondary">{t('bandDetail.backToBands')}</Link>
       </section>
     );
   }
@@ -52,7 +54,7 @@ export default function BandMembersPage() {
       return;
     }
 
-    toast.success('Band deleted.');
+    toast.success(t('bandSettings.deleted'));
     navigate('/bands');
   };
 
@@ -61,12 +63,12 @@ export default function BandMembersPage() {
       <header className="bands-header">
         <div>
           <h1>{band.name}</h1>
-          <p>Manage members and roles for this band.</p>
+          <p>{t('bandSettings.membersIntro')}</p>
         </div>
       </header>
 
       <Link to={`/bands/${band.id}/library`} className="btn btn--secondary">
-        Back to band library
+        {t('bandDetail.backToLibrary')}
       </Link>
 
       <div className="modal-content">
@@ -81,10 +83,10 @@ export default function BandMembersPage() {
 
         {isOwner && (
           <section className="bands-panel bands-panel--danger">
-            <h3>Danger zone</h3>
+            <h3>{t('bandSettings.dangerZone')}</h3>
             {showDeleteConfirm ? (
               <div className="bands-delete-confirm">
-                <p>Type <strong>{band.name}</strong> to confirm deletion. This cannot be undone.</p>
+                <p><Trans i18nKey="bandSettings.typeToConfirm" values={{ name: band.name }} components={{ strong: <strong /> }} /></p>
                 <label className="share-menu-field">
                   <input
                     type="text"
@@ -101,7 +103,7 @@ export default function BandMembersPage() {
                     disabled={busyDeleteBand || deleteConfirmName !== band.name}
                     onClick={() => void handleDeleteBand()}
                   >
-                    {busyDeleteBand ? 'Deleting…' : 'Delete band'}
+                    {busyDeleteBand ? t('bandSettings.deleting') : t('bandSettings.deleteBand')}
                   </button>
                   <button
                     type="button"
@@ -109,7 +111,7 @@ export default function BandMembersPage() {
                     disabled={busyDeleteBand}
                     onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmName(''); }}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                 </div>
               </div>
@@ -119,7 +121,7 @@ export default function BandMembersPage() {
                 className="btn btn--danger"
                 onClick={() => setShowDeleteConfirm(true)}
               >
-                Delete band
+                {t('bandSettings.deleteBand')}
               </button>
             )}
           </section>

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 export type ImportedPressKitImageRef = { title: string; filename: string };
 
 export type ImportedPressKitDraft = {
@@ -31,23 +32,23 @@ export function findPressKitJsonFile(files: File[]): File | null {
 export async function parseImportedPressKitFile(file: File): Promise<ImportedPressKitDraft> {
   const raw = await file.text();
   if (!raw.trim()) {
-    throw new Error('This file is empty.');
+    throw new Error(i18n.t('importErrors.emptyFile'));
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error('This file is not valid JSON.');
+    throw new Error(i18n.t('importErrors.invalidJson'));
   }
 
   if (typeof parsed !== 'object' || parsed === null) {
-    throw new Error('This file is not a gigboy press kit export.');
+    throw new Error(i18n.t('importErrors.notPressKitExport'));
   }
 
   const record = parsed as Record<string, unknown>;
   if (record.type !== 'gigboy.pressKit') {
-    throw new Error('This file is not a gigboy press kit export.');
+    throw new Error(i18n.t('importErrors.notPressKitExport'));
   }
 
   const fallbackName = fileNameToName(file.name);

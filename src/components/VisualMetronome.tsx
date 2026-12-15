@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX, Plus, Minus } from 'lucide-react';
 import { parseBeatsPerBar } from '../utils/metronome';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   tempo?: number;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function VisualMetronome({ tempo, timeSignature, className = '', isPlaying }: Props) {
+  const { t } = useTranslation();
   const baseBpm = typeof tempo === 'number' && Number.isFinite(tempo) && tempo > 0
     ? Math.round(tempo)
     : null;
@@ -138,8 +140,8 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
         type="button"
         className="visual-metronome-toggle"
         onClick={() => { primeAudio(); setIsRunning((value) => !value); }}
-        aria-label={isRunning ? 'Pause visual metronome' : 'Start visual metronome'}
-        title={isRunning ? 'Pause metronome' : 'Start metronome'}
+        aria-label={isRunning ? t('metronome.pauseVisual') : t('metronome.startVisual')}
+        title={isRunning ? t('metronome.pause') : t('metronome.start')}
       >
         {isRunning ? <Pause size={14} /> : <Play size={14} />}
       </button>
@@ -148,8 +150,8 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
         type="button"
         className={`visual-metronome-sound${soundEnabled ? ' is-active' : ''}`}
         onClick={() => { primeAudio(); setSoundEnabled((v) => !v); }}
-        aria-label={soundEnabled ? 'Disable metronome sound' : 'Enable metronome sound'}
-        title={soundEnabled ? 'Sound on' : 'Sound off'}
+        aria-label={soundEnabled ? t('metronome.disableSound') : t('metronome.enableSound')}
+        title={soundEnabled ? t('metronome.soundOn') : t('metronome.soundOff')}
       >
         {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
       </button>
@@ -165,8 +167,8 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
             type="button"
             className="visual-metronome-tempo-btn"
             onClick={() => handleTempoIncrement(-1)}
-            title="Decrease tempo by 1 BPM"
-            aria-label="Decrease tempo"
+            title={t('metronome.decreaseTitle')}
+            aria-label={t('metronome.decrease')}
           >
             <Minus size={12} />
           </button>
@@ -188,8 +190,8 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
               type="button"
               className="visual-metronome-tempo-display"
               onClick={handleTempoClick}
-              title="Click to change tempo"
-              aria-label="Edit tempo"
+              title={t('metronome.editTitle')}
+              aria-label={t('metronome.edit')}
             >
               ♩ {bpm} bpm
             </button>
@@ -198,8 +200,8 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
             type="button"
             className="visual-metronome-tempo-btn"
             onClick={() => handleTempoIncrement(1)}
-            title="Increase tempo by 1 BPM"
-            aria-label="Increase tempo"
+            title={t('metronome.increaseTitle')}
+            aria-label={t('metronome.increase')}
           >
             <Plus size={12} />
           </button>

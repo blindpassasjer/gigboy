@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // Self-host profile reads/writes (email, avatar, full name, username changes) go through
 // dataClient.auth (server/routes/auth.ts), not through this file — see ProfilePage.tsx,
 // AcceptInvitePage.tsx, UsernameSetupPage.tsx. This file now only holds the username
@@ -13,11 +14,11 @@ export function normalizeUsername(username: string) {
 export function validateUsername(username: string) {
   const normalized = normalizeUsername(username);
   if (!normalized) {
-    return 'Username is required.';
+    return i18n.t('invite.usernameRequired');
   }
 
   if (!USERNAME_PATTERN.test(normalized)) {
-    return 'Use 3-24 lowercase letters, numbers, dots, hyphens, or underscores.';
+    return i18n.t('invite.usernameInvalid');
   }
 
   return null;

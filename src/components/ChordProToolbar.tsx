@@ -8,6 +8,7 @@ import ChordSearchPanel from './ChordSearchPanel';
 import { extractRecentChords } from '../utils/chordNames';
 import { diatonicChords } from '../utils/musicTheory';
 import { insertChordAtSelection, replaceTextareaRange } from '../utils/chordInsertion';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
@@ -73,6 +74,7 @@ function insertSection(
 }
 
 export default function ChordProToolbar({ textareaRef, value, onChange, tempo, timeSignature, songKey }: Props) {
+  const { t } = useTranslation();
   const [showTabSequencer, setShowTabSequencer] = useState(false);
   const [showStrumEditor, setShowStrumEditor] = useState(false);
   const [showChordFinder, setShowChordFinder] = useState(false);
@@ -182,16 +184,16 @@ export default function ChordProToolbar({ textareaRef, value, onChange, tempo, t
             type="button"
             className="toolbar-btn toolbar-btn--chord"
             onClick={() => setShowChordPopover((v) => !v)}
-            title="Insert a chord"
+            title={t('chords.insertChord')}
           >
             <Music2 size={13} />
-            Chord
+            {t('chords.chord')}
           </button>
           {showChordPopover && (
             <div className="toolbar-chord-popover-anchor">
               <ChordSearchPanel
                 keyChords={keyChords}
-                keyLabel={songKey ? `Key of ${songKey}` : 'Key'}
+                keyLabel={songKey ? t('songView.keyOf', { key: songKey }) : t('songFilters.key')}
                 recentChords={recentChords}
                 onSelect={handleChordInsert}
                 onRequestFinder={() => setShowChordFinder(true)}
@@ -205,17 +207,17 @@ export default function ChordProToolbar({ textareaRef, value, onChange, tempo, t
       <div className="toolbar-divider" />
 
       <div className="toolbar-group">
-        <span className="toolbar-label">Section</span>
+        <span className="toolbar-label">{t('chords.section')}</span>
         {SECTIONS.map((s) => (
           <button
             key={s.name}
             type="button"
             className={`toolbar-btn toolbar-btn--section ${s.color}`}
             onClick={() => handleSectionClick(s.name)}
-            title={`Insert ${s.label} block`}
+            title={t('chords.insertBlock', { section: t(`chords.sections.${s.name}`) })}
           >
             {s.icon}
-            {s.label}
+            {t(`chords.sections.${s.name}`)}
           </button>
         ))}
       </div>
@@ -223,30 +225,30 @@ export default function ChordProToolbar({ textareaRef, value, onChange, tempo, t
       <div className="toolbar-divider" />
 
       <div className="toolbar-group">
-        <span className="toolbar-label">Tab</span>
+        <span className="toolbar-label">{t('chords.tab')}</span>
         <button
           type="button"
           className="toolbar-btn toolbar-btn--section section-tab"
           onClick={handleInsertTab}
-          title="Insert guitar tab block"
+          title={t('chords.insertTabTitle')}
         >
           <Guitar size={13} />
-          Insert Tab
+          {t('chords.insertTab')}
         </button>
       </div>
 
       <div className="toolbar-divider" />
 
       <div className="toolbar-group">
-        <span className="toolbar-label">Strum</span>
+        <span className="toolbar-label">{t('chords.strum')}</span>
         <button
           type="button"
           className="toolbar-btn toolbar-btn--section section-tab"
           onClick={handleInsertStrum}
-          title="Insert strumming pattern"
+          title={t('chords.insertStrumTitle')}
         >
           <ArrowDownUp size={13} />
-          Insert Strum
+          {t('chords.insertStrum')}
         </button>
       </div>
     </div>
