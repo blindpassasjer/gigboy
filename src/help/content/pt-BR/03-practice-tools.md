@@ -33,7 +33,7 @@ Grave um take direto da página da música, ou use **Enviar arquivo** para adici
 
 ![O painel de notas.](tool-notes)
 
-Abra **Notas**, toque em qualquer lugar da cifra e digite. Com o painel de Notas aberto, tocar em um acorde adiciona uma nota em vez de mostrar o diagrama; feche o painel para ver os diagramas de novo. Suas notas são suas; o mesmo painel lista todos que deixaram notas na música, então você pode mostrar as notas dos colegas e ligá-las ou desligá-las autor por autor. Notas desenhadas à mão em versões anteriores continuam aparecendo, e **Limpar desenhos** remove as suas.
+Suas próprias notas sempre aparecem na cifra. Para acrescentar ou mudar notas, abra **Notas**, toque em qualquer lugar da cifra e digite. Com o painel de Notas aberto, tocar em um acorde adiciona uma nota em vez de mostrar o diagrama; feche o painel para ver os diagramas de novo. Suas notas são suas; o mesmo painel lista todos que deixaram notas na música, então você pode mostrar as notas dos colegas e ligá-las ou desligá-las autor por autor. Notas desenhadas à mão em versões anteriores continuam aparecendo, e **Limpar desenhos** remove as suas.
 
 ## Anexos
 

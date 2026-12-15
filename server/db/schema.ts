@@ -22,6 +22,8 @@ export const users = pgTable(
     // member behind a band invite that let them sign up. Null for the bootstrap admin, accounts
     // that predate this column, and when the inviter's account is deleted.
     invitedById: text('invited_by_id').references((): AnyPgColumn => users.id, { onDelete: 'set null' }),
+    // Per-user app preferences (see server/lib/userPreferences.ts). Follows the user across devices.
+    preferences: jsonb('preferences').$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [check('users_role_check', sql`${table.role} in ('member', 'admin')`)],
@@ -120,6 +122,9 @@ export const songs = pgTable(
     date: text('date'),
     /** Play length in seconds, used to estimate a setlist's total duration. */
     durationSeconds: integer('duration_seconds'),
+    /** How long autoscroll takes to scroll through the whole chart, pauses included. Shared by
+     * the band and saved from Concert Mode, not the song form (so not part of song revisions). */
+    scrollSeconds: integer('scroll_seconds'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -377,6 +382,12 @@ export const setlistSessions = pgTable('setlist_sessions', {
   bandId: text('band_id').notNull().references(() => bands.id, { onDelete: 'cascade' }),
   songIndex: integer('song_index').notNull().default(0),
   pageIndex: integer('page_index').notNull().default(0),
+  /** The chart line at the top of the leader's page. Page breaks depend on each screen's
+   * size and text size, so followers turn to the page holding this line, not to pageIndex. */
+  lineId: integer('line_id'),
+  /** The last chart line on the leader's page, so a follower with smaller pages knows the
+   * leader's page carries on past its own. */
+  lastLineId: integer('last_line_id'),
   transpose: integer('transpose').notNull().default(0),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

@@ -220,7 +220,42 @@
     "deleteConfirmCheck": "Capisco che questa azione elimina definitivamente il mio account e tutte le band di cui sono proprietario.",
     "deleteConfirmPhrase": "Digita <strong>{{phrase}}</strong> per confermare",
     "deleting": "Eliminazione…",
-    "deletePermanently": "Elimina account definitivamente"
+    "deletePermanently": "Elimina account definitivamente",
+    "prefs": {
+      "title": "Preferenze",
+      "songs": "Brani",
+      "concertMode": "Modalità concerto",
+      "chordDiagrams": "Diagrammi degli accordi",
+      "chordDiagramsHint": "Lo strumento il cui diagramma compare quando tocchi un accordo, nella pagina del brano e in modalità concerto. Scegli Nessuno per rendere gli accordi non toccabili.",
+      "chordNames": "Nomi degli accordi",
+      "chordNamesHint": "Scrivi gli accordi con le lettere (C D E) o in solfeggio (Do Re Mi), nella pagina del brano e in modalità concerto.",
+      "chordNameKinds": {
+        "anglo": "Lettere",
+        "spanish": "Solfeggio"
+      },
+      "diagram": {
+        "guitar": "Chitarra",
+        "ukulele": "Ukulele",
+        "piano": "Pianoforte",
+        "none": "Nessuno"
+      },
+      "beatOneColor": "Colore del primo battito",
+      "beatOneColorHint": "Il colore del primo battito di ogni battuta nel lampeggio del tempo.",
+      "colors": {
+        "amber": "Ambra",
+        "red": "Rosso",
+        "green": "Verde",
+        "blue": "Blu",
+        "purple": "Viola",
+        "accent": "Uguale agli altri battiti"
+      },
+      "tapToTurn": "Tocca per girare pagina",
+      "tapToTurnHint": "Tocca lo spartito per girare pagina (metà sinistra indietro, metà destra avanti) o, quando scorri, per scorrere (metà superiore su, metà inferiore giù). Disattivalo se i tocchi accidentali ti danno fastidio; scorrimenti, tasti e pulsanti funzionano comunque.",
+      "navButtons": "Pulsanti Precedente / Successivo",
+      "navButtonsHint": "Mostra i pulsanti Precedente e Successivo in fondo allo schermo. Disattivali per avere più spazio se giri pagina toccando, scorrendo o con un pedale.",
+      "on": "Attivo",
+      "off": "Disattivo"
+    }
   },
   "tuner": {
     "start": "Avvia accordatore",
@@ -515,7 +550,10 @@
     "backToSong": "Torna al brano",
     "songNotFoundTitle": "Brano non trovato",
     "returnTo": "Torna a {{label}}",
-    "allSongs": "Tutti i brani"
+    "allSongs": "Tutti i brani",
+    "backToConcert": "Torna al concerto",
+    "loadingSong": "Caricamento del brano…",
+    "loadingSongTitle": "Caricamento brano"
   },
   "attachments": {
     "moveToTrashConfirm": "Spostare \"{{name}}\" nel cestino?",
@@ -725,7 +763,14 @@
     "inversion_ordinal_two": "{{count}}° rivolto",
     "inversion_ordinal_few": "{{count}}° rivolto",
     "inversion_ordinal_other": "{{count}}° rivolto",
-    "inversion_ordinal_many": "{{count}}° rivolto"
+    "inversion_ordinal_many": "{{count}}° rivolto",
+    "hold": "Pausa",
+    "holdBars_one": "{{count}} battuta",
+    "holdBars_other": "{{count}} battute",
+    "holdBars_many": "{{count}} battute",
+    "holdSeconds_one": "{{count}} s",
+    "holdSeconds_other": "{{count}} s",
+    "holdSeconds_many": "{{count}} s"
   },
   "tabs": {
     "stop": "Ferma",
@@ -874,7 +919,59 @@
     "increaseText": "Ingrandisci testo",
     "nextPage": "Pagina successiva",
     "next": "Successivo",
-    "leadFailed": "Impossibile guidare questa scaletta."
+    "leadFailed": "Impossibile guidare questa scaletta.",
+    "autoscrollSpeedValue": "Velocità di scorrimento {{speed}}",
+    "capo": "Capotasto {{fret}}",
+    "noCapo": "Senza capotasto",
+    "key": "Tonalità {{key}}",
+    "carryOnHold": "Continua lo scorrimento (tieni premuto per cambiare velocità)",
+    "startAutoscrollHold": "Avvia lo scorrimento automatico (tieni premuto per cambiare velocità)",
+    "pauseAutoscrollHold": "Metti in pausa lo scorrimento automatico (tieni premuto per cambiare velocità)",
+    "scrollingBack": "Scorrimento all'indietro",
+    "scrollsThroughIn": "Scorre tutto in {{time}}",
+    "waitingForTap": "In attesa: tocca per continuare",
+    "scrollingAgainIn_one": "Riprende a scorrere tra {{count}} secondo",
+    "scrollingAgainIn_other": "Riprende a scorrere tra {{count}} secondi",
+    "scrollingAgainIn_many": "Riprende a scorrere tra {{count}} secondi",
+    "chordSize": "Dimensione degli accordi",
+    "smallerChords": "Accordi più piccoli",
+    "largerChords": "Accordi più grandi",
+    "click": "Clic",
+    "flash": "Lampeggio",
+    "couldNotSave": "Impossibile salvare: {{error}}",
+    "speedAdjusted": "Velocità di scorrimento modificata. Salvare le modifiche?",
+    "unsavedSpeed": "Velocità di scorrimento non salvata",
+    "editSong": "Modifica brano",
+    "startOfSet": "Inizio del set",
+    "endOfSet": "Fine del set",
+    "gotIt": "Ho capito",
+    "quickActions": "Azioni rapide",
+    "introTouch": "Tocca lo schermo con <strong>due dita</strong> per aprire il menu rapido.",
+    "introKeyboard": "Premi <kbd>M</kbd> (o tocca con due dita su un touchscreen) per aprire il menu rapido.",
+    "introDetail": "Cambia brano, avvia lo scorrimento automatico, modifica il brano, attiva o disattiva il metronomo e cambia la dimensione del testo senza lasciare lo spartito.",
+    "leaderContinues": "La pagina del leader continua",
+    "leaderContinuesAria": "Pagina successiva: la pagina del leader continua lì",
+    "turnYourself": "gira tu",
+    "metronomeAria": "Metronomo, {{bpm}} BPM",
+    "nextSongAria": "Brano successivo: {{title}}",
+    "nextSongLabel": "prossimo {{position}}/{{total}}",
+    "pause": "Pausa",
+    "show": "Mostra",
+    "showSongAs": "Mostra il brano come",
+    "songs": "Brani",
+    "viewPages": "Pagine",
+    "viewScroll": "Scorrimento",
+    "viewPagesTitle": "Dividi il brano in pagine da girare",
+    "viewScrollTitle": "Una lunga pagina che scorri da solo",
+    "viewAutoscrollTitle": "Una lunga pagina che scorre da sola",
+    "content": {
+      "both": "Entrambi",
+      "lyrics": "Testo",
+      "chords": "Accordi",
+      "bothTitle": "Il testo con gli accordi sopra",
+      "lyricsTitle": "Solo il testo, senza accordi, intavolature o ritmiche",
+      "chordsTitle": "Solo gli accordi di ogni riga, senza testo"
+    }
   },
   "bandDetail": {
     "band": "Band",
@@ -1560,7 +1657,9 @@
     "demoNoDeleteBand": "L'eliminazione della band demo è disattivata nella demo.",
     "demoNoInvites": "Gli inviti sono disattivati nella demo.",
     "demoNoMembers": "La gestione dei membri è disattivata nella demo.",
-    "demoNoAdmin": "Le azioni da amministratore sono disattivate nella demo."
+    "demoNoAdmin": "Le azioni da amministratore sono disattivate nella demo.",
+    "savePreferences": "Impossibile salvare le preferenze.",
+    "saveScrollSpeed": "Impossibile salvare la velocità di scorrimento."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "È richiesta un'email valida.",
@@ -1646,7 +1745,9 @@
     "storageQuotaExceeded": "Quota di spazio superata. Hai usato {{used}} MB del tuo limite di {{quota}} MB.",
     "setlistAlreadyLed": "{{name}} sta già guidando questa scaletta.",
     "requestFailed": "Richiesta non riuscita con stato {{status}}",
-    "someoneElseIsLeadingThisSetlist": "Qualcun altro sta già guidando questa scaletta."
+    "someoneElseIsLeadingThisSetlist": "Qualcun altro sta già guidando questa scaletta.",
+    "invalidPreferences": "Preferenze non valide.",
+    "scrollSecondsInvalid": "Il tempo di scorrimento deve essere un numero."
   },
   "inviteQr": {
     "scanToJoin": "Scansiona per unirti",

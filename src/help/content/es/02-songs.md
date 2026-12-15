@@ -43,8 +43,8 @@ La página de la canción tiene tres partes:
 
 - Las flechas de **Tonalidad** suben o bajan cada acorde un semitono. La tonalidad del centro muestra dónde estás. Es un ajuste solo tuyo: se recuerda para ti en todos tus dispositivos y no cambia lo que ve el resto de la banda.
 - **Cejilla** muestra los acordes que tocas con la cejilla en ese traste.
-- **Guitarra / Ukelele / Piano** cambia qué diagramas de acordes aparecen al tocar un acorde.
-- **C D E / Do Re Mi** cambia entre nombres con letras y solfeo.
+- Al tocar un acorde se muestra su diagrama para tu instrumento: guitarra, ukelele o piano. Elige el tuyo, o ninguno, en **Canciones → Diagramas de acordes** en tus [preferencias](/help/account-and-data#preferencias).
+- Los acordes se escriben con letras (C D E) o en solfeo (Do Re Mi), según elijas en **Canciones → Nombres de los acordes** en tus [preferencias](/help/account-and-data#preferencias).
 
 ## Escribir una canción
 
@@ -63,6 +63,7 @@ El cuadro de la letra usa ChordPro: pon los acordes entre corchetes justo donde 
 - **Acorde** marca el texto seleccionado como acorde.
 - **Intro, Estrofa, Estribillo, Puente…** insertan marcadores de sección.
 - **Insertar tablatura** e **Insertar rasgueo** añaden una tablatura o un patrón de rasgueo que se puede reproducir.
+- `{hold: 16 bars, Solo de guitarra}` en una línea propia marca un punto donde el desplazamiento automático del modo concierto se queda quieto, durante un número de compases (según el BPM), segundos (`{hold: 20s}`) o hasta que toques (`{hold}`). Consulta [Modo concierto](/help/concert-mode).
 - **Vista previa** muestra cómo quedará la canción, y deshacer/rehacer siempre están disponibles.
 
 Tu trabajo se **guarda automáticamente** mientras escribes.

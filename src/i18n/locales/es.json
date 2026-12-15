@@ -220,7 +220,42 @@
     "deleteConfirmCheck": "Entiendo que esta acción elimina de forma permanente mi cuenta y todas las bandas de las que soy propietario.",
     "deleteConfirmPhrase": "Escribe <strong>{{phrase}}</strong> para confirmar",
     "deleting": "Eliminando…",
-    "deletePermanently": "Eliminar cuenta definitivamente"
+    "deletePermanently": "Eliminar cuenta definitivamente",
+    "prefs": {
+      "title": "Preferencias",
+      "songs": "Canciones",
+      "concertMode": "Modo concierto",
+      "chordDiagrams": "Diagramas de acordes",
+      "chordDiagramsHint": "El instrumento cuyo diagrama aparece al tocar un acorde, en la página de la canción y en el modo concierto. Elige Ninguno para que los acordes no se puedan tocar.",
+      "chordNames": "Nombres de los acordes",
+      "chordNamesHint": "Escribe los acordes con letras (C D E) o en solfeo (Do Re Mi), en la página de la canción y en el modo concierto.",
+      "chordNameKinds": {
+        "anglo": "Letras",
+        "spanish": "Solfeo"
+      },
+      "diagram": {
+        "guitar": "Guitarra",
+        "ukulele": "Ukelele",
+        "piano": "Piano",
+        "none": "Ninguno"
+      },
+      "beatOneColor": "Color del primer tiempo",
+      "beatOneColorHint": "El color del primer tiempo de cada compás en el destello del pulso.",
+      "colors": {
+        "amber": "Ámbar",
+        "red": "Rojo",
+        "green": "Verde",
+        "blue": "Azul",
+        "purple": "Morado",
+        "accent": "Igual que los demás tiempos"
+      },
+      "tapToTurn": "Tocar para pasar página",
+      "tapToTurnHint": "Toca la partitura para pasar página (mitad izquierda atrás, mitad derecha adelante) o, al desplazar, para desplazarte (mitad superior arriba, mitad inferior abajo). Desactívalo si los toques accidentales te molestan; los deslizamientos, las teclas y los botones siguen funcionando.",
+      "navButtons": "Botones Anterior / Siguiente",
+      "navButtonsHint": "Muestra los botones Anterior y Siguiente en la parte inferior de la pantalla. Desactívalos para ganar espacio si pasas página tocando, deslizando o con un pedal.",
+      "on": "Activado",
+      "off": "Desactivado"
+    }
   },
   "tuner": {
     "start": "Iniciar afinador",
@@ -515,7 +550,10 @@
     "backToSong": "Volver a la canción",
     "songNotFoundTitle": "Canción no encontrada",
     "returnTo": "Volver a {{label}}",
-    "allSongs": "Todas las canciones"
+    "allSongs": "Todas las canciones",
+    "backToConcert": "Volver al concierto",
+    "loadingSong": "Cargando la canción…",
+    "loadingSongTitle": "Cargando canción"
   },
   "attachments": {
     "moveToTrashConfirm": "¿Mover \"{{name}}\" a la papelera?",
@@ -724,7 +762,14 @@
     "inversion_ordinal_one": "{{count}}.ª inv.",
     "inversion_ordinal_two": "{{count}}.ª inv.",
     "inversion_ordinal_few": "{{count}}.ª inv.",
-    "inversion_ordinal_other": "{{count}}.ª inv."
+    "inversion_ordinal_other": "{{count}}.ª inv.",
+    "hold": "Pausa",
+    "holdBars_one": "{{count}} compás",
+    "holdBars_other": "{{count}} compases",
+    "holdBars_many": "{{count}} compases",
+    "holdSeconds_one": "{{count}} s",
+    "holdSeconds_other": "{{count}} s",
+    "holdSeconds_many": "{{count}} s"
   },
   "tabs": {
     "stop": "Detener",
@@ -873,7 +918,59 @@
     "increaseText": "Aumentar texto",
     "nextPage": "Página siguiente",
     "next": "Siguiente",
-    "leadFailed": "No se pudo dirigir este setlist."
+    "leadFailed": "No se pudo dirigir este setlist.",
+    "autoscrollSpeedValue": "Velocidad del desplazamiento automático {{speed}}",
+    "capo": "Cejilla {{fret}}",
+    "noCapo": "Sin cejilla",
+    "key": "Tonalidad {{key}}",
+    "carryOnHold": "Seguir desplazando (mantén pulsado para cambiar la velocidad)",
+    "startAutoscrollHold": "Iniciar desplazamiento automático (mantén pulsado para cambiar la velocidad)",
+    "pauseAutoscrollHold": "Pausar desplazamiento automático (mantén pulsado para cambiar la velocidad)",
+    "scrollingBack": "Desplazando hacia atrás",
+    "scrollsThroughIn": "Recorre la canción en {{time}}",
+    "waitingForTap": "En espera: toca para seguir",
+    "scrollingAgainIn_one": "Vuelve a desplazarse en {{count}} segundo",
+    "scrollingAgainIn_other": "Vuelve a desplazarse en {{count}} segundos",
+    "scrollingAgainIn_many": "Vuelve a desplazarse en {{count}} segundos",
+    "chordSize": "Tamaño de los acordes",
+    "smallerChords": "Acordes más pequeños",
+    "largerChords": "Acordes más grandes",
+    "click": "Clic",
+    "flash": "Destello",
+    "couldNotSave": "No se pudo guardar: {{error}}",
+    "speedAdjusted": "Velocidad de desplazamiento ajustada. ¿Guardar los cambios?",
+    "unsavedSpeed": "Velocidad de desplazamiento sin guardar",
+    "editSong": "Editar canción",
+    "startOfSet": "Inicio del set",
+    "endOfSet": "Fin del set",
+    "gotIt": "Entendido",
+    "quickActions": "Acciones rápidas",
+    "introTouch": "Toca la pantalla con <strong>dos dedos</strong> para abrir el menú rápido.",
+    "introKeyboard": "Pulsa <kbd>M</kbd> (o toca con dos dedos en una pantalla táctil) para abrir el menú rápido.",
+    "introDetail": "Cambia de canción, inicia el desplazamiento automático, edita la canción, activa o desactiva el metrónomo y cambia el tamaño del texto sin salir de la partitura.",
+    "leaderContinues": "La página del líder continúa",
+    "leaderContinuesAria": "Página siguiente: ahí continúa la página del líder",
+    "turnYourself": "pasa tú",
+    "metronomeAria": "Metrónomo, {{bpm}} BPM",
+    "nextSongAria": "Siguiente canción: {{title}}",
+    "nextSongLabel": "siguiente {{position}}/{{total}}",
+    "pause": "Pausa",
+    "show": "Mostrar",
+    "showSongAs": "Mostrar la canción como",
+    "songs": "Canciones",
+    "viewPages": "Páginas",
+    "viewScroll": "Desplazar",
+    "viewPagesTitle": "Divide la canción en páginas que vas pasando",
+    "viewScrollTitle": "Una página larga que desplazas tú",
+    "viewAutoscrollTitle": "Una página larga que se desplaza sola",
+    "content": {
+      "both": "Ambos",
+      "lyrics": "Letra",
+      "chords": "Acordes",
+      "bothTitle": "La letra con los acordes encima",
+      "lyricsTitle": "Solo la letra, sin acordes, tablaturas ni rasgueos",
+      "chordsTitle": "Solo los acordes de cada línea, sin letra"
+    }
   },
   "bandDetail": {
     "band": "Banda",
@@ -1559,7 +1656,9 @@
     "demoNoDeleteBand": "Eliminar la banda de demostración está desactivado en la demo.",
     "demoNoInvites": "Las invitaciones están desactivadas en la demo.",
     "demoNoMembers": "La gestión de miembros está desactivada en la demo.",
-    "demoNoAdmin": "Las acciones de administrador están desactivadas en la demo."
+    "demoNoAdmin": "Las acciones de administrador están desactivadas en la demo.",
+    "savePreferences": "No se pudieron guardar las preferencias.",
+    "saveScrollSpeed": "No se pudo guardar la velocidad de desplazamiento."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "Se requiere un correo válido.",
@@ -1645,7 +1744,9 @@
     "storageQuotaExceeded": "Cuota de almacenamiento superada. Has usado {{used}} MB de tu límite de {{quota}} MB.",
     "setlistAlreadyLed": "{{name}} ya está dirigiendo este setlist.",
     "requestFailed": "La solicitud falló con el estado {{status}}",
-    "someoneElseIsLeadingThisSetlist": "Otra persona ya está dirigiendo este setlist."
+    "someoneElseIsLeadingThisSetlist": "Otra persona ya está dirigiendo este setlist.",
+    "invalidPreferences": "Preferencias no válidas.",
+    "scrollSecondsInvalid": "El tiempo de desplazamiento debe ser un número."
   },
   "inviteQr": {
     "scanToJoin": "Escanea para unirte",

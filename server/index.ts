@@ -37,6 +37,7 @@ import { bandLogosRouter } from './routes/bandLogos.js';
 import { storageUsageRouter } from './routes/storageUsage.js';
 import { songBadgesRouter } from './routes/songBadges.js';
 import { bandSongTransposeRouter, bandSongPrefsRouter } from './routes/songMemberPrefs.js';
+import { bandSongScrollRouter } from './routes/songScroll.js';
 import { bandChordVoicingsRouter } from './routes/bandChordVoicings.js';
 import { bandSongRevisionsRouter } from './routes/songRevisions.js';
 import { recordingCommentsRouter } from './routes/recordingComments.js';
@@ -77,6 +78,13 @@ app.set('trust proxy', trustProxy);
 
 app.use(securityHeaders);
 app.use(express.json({ limit: '5mb' }));
+// The server's clock, for devices in a setlist session to share a metronome beat. Ahead of the
+// session lookup so it answers at once: the round trip is what the client measures by.
+app.get('/api/time', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ now: Date.now() });
+});
+
 app.use(cookieParser(process.env.SESSION_SECRET));
 app.use(attachSession);
 
@@ -94,6 +102,7 @@ app.use('/api/bands/:bandId/songs/:songId/hand-notes', bandSongHandNotesRouter);
 app.use('/api/bands/:bandId/songs/:songId/recordings/:recordingId/comments', recordingCommentsRouter);
 app.use('/api/bands/:bandId/songs/:songId/recordings', bandSongRecordingsRouter);
 app.use('/api/bands/:bandId/songs/:songId/transpose', bandSongTransposeRouter);
+app.use('/api/bands/:bandId/songs/:songId/scroll', bandSongScrollRouter);
 app.use('/api/bands/:bandId/songs/:songId/revisions', bandSongRevisionsRouter);
 app.use('/api/bands/:bandId/song-prefs', bandSongPrefsRouter);
 app.use('/api/bands/:bandId/songs', bandSongsRouter);

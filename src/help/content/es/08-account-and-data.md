@@ -14,6 +14,16 @@ Abre el **Perfil** desde la barra superior.
 - **Cierra sesión** desde la parte superior de la página.
 - Acepta las **invitaciones de banda** pendientes en **Invitaciones**.
 
+### Preferencias
+
+La tarjeta **Preferencias** reúne ajustes que se guardan en tu cuenta, así que se aplican en todos los dispositivos en los que inicies sesión.
+
+- **Canciones → Diagramas de acordes**: el instrumento cuyo diagrama aparece al tocar un acorde, en la página de la canción y en el modo concierto: **Guitarra**, **Ukelele** o **Piano**. Es personal, así que cada miembro de la banda puede elegir el suyo. Elige **Ninguno** para que los acordes no se puedan tocar.
+- **Canciones → Nombres de los acordes**: escribe los acordes con letras (**C D E**) o en solfeo (**Do Re Mi**), en la página de la canción y en el modo concierto.
+- **Modo concierto → Color del primer tiempo**: el color del primer tiempo de cada compás en el destello del pulso del modo concierto. Elige **Igual que los demás tiempos** para quitar el resaltado.
+- **Modo concierto → Botones Anterior / Siguiente**: si el modo concierto muestra los botones Anterior y Siguiente en la parte inferior de la pantalla. Desactívalos para ganar espacio si pasas página tocando, deslizando o con un pedal.
+- **Modo concierto → Tocar para pasar página**: si tocar la partitura pasa página (o, al desplazar sin desplazamiento automático, sube o baja). Tocar para iniciar y pausar el desplazamiento automático no se ve afectado. Desactívalo si los toques accidentales te molestan; deslizar, las teclas y los botones de la pantalla siguen funcionando.
+
 ## Almacenamiento
 
 La barra bajo el nombre de la banda en la barra lateral muestra cuánto almacenamiento ha usado la banda. Haz clic en ella para ver el desglose de **grabaciones**, **imágenes** y **adjuntos**. Si te estás quedando sin espacio, elimina grabaciones o adjuntos que ya no necesites. El límite lo fija quien administra tu Gigboy.

@@ -16,21 +16,41 @@ Concert mode is a clean performance view for the stage. It shows one song at a t
 
 - **Header** — the song's place in the setlist (1/4), its title and artist, the capo if there is one, and your setlist note for the song.
 - **The chart** — chords above the lyrics. Tap a chord to see its diagram, and tap again to dismiss it. Tabs and strumming patterns can be played right there too.
-- **Previous / Next** buttons at the bottom, with the **− A / + A** text-size buttons between them.
+- **Your notes** — the notes you've typed on the song (see Notes in Practice tools) are shown on the chart. Only your own notes are shown, and they can't be edited here.
+- **Next song cue** — in a setlist, the end of each song (its last page, or the bottom when scrolling) shows a small cue with the next song, its key and capo, and its setlist note. Tap it to go straight to that song.
+- **Previous / Next** buttons at the bottom, with the **− A / + A** text-size buttons between them. You can hide Previous and Next under Preferences on your profile page.
 
 ## Moving between pages and songs
 
-By default long songs are split into **pages**. You can:
+By default long songs are split into **pages**, which turn sideways like a book. The page you're on and how many there are (2/3) show at the top right. You can:
 
-- tap the chart, or press **Next**, to go forward;
-- press **Previous**, or swipe, to go back;
-- use the left and right arrow keys on a keyboard.
+- tap the right half of the chart, or press **Next**, to go forward;
+- tap the left half of the chart, or press **Previous**, to go back;
+- use the left and right arrow keys on a keyboard, or press **Space** to go forward (with autoscroll on, Space starts and pauses the scrolling instead).
 
 Going past the last page of a song takes you to the start of the next song.
 
+With **Scroll** chosen under the cog, the song scrolls instead: tap the lower half of the chart to scroll down and the upper half to scroll up. Either way, the half you tapped flashes briefly.
+
+If stray taps turn pages when you don't want them to, switch off **Tap to turn pages** under Preferences on your profile page. Tapping then doesn't turn pages; the other ways still work.
+
+**Swipe left** to go forward and **swipe right** to go back: with pages that's a page at a time, carrying on into the next or previous song at either end (a song is always entered at its start); when scrolling it's a whole song at a time. The chart follows your finger with the next (or previous) page or song coming into view beside it; let go before it's far enough and it springs back. Swiping past the first or last song shows **Start of set** or **End of set**.
+
 ## Text size
 
-**− A** and **+ A** make the text smaller or larger. Your size is remembered on this device.
+**− A** and **+ A** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
+
+## Quick actions
+
+Tap the chart with **two fingers** to open a menu in the middle of the screen. The app's top bar (menu, profile and so on) is hidden in concert mode and appears while this menu is open. From there you can start or pause autoscroll, jump to the previous or next song, open the song list, **edit the song**, turn the **beat flash** and the metronome **click sound** on or off, and change the text size. The flash and click follow the song's BPM, so they only appear on songs that have one. The flash is soft and silent, so you can keep time without a click in your ears; the first beat of each bar flashes larger and in its own colour (amber unless you change it under **Profile → Preferences**), following the song's time signature (4/4 if none is set). The click is always off when you enter concert mode. Tap outside the menu to close it.
+
+**Edit song** opens the song's edit page. When you save or cancel, you're taken back to concert mode on the same song.
+
+The first time you open concert mode, a short introduction shows how to open the menu.
+
+On a computer, press **M** to open the menu, and **M** or **Esc** to close it. With nothing open, **Esc** leaves concert mode.
+
+With a mouse, push the pointer against the left edge of the screen to bring in the app's sidebar over the song. Move away from it and it slides back.
 
 ## Settings
 
@@ -38,20 +58,36 @@ Press the cog in the top right.
 
 ![Concert settings.](concert-settings)
 
-- **Pagination** — show the song in pages (the default).
-- **Autoscroll** — instead of pages, the chart scrolls by itself. Turning this on adds a speed slider.
-- **BPM pulse** — a soft, silent flash at the song's tempo, so you can keep time without a click in your ears.
+- **Pages / Scroll / Autoscroll** — how the song is shown:
+  - **Pages** (the default) — split into pages that you turn.
+  - **Scroll** — one long page that you scroll yourself.
+  - **Autoscroll** — one long page that scrolls by itself, with its own button to set the speed (see [Autoscroll](#autoscroll)).
+- **Show** — what the chart shows:
+  - **Both** (the default) — the lyrics with the chords above them.
+  - **Lyrics** — just the lyrics, for a singer who doesn't need the chords. Tabs and strumming patterns are hidden too.
+  - **Chords** — just the chords of each line, in a row, for a player who knows the words. Lines without chords are left out.
+- **Chord size** — how big the chords are next to the lyrics, from 60% to 200%. It adds to the text size, so **− A / + A** still makes everything bigger or smaller together.
 - **Solo / Follow / Lead** — see [Playing together](#playing-together).
 
-Pagination and autoscroll are alternatives: turning one on turns the other off. All settings are remembered per device.
+All settings are remembered per device, so the singer's phone and the guitarist's tablet can each show the song their own way.
 
 ### Autoscroll
 
-With autoscroll on, a green **down-pointing play** button appears at the top. Press it, or just **tap the chart**, to start and pause the scrolling. If you touch or scroll the chart yourself, autoscroll pauses; tap again to carry on. Adjust the speed from the cog.
+With autoscroll on, a round button (a double down arrow) sits at the right of the chart; it shows a pause sign while scrolling. Tap it, or just **tap the chart**, to start and pause the scrolling. **Hold** the button (or drag it straight away) and it turns into a slider, starting autoscroll if it was paused: drag it up or down to change the speed while it plays (down for faster, up for slower), and let go to put it back. If the song has run ahead, drag on up past the top of the slider: the chart scrolls back, faster the further up you go, until you bring the handle back onto the slider.
+
+- **Drag with one finger** (or use the mouse wheel) to scroll by hand, to look ahead or go back a bit. Autoscroll holds still while you do, then carries on from where you left it.
+
+**The speed belongs to the song.** While you drag, the button shows how long the whole song takes to play through, like **3:20**. That time is the same on every screen and at every text size: a phone and a tablet keep the same pace. A song without a saved speed starts from its **Duration**, if it has one.
+
+**Reading ahead.** Autoscroll keeps the line you're playing about a third of the way down the screen, so the rest of the screen shows what's coming. At the start of a song the chart stays put until the music reaches that line (the button counts down the seconds), then scrolls. Near the end it stops once the last line is on screen, and you read the rest without scrolling.
+
+When you change the speed, a bar at the bottom asks **Scroll speed adjusted. Save changes?** **Save** keeps it for everyone in the band; moving on to another song without saving goes back to the saved speed. Only members who can edit songs can save it, so viewers don't get the bar: for them the change lasts until they leave the song.
+
+**Holds.** Put `{hold: 16 bars}` in a song where the scrolling should stand still for a while, say during a solo. When the music reaches the hold marker (a third of the way down the screen), the chart holds still for that long, with the marker lit up and the seconds counting down on the button, then carries on. A hold on the first screen, like an intro, holds the start. A hold in the last screenful doesn't stop anything, since the scrolling has already finished by then. Bars are timed by the song's BPM and time signature (4/4 if none is set). You can also give seconds, `{hold: 20s}`, add a name after a comma, `{hold: 16 bars, Guitar solo}`, or write just `{hold}` to wait until you tap (the button shows the start arrow). A hold in bars on a song with no BPM waits for a tap too. Tapping during a hold ends it early. The song's scroll time includes its holds.
 
 ## The song list
 
-Press the list button to open the **Setlist Songs** panel and jump straight to any song in the setlist.
+Press the list button to open the **Setlist Songs** panel and jump straight to any song in the setlist. Tap anywhere outside the panel to close it; that tap does nothing else, so it won't turn a page or start autoscroll.
 
 ![The setlist song list.](concert-navigator)
 
@@ -64,6 +100,8 @@ When you are playing a setlist, the cog also shows **Solo / Follow / Lead**:
 - **Follow** — your screen follows whoever is leading.
 
 One person (the singer, say) picks **Lead** and everyone else picks **Follow**. The panel shows who is currently leading.
+
+While you lead or follow, the beat flash and click keep the same beat on every device in the session, with beat one of the bar landing together. Each device just needs to be online, on Wi-Fi or mobile data. They line up as closely as the connection allows: usually to within about 10 ms, and a few tens of ms at worst on a slow mobile connection. The shared beat runs on its own clock, so it can't be started on a count-in, and it won't follow a drummer who speeds up or slows down. (A Bluetooth speaker or headphones adds its own delay to the click.)
 
 ## Stopping
 

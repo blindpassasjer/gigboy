@@ -43,8 +43,8 @@ The song page has three parts:
 
 - The **Key** arrows move every chord up or down a semitone. The key in the middle shows where you are. This is your own setting: it's remembered for you, on every device, and doesn't change what the rest of the band sees.
 - **Capo** shows the chords you play with a capo on that fret.
-- **Guitar / Ukulele / Piano** switches which chord diagrams are shown when you tap a chord.
-- **C D E / Do Re Mi** switches between letter names and solfège.
+- Tapping a chord shows its diagram for your instrument: guitar, ukulele or piano. Pick yours, or none, under **Songs → Chord diagrams** in your [preferences](/help/account-and-data#preferences).
+- Chords are written as letters (C D E) or in solfège (Do Re Mi), as you choose under **Songs → Chord names** in your [preferences](/help/account-and-data#preferences).
 
 ## Writing a song
 
@@ -63,6 +63,7 @@ The lyrics box uses ChordPro: put chords in square brackets right where they fal
 - **Chord** marks the selected text as a chord.
 - **Intro, Verse, Chorus, Bridge…** insert section markers.
 - **Insert Tab** and **Insert Strum** add a guitar tab or a strumming pattern that can be played back.
+- `{hold: 16 bars, Guitar solo}` on a line of its own marks a spot where concert mode's autoscroll holds still, for a number of bars (timed by the BPM), seconds (`{hold: 20s}`), or until tapped (`{hold}`). See [Autoscroll](/help/concert-mode#autoscroll).
 - **Preview** shows how the song will look, and undo/redo are always there.
 
 Your work is **autosaved** as you type.

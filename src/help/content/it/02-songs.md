@@ -43,8 +43,8 @@ La pagina del brano ha tre parti:
 
 - Le frecce di **Tonalità** spostano ogni accordo su o giù di un semitono. La tonalità al centro mostra dove ti trovi. È un'impostazione solo tua: viene ricordata per te su tutti i dispositivi e non cambia ciò che vede il resto della band.
 - **Capotasto** mostra gli accordi che suoni con il capotasto a quel tasto.
-- **Chitarra / Ukulele / Pianoforte** sceglie quali diagrammi degli accordi compaiono quando tocchi un accordo.
-- **C D E / Do Re Mi** passa dai nomi con le lettere al solfeggio.
+- Toccando un accordo compare il suo diagramma per il tuo strumento: chitarra, ukulele o pianoforte. Scegli il tuo, o nessuno, in **Brani → Diagrammi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
+- Gli accordi sono scritti con le lettere (C D E) o in solfeggio (Do Re Mi), come scegli in **Brani → Nomi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
 
 ## Scrivere un brano
 
@@ -63,6 +63,7 @@ La casella del testo usa ChordPro: metti gli accordi tra parentesi quadre propri
 - **Accordo** segna il testo selezionato come accordo.
 - **Intro, Strofa, Ritornello, Bridge…** inseriscono i marcatori di sezione.
 - **Inserisci tablatura** e **Inserisci ritmica** aggiungono una tablatura o uno schema ritmico che si può riprodurre.
+- `{hold: 16 bars, Assolo di chitarra}` su una riga a sé segna un punto in cui lo scorrimento automatico della modalità concerto si ferma, per un numero di battute (calcolate dal BPM), di secondi (`{hold: 20s}`) o finché non tocchi (`{hold}`). Vedi [Modalità concerto](/help/concert-mode).
 - **Anteprima** mostra come apparirà il brano, e annulla/ripeti sono sempre disponibili.
 
 Il tuo lavoro viene **salvato automaticamente** mentre scrivi.

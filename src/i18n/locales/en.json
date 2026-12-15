@@ -220,7 +220,42 @@
     "deleteConfirmCheck": "I understand this action permanently deletes my account and all bands I own.",
     "deleteConfirmPhrase": "Type <strong>{{phrase}}</strong> to confirm",
     "deleting": "Deleting…",
-    "deletePermanently": "Delete account permanently"
+    "deletePermanently": "Delete account permanently",
+    "prefs": {
+      "title": "Preferences",
+      "songs": "Songs",
+      "concertMode": "Concert mode",
+      "chordDiagrams": "Chord diagrams",
+      "chordDiagramsHint": "The instrument whose diagram pops up when you tap a chord, on the song page and in concert mode. Choose None to leave chords untappable.",
+      "chordNames": "Chord names",
+      "chordNamesHint": "Write chords as letters (C D E) or in solfège (Do Re Mi), on the song page and in concert mode.",
+      "chordNameKinds": {
+        "anglo": "Letter names",
+        "spanish": "Solfège"
+      },
+      "diagram": {
+        "guitar": "Guitar",
+        "ukulele": "Ukulele",
+        "piano": "Piano",
+        "none": "None"
+      },
+      "beatOneColor": "Beat one colour",
+      "beatOneColorHint": "Colour of the first beat of each bar in the beat flash.",
+      "colors": {
+        "amber": "Amber",
+        "red": "Red",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "accent": "Same as other beats"
+      },
+      "tapToTurn": "Tap to turn pages",
+      "tapToTurnHint": "Tap the chart to turn pages (left half back, right half forward), or when scrolling, to scroll (upper half up, lower half down). Turn off if stray taps get in your way; swipes, keys and the buttons still work.",
+      "navButtons": "Previous / Next buttons",
+      "navButtonsHint": "Show the Previous and Next buttons at the bottom of the screen. Turn off for more room if you turn pages by tapping, swiping or with a pedal.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "tuner": {
     "start": "Start tuner",
@@ -335,7 +370,9 @@
     "demoNoDeleteBand": "Deleting the demo band is disabled in the demo.",
     "demoNoInvites": "Invites are disabled in the demo.",
     "demoNoMembers": "Managing members is disabled in the demo.",
-    "demoNoAdmin": "Admin actions are disabled in the demo."
+    "demoNoAdmin": "Admin actions are disabled in the demo.",
+    "savePreferences": "Failed to save preferences.",
+    "saveScrollSpeed": "Failed to save the scroll speed."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "A valid email is required.",
@@ -421,7 +458,9 @@
     "storageQuotaExceeded": "Storage quota exceeded. You've used {{used}} MB of your {{quota}} MB limit.",
     "setlistAlreadyLed": "{{name}} is already leading this setlist.",
     "requestFailed": "Request failed with status {{status}}",
-    "someoneElseIsLeadingThisSetlist": "Someone else is already leading this setlist."
+    "someoneElseIsLeadingThisSetlist": "Someone else is already leading this setlist.",
+    "invalidPreferences": "Invalid preferences.",
+    "scrollSecondsInvalid": "scrollSeconds must be a number."
   },
   "songList": {
     "noLyricPreview": "No lyric preview available yet.",
@@ -675,7 +714,10 @@
     "backToSong": "Back to song",
     "songNotFoundTitle": "Song not found",
     "returnTo": "Return to {{label}}",
-    "allSongs": "All songs"
+    "allSongs": "All songs",
+    "backToConcert": "Back to concert",
+    "loadingSong": "Loading song…",
+    "loadingSongTitle": "Loading song"
   },
   "attachments": {
     "moveToTrashConfirm": "Move \"{{name}}\" to trash?",
@@ -872,7 +914,12 @@
     "inversion_ordinal_one": "{{count}}st inv",
     "inversion_ordinal_two": "{{count}}nd inv",
     "inversion_ordinal_few": "{{count}}rd inv",
-    "inversion_ordinal_other": "{{count}}th inv"
+    "inversion_ordinal_other": "{{count}}th inv",
+    "hold": "Hold",
+    "holdBars_one": "{{count}} bar",
+    "holdBars_other": "{{count}} bars",
+    "holdSeconds_one": "{{count}} s",
+    "holdSeconds_other": "{{count}} s"
   },
   "tabs": {
     "stop": "Stop",
@@ -1026,7 +1073,58 @@
     "increaseText": "Increase text size",
     "nextPage": "Next page",
     "next": "Next",
-    "leadFailed": "Could not lead this setlist."
+    "leadFailed": "Could not lead this setlist.",
+    "autoscrollSpeedValue": "Autoscroll speed {{speed}}",
+    "capo": "Capo {{fret}}",
+    "noCapo": "No capo",
+    "key": "Key {{key}}",
+    "carryOnHold": "Carry on scrolling (hold to change speed)",
+    "startAutoscrollHold": "Start autoscroll (hold to change speed)",
+    "pauseAutoscrollHold": "Pause autoscroll (hold to change speed)",
+    "scrollingBack": "Scrolling back",
+    "scrollsThroughIn": "Scrolls through in {{time}}",
+    "waitingForTap": "Waiting: tap to carry on",
+    "scrollingAgainIn_one": "Scrolling again in {{count}} second",
+    "scrollingAgainIn_other": "Scrolling again in {{count}} seconds",
+    "chordSize": "Chord size",
+    "smallerChords": "Smaller chords",
+    "largerChords": "Larger chords",
+    "click": "Click",
+    "flash": "Flash",
+    "couldNotSave": "Couldn't save: {{error}}",
+    "speedAdjusted": "Scroll speed adjusted. Save changes?",
+    "unsavedSpeed": "Unsaved scroll speed",
+    "editSong": "Edit song",
+    "startOfSet": "Start of set",
+    "endOfSet": "End of set",
+    "gotIt": "Got it",
+    "quickActions": "Quick actions",
+    "introTouch": "Tap the screen with <strong>two fingers</strong> to open the quick menu.",
+    "introKeyboard": "Press <kbd>M</kbd> (or tap with two fingers on a touch screen) to open the quick menu.",
+    "introDetail": "Change song, start autoscroll, edit the song, toggle the metronome and change the text size, without leaving the chart.",
+    "leaderContinues": "Leader's page continues",
+    "leaderContinuesAria": "Next page: the leader's page continues there",
+    "turnYourself": "turn yourself",
+    "metronomeAria": "Metronome, {{bpm}} BPM",
+    "nextSongAria": "Next song: {{title}}",
+    "nextSongLabel": "next {{position}}/{{total}}",
+    "pause": "Pause",
+    "show": "Show",
+    "showSongAs": "Show song as",
+    "songs": "Songs",
+    "viewPages": "Pages",
+    "viewScroll": "Scroll",
+    "viewPagesTitle": "Split the song into pages you turn",
+    "viewScrollTitle": "One long page you scroll yourself",
+    "viewAutoscrollTitle": "One long page that scrolls by itself",
+    "content": {
+      "both": "Both",
+      "lyrics": "Lyrics",
+      "chords": "Chords",
+      "bothTitle": "Lyrics with the chords above them",
+      "lyricsTitle": "Just the lyrics, without chords, tabs or strumming",
+      "chordsTitle": "Just the chords of each line, without lyrics"
+    }
   },
   "bandDetail": {
     "band": "Band",

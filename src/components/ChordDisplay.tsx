@@ -6,6 +6,8 @@ import type { DiagramInstrument } from './ChordDiagram';
 import TabDisplay from './TabDisplay';
 import StrumDisplay from './StrumDisplay';
 import { uniqueChords } from '../utils/strumParser';
+import { describePause, parsePause, SCROLL_HOLD_DIRECTIVE } from '../utils/scrollPause';
+import { Pause } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -23,6 +25,11 @@ interface Props {
   chordpro: string;
   transpose?: number;
   showChords?: boolean;
+  /**
+   * Show the lyrics. Off leaves a chord chart: each line's chords in a row, with lines that
+   * have no chords left out. (Off together with showChords off shows lyrics anyway.)
+   */
+  showLyrics?: boolean;
   notation?: ChordNotation;
   bpm?: number;
   timeSignature?: string;
@@ -46,6 +53,7 @@ export default function ChordDisplay({
   chordpro,
   transpose = 0,
   showChords = true,
+  showLyrics: showLyricsProp = true,
   notation = 'anglo',
   bpm,
   timeSignature,
@@ -55,15 +63,18 @@ export default function ChordDisplay({
 }: Props) {
   const lines = useMemo(() => assignLineIds(parseChordPro(chordpro)), [chordpro]);
   const strumChords = useMemo(() => uniqueChords(chordpro), [chordpro]);
+  const showLyrics = showLyricsProp || !showChords;
+  const modeClass = !showLyrics ? ' chord-display--chords-only' : !showChords ? ' chord-display--lyrics-only' : '';
 
   return (
-    <div className="chord-display">
+    <div className={`chord-display${modeClass}`}>
       {lines.map((line, i) => (
         <LineRenderer
           key={i}
           line={line}
           transpose={transpose}
           showChords={showChords}
+          showLyrics={showLyrics}
           notation={notation}
           bpm={bpm}
           timeSignature={timeSignature}
@@ -106,6 +117,7 @@ interface LineRendererProps {
   line: ParsedLine;
   transpose: number;
   showChords: boolean;
+  showLyrics: boolean;
   notation: ChordNotation;
   bpm?: number;
   timeSignature?: string;
@@ -119,6 +131,7 @@ function LineRenderer({
   line,
   transpose,
   showChords,
+  showLyrics,
   notation,
   bpm,
   timeSignature,
@@ -132,7 +145,9 @@ function LineRenderer({
     return <div className="chord-line chord-line--empty" data-line-id={line.lineId} />;
   }
 
+  // Tabs and strumming patterns are for whoever plays the chords.
   if (line.type === 'tab') {
+    if (!showChords) return null;
     return (
       <TabDisplay
         tabLines={line.tabLines ?? []}
@@ -144,6 +159,7 @@ function LineRenderer({
   }
 
   if (line.type === 'strum') {
+    if (!showChords) return null;
     return (
       <StrumDisplay
         strumLines={line.strumLines ?? []}
@@ -167,6 +183,7 @@ function LineRenderer({
             line={subline}
             transpose={transpose}
             showChords={showChords}
+            showLyrics={showLyrics}
             notation={notation}
             bpm={bpm}
             timeSignature={timeSignature}
@@ -185,6 +202,15 @@ function LineRenderer({
     if (dir === 'title') return hideMetaDirectives ? null : <h2 className="song-title-directive">{line.directiveValue}</h2>;
     if (dir === 'subtitle' || dir === 'artist')
       return hideMetaDirectives ? null : <p className="song-subtitle-directive">{line.directiveValue}</p>;
+    // Scroll hold ({hold: 16 bars, Solo}). Concert Mode's autoscroll finds these by the data
+    // attribute (its value is the raw directive value) and holds still there.
+    if (dir === SCROLL_HOLD_DIRECTIVE) {
+      return (
+        <div className="scroll-pause-marker" data-scroll-pause={line.directiveValue ?? ''}>
+          <Pause size={12} aria-hidden /> {describePause(parsePause(line.directiveValue))}
+        </div>
+      );
+    }
     // Short-form section labels (e.g. {chorus} without start/end)
     if (dir === 'chorus') return <div className="section-label">{t('chords.sections.chorus')}</div>;
     if (dir === 'intro') return <div className="section-label">{t('chords.sections.intro')}</div>;
@@ -203,7 +229,12 @@ function LineRenderer({
   // Chord-lyric line
   const segments = line.segments ?? [];
   const hasChords = showChords && lineHasChords(line);
-  const isChordOnly = hasChords && segments.every(seg => !seg.lyric.trim());
+  const isChordOnly = hasChords && (!showLyrics || segments.every(seg => !seg.lyric.trim()));
+  // Nothing to show on this line: lyrics without chords in a chord chart, or a chords-only
+  // line (an intro riff, say) with chords hidden.
+  if (showLyrics ? !showChords && lineHasChords(line) && segments.every(seg => !seg.lyric.trim()) : !hasChords) {
+    return null;
+  }
   const isPinned = line.lineId !== undefined && pinnedLineIds?.has(line.lineId);
 
   return (
@@ -216,6 +247,8 @@ function LineRenderer({
         return segments.map((seg, idx) => {
           const occurrenceIndex = chordOccurrenceIndex;
           if (seg.chord) chordOccurrenceIndex++;
+          // A chord chart lists just the chords, without the room their lyrics took.
+          if (!showLyrics && !seg.chord) return null;
           return (
             <span key={idx} className="chord-segment">
               {hasChords && (
@@ -242,7 +275,9 @@ function LineRenderer({
                   )}
                 </span>
               )}
-              <span className="lyric-text">{seg.lyric || (showChords && seg.chord ? ' ' : '')}</span>
+              {showLyrics && (
+                <span className="lyric-text">{seg.lyric || (showChords && seg.chord ? ' ' : '')}</span>
+              )}
             </span>
           );
         });

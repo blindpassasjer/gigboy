@@ -16,21 +16,41 @@ O modo show é uma visualização limpa para tocar no palco. Mostra uma música 
 
 - **Cabeçalho**: a posição da música no setlist (1/4), título e artista, o capotraste se houver, e a sua nota do setlist para a música.
 - **A cifra**: acordes acima da letra. Toque em um acorde para ver o diagrama e toque de novo para fechá-lo. Tablaturas e padrões de batida também podem ser tocados ali mesmo.
-- Botões **Anterior / Próxima** embaixo, com os botões de tamanho de texto **− A / + A** entre eles.
+- **Suas notas**: as notas que você escreveu na música (veja Notas em [Ferramentas de estudo e ensaio](/help/practice-tools)) aparecem na cifra. Só as suas próprias notas aparecem, e elas não podem ser editadas aqui.
+- **Aviso da próxima música**: em um setlist, o fim de cada música (a última página, ou o final ao rolar) mostra um pequeno aviso com a próxima música, o tom e o capotraste dela, e a nota do setlist. Toque nele para ir direto para essa música.
+- Botões **Anterior / Próxima** embaixo, com os botões de tamanho de texto **− A / + A** entre eles. Você pode esconder Anterior e Próxima em Preferências, na sua página de perfil.
 
 ## Navegando entre páginas e músicas
 
-Por padrão, músicas longas são divididas em **páginas**. Você pode:
+Por padrão, músicas longas são divididas em **páginas**, que viram para o lado como num livro. A página em que você está e quantas são (2/3) aparecem no canto superior direito. Você pode:
 
-- tocar na cifra ou apertar **Próxima** para avançar;
-- apertar **Anterior**, ou deslizar, para voltar;
-- usar as setas para a esquerda e para a direita do teclado.
+- tocar na metade direita da cifra, ou apertar **Próxima**, para avançar;
+- tocar na metade esquerda da cifra, ou apertar **Anterior**, para voltar;
+- usar as setas para a esquerda e para a direita do teclado, ou apertar **Espaço** para avançar (com a rolagem automática ligada, o Espaço inicia e pausa a rolagem).
 
-Passar da última página de uma música leva ao início da próxima.
+Passando da última página de uma música, você vai para o início da próxima.
+
+Se você escolher **Rolagem** na engrenagem, a música rola em vez disso: toque na metade de baixo da cifra para descer e na metade de cima para subir. Nos dois casos, a metade tocada pisca por um instante.
+
+Se toques acidentais viram a página quando você não quer, desligue **Tocar para virar a página** em Preferências, na sua página de perfil. Os toques deixam de virar a página; as outras formas continuam funcionando.
+
+**Deslize para a esquerda** para avançar e **para a direita** para voltar: com páginas é uma página por vez, seguindo para a música seguinte ou anterior nas pontas (uma música sempre começa do início); ao rolar é uma música inteira por vez. A cifra acompanha o seu dedo, com a página ou música seguinte (ou anterior) entrando ao lado; se você soltar antes de ir longe o bastante, ela volta para o lugar. Deslizando além da primeira ou da última música aparece **Início do set** ou **Fim do set**.
 
 ## Tamanho do texto
 
-**− A** e **+ A** diminuem ou aumentam o texto. O tamanho fica salvo neste dispositivo.
+**− A** e **+ A** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
+
+## Ações rápidas
+
+Toque na cifra com **dois dedos** para abrir um menu no meio da tela. A barra superior do app (menu, perfil etc.) fica escondida no modo show e aparece enquanto esse menu está aberto. Dali você pode iniciar ou pausar a rolagem automática, pular para a música anterior ou a próxima, abrir a lista de músicas, **editar a música**, ligar ou desligar o **piscar** do pulso e o **clique** do metrônomo, e mudar o tamanho do texto. O piscar e o clique seguem o BPM da música, então só aparecem em músicas que têm um. O piscar é suave e silencioso, para você manter o tempo sem clique no ouvido; o primeiro tempo de cada compasso pisca maior e numa cor própria (âmbar, a não ser que você mude em **Perfil → Preferências**), seguindo a fórmula de compasso da música (4/4 se não houver). O clique sempre começa desligado quando você entra no modo show. Toque fora do menu para fechá-lo.
+
+**Editar música** abre a página de edição da música. Quando você salva ou cancela, volta ao modo show na mesma música.
+
+Na primeira vez que você abre o modo show, uma breve introdução mostra como abrir o menu.
+
+No computador, aperte **M** para abrir o menu, e **M** ou **Esc** para fechá-lo. Sem nada aberto, **Esc** sai do modo show.
+
+Com um mouse, encoste o ponteiro na borda esquerda da tela para trazer a barra lateral do app por cima da música. Afaste o ponteiro e ela volta a se esconder.
 
 ## Configurações
 
@@ -38,20 +58,36 @@ Aperte a engrenagem no canto superior direito.
 
 ![Configurações do show.](concert-settings)
 
-- **Paginação**: mostra a música em páginas (o padrão).
-- **Rolagem automática**: em vez de páginas, a cifra rola sozinha. Ao ativar, aparece um controle de velocidade.
-- **Pulso de BPM**: um piscar suave e silencioso no andamento da música, para manter o tempo sem clique no ouvido.
+- **Páginas / Rolagem / Rolagem automática**: como a música é mostrada:
+  - **Páginas** (o padrão): dividida em páginas que você vira.
+  - **Rolagem**: uma página longa que você mesmo rola.
+  - **Rolagem automática**: uma página longa que rola sozinha, com um botão próprio para a velocidade (veja abaixo).
+- **Mostrar**: o que a cifra mostra:
+  - **Ambos** (o padrão): a letra com os acordes em cima.
+  - **Letra**: só a letra, para quem canta e não precisa dos acordes. Tablaturas e batidas também ficam escondidas.
+  - **Acordes**: só os acordes de cada linha, em sequência, para quem já sabe a letra. Linhas sem acordes ficam de fora.
+- **Tamanho dos acordes**: o tamanho dos acordes em relação à letra, de 60% a 200%. Ele se soma ao tamanho do texto, então **− A / + A** continua aumentando ou diminuindo tudo junto.
 - **Sozinho / Seguir / Liderar**: veja [Tocando juntos](#tocando-juntos).
 
-Paginação e rolagem automática são alternativas: ativar uma desativa a outra. Todas as configurações ficam salvas por dispositivo.
+Todas as configurações ficam salvas por dispositivo, então o celular da vocalista e o tablet do guitarrista podem mostrar a música cada um do seu jeito.
 
 ### Rolagem automática
 
-Com a rolagem automática ativada, aparece no topo um botão verde de **play apontando para baixo**. Aperte-o, ou simplesmente **toque na cifra**, para iniciar e pausar a rolagem. Se você tocar ou rolar a cifra por conta própria, a rolagem pausa; toque de novo para continuar. Ajuste a velocidade pela engrenagem.
+Com a rolagem automática ligada, há um botão redondo (uma seta dupla para baixo) à direita da cifra; ele mostra o sinal de pausa enquanto rola. Toque nele, ou simplesmente **toque na cifra**, para iniciar e pausar a rolagem. **Segure** o botão (ou arraste-o logo de cara) e ele vira um controle deslizante, iniciando a rolagem se estava pausada: arraste para cima ou para baixo para mudar a velocidade enquanto toca (para baixo mais rápido, para cima mais devagar) e solte para devolvê-lo ao lugar. Se a música passou à frente, continue arrastando para cima além do topo do controle: a cifra rola de volta, mais rápido quanto mais alto você for, até você trazer o controle de volta para o trilho.
+
+- **Arraste com um dedo** (ou use a roda do mouse) para rolar na mão, olhar mais adiante ou voltar um pouco. A rolagem automática fica parada enquanto isso e depois continua de onde você parou.
+
+**A velocidade é da música.** Enquanto você arrasta, o botão mostra quanto tempo a música inteira leva para rolar, por exemplo **3:20**. Esse tempo é o mesmo em qualquer tela e em qualquer tamanho de texto: um celular e um tablet mantêm o mesmo ritmo. Uma música sem velocidade salva começa pela sua **Duração**, se tiver uma.
+
+**Lendo adiante.** A rolagem automática mantém a linha que você está tocando a cerca de um terço da tela, para o resto da tela mostrar o que vem. No início de uma música, a cifra fica parada até a música chegar nessa linha (o botão faz a contagem regressiva dos segundos) e então rola. Perto do fim ela para assim que a última linha aparece na tela, e você lê o resto sem rolar.
+
+Quando você muda a velocidade, uma barra embaixo pergunta **Velocidade de rolagem ajustada. Salvar as alterações?** **Salvar** mantém a velocidade para toda a banda; se você passar para outra música sem salvar, volta a velocidade salva. Só membros que podem editar músicas conseguem salvar, então quem só visualiza não recebe a barra: para essas pessoas a mudança vale até saírem da música.
+
+**Pausas.** Escreva `{hold: 16 bars}` onde a rolagem deve ficar parada um tempo, por exemplo durante um solo. Quando a música chega na marca de pausa (a um terço da tela), a cifra fica parada por esse tempo, com a marca acesa e os segundos contando no botão, e depois continua. Uma pausa na primeira tela, como uma introdução, segura o início. Uma pausa na última tela não para nada, porque a rolagem já terminou. Os compassos são calculados pelo BPM e pela fórmula de compasso da música (4/4 se não houver). Você também pode indicar segundos, `{hold: 20s}`, acrescentar um nome depois de uma vírgula, `{hold: 16 bars, Solo de guitarra}`, ou escrever só `{hold}` para esperar um toque (o botão mostra a seta de início). Uma pausa em compassos numa música sem BPM também espera um toque. Tocar durante uma pausa a encerra antes. O tempo de rolagem da música inclui as pausas.
 
 ## A lista de músicas
 
-Aperte o botão de lista para abrir o painel **Músicas do setlist** e pular direto para qualquer música do setlist.
+Aperte o botão de lista para abrir o painel **Músicas do setlist** e pular direto para qualquer música do setlist. Toque em qualquer lugar fora do painel para fechá-lo; esse toque não faz mais nada, então não vira a página nem inicia a rolagem automática.
 
 ![A lista de músicas do setlist.](concert-navigator)
 
@@ -64,6 +100,8 @@ Quando você está tocando um setlist, a engrenagem também mostra **Sozinho / S
 - **Seguir**: a sua tela acompanha quem estiver liderando.
 
 Uma pessoa (o vocalista, por exemplo) escolhe **Liderar** e todos os outros escolhem **Seguir**. O painel mostra quem está liderando no momento.
+
+Enquanto você lidera ou segue, o piscar e o clique marcam o mesmo pulso em todos os aparelhos da sessão, com o primeiro tempo do compasso caindo junto. Cada aparelho só precisa estar on-line, no Wi-Fi ou nos dados móveis. Eles se alinham o quanto a conexão permite: normalmente com uns 10 ms de diferença, e algumas dezenas de ms no pior caso numa conexão móvel lenta. O pulso compartilhado roda num relógio próprio, então não dá para começar com uma contagem e ele não acompanha um baterista que acelera ou desacelera. (Uma caixa de som ou fones Bluetooth acrescentam o próprio atraso ao clique.)
 
 ## Encerrando
 

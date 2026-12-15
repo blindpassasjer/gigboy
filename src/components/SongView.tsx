@@ -27,6 +27,7 @@ import toast from '../utils/anchoredToast';
 import type { Song, LyricTextNote } from '../types';
 import ChordDisplay, { type ChordOccurrence } from './ChordDisplay';
 import ChordDiagram, { type DiagramInstrument } from './ChordDiagram';
+import { chordDiagramInstrument, chordNotationPreference } from '../lib/userPreferences';
 import LanguageBadge from './LanguageBadge';
 import SongMetaBadges from './SongMetaBadges';
 import AddToMenu from './AddToMenu';
@@ -34,7 +35,6 @@ import VisualMetronome from './VisualMetronome';
 import VisualTuner from './VisualTuner';
 import { transposeChord, replaceChordOccurrence } from '../utils/chordParser';
 import type { ChordNotation } from '../utils/chordParser';
-import { readStoredString, writeStoredString } from '../lib/safeStorage';
 import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
@@ -76,11 +76,9 @@ type SongPageState = {
   backTo?: string;
   backLabel?: string;
   bandId?: string;
+  /** Set when the song was opened from a setlist: Concert starts that setlist from this song. */
+  setlistConcertRoute?: string;
 };
-
-function notationStorageKey(songId: string): string {
-  return `gigboy-song-notation-${songId}`;
-}
 
 // Drawing is gone; existing strokes render read-only, so nothing ever changes them.
 const NOOP = () => {};
@@ -91,14 +89,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const location = useLocation();
   const pageState = location.state as SongPageState | null;
   const [transpose, setTranspose] = useState(0);
-  const [chordInstrument, setChordInstrument] = useState<DiagramInstrument>('guitar');
-  const [chordNotation, setChordNotationState] = useState<ChordNotation>(
-    () => (readStoredString(notationStorageKey(song.id)) as ChordNotation | null) ?? 'anglo',
-  );
-  const setChordNotation = useCallback((next: ChordNotation) => {
-    setChordNotationState(next);
-    writeStoredString(notationStorageKey(song.id), next);
-  }, [song.id]);
   const [activeChord, setActiveChord] = useState<ActiveChord | null>(null);
   const [updatingFromFile, setUpdatingFromFile] = useState(false);
   const updateFromFileInputRef = useRef<HTMLInputElement>(null);
@@ -120,6 +110,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const bandSongLists = bandSongListsByBandId[bandId] ?? [];
   const bandSetlists = bandSetlistsByBandId[bandId] ?? [];
   const { user } = useAuth();
+  // Personal: bandmates play different instruments, so it's a profile preference. Null = none.
+  const chordInstrument: DiagramInstrument | null = chordDiagramInstrument(user?.preferences);
+  const chordNotation: ChordNotation = chordNotationPreference(user?.preferences);
   const availableBands = bands ?? [];
 
   const band = availableBands.find((b) => b.id === bandId) ?? null;
@@ -161,7 +154,17 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     isOwner: isBandOwner,
   });
 
-  const pinnedLineIds = useMemo(() => extractPinnedLineIds(handNotes.visibleNotes), [handNotes.visibleNotes]);
+  // Your own notes always show on the sheet. Opening the Notes panel switches to the
+  // panel's author selection (and makes your notes editable).
+  const displayedNotes = useMemo(
+    () => (showNotes
+      ? handNotes.visibleNotes
+      : handNotes.visibleNotes.filter((note) => note.authorUid === user?.id)),
+    [showNotes, handNotes.visibleNotes, user?.id],
+  );
+  const myNotesDisplayed = Boolean(user && displayedNotes.some((note) => note.authorUid === user.id));
+
+  const pinnedLineIds = useMemo(() => extractPinnedLineIds(displayedNotes), [displayedNotes]);
 
   const hasNotes = handNotes.notes.some((note) => note.strokes.length > 0 || (note.textNotes?.length ?? 0) > 0);
 
@@ -225,7 +228,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     setShowNotes(false);
     setShowChordFinder(false);
     setShowHistory(false);
-    setChordNotationState((readStoredString(notationStorageKey(song.id)) as ChordNotation | null) ?? 'anglo');
   }, [song.id]);
 
   // Set while the member is working the +/- controls, so the auto-save effect below only
@@ -264,7 +266,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
   const handleRenameChordOccurrence = useCallback(
     async (newChordName: string, frets: number[]) => {
-      if (!activeChord || chordInstrument === 'piano') return;
+      if (!activeChord || !chordInstrument || chordInstrument === 'piano') return;
       await chordVoicings.save(chordInstrument, newChordName, frets);
       const rawNewChord = transposeChord(newChordName, -transpose);
       const nextChordpro = replaceChordOccurrence(
@@ -534,44 +536,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   +
                 </button>
               </div>
-
-              <div className="instrument-toggle song-toolbar-controls-group">
-                <button
-                  className={`instrument-toggle-btn${chordInstrument === 'guitar' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => { setChordInstrument('guitar'); setActiveChord(null); }}
-                >
-                  {t('chords.guitar')}
-                </button>
-                <button
-                  className={`instrument-toggle-btn${chordInstrument === 'ukulele' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => { setChordInstrument('ukulele'); setActiveChord(null); }}
-                >
-                  {t('chords.ukulele')}
-                </button>
-                <button
-                  className={`instrument-toggle-btn${chordInstrument === 'piano' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => { setChordInstrument('piano'); setActiveChord(null); }}
-                >
-                  {t('chords.piano')}
-                </button>
-              </div>
-
-              <div className="instrument-toggle song-toolbar-controls-group">
-                <button
-                  className={`instrument-toggle-btn${chordNotation === 'anglo' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => setChordNotation('anglo')}
-                  aria-label={t('songView.useLetterNames')}
-                >
-                  C D E
-                </button>
-                <button
-                  className={`instrument-toggle-btn${chordNotation === 'spanish' ? ' instrument-toggle-btn--active' : ''}`}
-                  onClick={() => setChordNotation('spanish')}
-                  aria-label={t('songView.useSolfegeNames')}
-                >
-                  Do Re Mi
-                </button>
-              </div>
             </div>
 
 
@@ -586,7 +550,15 @@ export default function SongView({ song, accentColor, bandId }: Props) {
               <button
                 type="button"
                 className="song-toolbar-tool-btn song-toolbar-tool-btn--concert"
-                onClick={() => navigate(`/songs/${song.id}/concert`, { state: { backTo: location.pathname, bandId } })}
+                onClick={() => {
+                  if (pageState?.setlistConcertRoute) {
+                    navigate(pageState.setlistConcertRoute, {
+                      state: { concertSongId: song.id, returnTo: { path: location.pathname, state: pageState } },
+                    });
+                  } else {
+                    navigate(`/songs/${song.id}/concert`, { state: { backTo: location.pathname, bandId } });
+                  }
+                }}
                 title={t('songView.openConcertMode')}
                 aria-label={t('songView.openConcertMode')}
               >
@@ -971,25 +943,25 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             transpose={transpose}
             notation={chordNotation}
             timeSignature={song.timeSignature}
-            instrument={chordInstrument}
-            onChordClick={!showNotes ? handleChordClick : undefined}
+            instrument={chordInstrument ?? undefined}
+            onChordClick={!showNotes && chordInstrument ? handleChordClick : undefined}
             pinnedLineIds={pinnedLineIds}
           />
           <LyricHandNotesOverlay
-            visible={showNotes}
+            visible
             drawEnabled={false}
-            notes={handNotes.visibleNotes}
+            notes={displayedNotes}
             myStrokes={handNotes.myStrokes}
             onMyStrokesChange={NOOP}
           />
           {user && (
             <SongTextNotesOverlay
-              visible={showNotes}
+              visible
               typeEnabled={showNotes}
-              notes={handNotes.visibleNotes}
+              notes={displayedNotes}
               myTextNotes={handNotes.myTextNotes}
               myAuthorUid={user.id}
-              myNotesVisible={handNotes.visibleNotes.some((n) => n.authorUid === user.id)}
+              myNotesVisible={myNotesDisplayed}
               noteColor={getUserNoteColor(user.id)}
               onMyTextNotesChange={handleTextNotesChange}
             />
@@ -997,7 +969,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         </div>
       </div>
 
-      {activeChord && (
+      {activeChord && chordInstrument && (
         <ChordDiagram
           chord={activeChord.chord}
           instrument={chordInstrument}

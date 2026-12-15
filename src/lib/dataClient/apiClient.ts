@@ -435,6 +435,16 @@ const authClient: AuthClient = {
       return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.saveLanguage') };
     }
   },
+  async updatePreferences(preferences) {
+    try {
+      return await apiFetch<{ user: User | null; error: string | null }>('/auth/me', {
+        method: 'PATCH',
+        body: JSON.stringify({ preferences }),
+      });
+    } catch (err) {
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.savePreferences') };
+    }
+  },
   async updatePassword(currentPassword, newPassword) {
     try {
       return await apiFetch<{ error: string | null }>('/auth/password', {

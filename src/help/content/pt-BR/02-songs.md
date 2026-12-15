@@ -43,8 +43,8 @@ A página da música tem três partes:
 
 - As setas de **Tom** sobem ou descem todos os acordes um semitom. O tom no meio mostra onde você está. Essa configuração é só sua: fica salva para você, em todos os dispositivos, e não muda o que o resto da banda vê.
 - **Capotraste** mostra os acordes que você toca com o capotraste naquela casa.
-- **Violão / Ukulele / Piano** escolhe quais diagramas de acorde aparecem quando você toca em um acorde.
-- **C D E / Do Re Mi** alterna entre cifras com letras e solfejo.
+- Tocar em um acorde mostra o diagrama dele para o seu instrumento: violão, ukulele ou piano. Escolha o seu, ou nenhum, em **Músicas → Diagramas de acordes** nas suas [preferências](/help/account-and-data#preferencias).
+- Os acordes são escritos com letras (C D E) ou em solfejo (Do Re Mi), como você escolher em **Músicas → Nomes dos acordes** nas suas [preferências](/help/account-and-data#preferencias).
 
 ## Escrevendo uma música
 
@@ -63,6 +63,7 @@ A caixa da letra usa ChordPro: coloque os acordes entre colchetes exatamente ond
 - **Acorde** marca o texto selecionado como acorde.
 - **Intro, Verso, Refrão, Ponte…** inserem marcadores de seção.
 - **Inserir tablatura** e **Inserir batida** adicionam uma tablatura ou um padrão de batida que pode ser tocado.
+- `{hold: 16 bars, Solo de guitarra}` numa linha própria marca um ponto em que a rolagem automática do modo show fica parada, por um número de compassos (calculado pelo BPM), de segundos (`{hold: 20s}`) ou até você tocar (`{hold}`). Veja [Modo show](/help/concert-mode).
 - **Prévia** mostra como a música vai ficar, e desfazer/refazer estão sempre à mão.
 
 Seu trabalho é **salvo automaticamente** enquanto você digita.

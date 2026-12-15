@@ -33,7 +33,7 @@ Registra una take direttamente dalla pagina del brano, oppure usa **Carica file*
 
 ![Il pannello delle note.](tool-notes)
 
-Apri **Note**, tocca un punto qualsiasi dello spartito e scrivi. Con il pannello Note aperto, toccare un accordo aggiunge una nota invece di mostrarne il diagramma; chiudi il pannello per riavere i diagrammi. Le tue note sono tue; lo stesso pannello elenca tutti quelli che hanno lasciato note sul brano, così puoi mostrare le note dei compagni e attivarle o disattivarle un autore alla volta. Le note disegnate a mano nelle versioni precedenti si vedono ancora, e **Cancella disegni** rimuove le tue.
+Le tue note compaiono sempre sullo spartito. Per aggiungerle o cambiarle, apri **Note**, tocca un punto qualsiasi dello spartito e scrivi. Con il pannello Note aperto, toccare un accordo aggiunge una nota invece di mostrarne il diagramma; chiudi il pannello per riavere i diagrammi. Le tue note sono tue; lo stesso pannello elenca tutti quelli che hanno lasciato note sul brano, così puoi mostrare le note dei compagni e attivarle o disattivarle un autore alla volta. Le note disegnate a mano nelle versioni precedenti si vedono ancora, e **Cancella disegni** rimuove le tue.
 
 ## Allegati
 

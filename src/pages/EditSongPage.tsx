@@ -2,6 +2,7 @@ import { useLocation, useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
 import AddSongForm from '../components/AddSongForm';
+import { useSongBand } from '../hooks/useSongBand';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { Song } from '../types';
 import { useTranslation } from 'react-i18next';
@@ -10,19 +11,22 @@ type SongPageState = {
   backTo?: string;
   backLabel?: string;
   bandId?: string;
+  returnTo?: { path: string; state?: unknown };
 };
 
 export default function EditSongPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const { bandSongsByBandId, bandSongListsByBandId, addSongToBandSongList, removeSongFromBandSongList, updateBandSong } = useBands();
+  const { bandSongListsByBandId, addSongToBandSongList, removeSongFromBandSongList, updateBandSong } = useBands();
   const pageState = location.state as SongPageState | null;
-  const scopedBandId = pageState?.bandId ?? null;
-  const bandSongs = scopedBandId ? (bandSongsByBandId[scopedBandId] ?? []) : [];
-  const song = bandSongs.find((s) => s.id === id);
+  const { bandId: scopedBandId, song, loading } = useSongBand(id);
 
   useDocumentTitle(song ? t('songList.editSong', { title: song.title }) : t('songPages.editSong'));
+
+  if (loading) {
+    return <p className="bands-status">{t('songPages.loadingSong')}</p>;
+  }
 
   if (!scopedBandId) {
     return <Navigate to="/" replace />;
@@ -53,7 +57,11 @@ export default function EditSongPage() {
 
   return (
     <div>
-      <Link to={`/songs/${song.id}`} state={pageState ?? undefined} className="back-link"><ArrowLeft size={16} /> {t('songPages.backToSong')}</Link>
+      {pageState?.returnTo ? (
+        <Link to={pageState.returnTo.path} state={pageState.returnTo.state} replace className="back-link"><ArrowLeft size={16} /> {t('songPages.backToConcert')}</Link>
+      ) : (
+        <Link to={`/songs/${song.id}`} state={pageState ?? undefined} className="back-link"><ArrowLeft size={16} /> {t('songPages.backToSong')}</Link>
+      )}
       <AddSongForm
         mode="edit"
         initialSong={song}

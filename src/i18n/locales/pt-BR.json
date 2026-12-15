@@ -220,7 +220,42 @@
     "deleteConfirmCheck": "Entendo que esta ação exclui permanentemente minha conta e todas as bandas que possuo.",
     "deleteConfirmPhrase": "Digite <strong>{{phrase}}</strong> para confirmar",
     "deleting": "Excluindo…",
-    "deletePermanently": "Excluir conta permanentemente"
+    "deletePermanently": "Excluir conta permanentemente",
+    "prefs": {
+      "title": "Preferências",
+      "songs": "Músicas",
+      "concertMode": "Modo show",
+      "chordDiagrams": "Diagramas de acordes",
+      "chordDiagramsHint": "O instrumento cujo diagrama aparece ao tocar num acorde, na página da música e no modo show. Escolha Nenhum para que os acordes não sejam tocáveis.",
+      "chordNames": "Nomes dos acordes",
+      "chordNamesHint": "Escreva os acordes com letras (C D E) ou em solfejo (Do Re Mi), na página da música e no modo show.",
+      "chordNameKinds": {
+        "anglo": "Letras",
+        "spanish": "Solfejo"
+      },
+      "diagram": {
+        "guitar": "Violão",
+        "ukulele": "Ukulele",
+        "piano": "Piano",
+        "none": "Nenhum"
+      },
+      "beatOneColor": "Cor do primeiro tempo",
+      "beatOneColorHint": "A cor do primeiro tempo de cada compasso no piscar do pulso.",
+      "colors": {
+        "amber": "Âmbar",
+        "red": "Vermelho",
+        "green": "Verde",
+        "blue": "Azul",
+        "purple": "Roxo",
+        "accent": "Igual aos outros tempos"
+      },
+      "tapToTurn": "Tocar para virar a página",
+      "tapToTurnHint": "Toque na cifra para virar a página (metade esquerda volta, metade direita avança) ou, ao rolar, para rolar (metade de cima sobe, metade de baixo desce). Desative se toques acidentais atrapalharem; deslizar, as teclas e os botões continuam funcionando.",
+      "navButtons": "Botões Anterior / Próxima",
+      "navButtonsHint": "Mostra os botões Anterior e Próxima na parte de baixo da tela. Desative para ter mais espaço se você vira a página tocando, deslizando ou com um pedal.",
+      "on": "Ligado",
+      "off": "Desligado"
+    }
   },
   "tuner": {
     "start": "Iniciar afinador",
@@ -515,7 +550,10 @@
     "backToSong": "Voltar para a música",
     "songNotFoundTitle": "Música não encontrada",
     "returnTo": "Voltar para {{label}}",
-    "allSongs": "Todas as músicas"
+    "allSongs": "Todas as músicas",
+    "backToConcert": "Voltar ao show",
+    "loadingSong": "Carregando a música…",
+    "loadingSongTitle": "Carregando música"
   },
   "attachments": {
     "moveToTrashConfirm": "Mover \"{{name}}\" para a lixeira?",
@@ -724,7 +762,14 @@
     "inversion_ordinal_one": "{{count}}ª inv.",
     "inversion_ordinal_two": "{{count}}ª inv.",
     "inversion_ordinal_few": "{{count}}ª inv.",
-    "inversion_ordinal_other": "{{count}}ª inv."
+    "inversion_ordinal_other": "{{count}}ª inv.",
+    "hold": "Pausa",
+    "holdBars_one": "{{count}} compasso",
+    "holdBars_other": "{{count}} compassos",
+    "holdBars_many": "{{count}} compassos",
+    "holdSeconds_one": "{{count}} s",
+    "holdSeconds_other": "{{count}} s",
+    "holdSeconds_many": "{{count}} s"
   },
   "tabs": {
     "stop": "Parar",
@@ -873,7 +918,59 @@
     "increaseText": "Aumentar texto",
     "nextPage": "Próxima página",
     "next": "Próxima",
-    "leadFailed": "Não foi possível liderar este setlist."
+    "leadFailed": "Não foi possível liderar este setlist.",
+    "autoscrollSpeedValue": "Velocidade da rolagem automática {{speed}}",
+    "capo": "Capotraste {{fret}}",
+    "noCapo": "Sem capotraste",
+    "key": "Tom {{key}}",
+    "carryOnHold": "Continuar rolando (segure para mudar a velocidade)",
+    "startAutoscrollHold": "Iniciar rolagem automática (segure para mudar a velocidade)",
+    "pauseAutoscrollHold": "Pausar rolagem automática (segure para mudar a velocidade)",
+    "scrollingBack": "Rolando para trás",
+    "scrollsThroughIn": "Rola a música toda em {{time}}",
+    "waitingForTap": "Aguardando: toque para continuar",
+    "scrollingAgainIn_one": "Volta a rolar em {{count}} segundo",
+    "scrollingAgainIn_other": "Volta a rolar em {{count}} segundos",
+    "scrollingAgainIn_many": "Volta a rolar em {{count}} segundos",
+    "chordSize": "Tamanho dos acordes",
+    "smallerChords": "Acordes menores",
+    "largerChords": "Acordes maiores",
+    "click": "Clique",
+    "flash": "Piscar",
+    "couldNotSave": "Não foi possível salvar: {{error}}",
+    "speedAdjusted": "Velocidade de rolagem ajustada. Salvar as alterações?",
+    "unsavedSpeed": "Velocidade de rolagem não salva",
+    "editSong": "Editar música",
+    "startOfSet": "Início do set",
+    "endOfSet": "Fim do set",
+    "gotIt": "Entendi",
+    "quickActions": "Ações rápidas",
+    "introTouch": "Toque na tela com <strong>dois dedos</strong> para abrir o menu rápido.",
+    "introKeyboard": "Pressione <kbd>M</kbd> (ou toque com dois dedos numa tela sensível ao toque) para abrir o menu rápido.",
+    "introDetail": "Troque de música, inicie a rolagem automática, edite a música, ligue ou desligue o metrônomo e mude o tamanho do texto sem sair da cifra.",
+    "leaderContinues": "A página do líder continua",
+    "leaderContinuesAria": "Próxima página: a página do líder continua ali",
+    "turnYourself": "vire você",
+    "metronomeAria": "Metrônomo, {{bpm}} BPM",
+    "nextSongAria": "Próxima música: {{title}}",
+    "nextSongLabel": "próxima {{position}}/{{total}}",
+    "pause": "Pausar",
+    "show": "Mostrar",
+    "showSongAs": "Mostrar a música como",
+    "songs": "Músicas",
+    "viewPages": "Páginas",
+    "viewScroll": "Rolagem",
+    "viewPagesTitle": "Divide a música em páginas que você vira",
+    "viewScrollTitle": "Uma página longa que você mesmo rola",
+    "viewAutoscrollTitle": "Uma página longa que rola sozinha",
+    "content": {
+      "both": "Ambos",
+      "lyrics": "Letra",
+      "chords": "Acordes",
+      "bothTitle": "A letra com os acordes em cima",
+      "lyricsTitle": "Só a letra, sem acordes, tablaturas nem batidas",
+      "chordsTitle": "Só os acordes de cada linha, sem letra"
+    }
   },
   "bandDetail": {
     "band": "Banda",
@@ -1559,7 +1656,9 @@
     "demoNoDeleteBand": "Excluir a banda de demonstração está desativado na demonstração.",
     "demoNoInvites": "Convites estão desativados na demonstração.",
     "demoNoMembers": "Gerenciar integrantes está desativado na demonstração.",
-    "demoNoAdmin": "Ações de administrador estão desativadas na demonstração."
+    "demoNoAdmin": "Ações de administrador estão desativadas na demonstração.",
+    "savePreferences": "Não foi possível salvar as preferências.",
+    "saveScrollSpeed": "Não foi possível salvar a velocidade de rolagem."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "É necessário um e-mail válido.",
@@ -1645,7 +1744,9 @@
     "storageQuotaExceeded": "Cota de armazenamento excedida. Você usou {{used}} MB do seu limite de {{quota}} MB.",
     "setlistAlreadyLed": "{{name}} já está liderando este setlist.",
     "requestFailed": "A solicitação falhou com o status {{status}}",
-    "someoneElseIsLeadingThisSetlist": "Outra pessoa já está liderando este setlist."
+    "someoneElseIsLeadingThisSetlist": "Outra pessoa já está liderando este setlist.",
+    "invalidPreferences": "Preferências inválidas.",
+    "scrollSecondsInvalid": "O tempo de rolagem deve ser um número."
   },
   "inviteQr": {
     "scanToJoin": "Escaneie para entrar",

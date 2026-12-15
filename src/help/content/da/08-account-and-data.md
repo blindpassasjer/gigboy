@@ -14,6 +14,16 @@ summary: Profil, lagerplads, brug uden net, og hvordan du tager dine sange med d
 - **Log ud** øverst på siden.
 - Acceptér afventende **bandinvitationer** under **Invitationer**.
 
+### Indstillinger
+
+Kortet **Indstillinger** rummer indstillinger, der gemmes på din konto, så de gælder på alle enheder, du logger ind på.
+
+- **Sange → Akkorddiagrammer**: det instrument, hvis akkorddiagram vises, når du trykker på en akkord, på sangsiden og i koncerttilstand: **Guitar**, **Ukulele** eller **Klaver**. Det er personligt, så alle i bandet kan vælge deres eget. Vælg **Ingen**, hvis akkorderne ikke skal kunne trykkes på.
+- **Sange → Akkordnavne**: skriv akkorderne med bogstaver (**C D E**) eller som solfège (**Do Re Mi**), på sangsiden og i koncerttilstand.
+- **Koncerttilstand → Farve på slag ét**: farven på første slag i hver takt i taktblinket i koncerttilstand. Vælg **Samme som de andre slag** for at slå fremhævningen fra.
+- **Koncerttilstand → Knapperne Forrige / Næste**: om koncerttilstand viser knapperne Forrige og Næste nederst på skærmen. Slå dem fra for mere plads, hvis du bladrer ved at trykke, swipe eller med en pedal.
+- **Koncerttilstand → Tryk for at bladre**: om et tryk på arket bladrer (eller, ved rulning uden autorulning, ruller op eller ned). At trykke for at starte og sætte autorulning på pause påvirkes ikke. Slå fra, hvis fejltryk kommer i vejen; swipe, tasterne og knapperne på skærmen virker stadig.
+
 ## Lagerplads
 
 Bjælken under bandnavnet i sidepanelet viser, hvor meget lagerplads bandet har brugt. Klik på den for en oversigt over **optagelser**, **billeder** og **vedhæftninger**. Hvis pladsen er ved at slippe op, så slet optagelser eller vedhæftninger, du ikke længere har brug for. Grænsen sættes af den, der driver din Gigboy.

@@ -141,6 +141,27 @@
       "when": 1797277667642,
       "tag": "0019_band_invite_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797357743572,
+      "tag": "0020_user_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797357778198,
+      "tag": "0021_song_scroll_seconds",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797357804862,
+      "tag": "0022_session_line_anchor",
+      "breakpoints": true
     }
   ]
 }

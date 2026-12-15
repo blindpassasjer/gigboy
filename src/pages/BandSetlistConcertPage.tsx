@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
 import type { Song } from '../types';
@@ -46,9 +46,14 @@ export default function BandSetlistConcertPage() {
     }
   }, [bandId, bandSetlists.length, bandSongs.length, refreshBandSetlists, refreshBandSongs]);
 
-  const backRoute = bandId && setlistId
+  // Started from a song page ("Concert" on a song opened from this setlist): leaving
+  // concert mode returns to that song, with its own page state.
+  const location = useLocation();
+  const returnTo = (location.state as { returnTo?: { path: string; state?: unknown } } | null)?.returnTo;
+  const setlistRoute = bandId && setlistId
     ? `/bands/${bandId}/setlists/${setlistId}`
     : `/bands`;
+  const backRoute = returnTo?.path ?? setlistRoute;
 
   const transposeBySongId = useBandTransposePrefs(bandId);
   const { user } = useAuth();
@@ -60,7 +65,7 @@ export default function BandSetlistConcertPage() {
     return (
       <div className="not-found">
         <p>{t('setlistPages.notFound')}</p>
-        <Link to={backRoute} className="back-link"><ArrowLeft size={16} /> {t('setlistPages.backToSetlist')}</Link>
+        <Link to={setlistRoute} className="back-link"><ArrowLeft size={16} /> {t('setlistPages.backToSetlist')}</Link>
       </div>
     );
   }
@@ -69,7 +74,7 @@ export default function BandSetlistConcertPage() {
     return (
       <div className="not-found">
         <p>{t('setlistPages.noSongs')}</p>
-        <button type="button" className="btn btn--primary" onClick={() => navigate(backRoute)}>{t('setlistPages.backToSetlist')}</button>
+        <button type="button" className="btn btn--primary" onClick={() => navigate(setlistRoute)}>{t('setlistPages.backToSetlist')}</button>
       </div>
     );
   }
@@ -79,6 +84,7 @@ export default function BandSetlistConcertPage() {
       songs={setlistSongs}
       title={setlist.name}
       backRoute={backRoute}
+      backState={returnTo?.state}
       songNotes={setlist.songNotes}
       bandId={bandId}
       canUseMetronome={true}

@@ -14,6 +14,16 @@ summary: Profil, lagring, bruk uten nett og hvordan du tar med deg sangene dine.
 - **Logg ut** øverst på siden.
 - Godta ventende **bandinvitasjoner** under **Invitasjoner**.
 
+### Innstillinger
+
+Kortet **Innstillinger** har innstillinger som lagres på kontoen din, så de gjelder på alle enhetene du logger inn på.
+
+- **Sanger → Akkorddiagrammer**: instrumentet som får diagrammet sitt vist når du trykker på en akkord, på sangsiden og i konsertmodus: **Gitar**, **Ukulele** eller **Piano**. Det er personlig, så alle i bandet kan velge sitt eget. Velg **Ingen** hvis akkordene ikke skal kunne trykkes på.
+- **Sanger → Akkordnavn**: skriv akkordene med bokstaver (**C D E**) eller som solfège (**Do Re Mi**), på sangsiden og i konsertmodus.
+- **Konsertmodus → Farge på slag én**: fargen på første slag i hver takt i taktblinket i konsertmodus. Velg **Samme som de andre slagene** for å slå av fremhevingen.
+- **Konsertmodus → Knappene Forrige / Neste**: om konsertmodus viser knappene Forrige og Neste nederst på skjermen. Slå dem av for mer plass hvis du blar ved å trykke, sveipe eller med en pedal.
+- **Konsertmodus → Trykk for å bla**: om et trykk på arket blar (eller, ved rulling uten autorulling, ruller opp eller ned). Å trykke for å starte og pause autorulling påvirkes ikke. Slå av hvis feiltrykk kommer i veien; sveip, tastene og knappene på skjermen virker fortsatt.
+
 ## Lagring
 
 Linjen under bandnavnet i sidepanelet viser hvor mye lagring bandet har brukt. Klikk på den for en oversikt over **opptak**, **bilder** og **vedlegg**. Hvis det begynner å bli fullt, sletter du opptak eller vedlegg du ikke lenger trenger. Grensen settes av den som drifter Gigboy-en din.
