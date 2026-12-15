@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link2, PenLine, Plus, Trash2, Map, RotateCw, Maximize2 } from 'lucide-react';
@@ -19,6 +20,7 @@ import {
 } from '../lib/stageplotIcons';
 import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
 import { clamp01 } from '../lib/lineAnchor';
+import { useTranslation } from 'react-i18next';
 
 interface StageplotEditorProps {
   stageplot: Stageplot;
@@ -34,6 +36,11 @@ interface StageplotEditorProps {
 
 const ITEM_DRAG_MIME = 'application/x-gigboy-stageplot-item-template';
 const CUSTOM_ITEM_TEMPLATE = { kind: 'custom', label: 'Custom item', color: '#6b7280' } as const;
+
+/** Palette templates carry English labels; new items get the label in the user's language. */
+function paletteLabel(template: { kind: string; label: string }): string {
+  return i18n.t(`stageplot.items.${template.kind}`, { defaultValue: template.label });
+}
 
 // Cycled through for items added via a palette click (rather than dragged to
 // an exact spot), so repeated clicks land near the center without stacking
@@ -58,6 +65,8 @@ interface PaletteCategory {
   name: string;
   items: PaletteItem[];
 }
+
+const CATEGORY_KEYS: Record<string, string> = { Instruments: 'instruments', 'Drum Kit': 'drumKit', 'Speakers & Amps': 'speakers' };
 
 const PALETTE_CATEGORIES: PaletteCategory[] = [
   {
@@ -130,6 +139,7 @@ interface LegendItemRowProps {
 // own local draft state so typing doesn't fight updates from sibling rows or
 // canvas drags. Edits commit on blur/Enter, matching the rest of the editor.
 function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect, onCommit, onRemove }: LegendItemRowProps) {
+  const { t } = useTranslation();
   const badge = stageplotItemBadge(item, index);
   const [label, setLabel] = useState(item.label);
   const [channel, setChannel] = useState(item.channel ?? '');
@@ -152,7 +162,7 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
     if (nextChannel && nextChannel !== (item.channel ?? '')) {
       const claimedBy = siblingItems.find((other) => other.id !== item.id && !other.noChannel && stageplotIsOutputKind(other.kind) === stageplotIsOutputKind(item.kind) && stageplotChannelsOverlap(other.channel, nextChannel));
       if (claimedBy) {
-        toast.error(`Channel ${nextChannel} is already used by "${claimedBy.label || 'another item'}".`);
+        toast.error(t('stageplot.channelInUse', { channel: nextChannel, label: claimedBy.label || t('stageplot.anotherItem') }));
         nextChannel = item.channel ?? '';
         setChannel(nextChannel);
       }
@@ -190,7 +200,7 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
       <div className={`stageplot-legend-row${selected ? ' stageplot-legend-row--selected' : ''}`} style={{ color: item.color ?? 'var(--text)' }}>
         <div className="stageplot-legend-row-main">
           {item.noChannel ? (
-            <span className="stageplot-legend-number stageplot-legend-number--none" title="Doesn't need its own channel">–</span>
+            <span className="stageplot-legend-number stageplot-legend-number--none" title={t('stageplot.noOwnChannel')}>–</span>
           ) : canEdit ? (
             <input
               type="text"
@@ -199,7 +209,7 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
               onBlur={commit}
               onKeyDown={blurOnEnter}
               placeholder={`#${index + 1}`}
-              aria-label="Channel number"
+              aria-label={t('stageplot.channelNumber')}
               className={numberClassName}
             />
           ) : (
@@ -212,17 +222,17 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
               role="switch"
               aria-checked={!item.noChannel}
               onClick={() => onCommit({ noChannel: !item.noChannel })}
-              title={item.noChannel ? "Doesn't need its own channel (e.g. a player position — the amp gets the channel)" : 'Needs its own channel'}
+              title={item.noChannel ? t('stageplot.noOwnChannelLong') : t('stageplot.needsChannel')}
             >
-              <span className="stageplot-channel-switch-track">Channel</span>
+              <span className="stageplot-channel-switch-track">{t('stageplot.channel')}</span>
             </button>
           ) : null}
           <button
             type="button"
             className="stageplot-legend-select"
             onClick={onSelect}
-            title="Select on stage"
-            aria-label={`Select ${item.label || 'item'} on stage`}
+            title={t('stageplot.selectOnStage')}
+            aria-label={t('stageplot.selectItemOnStage', { label: item.label || t('stageplot.item') })}
           >
             <img
               src={stageplotIconForKind(item.kind)}
@@ -238,15 +248,15 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
               onChange={(event) => setLabel(event.target.value)}
               onBlur={commit}
               onKeyDown={blurOnEnter}
-              placeholder="Label"
-              aria-label="Item label"
+              placeholder={t('tabs.label')}
+              aria-label={t('stageplot.itemLabel')}
               className="stageplot-legend-input stageplot-legend-input--label"
             />
           ) : (
-            <span className="stageplot-legend-label">{item.label || 'Untitled item'}</span>
+            <span className="stageplot-legend-label">{item.label || t('stageplot.untitled')}</span>
           )}
           {canEdit ? (
-            <button type="button" className="stageplot-legend-remove" onClick={onRemove} title="Remove item" aria-label="Remove item">
+            <button type="button" className="stageplot-legend-remove" onClick={onRemove} title={t('stageplot.removeItem')} aria-label={t('stageplot.removeItem')}>
               <Trash2 size={12} />
             </button>
           ) : null}
@@ -258,8 +268,8 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
             onChange={(event) => setStand(event.target.value)}
             onBlur={commit}
             onKeyDown={blurOnEnter}
-            placeholder="Stand (e.g. short boom)"
-            aria-label="Item stand"
+            placeholder={t('stageplot.standPlaceholder')}
+            aria-label={t('stageplot.itemStand')}
             className="stageplot-legend-input stageplot-legend-input--stand"
           />
         ) : null}
@@ -270,8 +280,8 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
             onChange={(event) => setDescription(event.target.value)}
             onBlur={commit}
             onKeyDown={blurOnEnter}
-            placeholder="Description (e.g. mic model)"
-            aria-label="Item description"
+            placeholder={t('stageplot.descriptionPlaceholder')}
+            aria-label={t('stageplot.itemDescription')}
             className="stageplot-legend-input stageplot-legend-input--description"
           />
         ) : null}
@@ -297,6 +307,7 @@ export default function StageplotEditor({
   onSaveContent,
   onCopyPublicLink,
 }: StageplotEditorProps) {
+  const { t } = useTranslation();
   const stageRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<StageplotItem[]>(stageplot.items);
   const [drawingLayers, setDrawingLayers] = useState<SongHandNoteDocument[]>(stageplot.drawingLayers ?? []);
@@ -408,7 +419,7 @@ export default function StageplotEditor({
   const makeItem = (template: { kind: string; label: string; color: string }, x: number, y: number): StageplotItem => ({
     id: generateId(),
     kind: template.kind,
-    label: template.label,
+    label: paletteLabel(template),
     color: template.color,
     x,
     y,
@@ -426,7 +437,7 @@ export default function StageplotEditor({
   const handlePaletteDragStart = (event: React.DragEvent<HTMLButtonElement>, template: { kind: string; label: string; color: string }) => {
     event.dataTransfer.effectAllowed = 'copy';
     event.dataTransfer.setData(ITEM_DRAG_MIME, JSON.stringify(template));
-    event.dataTransfer.setData('text/plain', template.label);
+    event.dataTransfer.setData('text/plain', paletteLabel(template));
   };
 
   const handlePaletteAddClick = (template: { kind: string; label: string; color: string }) => {
@@ -692,8 +703,8 @@ export default function StageplotEditor({
   };
 
   const handleDeleteStageplot = async () => {
-    const confirmed = await showConfirmToast(`Move stageplot "${stageplot.name}" to trash?`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('stageplot.moveToTrashConfirm', { name: stageplot.name }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
     await onDelete();
@@ -702,12 +713,12 @@ export default function StageplotEditor({
   const summaryLabel = `${items.length} item${items.length === 1 ? '' : 's'}`;
 
   const saveStatusLabel = saveState === 'saving'
-    ? 'Autosaving…'
+    ? t('rider.autosaving')
     : saveState === 'saved'
-      ? 'All changes saved'
+      ? t('rider.allSaved')
       : saveState === 'error'
-        ? 'Autosave failed'
-        : 'Autosave on';
+        ? t('rider.autosaveFailed')
+      : t('songForm.autosaveOn');
 
   const saveStatusClassName = saveState === 'saving'
     ? 'notes-save-status notes-save-status--saving'
@@ -722,7 +733,7 @@ export default function StageplotEditor({
       <div className="stageplot-palette">
         {PALETTE_CATEGORIES.map((category) => (
           <div key={category.name} className="stageplot-palette-category">
-            <div className="stageplot-palette-category-name">{category.name}</div>
+            <div className="stageplot-palette-category-name">{t(`stageplot.categories.${CATEGORY_KEYS[category.name] ?? 'instruments'}`)}</div>
             <div className="stageplot-palette-category-items">
               {category.items.map((entry) => (
                 <button
@@ -732,7 +743,7 @@ export default function StageplotEditor({
                   draggable
                   onDragStart={(event) => handlePaletteDragStart(event, entry)}
                   onClick={() => handlePaletteAddClick(entry)}
-                  title={`Drag ${entry.label} to stage`}
+                  title={t('stageplot.dragToStage', { label: paletteLabel(entry) })}
                 >
                   <img
                     src={stageplotIconForKind(entry.kind)}
@@ -740,7 +751,7 @@ export default function StageplotEditor({
                     aria-hidden="true"
                     className="stageplot-instrument-icon stageplot-instrument-icon--palette"
                   />
-                  <span>{entry.label}</span>
+                  <span>{paletteLabel(entry)}</span>
                 </button>
               ))}
             </div>
@@ -752,10 +763,10 @@ export default function StageplotEditor({
           draggable
           onDragStart={(event) => handlePaletteDragStart(event, CUSTOM_ITEM_TEMPLATE)}
           onClick={() => handlePaletteAddClick(CUSTOM_ITEM_TEMPLATE)}
-          title="Add a custom item"
+          title={t('stageplot.addCustom')}
         >
           <Plus size={14} aria-hidden="true" />
-          <span>Custom</span>
+          <span>{t('stageplot.custom')}</span>
         </button>
       </div>
     </>
@@ -794,14 +805,14 @@ export default function StageplotEditor({
                           aria-haspopup="dialog"
                           aria-expanded={showIconEditor}
                           onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title="Change stageplot icon"
-                          aria-label="Change stageplot icon"
+                          title={t('stageplot.changeIcon')}
+                          aria-label={t('stageplot.changeIcon')}
                         >
                           <span className="resource-title-icon" aria-hidden="true">{stageplot.icon ?? '🗺️'}</span>
                         </button>
                         {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label="Choose stageplot icon">
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label="Stageplot icon options">
+                          <div className="icon-picker-popover" role="dialog" aria-label={t('stageplot.chooseIcon')}>
+                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('stageplot.iconOptions')}>
                               <button
                                 type="button"
                                 className={`emoji-choice-btn${!stageplot.icon ? ' active' : ''}`}
@@ -830,7 +841,7 @@ export default function StageplotEditor({
                               className="icon-picker-reset-btn"
                               onClick={() => { onUpdateIcon(undefined); setIconDraft('🗺️'); setShowIconEditor(false); }}
                             >
-                              Reset to default
+                              {t('songList.resetToDefault')}
                             </button>
                           </div>
                         )}
@@ -845,8 +856,8 @@ export default function StageplotEditor({
                       type="button"
                       className="title-rename-btn"
                       onClick={() => setRenaming(true)}
-                      title="Rename stageplot"
-                      aria-label="Rename stageplot"
+                      title={t('stageplot.rename')}
+                      aria-label={t('stageplot.rename')}
                     >
                       <PenLine size={14} />
                     </button>
@@ -865,8 +876,8 @@ export default function StageplotEditor({
                 type="button"
                 className="btn btn--accent"
                 onClick={() => void onCopyPublicLink()}
-                title={stageplot.publicShareEnabled ? 'Copy public link' : 'Create & copy public link'}
-                aria-label={stageplot.publicShareEnabled ? 'Copy public link' : 'Create and copy public link'}
+                title={stageplot.publicShareEnabled ? t('rider.copyPublicLink') : t('rider.createPublicLink')}
+                aria-label={stageplot.publicShareEnabled ? t('rider.copyPublicLink') : t('rider.createPublicLink')}
               >
                 <Link2 size={14} />
               </button>
@@ -875,8 +886,8 @@ export default function StageplotEditor({
                   type="button"
                   className="btn btn--secondary"
                   onClick={() => void handleDeleteStageplot()}
-                  title={`Delete stageplot ${stageplot.name}`}
-                  aria-label={`Delete stageplot ${stageplot.name}`}
+                  title={t('stageplot.deleteStageplot', { name: stageplot.name })}
+                  aria-label={t('stageplot.deleteStageplot', { name: stageplot.name })}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -893,7 +904,7 @@ export default function StageplotEditor({
         ? createPortal(toolbarPanel, toolbarPortalTarget)
         : toolbarPanel
           ? (
-            <div className="stageplot-toolbar" role="region" aria-label="Stageplot tools">
+            <div className="stageplot-toolbar" role="region" aria-label={t('stageplot.tools')}>
               {toolbarPanel}
             </div>
           )
@@ -913,8 +924,8 @@ export default function StageplotEditor({
         >
         <div className="stageplot-stage-grid" />
         <div className="stageplot-front-edge" aria-hidden="true" />
-        <div className="stageplot-audience-marker" aria-label="Audience-facing side">
-          Audience
+        <div className="stageplot-audience-marker" aria-label={t('stageplot.audienceSide')}>
+          {t('stageplot.audience')}
         </div>
         {items.map((item, index) => {
           const badge = stageplotItemBadge(item, index);
@@ -936,7 +947,7 @@ export default function StageplotEditor({
               moveItem(item.id, event);
             }}
             onClick={() => setSelectedItemId(item.id)}
-            title={[item.label, item.noChannel ? null : (badge.isChannel ? `Ch ${badge.value}` : `item ${badge.value}`)].filter(Boolean).join(' — ')}
+            title={[item.label, item.noChannel ? null : (badge.isChannel ? t('stageplot.chBadge', { value: badge.value }) : t('stageplot.itemBadge', { value: badge.value }))].filter(Boolean).join(' — ')}
           >
             <div
               className="stageplot-item-icon-wrap"
@@ -952,8 +963,8 @@ export default function StageplotEditor({
               {canEdit && selectedItemId === item.id ? (
                 <span
                   className="stageplot-rotation-handle"
-                  aria-label="Rotate item"
-                  title="Drag to rotate"
+                  aria-label={t('stageplot.rotate')}
+                  title={t('stageplot.dragRotate')}
                   onPointerDown={(event) => rotateItemWithHandle(item.id, event)}
                 >
                   <RotateCw size={13} strokeWidth={2.5} aria-hidden="true" />
@@ -963,8 +974,8 @@ export default function StageplotEditor({
             {canEdit && selectedItemId === item.id ? (
               <span
                 className="stageplot-resize-handle"
-                aria-label="Resize item"
-                title="Drag to resize"
+                aria-label={t('stageplot.resize')}
+                title={t('stageplot.dragResize')}
                 onPointerDown={(event) => resizeItemWithHandle(item.id, event)}
               >
                 <Maximize2 size={13} strokeWidth={2.5} aria-hidden="true" />
@@ -986,7 +997,7 @@ export default function StageplotEditor({
         <div className="stageplot-legend-section">
           {inputListItems.length > 0 ? (
             <div className="stageplot-legend-group">
-              <div className="stageplot-legend-heading">Technical Inputs</div>
+              <div className="stageplot-legend-heading">{t('stageplot.inputs')}</div>
               <ol className="stageplot-legend">
                 {inputListItems.map(({ item, index }) => (
                   <LegendItemRow
@@ -1009,7 +1020,7 @@ export default function StageplotEditor({
           ) : null}
           {outputListItems.length > 0 ? (
             <div className="stageplot-legend-group">
-              <div className="stageplot-legend-heading">Monitors</div>
+              <div className="stageplot-legend-heading">{t('stageplot.monitors')}</div>
               <ol className="stageplot-legend">
                 {outputListItems.map(({ item, index }) => (
                   <LegendItemRow
@@ -1032,7 +1043,7 @@ export default function StageplotEditor({
           ) : null}
           {referenceListItems.length > 0 ? (
             <div className="stageplot-legend-group">
-              <div className="stageplot-legend-heading">Also on stage</div>
+              <div className="stageplot-legend-heading">{t('stageplot.alsoOnStage')}</div>
               <ol className="stageplot-legend">
                 {referenceListItems.map(({ item, index }) => (
                   <LegendItemRow

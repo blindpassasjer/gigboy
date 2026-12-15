@@ -3,6 +3,7 @@ import { Link2, Trash2, PenLine, ClipboardList } from 'lucide-react';
 import type { InputList } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   rider: InputList;
@@ -34,6 +35,7 @@ export default function InputListEditor({
   onSaveContent,
   onCopyPublicLink,
 }: Props) {
+  const { t } = useTranslation();
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(rider.name);
   const [hospitalityNotes, setHospitalityNotes] = useState(rider.hospitalityNotes ?? '');
@@ -160,12 +162,12 @@ export default function InputListEditor({
   }, [canEdit, hasChanges, saveState]);
 
   const saveStatusLabel = saveState === 'saving'
-    ? 'Autosaving…'
+    ? t('rider.autosaving')
     : saveState === 'saved'
-      ? 'All changes saved'
+      ? t('rider.allSaved')
       : saveState === 'error'
-        ? 'Autosave failed'
-        : 'Autosave on';
+        ? t('rider.autosaveFailed')
+      : t('songForm.autosaveOn');
 
   const saveStatusClassName = saveState === 'saving'
     ? 'notes-save-status notes-save-status--saving'
@@ -177,8 +179,8 @@ export default function InputListEditor({
 
   const handleDeleteRider = async () => {
     if (!onDelete) return;
-    const confirmed = await showConfirmToast(`Move rider "${rider.name}" to trash?`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('rider.moveToTrashConfirm', { name: rider.name }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
     await onDelete();
@@ -218,14 +220,14 @@ export default function InputListEditor({
                           aria-haspopup="dialog"
                           aria-expanded={showIconEditor}
                           onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title="Change rider icon"
-                          aria-label="Change rider icon"
+                          title={t('rider.changeIcon')}
+                          aria-label={t('rider.changeIcon')}
                         >
                           <span className="resource-title-icon" aria-hidden="true">{rider.icon ?? '🎤'}</span>
                         </button>
                         {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label="Choose rider icon">
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label="Rider icon options">
+                          <div className="icon-picker-popover" role="dialog" aria-label={t('rider.chooseIcon')}>
+                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('rider.iconOptions')}>
                               <button
                                 type="button"
                                 className={`emoji-choice-btn${!rider.icon ? ' active' : ''}`}
@@ -254,7 +256,7 @@ export default function InputListEditor({
                               className="icon-picker-reset-btn"
                               onClick={() => { void onUpdateIcon(undefined); setIconDraft('🎤'); setShowIconEditor(false); }}
                             >
-                              Reset to default
+                              {t('songList.resetToDefault')}
                             </button>
                           </div>
                         )}
@@ -265,7 +267,7 @@ export default function InputListEditor({
                     {rider.name}
                   </h1>
                   {canEdit ? (
-                    <button type="button" className="title-rename-btn" onClick={() => setIsRenaming(true)} title="Rename rider">
+                    <button type="button" className="title-rename-btn" onClick={() => setIsRenaming(true)} title={t('rider.rename')}>
                       <PenLine size={14} />
                     </button>
                   ) : null}
@@ -282,7 +284,7 @@ export default function InputListEditor({
                 type="button"
                 className="btn btn--accent"
                 onClick={() => void onCopyPublicLink()}
-                title={rider.publicShareEnabled ? 'Copy public link' : 'Create & copy public link'}
+                title={rider.publicShareEnabled ? t('rider.copyPublicLink') : t('rider.createPublicLink')}
               >
                 <Link2 size={14} />
               </button>
@@ -293,7 +295,7 @@ export default function InputListEditor({
                       type="button"
                       className="btn btn--secondary"
                       onClick={() => void handleDeleteRider()}
-                      title={`Delete rider ${rider.name}`}
+                      title={t('rider.deleteRider', { name: rider.name })}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -309,35 +311,35 @@ export default function InputListEditor({
 
       <section className="technical-rider-section">
         <div className="technical-rider-section-header">
-          <h2>Logistics</h2>
+          <h2>{t('rider.logistics')}</h2>
         </div>
         {canEdit ? (
           <textarea
             className="technical-rider-notes-input"
             value={logisticsNotes}
             onChange={(event) => setLogisticsNotes(event.target.value)}
-            placeholder="Load-in time, parking, on-site contact, power requirements, etc."
+            placeholder={t('rider.logisticsPlaceholder')}
             rows={5}
           />
         ) : (
-          <p className="technical-rider-notes-view">{logisticsNotes || 'No logistics notes provided.'}</p>
+          <p className="technical-rider-notes-view">{logisticsNotes || t('rider.noLogistics')}</p>
         )}
       </section>
 
       <section className="technical-rider-section">
         <div className="technical-rider-section-header">
-          <h2>Hospitality</h2>
+          <h2>{t('rider.hospitality')}</h2>
         </div>
         {canEdit ? (
           <textarea
             className="technical-rider-notes-input"
             value={hospitalityNotes}
             onChange={(event) => setHospitalityNotes(event.target.value)}
-            placeholder="Catering, green room, drink/rider requests, etc."
+            placeholder={t('rider.hospitalityPlaceholder')}
             rows={5}
           />
         ) : (
-          <p className="technical-rider-notes-view">{hospitalityNotes || 'No hospitality notes provided.'}</p>
+          <p className="technical-rider-notes-view">{hospitalityNotes || t('rider.noHospitality')}</p>
         )}
       </section>
     </>

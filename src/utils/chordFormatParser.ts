@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 /**
  * Utility functions for parsing and converting different chord formats
  * Supports ChordPro, plain text with chords, and other common formats
@@ -498,7 +499,7 @@ export function parsePastedSong(text: string): ParsedImportResult {
 
   const chordproBody = out.join('\n').trim();
   if (!INLINE_CHORD_MARKER_RE.test(chordproBody)) {
-    warnings.push('No clear chord tokens were detected. You can edit the parsed result before importing.');
+    warnings.push(i18n.t('importErrors.noClearChordTokensWereDetected'));
   }
 
   const withDirectives = [

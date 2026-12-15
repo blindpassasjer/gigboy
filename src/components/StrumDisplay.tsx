@@ -4,6 +4,7 @@ import { playStrum, stopPlayback } from '../lib/midiPlayer';
 import { guitarVoicing, parseStrumLines, slotLabels, type StrumBar, type StrumSlot } from '../utils/strumParser';
 import { parseBeatsPerBar } from '../utils/metronome';
 import { transposeChord } from '../utils/chordParser';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   /** One line per bar, as stored between {start_of_strum} and {end_of_strum}. */
@@ -69,6 +70,7 @@ export default function StrumDisplay({
   showPlayback = true,
   onEdit,
 }: Props) {
+  const { t } = useTranslation();
   const bars = useMemo(() => parseStrumLines(strumLines).bars, [strumLines]);
   const beatsPerBar = useMemo(() => parseBeatsPerBar(timeSignature), [timeSignature]);
 
@@ -156,7 +158,7 @@ export default function StrumDisplay({
             activeSlot={active?.bar === i ? active.slot : null}
           />
         ))}
-        {bars.length === 0 && <div className="strum-empty">Empty strumming pattern</div>}
+        {bars.length === 0 && <div className="strum-empty">{t('tabs.emptyStrum')}</div>}
       </div>
       {showPlayback && bars.length > 0 && (
         <div className="tab-playback-controls strum-controls">
@@ -164,10 +166,10 @@ export default function StrumDisplay({
             type="button"
             className={`tab-play-btn${isPlaying ? ' tab-play-btn--playing' : ''}`}
             onClick={handlePlay}
-            title={isPlaying ? 'Stop playback' : `Play pattern on ${chord}`}
+            title={isPlaying ? t('tabs.stopPlayback') : t('tabs.playPatternOn', { chord })}
           >
             {isPlaying ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
-            {isPlaying ? 'Stop' : 'Play'}
+            {isPlaying ? t('tabs.stop') : t('tabs.play')}
           </button>
           <select
             className="strum-chord-select"
@@ -176,7 +178,7 @@ export default function StrumDisplay({
               setChosen(e.target.value);
               if (isPlaying) stop();
             }}
-            aria-label="Chord to play the pattern on"
+            aria-label={t('tabs.chordToPlayOn')}
           >
             {(options.length > 0 ? options : ['C']).map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -186,12 +188,12 @@ export default function StrumDisplay({
             type="button"
             className={`tab-loop-btn${isLooping ? ' tab-loop-btn--active' : ''}`}
             onClick={toggleLoop}
-            title={isLooping ? 'Disable loop' : 'Enable loop'}
+            title={isLooping ? t('tabs.disableLoop') : t('tabs.enableLoop')}
           >
             <Repeat size={12} />
           </button>
           {onEdit && (
-            <button type="button" className="tab-edit-btn" onClick={onEdit} title="Edit strumming pattern">
+            <button type="button" className="tab-edit-btn" onClick={onEdit} title={t('tabs.editStrum')}>
               <Pencil size={12} />
             </button>
           )}

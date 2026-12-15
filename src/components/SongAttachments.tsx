@@ -1,3 +1,4 @@
+import { formatDateTime } from '../i18n/format';
 import { useRef, useState } from 'react';
 import { FileText, Trash2, Pencil, Check, X, Upload, ExternalLink } from 'lucide-react';
 import { useSongAttachments } from '../hooks/useSongAttachments';
@@ -8,6 +9,7 @@ import type { User } from '../context/AuthContext';
 import type { SongAttachment } from '../lib/songAttachments';
 import { ATTACHMENT_ACCEPTED_MIME_TYPE, ATTACHMENT_MAX_SIZE_BYTES } from '../lib/songAttachments';
 import { showConfirmToast } from '../utils/toastDialogs';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   song: Song;
@@ -30,6 +32,7 @@ interface AttachmentRowProps {
 
 
 function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: AttachmentRowProps) {
+  const { t } = useTranslation();
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -52,9 +55,9 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
   }
 
   async function confirmDelete() {
-    const confirmed = await showConfirmToast(`Move "${attachment.name}" to trash?`, {
-      confirmLabel: 'Delete',
-      cancelLabel: 'Cancel',
+    const confirmed = await showConfirmToast(t('attachments.moveToTrashConfirm', { name: attachment.name }), {
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
     });
     if (!confirmed) return;
     onDelete(attachment);
@@ -69,7 +72,7 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
         href={attachment.downloadUrl}
         target="_blank"
         rel="noopener noreferrer"
-        title={`Open ${attachment.name}`}
+        title={t('attachments.openName', { name: attachment.name })}
       >
         <FileText size={18} className="attachment-row-icon" />
       </a>
@@ -87,7 +90,7 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
                 if (e.key === 'Enter') confirmRename();
                 if (e.key === 'Escape') cancelRename();
               }}
-              aria-label="Rename attachment"
+              aria-label={t('attachments.renameAttachment')}
             />
           ) : (
             <a
@@ -101,7 +104,7 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
             </a>
           )}
           <span className="player-date">
-            {new Date(attachment.createdAt).toLocaleString()} · {formatFileSize(attachment.sizeBytes)}
+            {formatDateTime(attachment.createdAt)} · {formatFileSize(attachment.sizeBytes)}
           </span>
         </div>
 
@@ -110,8 +113,8 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
           href={attachment.downloadUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Open ${attachment.name}`}
-          title="Open"
+          aria-label={t('attachments.openName', { name: attachment.name })}
+          title={t('attachments.open')}
         >
           <ExternalLink size={14} />
         </a>
@@ -119,10 +122,10 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
         {canManage && (
           renaming ? (
             <>
-              <button className="icon-btn icon-btn--confirm" onClick={confirmRename} aria-label="Confirm rename" title="Confirm">
+              <button className="icon-btn icon-btn--confirm" onClick={confirmRename} aria-label={t('attachments.confirmRename')} title={t('common.confirm')}>
                 <Check size={14} />
               </button>
-              <button className="icon-btn icon-btn--cancel" onClick={cancelRename} aria-label="Cancel rename" title="Cancel">
+              <button className="icon-btn icon-btn--cancel" onClick={cancelRename} aria-label={t('attachments.cancelRename')} title={t('common.cancel')}>
                 <X size={14} />
               </button>
             </>
@@ -130,8 +133,8 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
             <button
               className="icon-btn icon-btn--rename"
               onClick={openRename}
-              aria-label={`Rename ${attachment.name}`}
-              title="Rename"
+              aria-label={t('songView.renameTitle', { title: attachment.name })}
+              title={t('common.rename')}
             >
               <Pencil size={14} />
             </button>
@@ -142,8 +145,8 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
           <button
             className="icon-btn icon-btn--delete"
             onClick={() => { void confirmDelete(); }}
-            aria-label={`Delete ${attachment.name}`}
-            title="Delete"
+            aria-label={t('songList.deleteSong', { title: attachment.name })}
+            title={t('common.delete')}
           >
             <Trash2 size={14} />
           </button>
@@ -154,6 +157,7 @@ function AttachmentRow({ attachment, currentUserId, onDelete, onRename }: Attach
 }
 
 export default function SongAttachments({ song, user, bandId }: Props) {
+  const { t } = useTranslation();
   const { attachments, loading, uploading, uploadError, uploadAttachment, deleteAttachment, renameAttachment } = useSongAttachments({
     bandId,
     songId: song.id,
@@ -170,18 +174,18 @@ export default function SongAttachments({ song, user, bandId }: Props) {
     setError(null);
 
     if (file.type !== ATTACHMENT_ACCEPTED_MIME_TYPE) {
-      setError('Only PDF files can be attached');
+      setError(t('attachments.onlyPdf'));
       return;
     }
     if (usedBytes + file.size > storageQuotaBytes) {
-      setError(`Storage quota exceeded. You've used ${Math.round(usedBytes / (1024 * 1024))} MB of your ${Math.round(storageQuotaBytes / (1024 * 1024))} MB limit.`);
+      setError(t('serverErrors.storageQuotaExceeded', { used: Math.round(usedBytes / (1024 * 1024)), quota: Math.round(storageQuotaBytes / (1024 * 1024)) }));
       return;
     }
 
     try {
       await uploadAttachment(file);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to save attachment';
+      const message = err instanceof Error ? err.message : t('attachments.saveFailed');
       setError(message);
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -196,7 +200,7 @@ export default function SongAttachments({ song, user, bandId }: Props) {
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
         >
-          <Upload size={14} /> {uploading ? 'Uploading…' : 'Add PDF'}
+          <Upload size={14} /> {uploading ? t('attachments.uploading') : t('attachments.addPdf')}
         </button>
         <input
           ref={fileInputRef}
@@ -212,12 +216,12 @@ export default function SongAttachments({ song, user, bandId }: Props) {
 
       <div className="recordings-section attachments-section">
         <div className="recordings-header">
-          <h2><span>Attachments</span></h2>
+          <h2><span>{t('attachments.title')}</span></h2>
         </div>
         {loading ? (
-          <p className="no-recordings">Loading…</p>
+          <p className="no-recordings">{t('common.loading')}</p>
         ) : attachments.length === 0 ? (
-          <p className="no-recordings">No attachments yet</p>
+          <p className="no-recordings">{t('attachments.none')}</p>
         ) : (
           <ul className="recordings-list attachments-list">
             {attachments.map((attachment) => (

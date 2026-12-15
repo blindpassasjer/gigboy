@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { Song } from '../types';
 
@@ -40,7 +41,7 @@ export function useSongListBadges(songs: Song[], bandId: string | undefined, cur
       const params = new URLSearchParams({ songIds: chunk.join(',') });
       fetch(`/api/song-badges?${params.toString()}`, { credentials: 'include' })
         .then((response) => {
-          if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+          if (!response.ok) throw new Error(i18n.t('serverErrors.requestFailed', { status: response.status }));
           return response.json() as Promise<SongBadgesResponse>;
         })
         .then((data) => {

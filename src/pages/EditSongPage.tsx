@@ -4,6 +4,7 @@ import { useBands } from '../context/BandsContext';
 import AddSongForm from '../components/AddSongForm';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { Song } from '../types';
+import { useTranslation } from 'react-i18next';
 
 type SongPageState = {
   backTo?: string;
@@ -12,6 +13,7 @@ type SongPageState = {
 };
 
 export default function EditSongPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const { bandSongsByBandId, bandSongListsByBandId, addSongToBandSongList, removeSongFromBandSongList, updateBandSong } = useBands();
@@ -20,7 +22,7 @@ export default function EditSongPage() {
   const bandSongs = scopedBandId ? (bandSongsByBandId[scopedBandId] ?? []) : [];
   const song = bandSongs.find((s) => s.id === id);
 
-  useDocumentTitle(song ? `Edit ${song.title}` : 'Edit Song');
+  useDocumentTitle(song ? t('songList.editSong', { title: song.title }) : t('songPages.editSong'));
 
   if (!scopedBandId) {
     return <Navigate to="/" replace />;
@@ -43,15 +45,15 @@ export default function EditSongPage() {
   if (!song) {
     return (
       <div className="not-found">
-        <p>Song not found.</p>
-        <Link to={pageState?.backTo ?? '/'} className="back-link"><ArrowLeft size={16} /> Back to list</Link>
+        <p>{t('songPages.songNotFound')}</p>
+        <Link to={pageState?.backTo ?? '/'} className="back-link"><ArrowLeft size={16} /> {t('songPages.backToList')}</Link>
       </div>
     );
   }
 
   return (
     <div>
-      <Link to={`/songs/${song.id}`} state={pageState ?? undefined} className="back-link"><ArrowLeft size={16} /> Back to song</Link>
+      <Link to={`/songs/${song.id}`} state={pageState ?? undefined} className="back-link"><ArrowLeft size={16} /> {t('songPages.backToSong')}</Link>
       <AddSongForm
         mode="edit"
         initialSong={song}

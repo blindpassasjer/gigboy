@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -55,6 +56,7 @@ import SongAttachments from './SongAttachments';
 import ChordFinder from './ChordFinder';
 import { parseSongMedia } from '../utils/songMedia';
 import { parseImportedSongFile, SONG_TEXT_IMPORT_ACCEPT } from '../utils/songImport';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   song: Song;
@@ -84,6 +86,7 @@ function notationStorageKey(songId: string): string {
 const NOOP = () => {};
 
 export default function SongView({ song, accentColor, bandId }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const pageState = location.state as SongPageState | null;
@@ -144,7 +147,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const canDeleteSong = true;
   const songPageState = pageState ?? {
     backTo: `/bands/${bandId}/library`,
-    backLabel: 'Band library',
+    backLabel: t('songView.bandLibrary'),
     bandId,
   };
 
@@ -184,8 +187,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   }, [handNotes]);
 
   const handleDeleteNotesForAuthor = useCallback(async (authorUid: string, authorName: string) => {
-    const confirmed = await showConfirmToast(`Delete ${authorName}'s notes on this song?`, {
-      confirmLabel: 'Delete',
+    const confirmed = await showConfirmToast(i18n.t('songView.deleteAuthorNotesConfirm', { name: authorName }), {
+      confirmLabel: i18n.t('common.delete'),
     });
     if (!confirmed) return;
     await handNotes.deleteNotesByAuthor(authorUid);
@@ -276,7 +279,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         updatedAt: new Date().toISOString(),
       });
       if (err) {
-        toast.error(`Could not rename chord: ${err}`);
+        toast.error(i18n.t('songView.renameChordFailed', { error: err }));
         return;
       }
       setActiveChord(prev => (prev ? { ...prev, chord: newChordName } : prev));
@@ -304,9 +307,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   }, [transpose]);
 
   async function handleRename() {
-    const nextTitle = await showPromptToast('Rename song', {
+    const nextTitle = await showPromptToast(t('songView.renameSong'), {
       initialValue: song.title,
-      confirmLabel: 'Rename',
+      confirmLabel: t('common.rename'),
     });
     if (nextTitle === null) return;
     const trimmed = nextTitle.trim();
@@ -318,18 +321,18 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     };
     const err = await updateBandSong(bandId, nextSong);
     if (err) {
-      toast.error(`Could not rename song: ${err}`);
+      toast.error(t('songView.renameSongFailed', { error: err }));
     }
   }
 
   async function handleDelete() {
     if (!canDeleteSong) {
-      toast.error('Only the song owner can move this song to trash.');
+      toast.error(t('songView.onlyOwnerCanTrash'));
       return;
     }
 
-    const confirmed = await showConfirmToast(`Move "${song.title}" to trash? It will be automatically deleted after 30 days.`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('songView.moveToTrashConfirm', { title: song.title }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
 
@@ -339,7 +342,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
       return;
     }
 
-    toast.success('Song moved to band trash.');
+    toast.success(t('songView.movedToTrash'));
     navigate(songPageState.backTo ?? `/bands/${bandId}/library`, { state: songPageState });
   }
 
@@ -349,7 +352,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     try {
       await clearMyTransposePref();
     } catch (err) {
-      toast.error(`Could not reset your transpose: ${err instanceof Error ? err.message : err}`);
+      toast.error(t('songView.resetTransposeFailed', { error: err instanceof Error ? err.message : String(err) }));
     }
   }
 
@@ -360,7 +363,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
       updatedAt: new Date().toISOString(),
     };
     const err = await updateBandSong(bandId, nextSong);
-    if (err) toast.error(`Could not update capo: ${err}`);
+    if (err) toast.error(t('songView.updateCapoFailed', { error: err }));
   }
 
   async function handleUpdateFromFile(files: FileList | null) {
@@ -368,8 +371,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     if (!file) return;
 
     const confirmed = await showConfirmToast(
-      `Replace "${song.title}"'s content with ${file.name}? This overwrites the current lyrics/chords and can't be undone.`,
-      { confirmLabel: 'Update' },
+      t('songView.replaceFromFileConfirm', { title: song.title, file: file.name }),
+      { confirmLabel: t('songView.update') },
     );
     if (!confirmed) {
       if (updateFromFileInputRef.current) {
@@ -400,17 +403,17 @@ export default function SongView({ song, accentColor, bandId }: Props) {
       const error = await updateBandSong(bandId, nextSong);
 
       if (error) {
-        toast.error(`Could not update song from file: ${error}`);
+        toast.error(t('songView.updateFromFileFailed', { error }));
         return;
       }
 
       if (imported.warnings.length > 0) {
-        toast.success(`Updated from ${file.name} with ${imported.warnings.length} warning${imported.warnings.length === 1 ? '' : 's'}.`);
+        toast.success(t('songView.updatedFromFileWarnings', { file: file.name, count: imported.warnings.length }));
       } else {
-        toast.success(`Updated from ${file.name}.`);
+        toast.success(t('songView.updatedFromFile', { file: file.name }));
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to import this file.';
+      const message = error instanceof Error ? error.message : t('songView.importFailed');
       toast.error(message);
     } finally {
       setUpdatingFromFile(false);
@@ -453,8 +456,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             <button
               className="song-action-btn song-action-btn--rename"
               onClick={handleRename}
-              title={`Rename ${song.title}`}
-              aria-label={`Rename ${song.title}`}
+              title={t('songView.renameTitle', { title: song.title })}
+              aria-label={t('songView.renameTitle', { title: song.title })}
             >
               <PenLine size={14} />
             </button>
@@ -472,14 +475,14 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         <div className="song-view-toolbar" ref={toolbarRef}>
           <section className="song-toolbar-section song-toolbar-section--settings">
             <div className="song-toolbar-section-head">
-              <h2 className="song-toolbar-section-title"><SlidersHorizontal size={14} /> Settings</h2>
+              <h2 className="song-toolbar-section-title"><SlidersHorizontal size={14} /> {t('songView.settings')}</h2>
             </div>
 
             <div className="song-toolbar-row song-toolbar-row--controls">
               <div className="transpose-control song-toolbar-controls-group">
                 <button
                   onClick={() => adjustTranspose((t) => t - 1)}
-                  aria-label="Transpose down"
+                  aria-label={t('songView.transposeDown')}
                   className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
                 >
                   <ChevronDown size={16} />
@@ -487,15 +490,15 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 <span className="transpose-label song-toolbar-tool-btn song-toolbar-setting-label">
                   {song.key
                     ? transpose === 0
-                      ? `Key of ${song.key}`
-                      : `Key of ${transposeChord(song.key, transpose)}`
+                      ? t('songView.keyOf', { key: song.key })
+                      : t('songView.keyOf', { key: transposeChord(song.key, transpose) })
                     : transpose === 0
-                      ? 'Original key'
-                      : `${transpose > 0 ? '+' : ''}${transpose} semitones`}
+                      ? t('songView.originalKey')
+                      : t('songView.semitones', { count: Math.abs(transpose), value: `${transpose > 0 ? '+' : ''}${transpose}` })}
                 </span>
                 <button
                   onClick={() => adjustTranspose((t) => t + 1)}
-                  aria-label="Transpose up"
+                  aria-label={t('songView.transposeUp')}
                   className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
                 >
                   <ChevronUp size={16} />
@@ -503,9 +506,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 {canResetTranspose && (
                   <button
                     onClick={() => { void handleResetTranspose(); }}
-                    aria-label="Reset to original key"
+                    aria-label={t('songView.resetToOriginalKey')}
                     className="transpose-btn transpose-btn--reset song-toolbar-tool-btn song-toolbar-setting-btn"
-                    title="Reset to original key"
+                    title={t('songView.resetToOriginalKey')}
                   >
                     <RotateCcw size={13} />
                   </button>
@@ -516,17 +519,17 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 <button
                   className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
                   onClick={() => { void handleUpdateCapo(Math.max(0, (song.capo ?? 0) - 1)); }}
-                  aria-label="Decrease capo"
+                  aria-label={t('songView.decreaseCapo')}
                 >
                   −
                 </button>
                 <span className="transpose-label song-toolbar-tool-btn song-toolbar-setting-label">
-                  {(song.capo ?? 0) === 0 ? 'No capo' : `Capo ${song.capo}`}
+                  {(song.capo ?? 0) === 0 ? t('songView.noCapo') : t('songView.capo', { capo: song.capo })}
                 </span>
                 <button
                   className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
                   onClick={() => { void handleUpdateCapo(Math.min(12, (song.capo ?? 0) + 1)); }}
-                  aria-label="Increase capo"
+                  aria-label={t('songView.increaseCapo')}
                 >
                   +
                 </button>
@@ -537,19 +540,19 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   className={`instrument-toggle-btn${chordInstrument === 'guitar' ? ' instrument-toggle-btn--active' : ''}`}
                   onClick={() => { setChordInstrument('guitar'); setActiveChord(null); }}
                 >
-                  Guitar
+                  {t('chords.guitar')}
                 </button>
                 <button
                   className={`instrument-toggle-btn${chordInstrument === 'ukulele' ? ' instrument-toggle-btn--active' : ''}`}
                   onClick={() => { setChordInstrument('ukulele'); setActiveChord(null); }}
                 >
-                  Ukulele
+                  {t('chords.ukulele')}
                 </button>
                 <button
                   className={`instrument-toggle-btn${chordInstrument === 'piano' ? ' instrument-toggle-btn--active' : ''}`}
                   onClick={() => { setChordInstrument('piano'); setActiveChord(null); }}
                 >
-                  Piano
+                  {t('chords.piano')}
                 </button>
               </div>
 
@@ -557,14 +560,14 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 <button
                   className={`instrument-toggle-btn${chordNotation === 'anglo' ? ' instrument-toggle-btn--active' : ''}`}
                   onClick={() => setChordNotation('anglo')}
-                  aria-label="Use letter chord names"
+                  aria-label={t('songView.useLetterNames')}
                 >
                   C D E
                 </button>
                 <button
                   className={`instrument-toggle-btn${chordNotation === 'spanish' ? ' instrument-toggle-btn--active' : ''}`}
                   onClick={() => setChordNotation('spanish')}
-                  aria-label="Use solfège chord names"
+                  aria-label={t('songView.useSolfegeNames')}
                 >
                   Do Re Mi
                 </button>
@@ -576,7 +579,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
           <section className="song-toolbar-section song-toolbar-section--tools">
             <div className="song-toolbar-section-head">
-              <h2 className="song-toolbar-section-title"><Wrench size={14} /> Tools</h2>
+              <h2 className="song-toolbar-section-title"><Wrench size={14} /> {t('songView.tools')}</h2>
             </div>
 
             <div className="song-toolbar-row song-toolbar-row--tool-switches">
@@ -584,33 +587,33 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 type="button"
                 className="song-toolbar-tool-btn song-toolbar-tool-btn--concert"
                 onClick={() => navigate(`/songs/${song.id}/concert`, { state: { backTo: location.pathname, bandId } })}
-                title="Open in concert mode"
-                aria-label="Open in concert mode"
+                title={t('songView.openConcertMode')}
+                aria-label={t('songView.openConcertMode')}
               >
                 <Play size={14} />
-                Concert
+                {t('songView.concert')}
               </button>
 
               <button
                 type="button"
                 className={`song-toolbar-tool-btn${showTuner ? ' song-toolbar-tool-btn--active' : ''}`}
                 onClick={() => setShowTuner((prev) => !prev)}
-                title={showTuner ? 'Hide tuner' : 'Show tuner'}
-                aria-label={showTuner ? 'Hide tuner' : 'Show tuner'}
+                title={showTuner ? t('songView.hideTuner') : t('songView.showTuner')}
+                aria-label={showTuner ? t('songView.hideTuner') : t('songView.showTuner')}
               >
                 <AudioLines size={14} />
-                Tuner
+                {t('songView.tuner')}
               </button>
 
               <button
                 type="button"
                 className={`song-toolbar-tool-btn${showMetronome ? ' song-toolbar-tool-btn--active' : ''}`}
                 onClick={() => setShowMetronome((prev) => !prev)}
-                title={showMetronome ? 'Hide metronome' : 'Show metronome'}
-                aria-label={showMetronome ? 'Hide metronome' : 'Show metronome'}
+                title={showMetronome ? t('songView.hideMetronome') : t('songView.showMetronome')}
+                aria-label={showMetronome ? t('songView.hideMetronome') : t('songView.showMetronome')}
               >
                 <Metronome size={14} />
-                Metronome
+                {t('songView.metronome')}
                 {song.tempo ? (
                   <span
                     className="tempo-pulse-dot"
@@ -625,11 +628,11 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   type="button"
                   className={`song-toolbar-tool-btn${showNotes ? ' song-toolbar-tool-btn--active' : ''}${hasNotes ? ' song-toolbar-tool-btn--has-content' : ''}`}
                   onClick={() => handleToggleNotes(!showNotes)}
-                  title={showNotes ? 'Hide notes' : 'Show notes'}
-                  aria-label={showNotes ? 'Hide notes' : 'Show notes'}
+                  title={showNotes ? t('songView.hideNotes') : t('songView.showNotes')}
+                  aria-label={showNotes ? t('songView.hideNotes') : t('songView.showNotes')}
                 >
                   <PenLine size={14} />
-                  Notes
+                  {t('songView.notesTitle')}
                 </button>
               )}
 
@@ -646,11 +649,11 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                       return next;
                     });
                   }}
-                  title={showMediaPlayer ? 'Hide playback' : 'Open playback and play'}
-                  aria-label={showMediaPlayer ? 'Hide playback' : 'Open playback and play'}
+                  title={showMediaPlayer ? t('songView.hidePlayback') : t('songView.openPlayback')}
+                  aria-label={showMediaPlayer ? t('songView.hidePlayback') : t('songView.openPlayback')}
                 >
                   <Play size={14} />
-                  Playback
+                  {t('songView.playback')}
                 </button>
               )}
 
@@ -659,11 +662,11 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   type="button"
                   className={`song-toolbar-tool-btn${showRecorder ? ' song-toolbar-tool-btn--active' : ''}${hasRecordings ? ' song-toolbar-tool-btn--has-content' : ''}`}
                   onClick={() => setShowRecorder((prev) => !prev)}
-                  title={showRecorder ? 'Hide recorder' : 'Show recorder'}
-                  aria-label={showRecorder ? 'Hide recorder' : 'Show recorder'}
+                  title={showRecorder ? t('songView.hideRecorder') : t('songView.showRecorder')}
+                  aria-label={showRecorder ? t('songView.hideRecorder') : t('songView.showRecorder')}
                 >
                   <Mic size={14} />
-                  Recorder
+                  {t('songView.recorder')}
                 </button>
               )}
 
@@ -672,11 +675,11 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   type="button"
                   className={`song-toolbar-tool-btn${showAttachments ? ' song-toolbar-tool-btn--active' : ''}${hasAttachments ? ' song-toolbar-tool-btn--has-content' : ''}`}
                   onClick={() => setShowAttachments((prev) => !prev)}
-                  title={showAttachments ? 'Hide attachments' : 'Show attachments'}
-                  aria-label={showAttachments ? 'Hide attachments' : 'Show attachments'}
+                  title={showAttachments ? t('songView.hideAttachments') : t('songView.showAttachments')}
+                  aria-label={showAttachments ? t('songView.hideAttachments') : t('songView.showAttachments')}
                 >
                   <Paperclip size={14} />
-                  Attachments
+                  {t('songView.attachments')}
                 </button>
               )}
 
@@ -684,11 +687,11 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 type="button"
                 className={`song-toolbar-tool-btn${showChordFinder ? ' song-toolbar-tool-btn--active' : ''}`}
                 onClick={() => setShowChordFinder((prev) => !prev)}
-                title={showChordFinder ? 'Hide chord finder' : 'Show chord finder'}
-                aria-label={showChordFinder ? 'Hide chord finder' : 'Show chord finder'}
+                title={showChordFinder ? t('songView.hideChordFinder') : t('songView.showChordFinder')}
+                aria-label={showChordFinder ? t('songView.hideChordFinder') : t('songView.showChordFinder')}
               >
                 <Search size={14} />
-                Chord finder
+                {t('songView.chordFinder')}
               </button>
 
             </div>
@@ -700,9 +703,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
                         <AudioLines size={13} />
-                        Tuner
+                        {t('songView.tuner')}
                       </span>
-                      <button className="floating-tool-close" onClick={() => setShowTuner(false)} aria-label="Close tuner"><X size={14} /></button>
+                      <button className="floating-tool-close" onClick={() => setShowTuner(false)} aria-label={t('songView.closeTuner')}><X size={14} /></button>
                     </div>
                     <VisualTuner className="song-view-tuner" />
                   </div>
@@ -713,9 +716,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
                         <Metronome size={13} />
-                        Metronome
+                        {t('songView.metronome')}
                       </span>
-                      <button className="floating-tool-close" onClick={() => setShowMetronome(false)} aria-label="Close metronome"><X size={14} /></button>
+                      <button className="floating-tool-close" onClick={() => setShowMetronome(false)} aria-label={t('songView.closeMetronome')}><X size={14} /></button>
                     </div>
                     <VisualMetronome
                       tempo={song.tempo}
@@ -728,19 +731,19 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 {user && showNotes && (
                   <div className="song-toolbar-tool-card song-toolbar-tool-card--notes">
                     <div className="song-toolbar-tool-card-header">
-                      <span className="song-toolbar-tool-card-title">Notes</span>
-                      <button className="floating-tool-close" onClick={() => handleToggleNotes(false)} aria-label="Close notes"><X size={14} /></button>
+                      <span className="song-toolbar-tool-card-title">{t('songView.notesTitle')}</span>
+                      <button className="floating-tool-close" onClick={() => handleToggleNotes(false)} aria-label={t('songView.closeNotes')}><X size={14} /></button>
                     </div>
                     <div className="song-notes-panel">
-                      <span className="song-notes-hint">Tap the song to add a note</span>
+                      <span className="song-notes-hint">{t('songView.notesHint')}</span>
 
                       {handNotes.myStrokes.length > 0 && (
                         <button
                           className="notes-toolbar-btn notes-toolbar-btn--danger"
                           onClick={handleClearNotes}
-                          title="Remove my old hand-drawn notes from this song"
+                          title={t('songView.clearDrawingsTitle')}
                         >
-                          Clear drawings
+                          {t('songView.clearDrawings')}
                         </button>
                       )}
 
@@ -750,9 +753,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                             <button
                               className={`notes-author-chip${handNotes.visibleAuthorIds.length === handNotes.authors.length ? ' notes-author-chip--active' : ''}`}
                               onClick={handNotes.showAll}
-                              title="Show all users' notes"
+                              title={t('songView.showAllNotes')}
                             >
-                              All
+                              {t('songView.all')}
                             </button>
                           )}
                           {handNotes.authors.map((author) => (
@@ -760,7 +763,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                               <button
                                 className={`notes-author-chip${handNotes.visibleAuthorIds.includes(author.uid) ? ' notes-author-chip--on' : ''}`}
                                 onClick={() => handNotes.toggleVisibleAuthor(author.uid)}
-                                title={`Toggle notes by ${author.name}`}
+                                title={t('songView.toggleNotesBy', { name: author.name })}
                               >
                                 {author.avatar ? (
                                   <span className="notes-author-chip-avatar">{author.avatar}</span>
@@ -769,14 +772,14 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                                     {author.name.slice(0, 1).toUpperCase()}
                                   </span>
                                 )}
-                                {author.uid === user.id ? 'Me' : author.name}
+                                {author.uid === user.id ? t('songView.me') : author.name}
                               </button>
                               {isBandOwner && author.uid !== user.id && (
                                 <button
                                   className="notes-author-chip-delete"
                                   onClick={() => handleDeleteNotesForAuthor(author.uid, author.name)}
-                                  title={`Delete notes by ${author.name}`}
-                                  aria-label={`Delete notes by ${author.name}`}
+                                  title={t('songView.deleteNotesBy', { name: author.name })}
+                                  aria-label={t('songView.deleteNotesBy', { name: author.name })}
                                 >
                                   <X size={10} />
                                 </button>
@@ -787,13 +790,13 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                       )}
 
                       {handNotes.saveState === 'saving' && (
-                        <span className="notes-save-status notes-save-status--saving">Saving…</span>
+                        <span className="notes-save-status notes-save-status--saving">{t('common.saving')}</span>
                       )}
                       {handNotes.saveState === 'saved' && (
-                        <span className="notes-save-status notes-save-status--saved">Saved</span>
+                        <span className="notes-save-status notes-save-status--saved">{t('songView.saved')}</span>
                       )}
                       {handNotes.saveState === 'error' && (
-                        <span className="notes-save-status notes-save-status--error">Failed to save</span>
+                        <span className="notes-save-status notes-save-status--error">{t('songView.saveFailed')}</span>
                       )}
                     </div>
                   </div>
@@ -802,8 +805,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 {media && showMediaPlayer && song.playbackUrl && (
                   <div className="song-toolbar-tool-card song-toolbar-tool-card--media">
                     <div className="song-toolbar-tool-card-header">
-                      <span className="song-toolbar-tool-card-title">Playback</span>
-                      <button className="floating-tool-close" onClick={() => setShowMediaPlayer(false)} aria-label="Close playback"><X size={14} /></button>
+                      <span className="song-toolbar-tool-card-title">{t('songView.playback')}</span>
+                      <button className="floating-tool-close" onClick={() => setShowMediaPlayer(false)} aria-label={t('songView.closePlayback')}><X size={14} /></button>
                     </div>
                     <SongMediaPlayer
                       mediaUrl={song.playbackUrl}
@@ -816,8 +819,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 {user && showRecorder && (
                   <div className="song-toolbar-tool-card song-toolbar-tool-card--recorder">
                     <div className="song-toolbar-tool-card-header">
-                      <span className="song-toolbar-tool-card-title">Recorder</span>
-                      <button className="floating-tool-close" onClick={() => setShowRecorder(false)} aria-label="Close recorder"><X size={14} /></button>
+                      <span className="song-toolbar-tool-card-title">{t('songView.recorder')}</span>
+                      <button className="floating-tool-close" onClick={() => setShowRecorder(false)} aria-label={t('songView.closeRecorder')}><X size={14} /></button>
                     </div>
                     <SongRecorder song={song} user={user} bandId={bandId} />
                   </div>
@@ -826,8 +829,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 {user && showAttachments && (
                   <div className="song-toolbar-tool-card song-toolbar-tool-card--attachments">
                     <div className="song-toolbar-tool-card-header">
-                      <span className="song-toolbar-tool-card-title">Attachments</span>
-                      <button className="floating-tool-close" onClick={() => setShowAttachments(false)} aria-label="Close attachments"><X size={14} /></button>
+                      <span className="song-toolbar-tool-card-title">{t('songView.attachments')}</span>
+                      <button className="floating-tool-close" onClick={() => setShowAttachments(false)} aria-label={t('songView.closeAttachments')}><X size={14} /></button>
                     </div>
                     <SongAttachments song={song} user={user} bandId={bandId} />
                   </div>
@@ -838,9 +841,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
                         <Search size={13} />
-                        Chord finder
+                        {t('songView.chordFinder')}
                       </span>
-                      <button className="floating-tool-close" onClick={() => setShowChordFinder(false)} aria-label="Close chord finder"><X size={14} /></button>
+                      <button className="floating-tool-close" onClick={() => setShowChordFinder(false)} aria-label={t('songView.closeChordFinder')}><X size={14} /></button>
                     </div>
                     <ChordFinder />
                   </div>
@@ -851,9 +854,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
                         <History size={13} />
-                        Edit history
+                        {t('songView.editHistory')}
                       </span>
-                      <button className="floating-tool-close" onClick={() => setShowHistory(false)} aria-label="Close edit history"><X size={14} /></button>
+                      <button className="floating-tool-close" onClick={() => setShowHistory(false)} aria-label={t('songView.closeEditHistory')}><X size={14} /></button>
                     </div>
                     <SongHistoryPanel
                       bandId={bandId}
@@ -870,21 +873,21 @@ export default function SongView({ song, accentColor, bandId }: Props) {
           <div className="song-toolbar-row song-toolbar-row--actions">
             <div className="song-actions">
               <AddToMenu
-                label="Add to"
-                title="Add to a songlist or setlist"
+                label={t('songView.addTo')}
+                title={t('songView.addToTitle')}
                 icon={<ListPlus size={15} />}
                 songId={song.id}
                 sections={[
                   {
-                    title: 'Songlists',
-                    emptyText: 'No songlists yet — create one from the band sidebar',
+                    title: t('songView.songlists'),
+                    emptyText: t('songView.noSonglists'),
                     lists: bandSongLists,
                     onAdd: (listId, songId) => addSongToBandSongList(bandId, listId, songId),
                     onRemove: (listId, songId) => removeSongFromBandSongList(bandId, listId, songId),
                   },
                   {
-                    title: 'Setlists',
-                    emptyText: 'No setlists yet — create one from the band sidebar',
+                    title: t('songView.setlists'),
+                    emptyText: t('songView.noSetlists'),
                     lists: bandSetlists,
                     onAdd: (listId, songId) => addSongToBandSetlist(bandId, listId, songId),
                     onRemove: (listId, songId) => removeSongFromBandSetlist(bandId, listId, songId),
@@ -895,22 +898,22 @@ export default function SongView({ song, accentColor, bandId }: Props) {
               <button
                 className="song-action-btn song-action-btn--import song-action-btn--labeled"
                 onClick={() => updateFromFileInputRef.current?.click()}
-                title={`Update ${song.title} from file`}
-                aria-label={`Update ${song.title} from file`}
+                title={t('songView.updateFromFileTitle', { title: song.title })}
+                aria-label={t('songView.updateFromFileTitle', { title: song.title })}
                 disabled={updatingFromFile}
               >
                 <FileUp size={14} />
-                <span className="song-action-label">{updatingFromFile ? 'Updating…' : 'Update from file'}</span>
+                <span className="song-action-label">{updatingFromFile ? t('songView.updating') : t('songView.updateFromFile')}</span>
               </button>
 
               <button
                 className="song-action-btn song-action-btn--labeled song-action-btn--download"
                 onClick={handleExport}
-                title={`Download ${song.title} as ChordPro file`}
-                aria-label={`Download ${song.title} as ChordPro file`}
+                title={t('songView.downloadTitle', { title: song.title })}
+                aria-label={t('songView.downloadTitle', { title: song.title })}
               >
                 <FileDown size={14} />
-                <span className="song-action-label">Download</span>
+                <span className="song-action-label">{t('songView.download')}</span>
               </button>
               <input
                 ref={updateFromFileInputRef}
@@ -926,33 +929,33 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 <button
                   className={`song-action-btn song-action-btn--labeled song-action-btn--history${showHistory ? ' song-action-btn--active' : ''}`}
                   onClick={() => setShowHistory((prev) => !prev)}
-                  title={showHistory ? 'Hide edit history' : 'Show edit history'}
-                  aria-label={showHistory ? 'Hide edit history' : 'Show edit history'}
+                  title={showHistory ? t('songView.hideEditHistory') : t('songView.showEditHistory')}
+                  aria-label={showHistory ? t('songView.hideEditHistory') : t('songView.showEditHistory')}
                   aria-pressed={showHistory}
                 >
                   <History size={14} />
-                  <span className="song-action-label">History</span>
+                  <span className="song-action-label">{t('songView.history')}</span>
                 </button>
               )}
 
               <button
                 className="song-action-btn song-action-btn--edit song-action-btn--labeled"
                 onClick={() => navigate(`/songs/${song.id}/edit`, songPageState ? { state: songPageState } : undefined)}
-                title={`Edit ${song.title}`}
-                aria-label={`Edit ${song.title}`}
+                title={t('songList.editSong', { title: song.title })}
+                aria-label={t('songList.editSong', { title: song.title })}
               >
                 <SquarePen size={14} />
-                <span className="song-action-label">Edit</span>
+                <span className="song-action-label">{t('common.edit')}</span>
               </button>
               {canDeleteSong ? (
                 <button
                   className="song-action-btn song-action-btn--delete song-action-btn--labeled"
                   onClick={handleDelete}
-                  title={`Delete ${song.title}`}
-                  aria-label={`Delete ${song.title}`}
+                  title={t('songList.deleteSong', { title: song.title })}
+                  aria-label={t('songList.deleteSong', { title: song.title })}
                 >
                   <Trash2 size={14} />
-                  <span className="song-action-label">Delete</span>
+                  <span className="song-action-label">{t('common.delete')}</span>
                 </button>
               ) : null}
             </div>

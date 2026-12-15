@@ -23,6 +23,7 @@ import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import type { ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
+import { useTranslation } from 'react-i18next';
 
 const noop = () => {};
 
@@ -152,6 +153,7 @@ export default function ConcertModeView({
   transposeBySongId,
   session,
 }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -576,8 +578,8 @@ export default function ConcertModeView({
   if (songs.length === 0) {
     return (
       <div className="not-found">
-        <p>No songs to display.</p>
-        <button type="button" className="btn btn--primary" onClick={handleStopConcert}>Go back</button>
+        <p>{t('concert.noSongs')}</p>
+        <button type="button" className="btn btn--primary" onClick={handleStopConcert}>{t('concert.goBack')}</button>
       </div>
     );
   }
@@ -586,8 +588,8 @@ export default function ConcertModeView({
   if (!currentSong) {
     return (
       <div className="not-found">
-        <p>Could not load song for concert mode.</p>
-        <button type="button" className="btn btn--primary" onClick={handleStopConcert}>Go back</button>
+        <p>{t('concert.loadFailed')}</p>
+        <button type="button" className="btn btn--primary" onClick={handleStopConcert}>{t('concert.goBack')}</button>
       </div>
     );
   }
@@ -640,9 +642,9 @@ export default function ConcertModeView({
                   type="button"
                   className={`concert-icon-btn concert-icon-btn--play${scrolling ? ' is-active' : ''}`}
                   onClick={() => setScrolling((v) => !v)}
-                  aria-label={scrolling ? 'Pause autoscroll' : 'Start autoscroll'}
+                  aria-label={scrolling ? t('concert.pauseAutoscroll') : t('concert.startAutoscroll')}
                   aria-pressed={scrolling}
-                  title={scrolling ? 'Pause autoscroll' : 'Start autoscroll'}
+                  title={scrolling ? t('concert.pauseAutoscroll') : t('concert.startAutoscroll')}
                 >
                   <Play size={18} fill="currentColor" style={{ transform: 'rotate(90deg)' }} />
                 </button>
@@ -652,20 +654,20 @@ export default function ConcertModeView({
                 className={`concert-icon-btn concert-icon-btn--danger${confirmingStop ? ' is-confirming' : ''}`}
                 onClick={handleStopConcert}
                 onBlur={() => setConfirmingStop(false)}
-                aria-label={confirmingStop ? 'Tap again to confirm stopping concert mode' : 'Stop concert mode'}
-                title="Stop concert"
+                aria-label={confirmingStop ? t('concert.confirmStop') : t('concert.stopMode')}
+                title={t('concert.stop')}
               >
                 <Square size={16} fill="currentColor" />
-                {confirmingStop && <span>Tap again</span>}
+                {confirmingStop && <span>{t('concert.tapAgain')}</span>}
               </button>
               {isMultiSong && (
                 <button
                   type="button"
                   className={`concert-icon-btn${showSongNavigator ? ' is-active' : ''}`}
                   onClick={() => setShowSongNavigator((value) => !value)}
-                  aria-label={showSongNavigator ? 'Hide song navigator' : 'Show song navigator'}
+                  aria-label={showSongNavigator ? t('concert.hideNavigator') : t('concert.showNavigator')}
                   aria-pressed={showSongNavigator}
-                  title="Song list"
+                  title={t('concert.songList')}
                 >
                   <List size={18} />
                 </button>
@@ -681,20 +683,20 @@ export default function ConcertModeView({
                 type="button"
                 className={`concert-settings-btn${showSettings ? ' is-active' : ''}`}
                 onClick={() => setShowSettings((v) => !v)}
-                aria-label="Concert settings"
+                aria-label={t('concert.settings')}
                 aria-expanded={showSettings}
               >
                 <Settings size={18} />
               </button>
               {showSettings && (
-                <div className="concert-settings-panel" role="dialog" aria-label="Concert settings">
+                <div className="concert-settings-panel" role="dialog" aria-label={t('concert.settings')}>
                   <label className="toggle-label">
                     <input
                       type="checkbox"
                       checked={pagination}
                       onChange={(e) => changePagination(e.target.checked)}
                     />
-                    Pagination
+                    {t('concert.pagination')}
                   </label>
                   <label className="toggle-label">
                     <input
@@ -702,7 +704,7 @@ export default function ConcertModeView({
                       checked={autoscroll}
                       onChange={(e) => changeAutoscroll(e.target.checked)}
                     />
-                    Autoscroll
+                    {t('concert.autoscroll')}
                   </label>
                   {canUseMetronome && (
                     <label className="toggle-label">
@@ -711,12 +713,12 @@ export default function ConcertModeView({
                         checked={pulse}
                         onChange={(e) => changePulse(e.target.checked)}
                       />
-                      BPM pulse
+                      {t('concert.bpmPulse')}
                     </label>
                   )}
                   {autoscroll && (
                     <label className="concert-settings-slider">
-                      <span>Speed</span>
+                      <span>{t('concert.speed')}</span>
                       <input
                         type="range"
                         min={SCROLL_SPEED_MIN}
@@ -724,12 +726,12 @@ export default function ConcertModeView({
                         step={5}
                         value={scrollSpeed}
                         onChange={(e) => changeScrollSpeed(Number(e.target.value))}
-                        aria-label="Autoscroll speed"
+                        aria-label={t('concert.autoscrollSpeed')}
                       />
                     </label>
                   )}
                   {session && (
-                    <div className="concert-session-toggle" role="group" aria-label="Setlist sync">
+                    <div className="concert-session-toggle" role="group" aria-label={t('concert.setlistSync')}>
                       {(['solo', 'follow', 'lead'] as const).map((m) => (
                         <button
                           key={m}
@@ -737,12 +739,12 @@ export default function ConcertModeView({
                           className={session.mode === m ? 'is-active' : ''}
                           onClick={() => session.setMode(m)}
                           title={
-                            m === 'solo' ? 'Navigate on your own'
-                              : m === 'follow' ? "Follow the leader's screen"
-                                : 'Lead — your navigation drives everyone'
+                            m === 'solo' ? t('concert.soloTitle')
+                              : m === 'follow' ? t('concert.followTitle')
+                                : t('concert.leadTitle')
                           }
                         >
-                          {m === 'solo' ? 'Solo' : m === 'follow' ? 'Follow' : 'Lead'}
+                          {m === 'solo' ? t('concert.solo') : m === 'follow' ? t('concert.follow') : t('concert.lead')}
                         </button>
                       ))}
                     </div>
@@ -754,9 +756,9 @@ export default function ConcertModeView({
                           <span className="concert-session-leader-avatar" aria-hidden="true">
                             {session.host.avatar || session.host.name.slice(0, 1).toUpperCase()}
                           </span>
-                          {session.isHost ? "You're leading" : `${session.host.name} is leading`}
+                          {session.isHost ? t('concert.youLead') : t('concert.someoneLeads', { name: session.host.name })}
                         </>
-                      ) : session.isHost ? "You're leading" : 'Nobody is leading yet'}
+                      ) : session.isHost ? t('concert.youLead') : t('concert.nobodyLeads')}
                     </span>
                   )}
                 </div>
@@ -832,14 +834,14 @@ export default function ConcertModeView({
           </div>
 
           {!continuous && currentPageCount > 1 && (
-            <div className="concert-page-indicator" aria-label={`Page ${currentPageInSong + 1} of ${currentPageCount}`}>
+            <div className="concert-page-indicator" aria-label={t('concert.pageOf', { page: currentPageInSong + 1, total: currentPageCount })}>
               {Array.from({ length: currentPageCount }, (_, i) => (
                 <button
                   key={i}
                   type="button"
                   className={`concert-page-dot${i === currentPageInSong ? ' concert-page-dot--active' : ''}`}
                   onClick={() => setCurrentPageInSong(i)}
-                  aria-label={`Go to page ${i + 1}`}
+                  aria-label={t('concert.goToPage', { page: i + 1 })}
                 />
               ))}
             </div>
@@ -847,14 +849,14 @@ export default function ConcertModeView({
         </article>
 
         {isMultiSong && showSongNavigator && (
-          <aside className="concert-song-navigator" aria-label="Setlist songs navigator">
+          <aside className="concert-song-navigator" aria-label={t('concert.navigator')}>
             <div className="concert-song-navigator-header">
-              <h3>Setlist Songs</h3>
+              <h3>{t('concert.setlistSongs')}</h3>
               <button
                 type="button"
                 className="concert-song-nav-close"
                 onClick={() => setShowSongNavigator(false)}
-                aria-label="Hide song navigator"
+                aria-label={t('concert.hideNavigator')}
               >
                 <ChevronsUpDown size={14} />
               </button>
@@ -886,16 +888,16 @@ export default function ConcertModeView({
           className="concert-nav-btn"
           onClick={goToPrevPage}
           disabled={!canGoPrev}
-          aria-label="Previous page"
+          aria-label={t('concert.previousPage')}
         >
-          <ChevronLeft size={18} /> Previous
+          <ChevronLeft size={18} /> {t('concert.previous')}
         </button>
-        <div className="concert-font-size" role="group" aria-label="Text size">
+        <div className="concert-font-size" role="group" aria-label={t('concert.textSize')}>
           <button
             type="button"
             onClick={() => changeFontScale(-FONT_SCALE_STEP)}
             disabled={fontScale <= FONT_SCALE_MIN}
-            aria-label="Decrease text size"
+            aria-label={t('concert.decreaseText')}
           >
             <Minus size={12} />A
           </button>
@@ -903,7 +905,7 @@ export default function ConcertModeView({
             type="button"
             onClick={() => changeFontScale(FONT_SCALE_STEP)}
             disabled={fontScale >= FONT_SCALE_MAX}
-            aria-label="Increase text size"
+            aria-label={t('concert.increaseText')}
           >
             <Plus size={12} />A
           </button>
@@ -913,9 +915,9 @@ export default function ConcertModeView({
           className="concert-nav-btn concert-nav-btn--primary"
           onClick={goToNextPage}
           disabled={!canGoNext}
-          aria-label="Next page"
+          aria-label={t('concert.nextPage')}
         >
-          Next <ChevronRight size={18} />
+          {t('concert.next')} <ChevronRight size={18} />
         </button>
       </footer>
 

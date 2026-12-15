@@ -13,11 +13,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   files into a timestamped folder (`KEEP=N` prunes old ones), and `restore` puts them back. A
   failed run never leaves a half-written backup. See SELFHOSTING.md.
 - **Interface translations, starting with Brazilian Portuguese.** Pick a language under
-  Profile → Language; otherwise the browser's language is used, falling back to English. The
-  app shell, sidebar, login and profile pages are translated so far; other screens still show
-  English until their strings are extracted. See docs/TRANSLATING.md to add a language.
+  Profile → Language; otherwise the browser's language is used, falling back to English. See
+  docs/TRANSLATING.md to add a language.
 - **Norwegian (bokmål), Danish, Spanish and Italian interface translations.** Browsers set to
   `no` or `nn` get the bokmål translation.
+- **The whole interface is now translated.** Songs, setlists, concert mode, chord and tab tools,
+  band pages, gigs, riders and stage plots, press kits, the public pages, admin, invites, error
+  messages and confirm dialogs all follow your language, and so does the user guide. Dates and
+  times use the app language instead of the browser's.
 - **Your interface language is saved to your account.** Pick it once under Profile → Language and
   it is applied wherever you sign in. Adds a nullable `language` column to `users` (migration 0018).
 - **Import Songbook Pro backups.** The Library's upload button takes a `.sbpbackup` file. Songs come

@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Markdown from './markdown';
 import { parseBlocks, slugifyHeading } from './markdownParse';
-import { helpArticles, parseArticle, resolveHelpImage } from './articles';
+import { getHelpArticles, helpArticles, parseArticle, resolveHelpImage } from './articles';
 
 describe('markdown renderer', () => {
   afterEach(cleanup);
@@ -55,6 +55,12 @@ describe('markdown renderer', () => {
   it('slugifies headings for in-page anchors', () => {
     expect(slugifyHeading('Playing together!')).toBe('playing-together');
   });
+
+  it('keeps accented letters readable in heading anchors', () => {
+    expect(slugifyHeading('Escrevendo uma música')).toBe('escrevendo-uma-musica');
+    expect(slugifyHeading('Lys, mørk og scenemodus')).toBe('lys-mork-og-scenemodus');
+    expect(slugifyHeading('Spil på én gang')).toBe('spil-pa-en-gang');
+  });
 });
 
 describe('guide articles', () => {
@@ -84,5 +90,26 @@ describe('guide articles', () => {
         expect(slugs.has(target), `${article.slug} links to missing /help/${target}`).toBe(true);
       }
     }
+  });
+
+  it.each(['pt-BR', 'nb', 'da', 'es', 'it'])('has a full %s translation of every guide article', (language) => {
+    const translated = getHelpArticles(language);
+    expect(translated.map((a) => a.slug)).toEqual(helpArticles.map((a) => a.slug));
+    translated.forEach((article, index) => {
+      const english = helpArticles[index];
+      expect(article.title, `${language}/${article.slug} is still English`).not.toBe(english.title);
+      expect(article.headings.length).toBe(english.headings.length);
+      const images = (body: string) => parseBlocks(body).flatMap((b) => (b.type === 'image' ? [b.src] : []));
+      expect(images(article.body)).toEqual(images(english.body));
+      const ids = new Set(article.headings.map((h) => h.id));
+      for (const [, anchor] of article.body.matchAll(/\]\(#([^)]+)\)/g)) {
+        expect(ids.has(anchor), `${language}/${article.slug} links to missing #${anchor}`).toBe(true);
+      }
+    });
+  });
+
+  it('falls back to English for languages without translations', () => {
+    expect(getHelpArticles('fr')).toEqual(helpArticles);
+    expect(getHelpArticles(undefined)).toBe(helpArticles);
   });
 });

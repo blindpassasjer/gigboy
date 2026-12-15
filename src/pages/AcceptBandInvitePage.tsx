@@ -6,13 +6,15 @@ import { clearPendingBandInvite } from '../lib/pendingBandInvite';
 import { dataClient } from '../lib/dataClient';
 import type { BandInviteContext } from '../lib/dataClient/types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Landing page for band invite links. Served at `/band-invite/:inviteId`, and at the legacy
  * `/profile/invites?bandInvite=<id>` shape that earlier versions put in generated links.
  */
 export default function AcceptBandInvitePage() {
-  useDocumentTitle('Join band');
+  const { t } = useTranslation();
+  useDocumentTitle(t('bandSignup.fallbackTitle'));
   const { inviteId: paramId } = useParams<{ inviteId: string }>();
   const [searchParams] = useSearchParams();
   const inviteId = paramId ?? searchParams.get('bandInvite') ?? '';
@@ -53,7 +55,7 @@ export default function AcceptBandInvitePage() {
       }
       navigate(`/bands/${band.id}/library`, { replace: true, state: { bandId: band.id } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to accept invite.');
+      setError(err instanceof Error ? err.message : t('dataErrors.acceptInvite'));
       setBusy(false);
     }
   }
@@ -61,10 +63,10 @@ export default function AcceptBandInvitePage() {
   if (!inviteId) {
     return (
       <div className="app-status" role="alert">
-        <h1>Invite unavailable</h1>
-        <p>This invite link is missing its invite ID.</p>
+        <h1>{t('bandSignup.unavailableTitle')}</h1>
+        <p>{t('bandSignup.missingId')}</p>
         <Link to="/" className="btn btn--primary" style={{ marginTop: '1rem' }}>
-          Go to Gigboy
+          {t('notFound.goHome')}
         </Link>
       </div>
     );
@@ -72,18 +74,18 @@ export default function AcceptBandInvitePage() {
 
   return (
     <div className="app-status">
-      <h1>{invite ? `You've been invited to join ${invite.bandName}` : "You've been invited to join a band"}</h1>
+      <h1>{invite ? t('invite.invitedToBand', { band: invite.bandName }) : t('invite.invitedToABand')}</h1>
       <p>
-        {invite?.inviterName ? `${invite.inviterName} invited you. ` : ''}
-        Accepting adds you as {invite?.role === 'viewer' ? 'a viewer' : 'an editor'} of the band.
+        {invite?.inviterName ? `${t('invite.inviterInvited', { name: invite.inviterName })} ` : ''}
+        {invite?.role === 'viewer' ? t('invite.addsAsViewer') : t('invite.addsAsEditor')}
       </p>
       {error && <p className="login-error" role="alert">{error}</p>}
       <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem', justifyContent: 'center' }}>
         <Button variant="primary" onClick={handleAccept} disabled={busy}>
-          {busy ? 'Joining...' : 'Join band'}
+          {busy ? t('invite.joining') : t('bandSignup.fallbackTitle')}
         </Button>
         <Button onClick={() => navigate('/', { replace: true })} disabled={busy}>
-          Not now
+          {t('invite.notNow')}
         </Button>
       </div>
     </div>

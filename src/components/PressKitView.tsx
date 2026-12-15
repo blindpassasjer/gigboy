@@ -1,3 +1,5 @@
+import { formatDate as formatLocaleDate } from '../i18n/format';
+import i18n from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
@@ -16,6 +18,7 @@ import { copyText } from '../utils/copyText';
 import type { Gig, PressKit } from '../types';
 import { useBands } from '../context/BandsContext';
 import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
+import { useTranslation } from 'react-i18next';
 
 type PressKitImageAsset = PressKitImage;
 
@@ -59,6 +62,7 @@ function normalizeEmojiIcon(value: string): string | undefined {
 }
 
 export default function PressKitView({ bandId, bandName, kit, canEdit, userId, userEmail, onDelete, onRename, onUpdateIcon }: Props) {
+  const { t } = useTranslation();
   const { deleteBandPressKit, refreshBandPressKits, refreshBandTrash, updateBandLogo, bandToursByBandId, refreshBandTours } = useBands();
 
   const [isRenaming, setIsRenaming] = useState(false);
@@ -162,7 +166,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     try {
       await dataClient.bandPressKits.update(bandId, { ...kit, richText: html });
     } catch {
-      toast.error('Failed to save text.');
+      toast.error(t('pressKit.saveTextFailed'));
     }
   };
 
@@ -190,7 +194,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     try {
       await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: order });
     } catch {
-      toast.error('Failed to save image order.');
+      toast.error(t('pressKit.saveOrderFailed'));
     }
   };
 
@@ -240,7 +244,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
         setImageAssets(assets);
       })
-      .catch(() => toast.error('Failed to load images.'))
+      .catch(() => toast.error(i18n.t('pressKit.loadImagesFailed')))
       .finally(() => { if (mounted) setLoadingImages(false); });
     return () => { mounted = false; };
   }, [bandId]);
@@ -268,19 +272,19 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   const uploadImages = async (files: FileList | null) => {
     if (!files || files.length === 0 || !canEdit) return;
     const accepted = Array.from(files).filter((f) => f.type.startsWith('image/'));
-    if (accepted.length === 0) { toast.error('Choose at least one image file.'); return; }
+    if (accepted.length === 0) { toast.error(t('pressKit.chooseImages')); return; }
     setBusyUpload(true);
     try {
       const uploaded: PressKitImageAsset[] = [];
       for (const original of accepted) {
         const file = await toUploadableImage(original);
         if (!file) {
-          toast.error(`Could not process "${original.name}" — skipped.`);
+          toast.error(t('pressKit.processFailed', { name: original.name }));
           continue;
         }
         const thumbBlob = await createWebpThumbnail(file);
         if (!thumbBlob) {
-          toast.error(`Could not process "${file.name}" — skipped.`);
+          toast.error(t('pressKit.processFailed', { name: file.name }));
           continue;
         }
         const image = await dataClient.bandPressKitImages.upload(bandId, file, thumbBlob);
@@ -293,9 +297,9 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       const nextIds = [...new Set([...kitImageIds, ...newIds])];
       setKitImageIds(nextIds);
       await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: nextIds });
-      toast.success(`Uploaded ${uploaded.length} image${uploaded.length === 1 ? '' : 's'}.`);
+      toast.success(t('pressKit.uploaded', { count: uploaded.length }));
     } catch {
-      toast.error('Failed to upload images.');
+      toast.error(t('pressKit.uploadFailed'));
     } finally {
       setBusyUpload(false);
     }
@@ -316,8 +320,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   const removeImageAsset = async (asset: PressKitImageAsset) => {
     if (!canEdit) return;
     if (asset.id === 'band-logo') {
-      const confirmed = await showConfirmToast(`Move logo "${asset.title}" to trash?`, {
-        confirmLabel: 'Move to trash',
+      const confirmed = await showConfirmToast(t('pressKit.trashLogoConfirm', { title: asset.title }), {
+        confirmLabel: t('common.moveToTrash'),
       });
       if (!confirmed) return;
 
@@ -331,12 +335,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       setKitImageIds((current) => current.filter((entryId) => entryId !== asset.id));
       void refreshBandPressKits(bandId);
       void refreshBandTrash(bandId);
-      toast.success('Logo moved to trash.');
+      toast.success(t('pressKit.logoTrashed'));
       return;
     }
 
-    const confirmed = await showConfirmToast(`Move image "${asset.title}" to trash? It will be permanently deleted after 30 days.`, {
-      confirmLabel: 'Move to trash',
+    const confirmed = await showConfirmToast(t('pressKit.trashImageConfirm', { title: asset.title }), {
+      confirmLabel: t('common.moveToTrash'),
     });
     if (!confirmed) return;
 
@@ -349,9 +353,9 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       setKitImageIds((current) => current.filter((id) => id !== asset.id));
       void refreshBandPressKits(bandId);
       void refreshBandTrash(bandId);
-      toast.success('Image moved to trash.');
+      toast.success(t('pressKit.imageTrashed'));
     } catch {
-      toast.error('Failed to move image to trash.');
+      toast.error(t('pressKit.trashImageFailed'));
     }
   };
 
@@ -359,12 +363,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     setDownloadingImageId(asset.id);
     try {
       const response = await fetch(asset.url);
-      if (!response.ok) throw new Error('Failed to download image.');
+      if (!response.ok) throw new Error(t('pressKit.downloadFailed'));
       const blob = await response.blob();
       const ext = inferImageExtension(asset.url, blob.type);
       triggerBlobDownload(blob, `${slugifyFileName(asset.title)}.${ext}`);
     } catch {
-      toast.error('Failed to download image.');
+      toast.error(t('pressKit.downloadFailed'));
     } finally {
       setDownloadingImageId(null);
     }
@@ -405,7 +409,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       .filter((url) => validUrls.includes(url));
 
     if (validUrls.length !== cleanedUrls.length) {
-      toast.error('Some links were ignored. Only YouTube, Vimeo, VEVO, Spotify, and SoundCloud URLs are supported.');
+      toast.error(t('pressKit.videoLinksIgnored'));
     }
 
     try {
@@ -417,7 +421,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       setVideoUrls(validUrls);
       setSelectedVideoUrls(validSelected);
     } catch {
-      toast.error('Failed to save video links.');
+      toast.error(t('pressKit.saveVideosFailed'));
     }
   };
 
@@ -427,12 +431,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     if (!trimmed) return;
 
     if (!parsePressKitMedia(trimmed)) {
-      toast.error('Use a valid YouTube, Vimeo, VEVO, Spotify, or SoundCloud link.');
+      toast.error(t('pressKit.invalidVideo'));
       return;
     }
 
     if (videoUrls.includes(trimmed)) {
-      toast.error('That video is already added.');
+      toast.error(t('pressKit.videoExists'));
       return;
     }
 
@@ -460,8 +464,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   };
 
   const handleCopyUrl = async (url: string) => {
-    if (await copyText(url)) toast.success('Link copied.');
-    else toast.error(`Failed to copy. Copy this link: ${url}`);
+    if (await copyText(url)) toast.success(t('pressKit.linkCopied'));
+    else toast.error(t('pressKit.copyFailed', { url }));
   };
 
   // ── Tour dates (gigs picked to be listed on the shared kit) ─────────────
@@ -499,7 +503,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       .map((tour) => ({ id: tour.id, name: `${tour.icon ? `${tour.icon} ` : ''}${tour.name}`, gigs: visible.filter((g) => g.tourId === tour.id) }))
       .filter((group) => group.gigs.length > 0);
     const loose = visible.filter((g) => !g.tourId || !bandTours.some((t) => t.id === g.tourId));
-    if (loose.length > 0) groups.push({ id: '__none__', name: 'No tour', gigs: loose });
+    if (loose.length > 0) groups.push({ id: '__none__', name: i18n.t('gigs.noTour'), gigs: loose });
     return groups;
   }, [bandGigs, bandTours, gigIds]);
 
@@ -521,7 +525,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       await refreshBandPressKits(bandId);
     } catch {
       setGigIds(previous);
-      toast.error('Failed to save tour dates.');
+      toast.error(t('pressKit.saveTourDatesFailed'));
     }
   };
 
@@ -581,7 +585,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         presaveReleaseDate: (nextDate || null) as unknown as string | undefined,
       });
     } catch {
-      toast.error('Failed to save release info.');
+      toast.error(t('pressKit.saveReleaseFailed'));
     }
   };
 
@@ -594,7 +598,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       .filter((url) => validUrls.includes(url));
 
     if (validUrls.length !== cleanedUrls.length) {
-      toast.error('Some links were ignored. Use a full URL (e.g. https://open.spotify.com/...).');
+      toast.error(t('pressKit.presaveLinksIgnored'));
     }
 
     try {
@@ -606,7 +610,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       setPresaveUrls(validUrls);
       setSelectedPresaveUrls(validSelected);
     } catch {
-      toast.error('Failed to save presave links.');
+      toast.error(t('pressKit.savePresaveFailed'));
     }
   };
 
@@ -617,12 +621,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
     const normalized = normalizePresaveUrl(trimmed);
     if (!normalized) {
-      toast.error('Use a valid link, e.g. https://open.spotify.com/... or a smart link.');
+      toast.error(t('pressKit.invalidPresave'));
       return;
     }
 
     if (presaveUrls.includes(normalized)) {
-      toast.error('That link is already added.');
+      toast.error(t('pressKit.presaveExists'));
       return;
     }
 
@@ -652,7 +656,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     const fileArray = Array.from(files ?? []);
     const jsonFile = findPressKitJsonFile(fileArray);
     if (!jsonFile) {
-      toast.error('Select the kit.json file from a gigboy press kit export (optionally along with its images).', { duration: 8000 });
+      toast.error(t('pressKit.selectKitJson'), { duration: 8000 });
       return;
     }
 
@@ -712,20 +716,20 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       await refreshBandPressKits(bandId);
 
       const summaryParts: string[] = [];
-      if (draft.richText) summaryParts.push('text updated');
-      if (uploadedAssets.length > 0) summaryParts.push(`${uploadedAssets.length} image${uploadedAssets.length === 1 ? '' : 's'} added`);
-      if (draft.videoUrls.length > 0) summaryParts.push(`${draft.videoUrls.length} video link${draft.videoUrls.length === 1 ? '' : 's'} merged`);
-      if (draft.presaveUrls.length > 0) summaryParts.push(`${draft.presaveUrls.length} presave link${draft.presaveUrls.length === 1 ? '' : 's'} merged`);
-      toast.success(`Imported "${draft.name}"${summaryParts.length > 0 ? ` — ${summaryParts.join(', ')}` : ''}.`);
+      if (draft.richText) summaryParts.push(t('pressKit.importTextUpdated'));
+      if (uploadedAssets.length > 0) summaryParts.push(t('pressKit.importImagesAdded', { count: uploadedAssets.length }));
+      if (draft.videoUrls.length > 0) summaryParts.push(t('pressKit.importVideosMerged', { count: draft.videoUrls.length }));
+      if (draft.presaveUrls.length > 0) summaryParts.push(t('pressKit.importPresavesMerged', { count: draft.presaveUrls.length }));
+      toast.success(summaryParts.length > 0 ? t('bandDetail.importedList', { name: draft.name, details: summaryParts.join(', ') }) : t('pressKit.importedName', { name: draft.name }));
 
       if (unmatchedImageCount > 0) {
         toast.error(
-          `${unmatchedImageCount} image${unmatchedImageCount === 1 ? '' : 's'} not selected — re-upload from the images/ folder if needed.`,
+          t('pressKit.unmatchedImages', { count: unmatchedImageCount }),
           { duration: 8000 },
         );
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to import press kit.', { duration: 8000 });
+      toast.error(error instanceof Error ? error.message : t('pressKit.importFailed'), { duration: 8000 });
     } finally {
       setIsImportingPressKit(false);
       if (pressKitImportInputRef.current) pressKitImportInputRef.current.value = '';
@@ -743,15 +747,15 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   const pagedImageAssets = imageAssets.slice(imagePageStart, imagePageStart + MEDIA_ITEMS_PER_PAGE);
 
   const handleShare = async () => {
-    if (!userId || !userEmail) { toast.error('You must be signed in to share.'); return; }
+    if (!userId || !userEmail) { toast.error(t('pressKit.signInToShare')); return; }
     setBusyShare(true);
     try {
       const result = await dataClient.bandPressKitShares.create(bandId, kit.id);
       setActiveShare(result);
-      if (await copyText(result.publicUrl)) toast.success('Public link copied to clipboard.');
-      else toast.success('Public link created. Use "Copy link" to copy it.');
+      if (await copyText(result.publicUrl)) toast.success(t('pressKit.publicCopied'));
+      else toast.success(t('pressKit.publicCreated'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to create share link.');
+      toast.error(error instanceof Error ? error.message : t('pressKit.shareFailed'));
     } finally {
       setBusyShare(false);
     }
@@ -761,17 +765,17 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   const handleDisable = async () => {
     if (!userId || !userEmail || !activeShare) return;
-    const confirmed = await showConfirmToast('Disable this public link? Anyone with it will lose access.', {
-      confirmLabel: 'Disable link',
+    const confirmed = await showConfirmToast(t('pressKit.disableConfirm'), {
+      confirmLabel: t('rider.disableLink'),
     });
     if (!confirmed) return;
     setBusyDisable(true);
     try {
       await dataClient.bandPressKitShares.disable(bandId, kit.id);
       setActiveShare(null);
-      toast.success('Public link disabled.');
+      toast.success(t('rider.linkDisabled'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to disable link.');
+      toast.error(error instanceof Error ? error.message : t('pressKit.disableFailed'));
     } finally {
       setBusyDisable(false);
     }
@@ -801,7 +805,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       anchor.click();
       URL.revokeObjectURL(blobUrl);
     } catch {
-      toast.error('Failed to generate ZIP.');
+      toast.error(t('rider.zipFailed'));
     } finally {
       setBusyDownload(false);
     }
@@ -809,8 +813,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   const handleDelete = async () => {
     if (!canEdit) return;
-    const confirmed = await showConfirmToast(`Delete "${kit.name}"? This cannot be undone.`, {
-      confirmLabel: 'Delete press kit',
+    const confirmed = await showConfirmToast(t('pressKit.deleteConfirm', { name: kit.name }), {
+      confirmLabel: t('pressKit.deletePressKit'),
     });
     if (!confirmed) return;
     const error = await deleteBandPressKit(bandId, kit.id);
@@ -857,16 +861,16 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                           aria-haspopup="dialog"
                           aria-expanded={showIconEditor}
                           onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title="Change press kit icon"
-                          aria-label="Change press kit icon"
+                          title={t('pressKit.changeIcon')}
+                          aria-label={t('pressKit.changeIcon')}
                         >
                           <span className="resource-title-icon" aria-hidden="true">
                             {kit.icon ? kit.icon : <Newspaper size={20} />}
                           </span>
                         </button>
                         {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label="Choose press kit icon">
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label="Press kit icon options">
+                          <div className="icon-picker-popover" role="dialog" aria-label={t('pressKit.chooseIcon')}>
+                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('pressKit.iconOptions')}>
                               <button
                                 type="button"
                                 className={`emoji-choice-btn${!kit.icon ? ' active' : ''}`}
@@ -895,7 +899,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                               className="icon-picker-reset-btn"
                               onClick={() => { void onUpdateIcon(undefined); setIconDraft(''); setShowIconEditor(false); }}
                             >
-                              Reset to default
+                              {t('songList.resetToDefault')}
                             </button>
                           </div>
                         )}
@@ -906,13 +910,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     {kit.name}
                   </h1>
                   {canEdit && onRename ? (
-                    <button type="button" className="title-rename-btn" onClick={() => setIsRenaming(true)} title="Rename press kit">
+                    <button type="button" className="title-rename-btn" onClick={() => setIsRenaming(true)} title={t('pressKit.rename')}>
                       <PenLine size={14} />
                     </button>
                   ) : null}
                 </div>
               )}
-              <p className="setlist-subtitle">Write copy, attach images, and share your public press kit.</p>
+              <p className="setlist-subtitle">{t('pressKit.subtitle')}</p>
             </div>
             <div className="resource-header-actions">
               {activeShare ? (
@@ -921,18 +925,18 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     type="button"
                     className="btn btn--accent"
                     onClick={() => { void handleCopyUrl(activeShare.publicUrl); }}
-                    title="Copy public link"
+                    title={t('rider.copyPublicLink')}
                   >
-                    <Link2 size={14} /> Copy link
+                    <Link2 size={14} /> {t('gigs.copyLink')}
                   </button>
                   <button
                     type="button"
                     className="btn btn--secondary"
                     onClick={() => void handleDisable()}
                     disabled={busyDisable}
-                    title="Disable public link"
+                    title={t('rider.disablePublicLink')}
                   >
-                    <Link2Off size={14} /> {busyDisable ? 'Disabling...' : 'Disable link'}
+                    <Link2Off size={14} /> {busyDisable ? t('pressKit.disabling') : t('rider.disableLink')}
                   </button>
                 </>
               ) : (
@@ -941,9 +945,9 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   className="btn btn--accent"
                   onClick={() => void handleShare()}
                   disabled={busyShare}
-                  title="Create and copy public share link"
+                  title={t('pressKit.createShare')}
                 >
-                  <Link2 size={14} /> {busyShare ? 'Creating...' : 'Share'}
+                  <Link2 size={14} /> {busyShare ? t('pressKit.creating') : t('rider.share')}
                 </button>
               )}
               <button
@@ -951,7 +955,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 className="btn btn--secondary"
                 onClick={() => void handleDownload()}
                 disabled={busyDownload}
-                title="Download ZIP"
+                title={t('rider.downloadZip')}
               >
                 <Download size={14} />
               </button>
@@ -961,8 +965,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   className="btn btn--secondary"
                   onClick={() => pressKitImportInputRef.current?.click()}
                   disabled={isImportingPressKit}
-                  title={isImportingPressKit ? 'Importing press kit…' : 'Import press kit from file'}
-                  aria-label="Import press kit from file"
+                  title={isImportingPressKit ? t('pressKit.importing') : t('pressKit.importFromFile')}
+                  aria-label={t('pressKit.importFromFile')}
                 >
                   <Upload size={14} />
                 </button>
@@ -972,7 +976,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   type="button"
                   className="btn btn--secondary"
                   onClick={() => void handleDelete()}
-                  title="Delete press kit"
+                  title={t('pressKit.deletePressKit')}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -990,24 +994,24 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           <div className="press-kit-section-card">
             <section className="press-kit-text-section">
               <header className="press-kit-section-header">
-                <p className="press-kit-section-title">Text</p>
-                {canEdit && <p className="press-kit-section-hint">Write and format the copy to include in this press kit.</p>}
+                <p className="press-kit-section-title">{t('pressKit.text')}</p>
+                {canEdit && <p className="press-kit-section-hint">{t('pressKit.textHint')}</p>}
               </header>
               {canEdit && editor && (
-                <div className="press-kit-toolbar" aria-label="Text formatting toolbar">
-                  <button type="button" title="Bold" className={`press-kit-toolbar-btn${toolbarState.isBold ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleBold().run()}><Bold size={14} /></button>
-                  <button type="button" title="Italic" className={`press-kit-toolbar-btn${toolbarState.isItalic ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic size={14} /></button>
+                <div className="press-kit-toolbar" aria-label={t('pressKit.formattingToolbar')}>
+                  <button type="button" title={t('pressKit.bold')} className={`press-kit-toolbar-btn${toolbarState.isBold ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleBold().run()}><Bold size={14} /></button>
+                  <button type="button" title={t('pressKit.italic')} className={`press-kit-toolbar-btn${toolbarState.isItalic ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic size={14} /></button>
                   <span className="press-kit-toolbar-sep" />
-                  <button type="button" title="Heading 2" className={`press-kit-toolbar-btn${toolbarState.isHeading2 ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 size={14} /></button>
-                  <button type="button" title="Heading 3" className={`press-kit-toolbar-btn${toolbarState.isHeading3 ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}><Heading3 size={14} /></button>
+                  <button type="button" title={t('pressKit.heading2')} className={`press-kit-toolbar-btn${toolbarState.isHeading2 ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 size={14} /></button>
+                  <button type="button" title={t('pressKit.heading3')} className={`press-kit-toolbar-btn${toolbarState.isHeading3 ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}><Heading3 size={14} /></button>
                   <span className="press-kit-toolbar-sep" />
-                  <button type="button" title="Bullet list" className={`press-kit-toolbar-btn${toolbarState.isBulletList ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleBulletList().run()}><List size={14} /></button>
-                  <button type="button" title="Ordered list" className={`press-kit-toolbar-btn${toolbarState.isOrderedList ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleOrderedList().run()}><ListOrdered size={14} /></button>
+                  <button type="button" title={t('pressKit.bulletList')} className={`press-kit-toolbar-btn${toolbarState.isBulletList ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleBulletList().run()}><List size={14} /></button>
+                  <button type="button" title={t('pressKit.orderedList')} className={`press-kit-toolbar-btn${toolbarState.isOrderedList ? ' active' : ''}`} onClick={() => editor.chain().focus().toggleOrderedList().run()}><ListOrdered size={14} /></button>
                   <span className="press-kit-toolbar-sep" />
-                  <button type="button" title="Horizontal rule" className="press-kit-toolbar-btn" onClick={() => editor.chain().focus().setHorizontalRule().run()}><Minus size={14} /></button>
+                  <button type="button" title={t('pressKit.horizontalRule')} className="press-kit-toolbar-btn" onClick={() => editor.chain().focus().setHorizontalRule().run()}><Minus size={14} /></button>
                   <span className="press-kit-toolbar-sep" />
-                  <button type="button" title="Undo" className="press-kit-toolbar-btn" onClick={() => editor.chain().focus().undo().run()} disabled={!toolbarState.canUndo}><Undo size={14} /></button>
-                  <button type="button" title="Redo" className="press-kit-toolbar-btn" onClick={() => editor.chain().focus().redo().run()} disabled={!toolbarState.canRedo}><Redo size={14} /></button>
+                  <button type="button" title={t('songForm.undo')} className="press-kit-toolbar-btn" onClick={() => editor.chain().focus().undo().run()} disabled={!toolbarState.canUndo}><Undo size={14} /></button>
+                  <button type="button" title={t('songForm.redo')} className="press-kit-toolbar-btn" onClick={() => editor.chain().focus().redo().run()} disabled={!toolbarState.canRedo}><Redo size={14} /></button>
                 </div>
               )}
               <div className="press-kit-editor-wrap">
@@ -1019,17 +1023,16 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           <div className="press-kit-section-card">
             <section className="press-kit-videos-section">
               <header className="press-kit-section-header">
-                <p className="press-kit-section-title">Tour dates</p>
+                <p className="press-kit-section-title">{t('pressKit.tourDates')}</p>
                 {canEdit && (
                   <p className="press-kit-section-hint">
-                    Tick the gigs to list on the shared press kit — a tour ticks all its gigs, or open it and pick individual
-                    ones. Only confirmed, upcoming gigs are shown, with just the title, date and venue.
+                    {t('pressKit.tourDatesHint')}
                   </p>
                 )}
               </header>
               <div className="setlist-notes-editor">
                 {tourGroups.length === 0 ? (
-                  <p className="bands-status">No upcoming gigs yet. Add some under Tours in the sidebar.</p>
+                  <p className="bands-status">{t('pressKit.noUpcomingGigs')}</p>
                 ) : (
                   <ul className="press-kit-tour-list">
                     {tourGroups.map((group) => {
@@ -1044,7 +1047,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                               type="button"
                               className="title-rename-btn"
                               aria-expanded={isOpen}
-                              aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${group.name}`}
+                              aria-label={isOpen ? t('pressKit.collapse', { name: group.name }) : t('pressKit.expand', { name: group.name })}
                               onClick={() => toggleExpanded(group.id)}
                             >
                               {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -1075,13 +1078,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                                         onChange={(e) => { void toggleGig(gig.id, e.target.checked); }}
                                       />
                                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                        {new Date(gig.startsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                                        {formatLocaleDate(gig.startsAt, { day: 'numeric', month: 'short', year: 'numeric' })}
                                         {' · '}{gig.title}
                                       </span>
                                     </label>
                                     {hidden && (
                                       <span className="press-kit-section-hint">
-                                        not shown ({gig.status !== 'confirmed' ? gig.status : 'past'})
+                                        {t('pressKit.notShown', { reason: gig.status !== 'confirmed' ? t(`gigs.status.${gig.status}`) : t('pressKit.past') })}
                                       </span>
                                     )}
                                   </li>
@@ -1101,8 +1104,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           <div className="press-kit-section-card press-kit-section-card--presave">
             <section className="press-kit-videos-section">
               <header className="press-kit-section-header">
-                <p className="press-kit-section-title">Presave / Upcoming Release</p>
-                {canEdit && <p className="press-kit-section-hint">Announce an unreleased track and add presave links for each platform.</p>}
+                <p className="press-kit-section-title">{t('pressKit.presaveTitle')}</p>
+                {canEdit && <p className="press-kit-section-hint">{t('pressKit.presaveHint')}</p>}
               </header>
               <div className="setlist-notes-editor">
                 {canEdit && (
@@ -1112,7 +1115,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       value={presaveReleaseName}
                       onChange={(e) => setPresaveReleaseName(e.target.value)}
                       onBlur={() => void savePresaveMeta(presaveReleaseName, presaveReleaseDate)}
-                      placeholder="Release name (e.g. New Single — Out Sept 12)"
+                      placeholder={t('pressKit.releaseNamePlaceholder')}
                       className="press-kit-video-url-input"
                       style={{ flex: '2 1 220px' }}
                     />
@@ -1139,7 +1142,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                           void addPresaveUrl();
                         }
                       }}
-                      placeholder="Spotify, Apple Music, or smart link"
+                      placeholder={t('pressKit.presavePlaceholder')}
                       className="press-kit-video-url-input"
                     />
                     <button
@@ -1147,13 +1150,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       className="btn btn--secondary"
                       onClick={() => void addPresaveUrl()}
                     >
-                      Add
+                      {t('common.add')}
                     </button>
                   </div>
                 )}
 
                 {presaveUrls.length === 0 ? (
-                  <p className="bands-status">No presave links added yet.</p>
+                  <p className="bands-status">{t('pressKit.noPresave')}</p>
                 ) : (
                   <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                     {presaveUrls.map((url) => {
@@ -1165,7 +1168,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                               type="checkbox"
                               checked={selected}
                               onChange={(e) => { void togglePresaveSelection(url, e.target.checked); }}
-                              title="Include in public share"
+                              title={t('pressKit.includeInShare')}
                             />
                           )}
                           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--muted)', flexShrink: 0 }}>{detectPresavePlatformLabel(url)}</span>
@@ -1173,7 +1176,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                           <button
                             type="button"
                             className="title-rename-btn"
-                            title="Copy URL"
+                            title={t('pressKit.copyUrl')}
                             onClick={() => { void handleCopyUrl(url); }}
                           >
                             <Copy size={13} />
@@ -1182,7 +1185,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                             <button
                               type="button"
                               className="title-rename-btn"
-                              title="Remove presave link"
+                              title={t('pressKit.removePresave')}
                               onClick={() => { void removePresaveUrl(url); }}
                             >
                               <Trash2 size={13} />
@@ -1205,8 +1208,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           <div className="press-kit-section-card">
           <section className="press-kit-images-section">
             <header className="press-kit-section-header">
-              <p className="press-kit-section-title">Images</p>
-              {canEdit && <p className="press-kit-section-hint">Check the images to include in this press kit.</p>}
+              <p className="press-kit-section-title">{t('pressKit.images')}</p>
+              {canEdit && <p className="press-kit-section-hint">{t('pressKit.imagesHint')}</p>}
             </header>
             <div className="setlist-notes-editor">
 
@@ -1229,7 +1232,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   }}
                 >
                   <p className="songlist-item-meta" style={{ margin: 0 }}>
-                    {busyUpload ? 'Uploading…' : 'Drag & drop or click to upload images'}
+                    {busyUpload ? t('attachments.uploading') : t('pressKit.dropImages')}
                   </p>
                 </div>
               )}
@@ -1237,16 +1240,16 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 onChange={(e) => { void uploadImages(e.target.files); e.currentTarget.value = ''; }}
               />
 
-              {loadingImages && <p className="bands-status">Loading images…</p>}
+              {loadingImages && <p className="bands-status">{t('pressKit.loadingImages')}</p>}
 
               {!loadingImages && imageAssets.length === 0 && (
-                <p className="bands-status">No images uploaded yet.</p>
+                <p className="bands-status">{t('pressKit.noImages')}</p>
               )}
 
               {attachedImages.length > 0 && (
                 <div style={{ marginBottom: '0.9rem' }}>
                   <p className="songlist-item-meta" style={{ margin: '0 0 0.4rem' }}>
-                    In this press kit{canEdit ? ' — drag to reorder' : ''}
+                    {canEdit ? t('pressKit.inKitReorder') : t('pressKit.inKit')}
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: '0.5rem' }}>
                     {attachedImages.map((img) => (
@@ -1272,8 +1275,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                         {canEdit && (
                           <button
                             type="button"
-                            aria-label={`Reorder ${img.title}`}
-                            title="Drag to reorder"
+                            aria-label={t('pressKit.reorderImage', { title: img.title })}
+                            title={t('pressKit.dragReorder')}
                             onPointerDown={(e) => handleImageDragStart(e, img.id)}
                             onPointerMove={handleImageDragMove}
                             onPointerUp={handleImageDragEnd}
@@ -1306,7 +1309,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               )}
 
               {imageAssets.length > 0 && (
-                <p className="songlist-item-meta" style={{ margin: '0 0 0.4rem' }}>Image library</p>
+                <p className="songlist-item-meta" style={{ margin: '0 0 0.4rem' }}>{t('pressKit.imageLibrary')}</p>
               )}
 
               {canEdit && imageAssets.length > 0 && (
@@ -1317,7 +1320,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     ref={(el) => { if (el) el.indeterminate = imageAssets.some((a) => kitImageIds.includes(a.id)) && !imageAssets.every((a) => kitImageIds.includes(a.id)); }}
                     onChange={(e) => void toggleAllImages(e.target.checked)}
                   />
-                  Select all
+                  {t('pressKit.selectAll')}
                 </label>
               )}
 
@@ -1331,7 +1334,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                         type="button"
                         className="image-preview-trigger"
                         onClick={() => setImagePreview({ url: img.url, title: img.title })}
-                        aria-label={`Preview ${img.title}`}
+                        aria-label={t('bandSettings.preview', { title: img.title })}
                       >
                         <img
                           src={img.thumbUrl ?? img.url}
@@ -1357,15 +1360,15 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       <button
                         type="button"
                         className="title-rename-btn"
-                        title="Download image"
-                        aria-label={`Download ${img.title}`}
+                        title={t('pressKit.downloadImage')}
+                        aria-label={t('pressKit.downloadTitle', { title: img.title })}
                         onClick={() => { void handleImageDownload(img); }}
                         disabled={downloadingImageId === img.id}
                       >
                         <ArrowDownToLine size={13} />
                       </button>
                       {canEdit && (
-                        <button type="button" className="title-rename-btn" title="Delete image" aria-label={`Delete ${img.title}`} onClick={() => void removeImageAsset(img)}><Trash2 size={13} /></button>
+                        <button type="button" className="title-rename-btn" title={t('pressKit.deleteImage')} aria-label={t('songList.deleteSong', { title: img.title })} onClick={() => void removeImageAsset(img)}><Trash2 size={13} /></button>
                       )}
                     </div>
                   </div>
@@ -1381,7 +1384,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     onClick={() => setImagePage((current) => Math.max(1, current - 1))}
                     disabled={imagePage <= 1}
                   >
-                    Previous
+                    {t('concert.previous')}
                   </button>
                   <p className="bands-inline-note">Page {imagePage} of {imageTotalPages}</p>
                   <button
@@ -1390,7 +1393,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     onClick={() => setImagePage((current) => Math.min(imageTotalPages, current + 1))}
                     disabled={imagePage >= imageTotalPages}
                   >
-                    Next
+                    {t('concert.next')}
                   </button>
                 </div>
               )}
@@ -1401,8 +1404,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           <div className="press-kit-section-card">
             <section className="press-kit-videos-section">
               <header className="press-kit-section-header">
-                <p className="press-kit-section-title">Music & Videos</p>
-                {canEdit && <p className="press-kit-section-hint">Add videos, tracks, and playlists, and choose which ones are included in the public share link.</p>}
+                <p className="press-kit-section-title">{t('pressKit.musicVideos')}</p>
+                {canEdit && <p className="press-kit-section-hint">{t('pressKit.musicVideosHint')}</p>}
               </header>
               <div className="setlist-notes-editor">
                 {canEdit && (
@@ -1417,7 +1420,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                           void addVideoUrl();
                         }
                       }}
-                      placeholder="YouTube, Vimeo, Vevo, Spotify, or SoundCloud"
+                      placeholder={t('pressKit.videoPlaceholder')}
                       className="press-kit-video-url-input"
                     />
                     <button
@@ -1425,7 +1428,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       className="btn btn--secondary"
                       onClick={() => void addVideoUrl()}
                     >
-                      Add
+                      {t('common.add')}
                     </button>
                   </div>
                 )}
@@ -1443,12 +1446,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       }}
                       onChange={(e) => { void toggleAllVideos(e.target.checked); }}
                     />
-                    Select all videos for sharing
+                    {t('pressKit.selectAllVideos')}
                   </label>
                 )}
 
                 {videoUrls.length === 0 ? (
-                  <p className="bands-status">No videos added yet.</p>
+                  <p className="bands-status">{t('pressKit.noVideos')}</p>
                 ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '0.6rem' }}>
                     {videoUrls.map((url) => {
@@ -1463,7 +1466,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                                   src={media.embedUrl}
                                   width="100%"
                                   height={media.embedHeight ?? 152}
-                                  title={media.provider === 'spotify' ? 'Spotify player' : 'SoundCloud player'}
+                                  title={media.provider === 'spotify' ? t('mediaPlayer.spotify') : t('pressKit.soundcloudPlayer')}
                                   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                                   loading="lazy"
                                 />
@@ -1471,7 +1474,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                                 <iframe
                                   src={media.embedUrl}
                                   width="100%"
-                                  title={`${media.provider} video`}
+                                  title={t('pressKit.providerVideo', { provider: media.provider })}
                                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                   allowFullScreen
                                   loading="lazy"
@@ -1480,7 +1483,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                                 />
                               )
                             ) : (
-                              <div style={{ aspectRatio: '16 / 9', display: 'grid', placeItems: 'center', color: 'var(--muted)' }}>Unsupported link</div>
+                              <div style={{ aspectRatio: '16 / 9', display: 'grid', placeItems: 'center', color: 'var(--muted)' }}>{t('pressKit.unsupportedLink')}</div>
                             )}
 
                             <label style={{ position: 'absolute', top: '6px', left: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '1.4rem', height: '1.4rem', background: 'rgba(0,0,0,0.5)', borderRadius: 'var(--radius-xs)', cursor: canEdit ? 'pointer' : 'default', zIndex: 1 }}>
@@ -1499,7 +1502,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                             <button
                               type="button"
                               className="title-rename-btn"
-                              title="Copy URL"
+                              title={t('pressKit.copyUrl')}
                               onClick={() => { void handleCopyUrl(url); }}
                             >
                               <Copy size={13} />
@@ -1508,7 +1511,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                               <button
                                 type="button"
                                 className="title-rename-btn"
-                                title="Remove video"
+                                title={t('pressKit.removeVideo')}
                                 onClick={() => { void removeVideoUrl(url); }}
                               >
                                 <Trash2 size={13} />
@@ -1528,14 +1531,14 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         </div>
 
         {imagePreview && (
-          <div className="image-lightbox-overlay" onClick={() => setImagePreview(null)} role="dialog" aria-modal="true" aria-label={`${imagePreview.title} preview`}>
+          <div className="image-lightbox-overlay" onClick={() => setImagePreview(null)} role="dialog" aria-modal="true" aria-label={t('bandSettings.previewOf', { title: imagePreview.title })}>
             <div className="image-lightbox" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 className="image-lightbox-close"
                 onClick={() => setImagePreview(null)}
-                title="Close preview"
-                aria-label="Close preview"
+                title={t('bandSettings.closePreview')}
+                aria-label={t('bandSettings.closePreview')}
               >
                 <X size={18} />
               </button>

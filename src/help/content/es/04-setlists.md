@@ -1,0 +1,48 @@
+---
+title: Listas de canciones y setlists
+summary: Agrupa canciones en listas, monta un setlist para un concierto e imprímelo.
+---
+
+Gigboy tiene dos tipos de lista. Se parecen, pero sirven para cosas distintas:
+
+- **Listas de canciones**: colecciones libres, como "Baladas celtas", "Canciones que estamos aprendiendo" o "Navidad". Una canción puede estar en tantas listas como quieras.
+- **Setlists**: listas ordenadas para un concierto real. Muestran la duración total, pueden llevar una nota por canción y se pueden tocar en [modo concierto](/help/concert-mode).
+
+Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones** o **Setlists** para crear una.
+
+## Montar un setlist
+
+![Un setlist.](setlist)
+
+- **Añadir canciones** (el **+** arriba a la derecha) abre tu biblioteca; elige las canciones que quieras.
+- **Reordenar canciones** (las flechas arriba/abajo) muestra botones para subir y bajar cada canción. Pulsa el botón otra vez cuando termines.
+- Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist.
+- Usa el pequeño icono de nota de una canción para dejar una **nota para el escenario** ("Empieza en acústico, sin batería"). Las notas aparecen en la hoja impresa y al principio de la canción en modo concierto.
+- El icono de papelera de una fila quita la canción del setlist. La canción sigue en tu biblioteca.
+
+> **Consejo:** También puedes añadir una canción a una lista desde la propia canción: ábrela, pulsa **Añadir a** y marca las listas en las que debe estar.
+
+![El menú Añadir a de una canción.](add-to-menu)
+
+## Nombre e icono
+
+Pulsa el lápiz junto al nombre de la lista para renombrarla, o haz clic en el pequeño icono para elegir un emoji para la barra lateral.
+
+## Impresión y PDF
+
+![La vista de impresión.](setlist-print)
+
+El botón de la impresora abre una vista de impresión con dos diseños:
+
+- **Hoja de setlist**: una página con letra grande para pegar en el suelo: orden, tonalidad, BPM y tus notas.
+- **Partituras completas**: la partitura completa de cada canción, una canción por página.
+
+Pulsa **Imprimir / Guardar como PDF** para imprimirlo o guardar un PDF.
+
+## Importar
+
+El botón de subida de una lista importa una lista desde un archivo, algo útil para pasar una lista de una banda a otra o restaurar una copia de seguridad.
+
+## Tocarlo en directo
+
+El botón verde de **reproducir** en la parte superior de un setlist inicia el [modo concierto](/help/concert-mode) con él.

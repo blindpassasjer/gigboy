@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Trash2, X, ArrowDownToLine } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -9,6 +10,7 @@ import BandManagementPanel from '../components/BandManagementPanel';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { listBandLogos, removeBandLogoAsset, selectBandLogo } from '../lib/bandLogos';
 import { saveBlob } from '../lib/download';
+import { Trans, useTranslation } from 'react-i18next';
 
 const LOGO_CARD_MIN_WIDTH_PX = 130;
 const LOGO_GRID_GAP_PX = 10;
@@ -40,6 +42,7 @@ interface LogoAsset {
 }
 
 export default function BandSettingsPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -55,7 +58,7 @@ export default function BandSettingsPage() {
 
   const band = bands.find((entry) => entry.id === id) ?? null;
 
-  useDocumentTitle(band ? `${band.name} Settings` : 'Band Settings');
+  useDocumentTitle(band ? t('bandSettings.docTitle', { band: band.name }) : t('bandSettings.title'));
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -142,7 +145,7 @@ export default function BandSettingsPage() {
         if (!mounted) return;
         const assets: LogoAsset[] = logos.map((asset) => ({
           id: asset.id,
-          title: 'Logo',
+          title: i18n.t('bandSettings.logo'),
           url: asset.url,
           thumbUrl: asset.thumbUrl,
           createdAt: asset.createdAt,
@@ -151,7 +154,7 @@ export default function BandSettingsPage() {
       })
       .catch(() => {
         if (!mounted) return;
-        toast.error('Failed to load logo assets.');
+        toast.error(i18n.t('bandSettings.loadLogosFailed'));
       })
       .finally(() => {
         if (mounted) setLoadingLogoAssets(false);
@@ -163,7 +166,7 @@ export default function BandSettingsPage() {
   }, [bandId, logoAssetsVersion]);
 
   const currentLogoAsset = logo
-    ? { id: 'current-band-logo', title: 'Current logo', url: logo, thumbUrl: logo }
+    ? { id: 'current-band-logo', title: t('bandSettings.currentLogo'), url: logo, thumbUrl: logo }
     : null;
   const combinedLogoAssets = currentLogoAsset && !logoAssets.some((asset) => asset.url === currentLogoAsset.url)
     ? [currentLogoAsset, ...logoAssets]
@@ -222,7 +225,7 @@ export default function BandSettingsPage() {
     setDownloadingLogoId(asset.id);
     try {
       const response = await fetch(asset.url);
-      if (!response.ok) throw new Error('Failed to download logo.');
+      if (!response.ok) throw new Error(t('bandSettings.downloadFailed'));
       const blob = await response.blob();
       const ext = inferImageExtension(asset.url, blob.type);
       const safeName = (asset.title || 'logo')
@@ -233,21 +236,21 @@ export default function BandSettingsPage() {
         .replace(/^-|-$/g, '') || 'logo';
       triggerBlobDownload(blob, `${safeName}.${ext}`);
     } catch {
-      toast.error('Failed to download logo.');
+      toast.error(t('bandSettings.downloadFailed'));
     } finally {
       setDownloadingLogoId(null);
     }
   };
 
   if (loading && !band) {
-    return <p className="bands-status">Loading band…</p>;
+    return <p className="bands-status">{t('bandDetail.loading')}</p>;
   }
 
   if (!band || !id) {
     return (
       <section className="bands-page">
-        <p className="bands-status">Band not found.</p>
-        <Link to="/profile" className="btn btn--secondary">Back to bands</Link>
+        <p className="bands-status">{t('serverErrors.bandNotFound')}</p>
+        <Link to="/profile" className="btn btn--secondary">{t('bandDetail.backToBands')}</Link>
       </section>
     );
   }
@@ -255,9 +258,9 @@ export default function BandSettingsPage() {
   if (!isOwner) {
     return (
       <section className="bands-page">
-        <p className="bands-status">Only the band owner can access band settings.</p>
+        <p className="bands-status">{t('bandSettings.ownerOnly')}</p>
         <Link to={`/bands/${band.id}/members`} className="btn btn--secondary">
-          <ArrowLeft size={16} /> Back to members
+          <ArrowLeft size={16} /> {t('bandSettings.backToMembers')}
         </Link>
       </section>
     );
@@ -265,12 +268,12 @@ export default function BandSettingsPage() {
 
   const handleLogoSelect = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      toast.error('Please choose an image file.');
+      toast.error(t('bandSettings.chooseImage'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Logo file must be smaller than 5 MB.');
+      toast.error(t('bandSettings.logoTooLarge'));
       return;
     }
 
@@ -282,13 +285,13 @@ export default function BandSettingsPage() {
       toast.error(logoError);
     } else {
       setLogoAssetsVersion((v) => v + 1);
-      toast.success('Logo uploaded.');
+      toast.success(t('bandSettings.logoUploaded'));
     }
   };
 
   const handleRemoveLogo = async (asset?: LogoAsset) => {
-    const confirmed = await showConfirmToast('Remove the current band logo?', {
-      confirmLabel: 'Remove logo',
+    const confirmed = await showConfirmToast(t('bandSettings.removeLogoConfirm'), {
+      confirmLabel: t('bandSettings.removeLogo'),
     });
     if (!confirmed) return;
 
@@ -299,9 +302,9 @@ export default function BandSettingsPage() {
         setLogoAssets((prev) => prev.filter((entry) => entry.id !== asset.id));
         if (asset.url === logo) setLogo(undefined);
         await refreshBands();
-        toast.success('Logo removed.');
+        toast.success(t('bandSettings.logoRemoved'));
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Failed to remove logo.');
+        toast.error(error instanceof Error ? error.message : t('bandSettings.removeLogoFailed'));
       } finally {
         setBusyLogo(false);
       }
@@ -315,7 +318,7 @@ export default function BandSettingsPage() {
       toast.error(logoError);
     } else {
       setLogo(undefined);
-      toast.success('Logo removed.');
+      toast.success(t('bandSettings.logoRemoved'));
     }
   };
 
@@ -331,7 +334,7 @@ export default function BandSettingsPage() {
       return;
     }
 
-    toast.success('Band deleted.');
+    toast.success(t('bandSettings.deleted'));
     navigate('/bands');
   };
 
@@ -344,9 +347,9 @@ export default function BandSettingsPage() {
       const updated = await selectBandLogo(band.id, asset.id);
       setLogo(updated.logo);
       await refreshBands();
-      toast.success('Band logo updated.');
+      toast.success(t('bandSettings.logoUpdated'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update band logo.');
+      toast.error(error instanceof Error ? error.message : t('bandErrors.failedToUpdateBandLogo'));
     } finally {
       setBusyLogo(false);
     }
@@ -373,13 +376,13 @@ export default function BandSettingsPage() {
     <section className="bands-page">
       <header className="bands-header">
         <div>
-          <h1>Band Settings</h1>
+          <h1>{t('bandSettings.title')}</h1>
           <p>{band.name}</p>
         </div>
       </header>
 
       <Link to={`/bands/${band.id}/library`} className="back-link">
-        <ArrowLeft size={16} /> Back to band library
+        <ArrowLeft size={16} /> {t('bandDetail.backToLibrary')}
       </Link>
 
       <div className="bands-settings-layout">
@@ -388,28 +391,28 @@ export default function BandSettingsPage() {
 
           {/* ── Profile ── */}
           <h2 className="bands-section-heading">
-            Profile
+            {t('bandSettings.profile')}
           </h2>
 
           <div className="share-menu-field">
-            <span>Band name</span>
+            <span>{t('bandSettings.bandName')}</span>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Band name"
+              placeholder={t('bandSettings.bandName')}
               maxLength={80}
               disabled={!canEditBand}
             />
           </div>
 
           <div className="share-menu-field">
-            <span>Bio / description <span className="bands-field-counter">({description.length}/240)</span></span>
+            <span>{t('bandSettings.bio')} <span className="bands-field-counter">({description.length}/240)</span></span>
             <textarea
               className="bands-description-field"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="A short bio or description for your band"
+              placeholder={t('bandSettings.bioPlaceholder')}
               maxLength={240}
               rows={3}
               disabled={!canEditBand}
@@ -421,14 +424,14 @@ export default function BandSettingsPage() {
           {/* ── Appearance ── */}
           <section className="bands-panel">
             <h2 className="bands-section-heading">
-              Appearance
+              {t('bandSettings.appearance')}
             </h2>
 
             <div className="bands-logo-section">
                 <section className="bands-logo-upload-area">
                   <header className="press-kit-section-header">
-                    <p className="press-kit-section-title">Band Logo</p>
-                    <p className="press-kit-section-hint">Upload and manage your logo like Press Kit images.</p>
+                    <p className="press-kit-section-title">{t('bandSettings.bandLogo')}</p>
+                    <p className="press-kit-section-hint">{t('bandSettings.logoHint')}</p>
                   </header>
 
               {canEditBand && (
@@ -443,7 +446,7 @@ export default function BandSettingsPage() {
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && canEditBand && !busyLogo) document.getElementById('band-logo-input')?.click(); }}
                 >
                   <p className="songlist-item-meta" style={{ margin: 0 }}>
-                    {busyLogo ? 'Uploading…' : 'Drag & drop or click to upload logo'}
+                    {busyLogo ? t('attachments.uploading') : t('bandSettings.dropLogo')}
                   </p>
                 </div>
               )}
@@ -458,13 +461,13 @@ export default function BandSettingsPage() {
               />
 
               {!loadingLogoAssets && combinedLogoAssets.length === 0 && (
-                <p className="bands-status">No logo uploaded yet.</p>
+                <p className="bands-status">{t('bandSettings.noLogo')}</p>
               )}
 
-              {loadingLogoAssets && <p className="bands-status">Loading logo assets…</p>}
+              {loadingLogoAssets && <p className="bands-status">{t('bandSettings.loadingLogos')}</p>}
 
               {combinedLogoAssets.length > 0 && (
-                <div className="bands-logo-grid" role="list" aria-label="Band logo assets" ref={logoGridRef}>
+                <div className="bands-logo-grid" role="list" aria-label={t('bandSettings.logoAssets')} ref={logoGridRef}>
                   {pagedLogoAssets.map((asset) => {
                     const isCurrent = asset.url === logo;
                     return (
@@ -473,8 +476,8 @@ export default function BandSettingsPage() {
                           <button
                             type="button"
                             className="image-preview-trigger"
-                            onClick={() => setLogoPreview({ url: asset.url, title: isCurrent ? 'Current logo' : asset.title })}
-                            aria-label={`Preview ${isCurrent ? 'current logo' : asset.title}`}
+                            onClick={() => setLogoPreview({ url: asset.url, title: isCurrent ? t('bandSettings.currentLogo') : asset.title })}
+                            aria-label={t('bandSettings.preview', { title: isCurrent ? t('bandSettings.currentLogo') : asset.title })}
                           >
                             <img
                               src={asset.thumbUrl ?? asset.url}
@@ -486,11 +489,11 @@ export default function BandSettingsPage() {
                           </button>
                         </div>
                         <div className="bands-logo-card-footer">
-                          <span className="bands-logo-card-title">{isCurrent ? 'Current logo' : asset.title}</span>
+                          <span className="bands-logo-card-title">{isCurrent ? t('bandSettings.currentLogo') : asset.title}</span>
                           <button
                             type="button"
                             className="title-rename-btn"
-                            title="Download logo"
+                            title={t('bandSettings.downloadLogo')}
                             onClick={() => { void handleLogoDownload(asset); }}
                             disabled={downloadingLogoId === asset.id}
                           >
@@ -500,7 +503,7 @@ export default function BandSettingsPage() {
                             <button
                               type="button"
                               className="title-rename-btn"
-                              title="Delete logo"
+                              title={t('bandSettings.deleteLogo')}
                               onClick={() => { void handleRemoveLogo(asset); }}
                               disabled={busyLogo}
                             >
@@ -514,7 +517,7 @@ export default function BandSettingsPage() {
                               onClick={() => { void handleUseLogoAsset(asset); }}
                               disabled={busyLogo}
                             >
-                              Use
+                              {t('bandSettings.use')}
                             </button>
                           )}
                         </div>
@@ -532,7 +535,7 @@ export default function BandSettingsPage() {
                     onClick={() => setLogoPage((current) => Math.max(1, current - 1))}
                     disabled={logoPage <= 1}
                   >
-                    Previous
+                    {t('concert.previous')}
                   </button>
                   <p className="bands-inline-note">Page {logoPage} of {logoTotalPages}</p>
                   <button
@@ -541,7 +544,7 @@ export default function BandSettingsPage() {
                     onClick={() => setLogoPage((current) => Math.min(logoTotalPages, current + 1))}
                     disabled={logoPage >= logoTotalPages}
                   >
-                    Next
+                    {t('concert.next')}
                   </button>
                 </div>
               )}
@@ -560,10 +563,10 @@ export default function BandSettingsPage() {
 
           {isOwner && (
             <section className="bands-panel bands-panel--danger">
-              <h3>Danger zone</h3>
+              <h3>{t('bandSettings.dangerZone')}</h3>
               {showDeleteConfirm ? (
                 <div className="bands-delete-confirm">
-                  <p>Type <strong>{band.name}</strong> to confirm deletion. This cannot be undone.</p>
+                  <p><Trans i18nKey="bandSettings.typeToConfirm" values={{ name: band.name }} components={{ strong: <strong /> }} /></p>
                   <label className="share-menu-field">
                     <input
                       type="text"
@@ -580,7 +583,7 @@ export default function BandSettingsPage() {
                       disabled={busyDeleteBand || deleteConfirmName !== band.name}
                       onClick={() => void handleDeleteBand()}
                     >
-                      {busyDeleteBand ? 'Deleting…' : 'Delete band'}
+                      {busyDeleteBand ? t('bandSettings.deleting') : t('bandSettings.deleteBand')}
                     </button>
                     <button
                       type="button"
@@ -588,7 +591,7 @@ export default function BandSettingsPage() {
                       disabled={busyDeleteBand}
                       onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmName(''); }}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                   </div>
                 </div>
@@ -598,7 +601,7 @@ export default function BandSettingsPage() {
                   className="btn btn--danger"
                   onClick={() => setShowDeleteConfirm(true)}
                 >
-                  Delete band
+                  {t('bandSettings.deleteBand')}
                 </button>
               )}
             </section>
@@ -607,14 +610,14 @@ export default function BandSettingsPage() {
       </div>
 
       {logoPreview && (
-        <div className="image-lightbox-overlay" onClick={() => setLogoPreview(null)} role="dialog" aria-modal="true" aria-label={`${logoPreview.title} preview`}>
+        <div className="image-lightbox-overlay" onClick={() => setLogoPreview(null)} role="dialog" aria-modal="true" aria-label={t('bandSettings.previewOf', { title: logoPreview.title })}>
           <div className="image-lightbox" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               className="image-lightbox-close"
               onClick={() => setLogoPreview(null)}
-              title="Close preview"
-              aria-label="Close preview"
+              title={t('bandSettings.closePreview')}
+              aria-label={t('bandSettings.closePreview')}
             >
               <X size={18} />
             </button>

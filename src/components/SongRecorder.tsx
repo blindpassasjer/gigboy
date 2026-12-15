@@ -1,3 +1,4 @@
+import { formatDateTime as formatLocaleDateTime } from '../i18n/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Play, Pause, Trash2, Save, X, Pencil, Check, Upload, MessageSquare } from 'lucide-react';
 import { useSongRecordings } from '../hooks/useSongRecordings';
@@ -10,6 +11,7 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { markReloadUnsafe } from '../lib/reloadGuard';
 import { getMicrophoneUnavailableReason } from '../lib/mediaAccess';
 import { createResumedAudioContext, pickRecordingMimeType } from '../lib/webAudio';
+import { useTranslation } from 'react-i18next';
 
 const WAVEFORM_SAMPLES = 100;
 
@@ -230,6 +232,7 @@ interface SavedPlayerProps {
 }
 
 function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRename }: SavedPlayerProps) {
+  const { t } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showComments, setShowComments] = useState(false);
@@ -290,9 +293,9 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
   }
 
   async function confirmDelete() {
-    const confirmed = await showConfirmToast(`Delete recording "${recording.name}"? This cannot be undone.`, {
-      confirmLabel: 'Delete',
-      cancelLabel: 'Cancel',
+    const confirmed = await showConfirmToast(t('recorder.deleteConfirm', { name: recording.name }), {
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
     });
     if (!confirmed) return;
     onDelete(recording);
@@ -322,7 +325,7 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
         }}
       />
       <div className="recorder-preview-playback">
-        <button className="play-btn" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
+        <button className="play-btn" onClick={togglePlay} aria-label={isPlaying ? t('recorder.pause') : t('recorder.play')}>
           {isPlaying ? <Pause size={14} /> : <Play size={14} />}
         </button>
 
@@ -331,7 +334,7 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
             audioUrl={recording.downloadUrl}
             progress={progress}
             onSeek={handleSeek}
-            ariaLabel="Seek"
+            ariaLabel={t('recorder.seek')}
             className="recorder-preview-bar"
             waveformBars={recording.waveformBars}
           />
@@ -343,14 +346,14 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
                 className="recording-comment-marker"
                 style={{ left: `${Math.min(100, (comment.atMs / durationMs) * 100)}%` }}
                 title={`${formatTime(comment.atMs)} — ${comment.body}`}
-                aria-label={`Jump to comment at ${formatTime(comment.atMs)}`}
+                aria-label={t('recorder.jumpToComment', { time: formatTime(comment.atMs) })}
                 onClick={() => seekToMs(comment.atMs!)}
               />
             )
           ))}
         </div>
 
-        <span className="recorder-elapsed" title="Duration">
+        <span className="recorder-elapsed" title={t('recorder.duration')}>
           {formatTime(progress * recording.durationMs)} / {formatTime(recording.durationMs)}
         </span>
       </div>
@@ -368,13 +371,13 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
                 if (e.key === 'Enter') confirmRename();
                 if (e.key === 'Escape') cancelRename();
               }}
-              aria-label="Rename recording"
+              aria-label={t('recorder.renameRecording')}
             />
           ) : (
             <span className="player-name" title={recording.name}>{recording.name}</span>
           )}
           <span className="player-date">
-            {new Date(recording.createdAt).toLocaleString()} · {formatFileSize(recording.sizeBytes)}
+            {formatLocaleDateTime(recording.createdAt)} · {formatFileSize(recording.sizeBytes)}
           </span>
         </div>
 
@@ -391,16 +394,16 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
               <button
                 className="icon-btn icon-btn--confirm"
                 onClick={confirmRename}
-                aria-label="Confirm rename"
-                title="Confirm"
+                aria-label={t('attachments.confirmRename')}
+                title={t('common.confirm')}
               >
                 <Check size={14} />
               </button>
               <button
                 className="icon-btn icon-btn--cancel"
                 onClick={cancelRename}
-                aria-label="Cancel rename"
-                title="Cancel"
+                aria-label={t('attachments.cancelRename')}
+                title={t('common.cancel')}
               >
                 <X size={14} />
               </button>
@@ -409,8 +412,8 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
             <button
               className="icon-btn icon-btn--rename"
               onClick={openRename}
-              aria-label={`Rename recording ${recording.name}`}
-              title="Rename"
+              aria-label={t('recorder.renameRecordingName', { name: recording.name })}
+              title={t('common.rename')}
             >
               <Pencil size={14} />
             </button>
@@ -423,8 +426,8 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
             onClick={() => {
               void confirmDelete();
             }}
-            aria-label={`Delete recording ${recording.name}`}
-            title="Delete"
+            aria-label={t('recorder.deleteRecordingName', { name: recording.name })}
+            title={t('common.delete')}
           >
             <Trash2 size={14} />
           </button>
@@ -437,7 +440,7 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
         onClick={() => setShowComments((v) => !v)}
       >
         <MessageSquare size={13} />
-        {commentCount > 0 ? `${commentCount} comment${commentCount === 1 ? '' : 's'}` : 'Comments'}
+        {commentCount > 0 ? t('recorder.commentCount', { count: commentCount }) : t('recorder.comments')}
       </button>
 
       {showComments && (
@@ -465,6 +468,7 @@ function RecordingCommentsSection({
   currentPlayheadMs,
   onSeek,
 }: RecordingCommentsSectionProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const [pinToTime, setPinToTime] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -484,11 +488,11 @@ function RecordingCommentsSection({
   return (
     <div className="recording-comments">
       {comments.loading ? (
-        <p className="recording-comments-empty">Loading…</p>
+        <p className="recording-comments-empty">{t('common.loading')}</p>
       ) : comments.error ? (
         <p className="recording-comments-empty">{comments.error}</p>
       ) : comments.comments.length === 0 ? (
-        <p className="recording-comments-empty">No comments yet.</p>
+        <p className="recording-comments-empty">{t('recorder.noComments')}</p>
       ) : (
         <ul className="recording-comments-list">
           {comments.comments.map((comment) => (
@@ -503,13 +507,13 @@ function RecordingCommentsSection({
                     {formatTime(comment.atMs)}
                   </button>
                 )}
-                <strong>{comment.authorDisplayName || 'Someone'}</strong>
+                <strong>{comment.authorDisplayName || t('songHistory.someone')}</strong>
                 {comment.authorUserId === currentUserId && (
                   <button
                     type="button"
                     className="recording-comment-delete"
                     onClick={() => { void comments.remove(comment.id); }}
-                    aria-label="Delete comment"
+                    aria-label={t('recorder.deleteComment')}
                   >
                     <X size={11} />
                   </button>
@@ -525,7 +529,7 @@ function RecordingCommentsSection({
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Add a note about this take…"
+          placeholder={t('recorder.commentPlaceholder')}
           rows={2}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -544,7 +548,7 @@ function RecordingCommentsSection({
           onClick={() => { void submit(); }}
           disabled={!draft.trim() || submitting}
         >
-          {submitting ? 'Posting…' : 'Post'}
+          {submitting ? t('recorder.posting') : t('recorder.post')}
         </button>
       </div>
     </div>
@@ -552,6 +556,7 @@ function RecordingCommentsSection({
 }
 
 export default function SongRecorder({ song, user, bandId }: Props) {
+  const { t } = useTranslation();
   const { recordings, loading, uploading, uploadError, uploadRecording, deleteRecording, renameRecording } = useSongRecordings({
     bandId,
     songId: song.id,
@@ -702,7 +707,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
       setRecState('recording');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(msg.toLowerCase().includes('denied') ? 'Microphone access denied' : `Mic error: ${msg}`);
+      setError(msg.toLowerCase().includes('denied') ? t('recorder.micDenied') : t('recorder.micError', { error: msg }));
     }
   }
 
@@ -723,7 +728,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
 
     setError(null);
     if (!file.type.startsWith('audio/')) {
-      setError('Please select an audio file');
+      setError(t('recorder.selectAudio'));
       return;
     }
 
@@ -748,7 +753,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
       setRecState('preview');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(`Couldn't read audio file: ${msg}`);
+      setError(t('recorder.readAudioFailed', { error: msg }));
     }
   }
 
@@ -766,7 +771,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     if (!previewBlob) return;
     // Storage quota check
     if (usedBytes + previewBlob.size > storageQuotaBytes) {
-      setError(`Storage quota exceeded. You've used ${Math.round(usedBytes / (1024 * 1024))} MB of your ${Math.round(storageQuotaBytes / (1024 * 1024))} MB limit.`);
+      setError(t('serverErrors.storageQuotaExceeded', { used: Math.round(usedBytes / (1024 * 1024)), quota: Math.round(storageQuotaBytes / (1024 * 1024)) }));
       return;
     }
     const displayName = user.fullName?.trim() || user.username?.trim() || user.email;
@@ -781,7 +786,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
       );
       discardPreview();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to save recording';
+      const message = err instanceof Error ? err.message : t('recorder.saveFailed');
       setError(message);
     }
   }
@@ -813,10 +818,10 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         {recState === 'idle' && (
           <div className="recorder-idle-actions">
             <button className="rec-btn rec-btn--start" onClick={startRecording}>
-              <Mic size={14} /> Start recording
+              <Mic size={14} /> {t('recorder.start')}
             </button>
             <button className="rec-btn rec-btn--upload" onClick={triggerFileUpload}>
-              <Upload size={14} /> Upload file
+              <Upload size={14} /> {t('recorder.uploadFile')}
             </button>
             <input
               ref={fileInputRef}
@@ -824,7 +829,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
               accept="audio/*"
               onChange={(e) => { void handleFileSelected(e); }}
               style={{ display: 'none' }}
-              aria-label="Upload audio file"
+              aria-label={t('recorder.uploadAudio')}
             />
           </div>
         )}
@@ -834,7 +839,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
             <span className="recorder-indicator">● REC</span>
             <span className="recorder-elapsed">{formatTime(elapsed)}</span>
             <button className="rec-btn rec-btn--stop" onClick={stopRecording}>
-              <MicOff size={14} /> Stop
+              <MicOff size={14} /> {t('recorder.stop')}
             </button>
           </div>
         )}
@@ -863,7 +868,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
               <button
                 className="play-btn"
                 onClick={togglePreviewPlay}
-                aria-label={isPreviewPlaying ? 'Pause preview' : 'Play preview'}
+                aria-label={isPreviewPlaying ? t('recorder.pausePreview') : t('recorder.playPreview')}
               >
                 {isPreviewPlaying ? <Pause size={14} /> : <Play size={14} />}
               </button>
@@ -871,11 +876,11 @@ export default function SongRecorder({ song, user, bandId }: Props) {
                 audioUrl={previewUrl}
                 progress={previewProgress}
                 onSeek={handlePreviewSeek}
-                ariaLabel="Seek preview"
+                ariaLabel={t('recorder.seekPreview')}
                 className="recorder-preview-bar"
                 waveformBars={previewWaveformBars ?? undefined}
               />
-              <span className="recorder-elapsed" title="Duration">
+              <span className="recorder-elapsed" title={t('recorder.duration')}>
                 {formatTime(previewProgress * previewDurationMs)} / {formatTime(previewDurationMs)}
               </span>
             </div>
@@ -884,15 +889,15 @@ export default function SongRecorder({ song, user, bandId }: Props) {
                 className="recorder-name-input"
                 value={previewName}
                 onChange={(e) => setPreviewName(e.target.value)}
-                placeholder="Recording name"
-                aria-label="Recording name"
+                placeholder={t('recorder.namePlaceholder')}
+                aria-label={t('recorder.namePlaceholder')}
               />
               <div className="recorder-save-actions">
                 <button className="rec-btn rec-btn--save" onClick={saveRecording} disabled={uploading}>
-                  <Save size={14} /> {uploading ? 'Saving…' : 'Save'}
+                  <Save size={14} /> {uploading ? t('common.saving') : t('common.save')}
                 </button>
                 <button className="rec-btn rec-btn--reset" onClick={discardPreview}>
-                  <X size={14} /> Discard
+                  <X size={14} /> {t('recorder.discard')}
                 </button>
               </div>
             </div>
@@ -905,12 +910,12 @@ export default function SongRecorder({ song, user, bandId }: Props) {
       {/* ── Recordings list ───────────────────────────── */}
       <div className="recordings-section">
         <div className="recordings-header">
-          <h2><span>Recordings</span></h2>
+          <h2><span>{t('recorder.title')}</span></h2>
         </div>
         {loading ? (
-          <p className="no-recordings">Loading…</p>
+          <p className="no-recordings">{t('common.loading')}</p>
         ) : recordings.length === 0 ? (
-          <p className="no-recordings">No recordings yet</p>
+          <p className="no-recordings">{t('recorder.none')}</p>
         ) : (
           <ul className="recordings-list">
             {recordings.map((rec) => (

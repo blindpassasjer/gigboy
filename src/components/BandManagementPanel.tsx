@@ -1,3 +1,4 @@
+import { formatDate as formatLocaleDate } from '../i18n/format';
 import { useState } from 'react';
 import { copyText } from '../utils/copyText';
 import { Copy, Share2, UserPlus } from 'lucide-react';
@@ -7,6 +8,7 @@ import { useBands } from '../context/BandsContext';
 import UserAvatar from './UserAvatar';
 import { dataClient } from '../lib/dataClient';
 import type { Band } from '../types';
+import { useTranslation } from 'react-i18next';
 
 interface BandManagementPanelProps {
   band: Band;
@@ -25,6 +27,7 @@ export default function BandManagementPanel({
   onLeaveCurrentUser,
   onLeaveSuccess,
 }: BandManagementPanelProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { removeMember } = useBands();
 
@@ -55,12 +58,12 @@ export default function BandManagementPanel({
       return;
     }
 
-    toast.success('Member removed.');
+    toast.success(t('bandMembers.removed'));
   };
 
   const handleCreateInviteLink = async () => {
     if (!user?.id || !user.email) {
-      toast.error('You need to be signed in to create invite links.');
+      toast.error(t('bandMembers.signInForInvite'));
       return;
     }
 
@@ -74,10 +77,10 @@ export default function BandManagementPanel({
       setLastInviteLink(result.inviteUrl);
       setLastInviteLinkExpiresAt(result.expiresAt ?? null);
       setLastInviteAllowsSignup(result.allowSignup);
-      if (await copyText(result.inviteUrl)) toast.success('Invite link copied to clipboard.');
-      else toast.success('Invite link created. Copy it from the field below.');
+      if (await copyText(result.inviteUrl)) toast.success(t('bandMembers.inviteCopied'));
+        else toast.success(t('bandMembers.inviteCreated'));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to create invite link.';
+      const message = error instanceof Error ? error.message : t('bandMembers.inviteFailed');
       toast.error(message);
     } finally {
       setBusyInviteLink(false);
@@ -86,21 +89,21 @@ export default function BandManagementPanel({
 
   const handleCopyInviteLink = async () => {
     if (!lastInviteLink) return;
-    if (await copyText(lastInviteLink)) toast.success('Invite link copied to clipboard.');
-    else toast.error('Could not copy the link. Select and copy it manually.');
+    if (await copyText(lastInviteLink)) toast.success(t('bandMembers.inviteCopied'));
+    else toast.error(t('bandMembers.copyFailed'));
   };
 
   const handleShareInviteLink = async () => {
     if (!lastInviteLink) return;
     try {
       await navigator.share({
-        title: `Join ${band.name} on Gigboy`,
-        text: `You're invited to join ${band.name} on Gigboy.`,
+        title: t('bandMembers.shareTitle', { band: band.name }),
+        text: t('bandMembers.shareText', { band: band.name }),
         url: lastInviteLink,
       });
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
-      toast.error('Could not open sharing options.');
+      toast.error(t('bandMembers.shareFailed'));
     }
   };
 
@@ -116,22 +119,22 @@ export default function BandManagementPanel({
       return;
     }
 
-    toast.success('You left the band.');
+    toast.success(t('bandMembers.left'));
     onLeaveSuccess?.();
   };
 
   return (
     <section className="bands-panel">
-      <h3>Band management</h3>
+      <h3>{t('bandMembers.title')}</h3>
       <div className="bands-invite-form">
         <p className="bands-invite-intro">
-          Invite bandmates with a link. One link works for everyone you share it with.
+          {t('bandMembers.intro')}
         </p>
         {canEditBand ? (
-          <div className="bands-invite-options" role="group" aria-label="Invite link options">
+          <div className="bands-invite-options" role="group" aria-label={t('bandMembers.inviteOptions')}>
             <label className="share-menu-field bands-invite-option">
               <div className="bands-invite-days">
-                <span className="bands-invite-option-title">Link expires after</span>
+                <span className="bands-invite-option-title">{t('bandMembers.expiresAfter')}</span>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -144,10 +147,10 @@ export default function BandManagementPanel({
                   aria-invalid={!inviteDaysValid}
                   aria-describedby={inviteDaysValid ? undefined : 'band-invite-days-error'}
                 />
-                <span>{inviteDaysNumber === 1 ? 'day' : 'days'}</span>
+                <span>{t('bandMembers.days', { count: inviteDaysNumber })}</span>
               </div>
               {!inviteDaysValid ? (
-                <span id="band-invite-days-error" className="bands-invite-error">Enter a whole number of days from 1 to 365.</span>
+                <span id="band-invite-days-error" className="bands-invite-error">{t('bandMembers.daysError')}</span>
               ) : null}
             </label>
             {canInviteWithSignup ? (
@@ -159,8 +162,8 @@ export default function BandManagementPanel({
                   disabled={busyInviteLink}
                 />
                 <span>
-                  <span className="bands-invite-option-title">Allow new accounts</span>
-                  <small>People without a Gigboy account can create one from this link and join right away.</small>
+                  <span className="bands-invite-option-title">{t('bandMembers.allowNew')}</span>
+                  <small>{t('bandMembers.allowNewHint')}</small>
                 </span>
               </label>
             ) : null}
@@ -172,7 +175,7 @@ export default function BandManagementPanel({
           disabled={!canEditBand || busyInviteLink || !inviteDaysValid}
           onClick={() => { void handleCreateInviteLink(); }}
         >
-          <UserPlus size={15} /> {busyInviteLink ? 'Creating link...' : 'Create invite link'}
+          <UserPlus size={15} /> {busyInviteLink ? t('bandMembers.creatingLink') : t('bandMembers.createLink')}
         </button>
       </div>
       {lastInviteLink ? (
@@ -187,8 +190,8 @@ export default function BandManagementPanel({
               type="button"
               className="share-menu-input-action"
               onClick={() => void handleCopyInviteLink()}
-              title="Copy invite link"
-              aria-label="Copy invite link"
+              title={t('bandMembers.copyInvite')}
+              aria-label={t('bandMembers.copyInvite')}
             >
               <Copy size={15} />
             </button>
@@ -197,8 +200,8 @@ export default function BandManagementPanel({
                 type="button"
                 className="share-menu-input-action"
                 onClick={() => void handleShareInviteLink()}
-                title="Share invite link"
-                aria-label="Share invite link"
+                title={t('bandMembers.shareInvite')}
+                aria-label={t('bandMembers.shareInvite')}
               >
                 <Share2 size={15} />
               </button>
@@ -206,18 +209,18 @@ export default function BandManagementPanel({
           </div>
           {lastInviteLinkExpiresAt ? (
             <span style={{ fontSize: '0.8em', color: 'var(--color-text-muted, #888)', marginTop: '0.25rem' }}>
-              Expires {new Date(lastInviteLinkExpiresAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+              {t('bandMembers.expires', { date: formatLocaleDate(lastInviteLinkExpiresAt, { year: 'numeric', month: 'long', day: 'numeric' }) })}
             </span>
           ) : null}
         </label>
       ) : null}
 
-      <h3 style={{ marginTop: '1rem' }}>Members</h3>
+      <h3 style={{ marginTop: '1rem' }}>{t('bandMembers.members')}</h3>
       <ul className="bands-members-list">
         {band.memberIds.map((memberId) => {
-          const roleLabel = band.ownerId === memberId ? 'owner' : 'member';
+          const roleLabel = band.ownerId === memberId ? t('bandMembers.roleOwner') : t('bandMembers.roleMember');
           const username = band.memberUsernames[memberId] ?? null;
-          const email = band.memberEmails[memberId] ?? 'No email saved';
+          const email = band.memberEmails[memberId] ?? t('bandMembers.noEmail');
           const fullName = band.memberFullNames[memberId] ?? null;
           const canRemove = isOwner && memberId !== band.ownerId;
           const inviterId = band.memberInvitedBy?.[memberId];
@@ -233,7 +236,7 @@ export default function BandManagementPanel({
                 <strong>{username ?? email}</strong>
                 <span>{username ? email : ''}</span>
                 <span>{roleLabel}</span>
-                {inviterName ? <span>Invited by {inviterName}</span> : null}
+                {inviterName ? <span>{t('bandMembers.invitedBy', { name: inviterName })}</span> : null}
               </div>
               <div className="bands-member-actions">
                 {canRemove ? (
@@ -243,7 +246,7 @@ export default function BandManagementPanel({
                     disabled={busyMemberId === memberId}
                     onClick={() => void handleRemoveMember(memberId)}
                   >
-                    {busyMemberId === memberId ? 'Working...' : 'Remove'}
+                    {busyMemberId === memberId ? t('bandMembers.working') : t('bandMembers.remove')}
                   </button>
                 ) : null}
                 {showLeaveCurrentUser && !isOwner && isCurrentUser ? (
@@ -253,7 +256,7 @@ export default function BandManagementPanel({
                     disabled={busyMemberId === memberId}
                     onClick={() => { void handleLeaveBand(); }}
                   >
-                    {busyMemberId === memberId ? 'Working...' : 'Leave band'}
+                    {busyMemberId === memberId ? t('bandMembers.working') : t('bandMembers.leave')}
                   </button>
                 ) : null}
               </div>

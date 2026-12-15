@@ -1,3 +1,5 @@
+import { dateTimeFormat } from '../i18n/format';
+import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -30,14 +32,15 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import GigsCalendar from '../components/GigsCalendar';
 import SearchClearButton from '../components/SearchClearButton';
 import type { Gig, GigStatus, InputList, PressKit, Setlist } from '../types';
+import { useTranslation } from 'react-i18next';
 
 type ViewMode = 'calendar' | 'cards' | 'list';
 
 const VIEW_STORAGE_KEY = 'gigboy-gigs-view';
-const VIEWS: { mode: ViewMode; label: string; icon: typeof CalendarDays }[] = [
-  { mode: 'calendar', label: 'Calendar', icon: CalendarDays },
-  { mode: 'cards', label: 'Cards', icon: LayoutGrid },
-  { mode: 'list', label: 'List', icon: ListIcon },
+const VIEWS: { mode: ViewMode; icon: typeof CalendarDays }[] = [
+  { mode: 'calendar', icon: CalendarDays },
+  { mode: 'cards', icon: LayoutGrid },
+  { mode: 'list', icon: ListIcon },
 ];
 
 function readStoredView(): ViewMode {
@@ -45,11 +48,11 @@ function readStoredView(): ViewMode {
   return stored === 'cards' || stored === 'list' ? stored : 'calendar';
 }
 
-const STATUS_LABEL: Record<GigStatus, string> = {
-  confirmed: 'Confirmed',
-  tentative: 'Tentative',
-  cancelled: 'Cancelled',
-};
+const GIG_STATUSES: GigStatus[] = ['confirmed', 'tentative', 'cancelled'];
+
+function statusLabel(status: GigStatus): string {
+  return i18n.t(`gigs.status.${status}`);
+}
 
 /** ISO → the "YYYY-MM-DDTHH:mm" local string a datetime-local input expects. */
 function toLocalInput(iso: string | undefined): string {
@@ -67,15 +70,15 @@ function fromLocalInput(value: string): string | undefined {
 }
 
 // Hoisted: toLocale*String builds a new formatter on every call, and search formats every gig's date per keystroke.
-const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+const TIME_OPTIONS: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 
 function formatDate(iso: string): string {
-  return DATE_FORMAT.format(new Date(iso));
+  return dateTimeFormat(DATE_OPTIONS).format(new Date(iso));
 }
 
 function formatTime(iso: string): string {
-  return TIME_FORMAT.format(new Date(iso));
+  return dateTimeFormat(TIME_OPTIONS).format(new Date(iso));
 }
 
 type Draft = Omit<Gig, 'createdAt' | 'updatedAt'>;
@@ -115,6 +118,7 @@ function cleanDraft(draft: Draft): Draft {
 }
 
 export default function BandGigsPage() {
+  const { t } = useTranslation();
   const { id, tourId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -133,7 +137,7 @@ export default function BandGigsPage() {
   const tours = useMemo(() => (id ? (bandToursByBandId[id] ?? []) : []), [bandToursByBandId, id]);
   const toursLoaded = id ? bandToursByBandId[id] !== undefined : false;
   const tour = tourId ? (tours.find((t) => t.id === tourId) ?? null) : null;
-  useDocumentTitle(band ? `${tour ? tour.name : 'Gigs'} · ${band.name}` : 'Gigs');
+  useDocumentTitle(band ? `${tour ? tour.name : t('gigs.gigs')} · ${band.name}` : t('gigs.gigs'));
 
   // Gigs live in the shared band cache so the sidebar's tour counts stay in step with this page.
   const gigs = useMemo(() => (id ? (bandGigsByBandId[id] ?? []) : []), [bandGigsByBandId, id]);
@@ -194,7 +198,7 @@ export default function BandGigsPage() {
       setFeed(f);
     } catch (error) {
       console.error('Failed to load gigs.', error);
-      toast.error('Failed to load gigs.');
+      toast.error(i18n.t('gigs.loadFailed'));
     } finally {
       setLoaded(true);
     }
@@ -247,7 +251,7 @@ export default function BandGigsPage() {
         gig.contactPhone,
         gig.contactEmail,
         gig.notes,
-        STATUS_LABEL[gig.status],
+        statusLabel(gig.status),
         nameOf(gig.tourId),
         nameOf(gig.setlistId),
         nameOf(gig.riderId),
@@ -275,13 +279,13 @@ export default function BandGigsPage() {
 
   const selectedGig = visibleGigs.find((g) => g.id === selectedId) ?? null;
 
-  if (loading && !band) return <p className="bands-status">Loading band…</p>;
+  if (loading && !band) return <p className="bands-status">{t('bandDetail.loading')}</p>;
 
   if (!band || !id) {
     return (
       <section className="bands-page">
-        <p className="bands-status">Band not found.</p>
-        <Link to="/bands" className="btn btn--secondary">Back to bands</Link>
+        <p className="bands-status">{t('serverErrors.bandNotFound')}</p>
+        <Link to="/bands" className="btn btn--secondary">{t('bandDetail.backToBands')}</Link>
       </section>
     );
   }
@@ -289,8 +293,8 @@ export default function BandGigsPage() {
   if (tourId && toursLoaded && !tour) {
     return (
       <section className="bands-page">
-        <p className="bands-status">Tour not found.</p>
-        <Link to={`/bands/${band.id}/gigs`} className="btn btn--secondary">All gigs</Link>
+        <p className="bands-status">{t('bandErrors.tourNotFound')}</p>
+        <Link to={`/bands/${band.id}/gigs`} className="btn btn--secondary">{t('gigs.allGigs')}</Link>
       </section>
     );
   }
@@ -302,11 +306,11 @@ export default function BandGigsPage() {
     if (!draft) return;
     const cleaned = cleanDraft(draft);
     if (!cleaned.title) {
-      toast.error('Give the gig a title.');
+      toast.error(t('gigs.titleRequired'));
       return;
     }
     if (cleaned.endsAt && new Date(cleaned.endsAt).getTime() <= new Date(cleaned.startsAt).getTime()) {
-      toast.error('The end time must be after the start.');
+      toast.error(t('gigs.endAfterStart'));
       return;
     }
     setSaving(true);
@@ -320,26 +324,26 @@ export default function BandGigsPage() {
       setSelectedId(saved.id);
       // Bring the calendar to the gig's month so a newly added gig is visible.
       setMonth(new Date(saved.startsAt));
-      toast.success(exists ? 'Gig updated.' : 'Gig added.');
+      toast.success(exists ? t('gigs.updated') : t('gigs.added'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to save gig.');
+      toast.error(error instanceof Error ? error.message : t('gigs.saveFailed'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (gig: Gig) => {
-    const confirmed = await showConfirmToast(`Delete "${gig.title}"? You can restore it from trash.`, {
-      confirmLabel: 'Delete gig',
+    const confirmed = await showConfirmToast(t('gigs.deleteConfirm', { title: gig.title }), {
+      confirmLabel: t('gigs.deleteGig'),
     });
     if (!confirmed) return;
     try {
       await dataClient.bandGigs.remove(id, gig.id);
       updateBandGigsCache(id, (prev) => prev.filter((g) => g.id !== gig.id));
       setSelectedId((prev) => (prev === gig.id ? null : prev));
-      toast.success('Gig moved to trash.');
+      toast.success(t('gigs.movedToTrash'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to delete gig.');
+      toast.error(error instanceof Error ? error.message : t('gigs.deleteFailed'));
     }
   };
 
@@ -355,8 +359,8 @@ export default function BandGigsPage() {
   const handleDeleteTour = async () => {
     if (!tour) return;
     const confirmed = await showConfirmToast(
-      `Delete the tour "${tour.name}"? Its gigs are kept, just no longer grouped. You can restore the tour from trash.`,
-      { confirmLabel: 'Delete tour' },
+      t('gigs.deleteTourConfirm', { name: tour.name }),
+      { confirmLabel: t('gigs.deleteTour') },
     );
     if (!confirmed) return;
     const error = await deleteBandTour(id, tour.id);
@@ -364,7 +368,7 @@ export default function BandGigsPage() {
       toast.error(error);
       return;
     }
-    toast.success('Tour moved to trash.');
+    toast.success(t('gigs.tourMovedToTrash'));
     navigate(`/bands/${id}/gigs`);
   };
 
@@ -374,7 +378,7 @@ export default function BandGigsPage() {
       setFeed(await action());
       if (success) toast.success(success);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Calendar feed request failed.');
+      toast.error(error instanceof Error ? error.message : t('gigs.feedFailed'));
     } finally {
       setFeedBusy(false);
     }
@@ -384,9 +388,9 @@ export default function BandGigsPage() {
     if (!feed) return;
     try {
       await navigator.clipboard.writeText(feed.feedUrl);
-      toast.success('Feed link copied.');
+      toast.success(t('gigs.feedCopied'));
     } catch {
-      toast.error('Could not copy — select the link and copy it manually.');
+      toast.error(t('gigs.copyFailed'));
     }
   };
 
@@ -397,8 +401,8 @@ export default function BandGigsPage() {
           type="button"
           className="btn btn--secondary"
           onClick={() => setDraft({ ...gig })}
-          aria-label={`Edit ${gig.title}`}
-          title="Edit"
+          aria-label={t('songList.editSong', { title: gig.title })}
+          title={t('common.edit')}
         >
           <Pencil size={14} />
         </button>
@@ -406,8 +410,8 @@ export default function BandGigsPage() {
           type="button"
           className="btn btn--secondary"
           onClick={() => void handleDelete(gig)}
-          aria-label={`Delete ${gig.title}`}
-          title="Delete"
+          aria-label={t('songList.deleteSong', { title: gig.title })}
+          title={t('common.delete')}
         >
           <Trash2 size={14} />
         </button>
@@ -417,14 +421,14 @@ export default function BandGigsPage() {
   /** The full-detail card, used by Cards view, the Calendar's selected gig and an expanded List row. */
   const renderGigCard = (gig: Gig) => {
     const attachments = [
-      { label: 'Setlist', name: nameOf(gig.setlistId) },
-      { label: 'Tech rider', name: nameOf(gig.riderId) },
-      { label: 'Press kit', name: nameOf(gig.pressKitId) },
+      { label: t('gigs.setlist'), name: nameOf(gig.setlistId) },
+      { label: t('gigs.techRider'), name: nameOf(gig.riderId) },
+      { label: t('gigs.pressKit'), name: nameOf(gig.pressKitId) },
     ].filter((a) => a.name);
     const schedule = [
-      gig.getInAt ? `Get in ${formatTime(gig.getInAt)}` : null,
-      gig.soundCheckAt ? `Sound check ${formatTime(gig.soundCheckAt)}` : null,
-      `On stage ${formatTime(gig.startsAt)}`,
+      gig.getInAt ? t('gigs.getInAt', { time: formatTime(gig.getInAt) }) : null,
+      gig.soundCheckAt ? t('gigs.soundCheckAt', { time: formatTime(gig.soundCheckAt) }) : null,
+      t('gigs.onStageAt', { time: formatTime(gig.startsAt) }),
     ].filter(Boolean);
     const tourName = tourId ? null : nameOf(gig.tourId);
     return (
@@ -436,7 +440,7 @@ export default function BandGigsPage() {
           </div>
           <h3 className="gigs-item-title">
             {gig.title}
-            {gig.status !== 'confirmed' && <span className="gigs-status">{STATUS_LABEL[gig.status]}</span>}
+            {gig.status !== 'confirmed' && <span className="gigs-status">{statusLabel(gig.status)}</span>}
           </h3>
           {(gig.venue || gig.address) && (
             <p className="gigs-item-line">
@@ -475,7 +479,7 @@ export default function BandGigsPage() {
           <span className="gigs-row-title">{gig.title}</span>
           <span className="gigs-row-venue">{gig.venue ?? ''}</span>
           <span className="gigs-row-time">{formatTime(gig.startsAt)}</span>
-          {gig.status !== 'confirmed' && <span className="gigs-status">{STATUS_LABEL[gig.status]}</span>}
+          {gig.status !== 'confirmed' && <span className="gigs-status">{statusLabel(gig.status)}</span>}
         </button>
         {expanded && <div className="gigs-row-detail">{renderGigCard(gig)}</div>}
       </li>
@@ -490,7 +494,7 @@ export default function BandGigsPage() {
     <label className="share-menu-field">
       <span>{label}</span>
       <select value={draft?.[key] ?? ''} onChange={(e) => set(key, e.target.value || undefined)}>
-        <option value="">None</option>
+        <option value="">{t('gigs.none')}</option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>{o.name}</option>
         ))}
@@ -522,7 +526,7 @@ export default function BandGigsPage() {
                 if (e.key === 'Escape') setRenamingTour(null);
               }}
               onBlur={() => void handleRenameTour()}
-              aria-label="Tour name"
+              aria-label={t('gigs.tourName')}
               autoFocus
             />
           ) : (
@@ -533,8 +537,8 @@ export default function BandGigsPage() {
                   type="button"
                   className="title-rename-btn"
                   onClick={() => setRenamingTour(tour.name)}
-                  aria-label="Rename tour"
-                  title="Rename tour"
+                  aria-label={t('gigs.renameTour')}
+                  title={t('gigs.renameTour')}
                 >
                   <PenLine size={14} />
                 </button>
@@ -543,8 +547,8 @@ export default function BandGigsPage() {
           )}
           <p>
             {tour
-              ? 'Gigs on this tour, with schedule, contacts and the setlist, rider and press kit for each.'
-              : 'Every gig across all tours, with schedule, contacts and the setlist, rider and press kit for each.'}
+              ? t('gigs.tourIntro')
+            : t('gigs.allIntro')}
           </p>
         </div>
         <div className="gigs-header-actions">
@@ -557,53 +561,50 @@ export default function BandGigsPage() {
                 onClick={() => setShowFeed((v) => !v)}
                 aria-haspopup="dialog"
                 aria-expanded={showFeed}
-                aria-label="RSS feed"
-                title="RSS feed"
+                aria-label={t('gigs.calendarFeed')}
+                title={t('gigs.calendarFeed')}
               >
                 <Rss size={14} />
               </button>
               {showFeed && (
-                <div className="share-menu-panel" role="dialog" aria-label="Calendar subscription" ref={feedPanelRef} tabIndex={-1}>
-                  <span className="share-menu-title">Subscribe in your calendar</span>
+                <div className="share-menu-panel" role="dialog" aria-label={t('gigs.calendarSubscription')} ref={feedPanelRef} tabIndex={-1}>
+                  <span className="share-menu-title">{t('gigs.subscribeTitle')}</span>
                   {isDemoMode ? (
                     <p className="bands-status">
-                      When you run your own Gigboy, every member gets a personal calendar link here that keeps Google, Apple or
-                      Outlook calendar up to date. It needs a running server, so it isn’t available in this demo.
+                      {t('gigs.demoFeedNote')}
                     </p>
                   ) : (
                     <>
                       <p className="bands-status">
-                        A personal, private link to every gig in this band across all tours, including the schedule and contact.
-                        Add it to Google, Apple or Outlook calendar and it stays up to date. Don’t share it — it works only while
-                        you’re a member.
+                        {t('gigs.feedNote')}
                       </p>
                       {feed ? (
                         <>
                           <div className="share-menu-input-wrap">
-                            <input type="text" readOnly value={feed.feedUrl} aria-label="Calendar feed link" onFocus={(e) => e.currentTarget.select()} />
-                            <button type="button" className="share-menu-input-action" onClick={() => void copyFeedUrl()} aria-label="Copy link" title="Copy link">
+                            <input type="text" readOnly value={feed.feedUrl} aria-label={t('gigs.feedLink')} onFocus={(e) => e.currentTarget.select()} />
+                            <button type="button" className="share-menu-input-action" onClick={() => void copyFeedUrl()} aria-label={t('gigs.copyLink')} title={t('gigs.copyLink')}>
                               <Copy size={14} />
                             </button>
                           </div>
                           <div className="bands-delete-confirm-actions">
                             <a className="btn btn--primary" href={webcalUrl ?? undefined}>
-                              <CalendarPlus size={14} /> Add to calendar
+                              <CalendarPlus size={14} /> {t('gigs.addToCalendar')}
                             </a>
                             <button
                               type="button"
                               className="btn btn--secondary"
                               disabled={feedBusy}
-                              onClick={() => void runFeed(() => dataClient.calendarFeed.regenerate(id), 'New link created. The old one no longer works.')}
+                              onClick={() => void runFeed(() => dataClient.calendarFeed.regenerate(id), t('gigs.newLinkCreated'))}
                             >
-                              <RefreshCw size={14} /> New link
+                              <RefreshCw size={14} /> {t('gigs.newLink')}
                             </button>
                             <button
                               type="button"
                               className="btn btn--secondary"
                               disabled={feedBusy}
-                              onClick={() => void runFeed(async () => { await dataClient.calendarFeed.disable(id); return null; }, 'Calendar link turned off.')}
+                              onClick={() => void runFeed(async () => { await dataClient.calendarFeed.disable(id); return null; }, t('gigs.linkOff'))}
                             >
-                              Turn off
+                              {t('gigs.turnOff')}
                             </button>
                           </div>
                         </>
@@ -615,7 +616,7 @@ export default function BandGigsPage() {
                             disabled={feedBusy}
                             onClick={() => void runFeed(() => dataClient.calendarFeed.create(id))}
                           >
-                            <CalendarPlus size={14} /> Create my calendar link
+                            <CalendarPlus size={14} /> {t('gigs.createLink')}
                           </button>
                         </div>
                       )}
@@ -631,8 +632,8 @@ export default function BandGigsPage() {
                 type="button"
                 className="btn btn--secondary"
                 onClick={() => void handleDeleteTour()}
-                aria-label="Delete tour"
-                title="Delete tour"
+                aria-label={t('gigs.deleteTour')}
+                title={t('gigs.deleteTour')}
               >
                 <Trash2 size={14} />
               </button>
@@ -645,8 +646,8 @@ export default function BandGigsPage() {
         <button
           type="button"
           className="fab-add-song"
-          title="Add gig"
-          aria-label="Add gig"
+          title={t('gigs.addGig')}
+          aria-label={t('gigs.addGig')}
           onClick={() => setDraft(emptyDraft(tourId))}
         >
           <CalendarPlus size={20} />
@@ -661,21 +662,21 @@ export default function BandGigsPage() {
             className="search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search gigs by title, venue, contact, notes…"
-            aria-label="Search gigs"
+            placeholder={t('gigs.searchPlaceholder')}
+            aria-label={t('gigs.search')}
           />
           <SearchClearButton value={query} onClear={() => setQuery('')} />
         </div>
-        <div className="view-toggle" role="group" aria-label="Gig view">
-          {VIEWS.map(({ mode, label, icon: Icon }) => (
+        <div className="view-toggle" role="group" aria-label={t('gigs.gigView')}>
+          {VIEWS.map(({ mode, icon: Icon }) => (
             <button
               key={mode}
               type="button"
               className={`view-toggle-btn${view === mode ? ' active' : ''}`}
               aria-pressed={view === mode}
               onClick={() => changeView(mode)}
-              title={`${label} view`}
-              aria-label={`${label} view`}
+              title={t(`gigs.view.${mode}`)}
+              aria-label={t(`gigs.view.${mode}`)}
             >
               <Icon size={14} />
             </button>
@@ -684,40 +685,40 @@ export default function BandGigsPage() {
       </div>
 
       {draft && (
-        <section className="bands-panel gigs-form" aria-label={gigs.some((g) => g.id === draft.id) ? 'Edit gig' : 'New gig'}>
-          <h3>{gigs.some((g) => g.id === draft.id) ? 'Edit gig' : 'New gig'}</h3>
+        <section className="bands-panel gigs-form" aria-label={gigs.some((g) => g.id === draft.id) ? t('gigs.editGig') : t('gigs.newGig')}>
+          <h3>{gigs.some((g) => g.id === draft.id) ? t('gigs.editGig') : t('gigs.newGig')}</h3>
           <div className="gigs-form-grid">
             <label className="share-menu-field gigs-form-wide">
-              <span>Title</span>
+              <span>{t('gigs.fieldTitle')}</span>
               <input type="text" value={draft.title} onChange={(e) => set('title', e.target.value)} autoFocus />
             </label>
             <label className="share-menu-field">
-              <span>Tour</span>
+              <span>{t('gigs.fieldTour')}</span>
               <select value={draft.tourId ?? ''} onChange={(e) => set('tourId', e.target.value || undefined)}>
-                <option value="">No tour</option>
+                <option value="">{t('gigs.noTour')}</option>
                 {tours.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
             </label>
             <label className="share-menu-field">
-              <span>Status</span>
+              <span>{t('gigs.fieldStatus')}</span>
               <select value={draft.status} onChange={(e) => set('status', e.target.value as GigStatus)}>
-                {(Object.keys(STATUS_LABEL) as GigStatus[]).map((s) => (
-                  <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+                {GIG_STATUSES.map((s) => (
+                  <option key={s} value={s}>{statusLabel(s)}</option>
                 ))}
               </select>
             </label>
             <label className="share-menu-field">
-              <span>Venue</span>
+              <span>{t('gigs.fieldVenue')}</span>
               <input type="text" value={draft.venue ?? ''} onChange={(e) => set('venue', e.target.value)} />
             </label>
             <label className="share-menu-field">
-              <span>Address</span>
+              <span>{t('gigs.fieldAddress')}</span>
               <input type="text" value={draft.address ?? ''} onChange={(e) => set('address', e.target.value)} />
             </label>
             <label className="share-menu-field">
-              <span>Get in</span>
+              <span>{t('gigs.fieldGetIn')}</span>
               <input
                 type="datetime-local"
                 value={toLocalInput(draft.getInAt)}
@@ -725,7 +726,7 @@ export default function BandGigsPage() {
               />
             </label>
             <label className="share-menu-field">
-              <span>Sound check</span>
+              <span>{t('gigs.fieldSoundCheck')}</span>
               <input
                 type="datetime-local"
                 value={toLocalInput(draft.soundCheckAt)}
@@ -733,7 +734,7 @@ export default function BandGigsPage() {
               />
             </label>
             <label className="share-menu-field">
-              <span>On stage</span>
+              <span>{t('gigs.fieldOnStage')}</span>
               <input
                 type="datetime-local"
                 value={toLocalInput(draft.startsAt)}
@@ -744,7 +745,7 @@ export default function BandGigsPage() {
               />
             </label>
             <label className="share-menu-field">
-              <span>Ends</span>
+              <span>{t('gigs.fieldEnds')}</span>
               <input
                 type="datetime-local"
                 value={toLocalInput(draft.endsAt)}
@@ -752,38 +753,38 @@ export default function BandGigsPage() {
               />
             </label>
             <label className="share-menu-field">
-              <span>Contact person</span>
+              <span>{t('gigs.fieldContactName')}</span>
               <input type="text" value={draft.contactName ?? ''} onChange={(e) => set('contactName', e.target.value)} />
             </label>
             <label className="share-menu-field">
-              <span>Contact phone</span>
+              <span>{t('gigs.fieldContactPhone')}</span>
               <input type="tel" value={draft.contactPhone ?? ''} onChange={(e) => set('contactPhone', e.target.value)} />
             </label>
             <label className="share-menu-field gigs-form-wide">
-              <span>Contact email</span>
+              <span>{t('gigs.fieldContactEmail')}</span>
               <input type="email" value={draft.contactEmail ?? ''} onChange={(e) => set('contactEmail', e.target.value)} />
             </label>
-            {attachmentSelect('Setlist', 'setlistId', setlists)}
-            {attachmentSelect('Technical rider', 'riderId', riders)}
-            {attachmentSelect('Press kit', 'pressKitId', pressKits)}
+            {attachmentSelect(t('gigs.setlist'), 'setlistId', setlists)}
+            {attachmentSelect(t('gigs.technicalRider'), 'riderId', riders)}
+            {attachmentSelect(t('gigs.pressKit'), 'pressKitId', pressKits)}
             <label className="share-menu-field gigs-form-wide">
-              <span>Notes</span>
+              <span>{t('gigs.fieldNotes')}</span>
               <textarea rows={3} value={draft.notes ?? ''} onChange={(e) => set('notes', e.target.value)} />
             </label>
           </div>
           <div className="bands-delete-confirm-actions">
             <button type="button" className="btn btn--primary" disabled={saving} onClick={() => void handleSave()}>
-              {saving ? 'Saving…' : 'Save gig'}
+              {saving ? t('common.saving') : t('gigs.saveGig')}
             </button>
             <button type="button" className="btn btn--secondary" disabled={saving} onClick={() => setDraft(null)}>
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </section>
       )}
 
       {!loaded ? (
-        <p className="bands-status">Loading gigs…</p>
+        <p className="bands-status">{t('gigs.loading')}</p>
       ) : view === 'calendar' ? (
         <section className="bands-panel">
           <GigsCalendar
@@ -796,24 +797,24 @@ export default function BandGigsPage() {
           {searching && (
             <p className="bands-status">
               {visibleGigs.length === 0
-                ? 'No gigs match your search.'
-                : `${visibleGigs.length} matching gig${visibleGigs.length === 1 ? '' : 's'} — use the arrows to browse months.`}
+                ? t('gigs.noMatches')
+                : t('gigs.matchingCount', { count: visibleGigs.length })}
             </p>
           )}
           {!searching && visibleGigs.length === 0 && (
-            <p className="bands-status">No gigs yet.{canEdit ? ' Add one with “Add gig”.' : ''}</p>
+            <p className="bands-status">{canEdit ? t('gigs.noGigsAdd') : t('gigs.noGigs')}</p>
           )}
           {selectedGig && renderGigCard(selectedGig)}
         </section>
       ) : (
         <>
           <section className="bands-panel">
-            <h3>Upcoming</h3>
+            <h3>{t('gigs.upcoming')}</h3>
             {upcoming.length === 0 ? (
               <p className="bands-status">
                 {searching
-                  ? 'No upcoming gigs match your search.'
-                  : `No upcoming gigs.${canEdit ? ' Add one with “Add gig”.' : ''}`}
+                  ? t('gigs.noUpcomingMatches')
+                  : canEdit ? t('gigs.noUpcomingAdd') : t('gigs.noUpcoming')}
               </p>
             ) : (
               renderCollection(upcoming)
@@ -821,7 +822,7 @@ export default function BandGigsPage() {
           </section>
 
           {past.length > 0 && (
-            <section className="bands-panel gigs-archive" aria-label="Archive">
+            <section className="bands-panel gigs-archive" aria-label={t('gigs.archive')}>
               <button
                 type="button"
                 className="gigs-archive-toggle"
@@ -830,8 +831,8 @@ export default function BandGigsPage() {
                 onClick={() => setShowPast((v) => !v)}
               >
                 {showPast || searching ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                <h3>Archive</h3>
-                <span className="gigs-archive-count">{past.length} past gig{past.length === 1 ? '' : 's'}</span>
+                <h3>{t('gigs.archive')}</h3>
+                <span className="gigs-archive-count">{t('gigs.pastCount', { count: past.length })}</span>
               </button>
               {(showPast || searching) && renderCollection(past)}
             </section>

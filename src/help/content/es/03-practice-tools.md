@@ -1,0 +1,50 @@
+---
+title: Herramientas de práctica y ensayo
+summary: Afinador, metrónomo, grabadora, notas, adjuntos y el buscador de acordes.
+---
+
+La fila de **Herramientas** de cada página de canción deja a un toque lo que más usas en el ensayo. Cada herramienta se abre en un panel sobre la propia canción; pulsa su **×** para cerrarla.
+
+## Metrónomo
+
+![El panel del metrónomo.](tool-metronome)
+
+Pulsa reproducir para que empiece el clic. Arranca en el BPM de la canción; cambia el tempo con **−** y **+** o escribiéndolo. Los puntos marcan el pulso, y el botón del altavoz silencia el clic si solo quieres el pulso visual.
+
+## Afinador
+
+![El panel del afinador.](tool-tuner)
+
+Pulsa **Iniciar afinador**, permite el acceso al micrófono cuando el navegador lo pida y toca una cuerda.
+
+> **Consejo:** En iPhone y iPad, el micrófono, el afinador y la grabadora solo funcionan cuando tu Gigboy se sirve por HTTPS.
+
+## Grabadora
+
+![El panel de la grabadora.](tool-recorder)
+
+Graba una toma directamente desde la página de la canción, o usa **Subir archivo** para añadir una que ya tengas. Las grabaciones se guardan en la canción, para que toda la banda pueda escucharlas.
+
+- Pulsa reproducir en una toma para escucharla.
+- Deja un **comentario en un momento de la toma** ("arreglar el cambio en 1:12"). Al hacer clic en el comentario más tarde, el reproductor salta a ese punto.
+- Las grabaciones cuentan para el almacenamiento de la banda, que se muestra en la barra lateral.
+
+## Notas
+
+![El panel de notas.](tool-notes)
+
+Abre **Notas**, toca en cualquier parte de la hoja y escribe. Con el panel de Notas abierto, tocar un acorde añade una nota en lugar de mostrar su diagrama; cierra el panel para recuperar los diagramas. Tus notas son tuyas; el mismo panel muestra a todas las personas que han dejado notas en la canción, así que puedes mostrar las notas de tus compañeros y activarlas o desactivarlas autor por autor. Las notas dibujadas a mano en versiones anteriores siguen viéndose, y **Borrar dibujos** elimina las tuyas.
+
+## Adjuntos
+
+Adjunta PDF a una canción: partituras escaneadas, una hoja con la letra, un arreglo de vientos. Cada archivo puede pesar hasta 20 MB. Abre **Adjuntos** para verlos o descargarlos.
+
+## Buscador de acordes
+
+![El buscador de acordes.](tool-chord-finder)
+
+Busca la posición de un acorde para guitarra, ukelele o piano. Si tu banda toca un acorde de forma distinta al diagrama integrado, fija tu propia digitación: sustituye al diagrama integrado en todas partes, también en el [modo concierto](/help/concert-mode).
+
+## Tablaturas y patrones de rasgueo
+
+Las canciones pueden contener **tablaturas** y **patrones de rasgueo**. Pulsa **Reproducir** debajo de uno para oírlo y el botón de **bucle** para repetirlo; el mismo botón se convierte en **Detener** mientras suena. Añádelos desde el editor de la canción con **Insertar tablatura** e **Insertar rasgueo**.

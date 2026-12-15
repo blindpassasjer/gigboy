@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -328,16 +329,16 @@ export function BandsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addBandTour = useCallback(async (bandId: string, name: string): Promise<{ tourId: string | null; error: string | null }> => {
-    if (!userId) return { tourId: null, error: 'Not signed in.' };
+    if (!userId) return { tourId: null, error: i18n.t('bandErrors.notSignedIn') };
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return { tourId: null, error: 'Band not found.' };
+    if (!band) return { tourId: null, error: i18n.t('serverErrors.bandNotFound') };
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return { tourId: null, error: 'You do not have permission to edit this band.' };
+    if (!isEditor) return { tourId: null, error: i18n.t('bandErrors.noPermissionBand') };
 
     const trimmed = name.trim();
-    if (!trimmed) return { tourId: null, error: 'Tour name is required.' };
+    if (!trimmed) return { tourId: null, error: i18n.t('bandErrors.tourNameIsRequired') };
 
     try {
       const existing = bandToursByBandId[bandId] ?? [];
@@ -349,21 +350,21 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       setBandToursByBandId((prev) => ({ ...prev, [bandId]: [...(prev[bandId] ?? []), newTour] }));
       return { tourId: newTour.id, error: null };
     } catch (error) {
-      return { tourId: null, error: error instanceof Error ? error.message : 'Failed to create tour.' };
+      return { tourId: null, error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateTour') };
     }
   }, [bandToursByBandId, bands, userId]);
 
   const renameBandTour = useCallback(async (bandId: string, tourId: string, name: string): Promise<string | null> => {
-    if (!userId) return 'Not signed in.';
+    if (!userId) return i18n.t('bandErrors.notSignedIn');
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
     const trimmed = name.trim();
-    if (!trimmed) return 'Tour name is required.';
+    if (!trimmed) return i18n.t('bandErrors.tourNameIsRequired');
     const previousTours = bandToursByBandId[bandId] ?? [];
     const target = previousTours.find((tour) => tour.id === tourId);
-    if (!target) return 'Tour not found.';
+    if (!target) return i18n.t('bandErrors.tourNotFound');
     const nextTour: Tour = { ...target, name: trimmed };
     setBandToursByBandId((prev) => ({
       ...prev,
@@ -374,18 +375,18 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBandToursByBandId((prev) => ({ ...prev, [bandId]: previousTours }));
-      return error instanceof Error ? error.message : 'Failed to rename tour.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameTour');
     }
   }, [bandToursByBandId, bands, userId]);
 
   const deleteBandTour = useCallback(async (bandId: string, tourId: string): Promise<string | null> => {
-    if (!userId) return 'Not signed in.';
+    if (!userId) return i18n.t('bandErrors.notSignedIn');
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousTours = bandToursByBandId[bandId] ?? [];
     const tourToDelete = previousTours.find((entry) => entry.id === tourId);
@@ -421,18 +422,18 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: (prev[bandId] ?? []).filter((entry) => entry.trashId !== trashId),
       }));
-      return error instanceof Error ? error.message : 'Failed to move tour to trash.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToMoveTourToTrash');
     }
   }, [bandToursByBandId, bands, userId]);
 
   const addBandPressKit = useCallback(async (bandId: string, name: string): Promise<{ kitId: string | null; error: string | null }> => {
-    if (!userId || !user?.email) return { kitId: null, error: 'Not signed in.' };
+    if (!userId || !user?.email) return { kitId: null, error: i18n.t('bandErrors.notSignedIn') };
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return { kitId: null, error: 'Band not found.' };
+    if (!band) return { kitId: null, error: i18n.t('serverErrors.bandNotFound') };
 
     const trimmed = name.trim();
-    if (!trimmed) return { kitId: null, error: 'Press kit name is required.' };
+    if (!trimmed) return { kitId: null, error: i18n.t('bandErrors.pressKitNameIsRequired') };
 
     try {
       const newKit = await dataClient.bandPressKits.create(bandId, {
@@ -450,18 +451,18 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
       return { kitId: newKit.id, error: null };
     } catch (error) {
-      return { kitId: null, error: error instanceof Error ? error.message : 'Failed to create press kit.' };
+      return { kitId: null, error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreatePressKit') };
     }
   }, [bands, userId, user?.email]);
 
   const deleteBandPressKit = useCallback(async (bandId: string, kitId: string): Promise<string | null> => {
-    if (!userId) return 'Not signed in.';
+    if (!userId) return i18n.t('bandErrors.notSignedIn');
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousKits = bandPressKitsByBandId[bandId] ?? [];
     const kitToDelete = previousKits.find((entry) => entry.id === kitId);
@@ -502,20 +503,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: (prev[bandId] ?? []).filter((entry) => entry.trashId !== trashId),
       }));
-      return error instanceof Error ? error.message : 'Failed to move press kit to trash.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToMovePressKitTo');
     }
   }, [bandPressKitsByBandId, bands, userId]);
 
   const renameBandPressKit = useCallback(async (bandId: string, kitId: string, name: string): Promise<string | null> => {
-    if (!userId) return 'Band press kits require cloud sync.';
+    if (!userId) return i18n.t('bandErrors.bandPressKitsRequireCloudSync');
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
-    if (!band.memberIds.includes(userId)) return 'You do not have permission to edit this band.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
+    if (!band.memberIds.includes(userId)) return i18n.t('bandErrors.noPermissionBand');
     const trimmed = name.trim();
-    if (!trimmed) return 'Press kit name is required.';
+    if (!trimmed) return i18n.t('bandErrors.pressKitNameIsRequired');
     const previousKits = bandPressKitsByBandId[bandId] ?? [];
     const target = previousKits.find((kit) => kit.id === kitId);
-    if (!target) return 'Press kit not found.';
+    if (!target) return i18n.t('serverErrors.pressKitNotFound');
     const nextKit: PressKit = { ...target, name: trimmed };
     setBandPressKitsByBandId((prev) => ({
       ...prev,
@@ -526,18 +527,18 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: previousKits }));
-      return error instanceof Error ? error.message : 'Failed to rename press kit.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenamePressKit');
     }
   }, [bandPressKitsByBandId, bands, userId]);
 
   const updateBandPressKitIcon = useCallback(async (bandId: string, kitId: string, icon?: string): Promise<string | null> => {
-    if (!userId) return 'Band press kits require cloud sync.';
+    if (!userId) return i18n.t('bandErrors.bandPressKitsRequireCloudSync');
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
-    if (!band.memberIds.includes(userId)) return 'You do not have permission to edit this band.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
+    if (!band.memberIds.includes(userId)) return i18n.t('bandErrors.noPermissionBand');
     const previousKits = bandPressKitsByBandId[bandId] ?? [];
     const target = previousKits.find((kit) => kit.id === kitId);
-    if (!target) return 'Press kit not found.';
+    if (!target) return i18n.t('serverErrors.pressKitNotFound');
     const nextKit: PressKit = { ...target, icon };
     setBandPressKitsByBandId((prev) => ({
       ...prev,
@@ -548,7 +549,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: previousKits }));
-      return error instanceof Error ? error.message : 'Failed to update press kit icon.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdatePressKitIcon');
     }
   }, [bandPressKitsByBandId, bands, userId]);
 
@@ -567,12 +568,12 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
   const createBand = useCallback(async (name: string, description?: string, icon?: string) => {
     if (!userId) {
-      return { bandId: null, error: 'Bands require a signed-in account.' };
+      return { bandId: null, error: i18n.t('bandErrors.bandsRequireASignedInAccount') };
     }
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return { bandId: null, error: 'Band name is required.' };
+      return { bandId: null, error: i18n.t('serverErrors.bandNameIsRequired') };
     }
 
     try {
@@ -582,19 +583,19 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return {
         bandId: null,
-        error: error instanceof Error ? error.message : 'Failed to create band.',
+        error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBand'),
       };
     }
   }, [refreshBands, userId]);
 
   const deleteBand = useCallback(async (bandId: string) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     try {
@@ -622,27 +623,27 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       });
       return null;
     } catch (error) {
-      return error instanceof Error ? error.message : 'Failed to delete band.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBand');
     }
   }, [bands, userId]);
 
   const renameBand = useCallback(async (bandId: string, name: string) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return 'Band name is required.';
+      return i18n.t('serverErrors.bandNameIsRequired');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     if (!canEditBandLibrary(band, userId)) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const previousBands = bands;
@@ -658,27 +659,27 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBands(previousBands);
-      return error instanceof Error ? error.message : 'Failed to rename band.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBand');
     }
   }, [bands, userId]);
 
   const updateBandDescription = useCallback(async (bandId: string, description: string) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     if (!canEditBandLibrary(band, userId)) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const trimmed = description.trim();
     if (trimmed.length > 240) {
-      return 'Band description must be 240 characters or fewer.';
+      return i18n.t('bandErrors.bandDescriptionMustBe240Characters');
     }
 
     const previousBands = bands;
@@ -695,7 +696,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBands(previousBands);
-      return error instanceof Error ? error.message : 'Failed to update band description.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandDescription');
     }
   }, [bands, userId]);
 
@@ -704,16 +705,16 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     appearance: { icon?: string; color?: string }
   ) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     if (!canEditBandLibrary(band, userId)) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const previousBands = bands;
@@ -731,22 +732,22 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBands(previousBands);
-      return error instanceof Error ? error.message : 'Failed to update band appearance.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandAppearance');
     }
   }, [bands, userId]);
 
   const updateBandLogo = useCallback(async (bandId: string, file: File | null) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     if (!canEditBandLibrary(band, userId)) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const previousBands = bands;
@@ -759,7 +760,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       const uploadable = await toUploadableImage(file);
       if (!uploadable) {
         setBands(previousBands);
-        return 'Could not read that image. Try a JPEG or PNG.';
+        return i18n.t('bandErrors.couldNotReadThatImageTry');
       }
       const asset = await uploadBandLogoAsset(bandId, uploadable);
       const updated = await selectBandLogo(bandId, asset.id);
@@ -767,13 +768,13 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return null;
     } catch (error) {
       setBands(previousBands);
-      return error instanceof Error ? error.message : 'Failed to update band logo.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandLogo');
     }
   }, [bands, userId]);
 
   const removeMember = useCallback(async (bandId: string, memberId: string) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
 
     try {
@@ -804,30 +805,30 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return null;
     } catch (error) {
-      return error instanceof Error ? error.message : 'Failed to remove band member.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRemoveBandMember');
     }
   }, [userId]);
 
   const leaveBand = useCallback(async (bandId: string) => {
     if (!userId) {
-      return 'Bands require a signed-in account.';
+      return i18n.t('bandErrors.bandsRequireASignedInAccount');
     }
     return removeMember(bandId, userId);
   }, [removeMember, userId]);
 
   const addSongToBandLibrary = useCallback(async (bandId: string, song: Song) => {
     if (!userId) {
-      return 'Band libraries require a signed-in account.';
+      return i18n.t('bandErrors.bandLibrariesRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band library.';
+      return i18n.t('bandErrors.noPermissionLibrary');
     }
 
     const currentBandSongs = bandSongsByBandId[bandId] ?? [];
@@ -849,29 +850,29 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       await refreshBandSongs(bandId);
       return null;
     } catch (error) {
-      return error instanceof Error ? error.message : 'Failed to add song to band library.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToAddSongToBand');
     }
   }, [bandSongsByBandId, bands, refreshBandSongs, userId]);
 
   const updateBandSong = useCallback(async (bandId: string, song: Song) => {
     if (!userId) {
-      return 'Band libraries require a signed-in account.';
+      return i18n.t('bandErrors.bandLibrariesRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band library.';
+      return i18n.t('bandErrors.noPermissionLibrary');
     }
 
     const previousSongs = bandSongsByBandId[bandId] ?? [];
     const existingSong = previousSongs.find((entry) => entry.id === song.id);
     if (!existingSong) {
-      return 'Song not found in this band library.';
+      return i18n.t('bandErrors.songNotFoundInThisBand');
     }
 
     const nextSong: Song = {
@@ -895,23 +896,23 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongs,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band song.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSong');
     }
   }, [bandSongsByBandId, bands, userId]);
 
   const removeSongFromBandLibrary = useCallback(async (bandId: string, songId: string) => {
     if (!userId) {
-      return 'Band libraries require a signed-in account.';
+      return i18n.t('bandErrors.bandLibrariesRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band library.';
+      return i18n.t('bandErrors.noPermissionLibrary');
     }
 
     const previousSongs = bandSongsByBandId[bandId] ?? [];
@@ -954,23 +955,23 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: (prev[bandId] ?? []).filter((entry) => entry.trashId !== trashId),
       }));
-      return error instanceof Error ? error.message : 'Failed to remove song from band library.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRemoveSongFromBand');
     }
   }, [bandSongsByBandId, bands, userId]);
 
   const moveBandSong = useCallback(async (bandId: string, songId: string, beforeSongId: string | null) => {
     if (!userId) {
-      return 'Band libraries require a signed-in account.';
+      return i18n.t('bandErrors.bandLibrariesRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return 'Band not found.';
+      return i18n.t('serverErrors.bandNotFound');
     }
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band library.';
+      return i18n.t('bandErrors.noPermissionLibrary');
     }
 
     const previousSongs = bandSongsByBandId[bandId] ?? [];
@@ -994,7 +995,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongs,
       }));
-      return error instanceof Error ? error.message : 'Failed to reorder songs in band library.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderSongsInBand');
     }
   }, [bandSongsByBandId, bands, userId]);
 
@@ -1004,22 +1005,22 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     initial?: { songIds?: string[]; icon?: string },
   ) => {
     if (!userId) {
-      return { songListId: null, error: 'Band songlists require a signed-in account.' };
+      return { songListId: null, error: i18n.t('bandErrors.bandSonglistsRequireASignedIn') };
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return { songListId: null, error: 'Band not found.' };
+      return { songListId: null, error: i18n.t('serverErrors.bandNotFound') };
     }
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return { songListId: null, error: 'You do not have permission to edit this band.' };
+      return { songListId: null, error: i18n.t('bandErrors.noPermissionBand') };
     }
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return { songListId: null, error: 'Songlist name is required.' };
+      return { songListId: null, error: i18n.t('bandErrors.songlistNameIsRequired') };
     }
 
     const songListId = generateId();
@@ -1039,32 +1040,32 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return {
         songListId: null,
-        error: error instanceof Error ? error.message : 'Failed to create band songlist.',
+        error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBandSonglist'),
       };
     }
   }, [bandSongListsByBandId, bands, refreshBandSongLists, userId]);
 
   const renameBandSongList = useCallback(async (bandId: string, songListId: string, name: string) => {
     if (!userId) {
-      return 'Band songlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return 'Songlist name is required.';
+      return i18n.t('bandErrors.songlistNameIsRequired');
     }
 
     const previousSongLists = bandSongListsByBandId[bandId] ?? [];
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList) return 'Songlist not found.';
+    if (!targetSongList) return i18n.t('bandErrors.songlistNotFound');
     const nextSongList = { ...targetSongList, name: trimmedName };
     const nextSongLists = previousSongLists.map((songList) => (
       songList.id === songListId ? nextSongList : songList
@@ -1083,26 +1084,26 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongLists,
       }));
-      return error instanceof Error ? error.message : 'Failed to rename band songlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBandSonglist');
     }
   }, [bandSongListsByBandId, bands, userId]);
 
   const updateBandSongListIcon = useCallback(async (bandId: string, songListId: string, icon?: string) => {
     if (!userId) {
-      return 'Band songlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const previousSongLists = bandSongListsByBandId[bandId] ?? [];
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList) return 'Songlist not found.';
+    if (!targetSongList) return i18n.t('bandErrors.songlistNotFound');
     const nextSongList = { ...targetSongList, icon };
     const nextSongLists = previousSongLists.map((songList) => (
       songList.id === songListId ? nextSongList : songList
@@ -1121,21 +1122,21 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongLists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band songlist icon.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglistIcon');
     }
   }, [bandSongListsByBandId, bands, userId]);
 
   const deleteBandSongList = useCallback(async (bandId: string, songListId: string) => {
     if (!userId) {
-      return 'Band songlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
     if (!isEditor) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const previousSongLists = bandSongListsByBandId[bandId] ?? [];
@@ -1184,20 +1185,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: (prev[bandId] ?? []).filter((entry) => entry.trashId !== trashId),
       }));
-      return error instanceof Error ? error.message : 'Failed to delete band songlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBandSonglist');
     }
   }, [bandSongListsByBandId, bands, userId]);
 
   const addSongToBandSongList = useCallback(async (bandId: string, songListId: string, songId: string) => {
     if (!userId) {
-      return 'Band songlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSongLists = bandSongListsByBandId[bandId] ?? [];
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
@@ -1223,20 +1224,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongLists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band songlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglist');
     }
   }, [bandSongListsByBandId, bands, userId]);
 
   const removeSongFromBandSongList = useCallback(async (bandId: string, songListId: string, songId: string) => {
     if (!userId) {
-      return 'Band songlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSongLists = bandSongListsByBandId[bandId] ?? [];
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
@@ -1263,20 +1264,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongLists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band songlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglist');
     }
   }, [bandSongListsByBandId, bands, userId]);
 
   const moveSongInBandSongList = useCallback(async (bandId: string, songListId: string, songId: string, beforeSongId: string | null) => {
     if (!userId) {
-      return 'Band songlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSongLists = bandSongListsByBandId[bandId] ?? [];
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
@@ -1305,7 +1306,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSongLists,
       }));
-      return error instanceof Error ? error.message : 'Failed to reorder band songlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderBandSonglist');
     }
   }, [bandSongListsByBandId, bands, userId]);
 
@@ -1315,22 +1316,22 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     initial?: { songIds?: string[]; songNotes?: Record<string, string>; icon?: string },
   ) => {
     if (!userId) {
-      return { setlistId: null, error: 'Band setlists require a signed-in account.' };
+      return { setlistId: null, error: i18n.t('bandErrors.bandSetlistsRequireASignedIn') };
     }
 
     const band = bands.find((entry) => entry.id === bandId);
     if (!band) {
-      return { setlistId: null, error: 'Band not found.' };
+      return { setlistId: null, error: i18n.t('serverErrors.bandNotFound') };
     }
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return { setlistId: null, error: 'You do not have permission to edit this band.' };
+      return { setlistId: null, error: i18n.t('bandErrors.noPermissionBand') };
     }
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return { setlistId: null, error: 'Setlist name is required.' };
+      return { setlistId: null, error: i18n.t('bandErrors.setlistNameIsRequired') };
     }
 
     const now = new Date().toISOString();
@@ -1355,28 +1356,28 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return {
         setlistId: null,
-        error: error instanceof Error ? error.message : 'Failed to create band setlist.',
+        error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBandSetlist'),
       };
     }
   }, [bandSetlistsByBandId, bands, refreshBandSetlists, userId]);
 
   const renameBandSetlist = useCallback(async (bandId: string, setlistId: string, name: string) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const trimmedName = name.trim();
-    if (!trimmedName) return 'Setlist name is required.';
+    if (!trimmedName) return i18n.t('bandErrors.setlistNameIsRequired');
 
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
     const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return 'Setlist not found.';
+    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
     const now = new Date().toISOString();
     const nextSetlist = { ...targetSetlist, name: trimmedName, updatedAt: now };
     const nextSetlists = previousSetlists.map((setlist) => (
@@ -1396,24 +1397,24 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to rename band setlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBandSetlist');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
   const updateBandSetlistIcon = useCallback(async (bandId: string, setlistId: string, icon?: string) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
     const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return 'Setlist not found.';
+    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
     const now = new Date().toISOString();
     const nextSetlist = { ...targetSetlist, icon, updatedAt: now };
     const nextSetlists = previousSetlists.map((setlist) => (
@@ -1433,21 +1434,21 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band setlist icon.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistIcon');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
   const deleteBandSetlist = useCallback(async (bandId: string, setlistId: string) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
     if (!isEditor) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
@@ -1496,20 +1497,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: (prev[bandId] ?? []).filter((entry) => entry.trashId !== trashId),
       }));
-      return error instanceof Error ? error.message : 'Failed to delete band setlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBandSetlist');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
   const addSongToBandSetlist = useCallback(async (bandId: string, setlistId: string, songId: string) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const now = new Date().toISOString();
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
@@ -1539,25 +1540,25 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band setlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
   const addSongsToBandSetlist = useCallback(async (bandId: string, setlistId: string, songIds: string[]) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const now = new Date().toISOString();
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
     const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return 'Setlist not found.';
+    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
 
     const existing = new Set(targetSetlist.songIds);
     const additions: string[] = [];
@@ -1590,20 +1591,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band setlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
   const removeSongFromBandSetlist = useCallback(async (bandId: string, setlistId: string, songId: string) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
     const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
@@ -1636,20 +1637,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band setlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
   const moveSongInBandSetlist = useCallback(async (bandId: string, setlistId: string, songId: string, beforeSongId: string | null) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
     const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
@@ -1683,7 +1684,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to reorder band setlist.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderBandSetlist');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
@@ -1694,14 +1695,14 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     note: string
   ) => {
     if (!userId) {
-      return 'Band setlists require a signed-in account.';
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return 'You do not have permission to edit this band.';
+    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
 
     const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
     const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
@@ -1744,7 +1745,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousSetlists,
       }));
-      return error instanceof Error ? error.message : 'Failed to update band setlist song note.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistSong');
     }
   }, [bandSetlistsByBandId, bands, userId]);
 
@@ -1760,19 +1761,19 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     },
   ) => {
     if (!userId || !user?.email) {
-      return { riderId: null, error: 'Band riders require cloud sync.' };
+      return { riderId: null, error: i18n.t('bandErrors.bandRidersRequireCloudSync') };
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return { riderId: null, error: 'Band not found.' };
+    if (!band) return { riderId: null, error: i18n.t('serverErrors.bandNotFound') };
 
     const isMember = band.memberIds.includes(userId);
-    if (!isMember) return { riderId: null, error: 'You do not have permission to edit this band.' };
+    if (!isMember) return { riderId: null, error: i18n.t('bandErrors.noPermissionBand') };
 
     const currentRiders = bandInputListsByBandId[bandId] ?? [];
 
     const trimmed = name.trim();
-    if (!trimmed) return { riderId: null, error: 'Rider name is required.' };
+    if (!trimmed) return { riderId: null, error: i18n.t('bandErrors.riderNameIsRequired') };
 
     const now = new Date().toISOString();
     const draftRider: InputList = {
@@ -1799,27 +1800,27 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
       return { riderId: newRider.id, error: null };
     } catch (error) {
-      return { riderId: null, error: error instanceof Error ? error.message : 'Failed to create technical rider.' };
+      return { riderId: null, error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateTechnicalRider') };
     }
   }, [bands, bandInputListsByBandId, userId, user?.email]);
 
   const renameBandInputList = useCallback(async (bandId: string, riderId: string, name: string) => {
     if (!userId) {
-      return 'Band riders require cloud sync.';
+      return i18n.t('bandErrors.bandRidersRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const trimmed = name.trim();
-    if (!trimmed) return 'Rider name is required.';
+    if (!trimmed) return i18n.t('bandErrors.riderNameIsRequired');
 
     const previousRiders = bandInputListsByBandId[bandId] ?? [];
     const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return 'Input list not found.';
+    if (!target) return i18n.t('bandErrors.inputListNotFound');
 
     const now = new Date().toISOString();
     const nextRider: InputList = { ...target, name: trimmed, updatedAt: now };
@@ -1838,24 +1839,24 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousRiders,
       }));
-      return error instanceof Error ? error.message : 'Failed to rename input list.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameInputList');
     }
   }, [bandInputListsByBandId, bands, userId]);
 
   const updateBandInputListIcon = useCallback(async (bandId: string, riderId: string, icon?: string) => {
     if (!userId) {
-      return 'Band riders require cloud sync.';
+      return i18n.t('bandErrors.bandRidersRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousRiders = bandInputListsByBandId[bandId] ?? [];
     const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return 'Input list not found.';
+    if (!target) return i18n.t('bandErrors.inputListNotFound');
 
     const now = new Date().toISOString();
     const nextRider: InputList = { ...target, icon, updatedAt: now };
@@ -1874,24 +1875,24 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousRiders,
       }));
-      return error instanceof Error ? error.message : 'Failed to update input list icon.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputListIcon');
     }
   }, [bandInputListsByBandId, bands, userId]);
 
   const setBandInputListPublicShare = useCallback(async (bandId: string, riderId: string, enabled: boolean) => {
     if (!userId) {
-      return 'Band riders require cloud sync.';
+      return i18n.t('bandErrors.bandRidersRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousRiders = bandInputListsByBandId[bandId] ?? [];
     const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return 'Input list not found.';
+    if (!target) return i18n.t('bandErrors.inputListNotFound');
 
     const now = new Date().toISOString();
     const nextRider: InputList = {
@@ -1915,7 +1916,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousRiders,
       }));
-      return error instanceof Error ? error.message : 'Failed to update input list sharing.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputListSharing');
     }
   }, [bandInputListsByBandId, bands, userId]);
 
@@ -1928,18 +1929,18 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const { bandId, riderId, hospitalityNotes, logisticsNotes } = params;
 
     if (!userId) {
-      return 'Band riders require cloud sync.';
+      return i18n.t('bandErrors.bandRidersRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousRiders = bandInputListsByBandId[bandId] ?? [];
     const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return 'Input list not found.';
+    if (!target) return i18n.t('bandErrors.inputListNotFound');
 
     const now = new Date().toISOString();
     const nextRider: InputList = {
@@ -1963,7 +1964,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousRiders,
       }));
-      return error instanceof Error ? error.message : 'Failed to update input list.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputList');
     }
   }, [bandInputListsByBandId, bands, userId]);
 
@@ -1976,18 +1977,18 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const { bandId, riderId, items, drawingLayers } = params;
 
     if (!userId) {
-      return 'Band riders require cloud sync.';
+      return i18n.t('bandErrors.bandRidersRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousRiders = bandInputListsByBandId[bandId] ?? [];
     const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return 'Technical rider not found.';
+    if (!target) return i18n.t('bandErrors.technicalRiderNotFound');
 
     const now = new Date().toISOString();
     const sanitizedItems = items.map((item) => stripUndefinedFields(item));
@@ -2018,20 +2019,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: previousRiders,
       }));
-      return error instanceof Error ? error.message : 'Failed to update stageplot data.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateStageplotData');
     }
   }, [bandInputListsByBandId, bands, userId]);
 
   const deleteBandInputList = useCallback(async (bandId: string, riderId: string) => {
     if (!userId) {
-      return 'Band riders require cloud sync.';
+      return i18n.t('bandErrors.bandRidersRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return 'You do not have permission to edit this band.';
+    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
     const previousRiders = bandInputListsByBandId[bandId] ?? [];
     const riderToDelete = previousRiders.find((rider) => rider.id === riderId);
@@ -2079,7 +2080,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         ...prev,
         [bandId]: (prev[bandId] ?? []).filter((entry) => entry.trashId !== trashId),
       }));
-      return error instanceof Error ? error.message : 'Failed to move input list to trash.';
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToMoveInputListTo');
     }
   }, [bandInputListsByBandId, bands, userId]);
 
@@ -2092,15 +2093,15 @@ export function BandsProvider({ children }: { children: ReactNode }) {
    */
   const restoreBandTrashItem = useCallback(async (bandId: string, trashId: string): Promise<string | null> => {
     if (!userId) {
-      return 'Band libraries require cloud sync.';
+      return i18n.t('bandErrors.bandLibrariesRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     const isMember = band.memberIds.includes(userId);
     if (!isMember) {
-      return 'You do not have permission to edit this band.';
+      return i18n.t('bandErrors.noPermissionBand');
     }
 
     const error = await dataClient.bandTrash.restore(bandId, trashId);
@@ -2123,14 +2124,14 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
   const deleteBandTrashItemPermanently = useCallback(async (bandId: string, trashId: string): Promise<string | null> => {
     if (!userId) {
-      return 'Band libraries require cloud sync.';
+      return i18n.t('bandErrors.bandLibrariesRequireCloudSync');
     }
 
     const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return 'Band not found.';
+    if (!band) return i18n.t('serverErrors.bandNotFound');
 
     if (band.ownerId !== userId) {
-      return 'Only the band owner can permanently delete trash items.';
+      return i18n.t('bandErrors.onlyTheBandOwnerCanPermanently');
     }
 
     const error = await dataClient.bandTrash.remove(bandId, trashId);

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { GUITAR_CHORDS } from '../data/guitarChords';
 import { UKULELE_CHORDS } from '../data/ukuleleChords';
 import type { DiagramInstrument } from './ChordDiagram';
+import { useTranslation } from 'react-i18next';
 
 // ─── Chord identification ─────────────────────────────────────────────────────
 
@@ -429,6 +430,7 @@ interface ChordFinderProps {
 }
 
 export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
+  const { t } = useTranslation();
   const [instrument, setInstrument] = useState<DiagramInstrument>('guitar');
   const [guitarStrings, setGuitarStrings] = useState<number[]>([...DEFAULT_GUITAR_STRINGS]);
   const [ukeStrings, setUkeStrings] = useState<number[]>([...DEFAULT_UKE_STRINGS]);
@@ -505,8 +507,8 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   const hasInput = hasInteracted && soundingCount >= 2;
 
   const fretboardHint = instrument === 'guitar' || instrument === 'ukulele'
-    ? 'Click strings to toggle mute/open, click frets to place fingers'
-    : 'Click keys to select notes';
+    ? t('chords.fretboardHint')
+    : t('chords.pianoHint');
 
   return (
     <div className="chord-finder">
@@ -515,19 +517,19 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
           className={`instrument-toggle-btn${instrument === 'guitar' ? ' instrument-toggle-btn--active' : ''}`}
           onClick={() => handleInstrumentChange('guitar')}
         >
-          Guitar
+          {t('chords.guitar')}
         </button>
         <button
           className={`instrument-toggle-btn${instrument === 'ukulele' ? ' instrument-toggle-btn--active' : ''}`}
           onClick={() => handleInstrumentChange('ukulele')}
         >
-          Ukulele
+          {t('chords.ukulele')}
         </button>
         <button
           className={`instrument-toggle-btn${instrument === 'piano' ? ' instrument-toggle-btn--active' : ''}`}
           onClick={() => handleInstrumentChange('piano')}
         >
-          Piano
+          {t('chords.piano')}
         </button>
       </div>
       <div className="chord-finder-diagram">
@@ -543,13 +545,13 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
                 className="chord-finder-nav-btn"
                 onClick={() => setStartFret(f => Math.max(1, f - 1))}
                 disabled={startFret <= 1}
-                aria-label="Shift fretboard up"
+                aria-label={t('chords.shiftUp')}
               >▲</button>
               <button
                 className="chord-finder-nav-btn"
                 onClick={() => setStartFret(f => Math.min(12, f + 1))}
                 disabled={startFret >= 12}
-                aria-label="Shift fretboard down"
+                aria-label={t('chords.shiftDown')}
               >▼</button>
             </div>
           </>
@@ -565,13 +567,13 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
                 className="chord-finder-nav-btn"
                 onClick={() => setUkeStartFret(f => Math.max(1, f - 1))}
                 disabled={ukeStartFret <= 1}
-                aria-label="Shift fretboard up"
+                aria-label={t('chords.shiftUp')}
               >▲</button>
               <button
                 className="chord-finder-nav-btn"
                 onClick={() => setUkeStartFret(f => Math.min(12, f + 1))}
                 disabled={ukeStartFret >= 12}
-                aria-label="Shift fretboard down"
+                aria-label={t('chords.shiftDown')}
               >▼</button>
             </div>
           </>
@@ -591,7 +593,7 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
                   type="button"
                   className={`${className} chord-finder-match--selectable`}
                   onClick={() => onSelectChord(name)}
-                  title={`Use ${name}`}
+                  title={t('chords.useChord', { name })}
                 >
                   {name}
                 </button>
@@ -603,13 +605,13 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
             })}
           </div>
         ) : hasInput ? (
-          <span className="chord-finder-no-match">No chord identified</span>
+          <span className="chord-finder-no-match">{t('chords.noMatch')}</span>
         ) : (
           <span className="chord-finder-hint">{fretboardHint}</span>
         )}
         {hasInteracted && (
-          <button className="chord-finder-reset" onClick={handleReset} aria-label="Reset">
-            Reset
+          <button className="chord-finder-reset" onClick={handleReset} aria-label={t('chords.reset')}>
+            {t('chords.reset')}
           </button>
         )}
       </div>

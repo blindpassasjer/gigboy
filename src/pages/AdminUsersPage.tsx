@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
@@ -6,6 +7,7 @@ import { dataClient } from '../lib/dataClient';
 import { useAuth } from '../context/AuthContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { AdminUserListing } from '../lib/dataClient/types';
+import { Trans, useTranslation } from 'react-i18next';
 
 function formatMb(bytes: number): string {
   return `${Math.round(bytes / (1024 * 1024)).toLocaleString()} MB`;
@@ -18,6 +20,7 @@ function formatMb(bytes: number): string {
  * server/lib/storageQuota.ts) against the total usage of bands the user owns.
  */
 export default function AdminUsersPage() {
+  const { t } = useTranslation();
   useDocumentTitle('Users (admin)');
 
   const { user: currentUser } = useAuth();
@@ -35,7 +38,7 @@ export default function AdminUsersPage() {
       setUsers(list);
       setDrafts(Object.fromEntries(list.map((u) => [u.id, String(Math.round(u.storageQuotaBytes / (1024 * 1024)))])));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to load users.';
+      const message = error instanceof Error ? error.message : i18n.t('admin.loadUsersFailed');
       toast.error(message);
     } finally {
       setLoading(false);
@@ -50,17 +53,17 @@ export default function AdminUsersPage() {
     const draft = drafts[user.id] ?? '';
     const mb = Number(draft);
     if (!Number.isFinite(mb) || mb <= 0) {
-      toast.error('Enter a quota in MB greater than 0.');
+      toast.error(t('admin.quotaInvalid'));
       return;
     }
     setBusyId(user.id);
     try {
       const bytes = Math.round(mb * 1024 * 1024);
       await dataClient.adminUsers.setQuota(user.id, bytes);
-      toast.success(`Quota updated for ${user.email}.`);
+      toast.success(t('admin.quotaUpdated', { email: user.email }));
       await refreshUsers();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to update quota.';
+      const message = error instanceof Error ? error.message : t('admin.quotaFailed');
       toast.error(message);
     } finally {
       setBusyId(null);
@@ -71,10 +74,10 @@ export default function AdminUsersPage() {
     setBusyId(user.id);
     try {
       await dataClient.adminUsers.setQuota(user.id, null);
-      toast.success(`Quota reset to default for ${user.email}.`);
+      toast.success(t('admin.quotaReset', { email: user.email }));
       await refreshUsers();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to reset quota.';
+      const message = error instanceof Error ? error.message : t('admin.quotaResetFailed');
       toast.error(message);
     } finally {
       setBusyId(null);
@@ -86,10 +89,10 @@ export default function AdminUsersPage() {
     setBusyId(user.id);
     try {
       await dataClient.adminUsers.setRole(user.id, nextRole);
-      toast.success(nextRole === 'admin' ? `${user.email} is now an admin.` : `${user.email} is now a member.`);
+      toast.success(nextRole === 'admin' ? t('admin.nowAdmin', { email: user.email }) : t('admin.nowMember', { email: user.email }));
       await refreshUsers();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to update role.';
+      const message = error instanceof Error ? error.message : t('admin.roleFailed');
       toast.error(message);
     } finally {
       setBusyId(null);
@@ -101,12 +104,12 @@ export default function AdminUsersPage() {
     setBusyId(user.id);
     try {
       await dataClient.adminUsers.remove(user.id);
-      toast.success(`Deleted ${user.email} and all their files.`);
+      toast.success(t('admin.userDeleted', { email: user.email }));
       setConfirmDeleteId(null);
       setDeleteConfirmText('');
       setUsers((prev) => prev.filter((entry) => entry.id !== user.id));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to delete user.';
+      const message = error instanceof Error ? error.message : t('admin.deleteUserFailed');
       toast.error(message);
     } finally {
       setBusyId(null);
@@ -116,25 +119,24 @@ export default function AdminUsersPage() {
   return (
     <section className="profile-invites-page">
       <header className="profile-invites-header">
-        <h1>Users</h1>
+        <h1>{t('admin.tabUsers')}</h1>
         <p>
-          All accounts on this instance, with storage used across bands they own, their assigned quota, and
-          site-wide admin access (unrelated to band ownership — whoever creates a band owns it, always).
+          {t('admin.usersIntro')}
         </p>
       </header>
 
       <nav className="admin-tabs">
-        <Link to="/admin/invites">Invites</Link>
-        <Link to="/admin/users" className="active" aria-current="page">Users</Link>
-        <Link to="/admin/bands">Bands</Link>
+        <Link to="/admin/invites">{t('admin.tabInvites')}</Link>
+        <Link to="/admin/users" className="active" aria-current="page">{t('admin.tabUsers')}</Link>
+        <Link to="/admin/bands">{t('admin.tabBands')}</Link>
       </nav>
 
       <section className="profile-invites-section">
-        <h2>All users</h2>
+        <h2>{t('admin.allUsers')}</h2>
         {loading ? (
-          <p className="profile-invites-status">Loading users…</p>
+          <p className="profile-invites-status">{t('admin.loadingUsers')}</p>
         ) : users.length === 0 ? (
-          <p className="profile-invites-status">No users found.</p>
+          <p className="profile-invites-status">{t('admin.noUsers')}</p>
         ) : (
           <ul className="profile-invites-list">
             {users.map((user) => {
@@ -147,17 +149,15 @@ export default function AdminUsersPage() {
                   <div className="profile-invite-main">
                     <strong>{user.fullName || user.username || user.email}</strong>
                     <span>
-                      {user.email} · {user.role === 'admin' ? 'Admin' : 'Member'} · owns {user.ownedBandCount}{' '}
-                      {user.ownedBandCount === 1 ? 'band' : 'bands'} · using {formatMb(user.usedBytes)} of{' '}
-                      {formatMb(user.storageQuotaBytes)}
-                      {user.hasCustomQuota ? '' : ' (default)'}
-                      {inviter ? ` · invited by ${inviter.fullName || inviter.username || inviter.email}` : ''}
+                      {user.email} · {user.role === 'admin' ? t('admin.roleAdmin') : t('admin.roleMember')} · {t('admin.ownsBands', { count: user.ownedBandCount })} · {t('admin.usingStorage', { used: formatMb(user.usedBytes), quota: formatMb(user.storageQuotaBytes) })}
+                      {user.hasCustomQuota ? '' : ` ${t('admin.defaultQuota')}`}
+                      {inviter ? ` · ${t('admin.invitedBy', { name: inviter.fullName || inviter.username || inviter.email })}` : ''}
                     </span>
                   </div>
                   {confirming ? (
                     <div className="admin-user-delete-confirm">
                       <label className="share-menu-field">
-                        <span>Type <strong>{user.email}</strong> to permanently delete this user and all their files</span>
+                        <span><Trans i18nKey="admin.typeToDelete" values={{ email: user.email }} components={{ strong: <strong /> }} /></span>
                         <input
                           type="text"
                           value={deleteConfirmText}
@@ -174,7 +174,7 @@ export default function AdminUsersPage() {
                           disabled={busy || deleteConfirmText.trim().toLowerCase() !== user.email.toLowerCase()}
                           onClick={() => void handleDeleteUser(user)}
                         >
-                          {busy ? 'Deleting…' : 'Delete permanently'}
+                          {busy ? t('bandSettings.deleting') : t('admin.deletePermanently')}
                         </button>
                         <button
                           type="button"
@@ -185,7 +185,7 @@ export default function AdminUsersPage() {
                             setDeleteConfirmText('');
                           }}
                         >
-                          Cancel
+                          {t('common.cancel')}
                         </button>
                       </div>
                     </div>
@@ -198,7 +198,7 @@ export default function AdminUsersPage() {
                           value={drafts[user.id] ?? ''}
                           onChange={(e) => setDrafts((prev) => ({ ...prev, [user.id]: e.target.value }))}
                           disabled={busy}
-                          aria-label={`Storage quota in MB for ${user.email}`}
+                          aria-label={t('admin.quotaAria', { email: user.email })}
                         />
                         <span>MB</span>
                       </div>
@@ -208,7 +208,7 @@ export default function AdminUsersPage() {
                         disabled={busy}
                         onClick={() => void handleSaveQuota(user)}
                       >
-                        {busy ? 'Working…' : 'Save'}
+                        {busy ? t('bandMembers.working') : t('common.save')}
                       </button>
                       {user.hasCustomQuota ? (
                         <button
@@ -217,7 +217,7 @@ export default function AdminUsersPage() {
                           disabled={busy}
                           onClick={() => void handleResetQuota(user)}
                         >
-                          Reset to default
+                          {t('songList.resetToDefault')}
                         </button>
                       ) : null}
                       {!isSelf && (
@@ -227,7 +227,7 @@ export default function AdminUsersPage() {
                           disabled={busy}
                           onClick={() => void handleToggleRole(user)}
                         >
-                          {user.role === 'admin' ? 'Remove admin' : 'Make admin'}
+                          {user.role === 'admin' ? t('admin.removeAdmin') : t('admin.makeAdmin')}
                         </button>
                       )}
                       {!isSelf && (
@@ -239,8 +239,8 @@ export default function AdminUsersPage() {
                             setConfirmDeleteId(user.id);
                             setDeleteConfirmText('');
                           }}
-                          title="Delete user and all their files"
-                          aria-label="Delete user and all their files"
+                          title={t('admin.deleteUser')}
+                          aria-label={t('admin.deleteUser')}
                         >
                           <Trash2 size={15} />
                         </button>

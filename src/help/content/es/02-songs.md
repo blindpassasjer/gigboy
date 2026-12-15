@@ -1,0 +1,78 @@
+---
+title: Canciones y la biblioteca
+summary: Añade, importa, encuentra, transporta y edita canciones.
+---
+
+Cada canción de Gigboy se guarda como texto **ChordPro** sencillo, así que tus canciones nunca quedan atrapadas en la app: siempre puedes descargarlas como archivos normales.
+
+## La biblioteca
+
+La **Biblioteca** contiene todas las canciones de tu banda. Haz clic en una canción para abrirla. El interruptor de lista/cuadrícula arriba a la derecha cambia cómo se muestran las canciones.
+
+![La biblioteca de la banda.](library)
+
+### Buscar, ordenar y filtrar
+
+- Escribe en el cuadro de búsqueda para buscar por **título, artista, etiquetas o idioma**.
+- El menú de orden ordena las canciones por nombre, artista, idioma o fecha de incorporación.
+- **Filtros** acota la lista por tonalidad y por tempo (lento, medio, animado, rápido).
+
+![Filtrando por tonalidad y tempo.](library-filters)
+
+## Añadir canciones
+
+Tienes tres formas de añadir una canción:
+
+- **Escribirla**: pulsa el botón redondo **+** en la Biblioteca y rellena el formulario (consulta [Escribir una canción](#escribir-una-cancion)).
+- **Importar archivos**: usa el botón de subida en la parte superior de la Biblioteca ("Importar archivos de canciones o una copia zip"). Suelta archivos ChordPro u OnSong, o una copia `.zip` completa o una copia de SongbookPro (`.sbpbackup`), y Gigboy los convierte.
+- **Pegar una partitura**: pega una hoja de acordes de Ultimate Guitar, Chordify o CifraClub en el cuadro de la letra y Gigboy la convierte a ChordPro. También se reconocen los acordes escritos en solfeo (Do Re Mi).
+
+> **Consejo:** Elige una lista en **Guardar en lista de canciones** en el formulario, o añade la canción mientras estás viendo una lista de canciones, para archivarla directamente.
+
+## Leer una canción
+
+![Una canción: ajustes, herramientas y la hoja de acordes.](song-view)
+
+La página de la canción tiene tres partes:
+
+- **Ajustes**: cambian cómo la ves *tú*. Estas opciones se guardan en la canción para ti, y cada compañero tiene las suyas, así que el saxofonista puede leer en Mi♭ sin tocar la partitura de nadie.
+- **Herramientas**: [modo concierto, afinador, metrónomo, notas, grabadora y más](/help/practice-tools).
+- **Acciones**: añadir a una lista, actualizar desde archivo, descargar, historial, editar y eliminar.
+
+### Transporte, cejilla y nombres de acordes
+
+- Las flechas de **Tonalidad** suben o bajan cada acorde un semitono. La tonalidad del centro muestra dónde estás.
+- **Cejilla** muestra los acordes que tocas con la cejilla en ese traste.
+- **Guitarra / Ukelele / Piano** cambia qué diagramas de acordes aparecen al tocar un acorde.
+- **C D E / Do Re Mi** cambia entre nombres con letras y solfeo.
+
+## Escribir una canción
+
+Pulsa el lápiz junto al título, o **Editar** en la página de la canción.
+
+![El formulario de la canción.](song-edit)
+
+Rellena título, artista, idioma, tonalidad, BPM, compás, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción.
+
+![El editor ChordPro.](song-edit-lyrics)
+
+El cuadro de la letra usa ChordPro: pon los acordes entre corchetes justo donde caen en la letra, como `[G]Amazing [C]grace`. Los botones sobre el cuadro te ayudan:
+
+- **Acorde** marca el texto seleccionado como acorde.
+- **Intro, Estrofa, Estribillo, Puente…** insertan marcadores de sección.
+- **Insertar tablatura** e **Insertar rasgueo** añaden una tablatura o un patrón de rasgueo que se puede reproducir.
+- **Vista previa** muestra cómo quedará la canción, y deshacer/rehacer siempre están disponibles.
+
+Tu trabajo se **guarda automáticamente** mientras escribes.
+
+## Historial de ediciones
+
+Cada guardado se conserva. Abre el **Historial** de una canción para ver quién cambió qué, comparar dos versiones línea a línea y restaurar una anterior.
+
+## Eliminar y restaurar
+
+Eliminar una canción la mueve a la **Papelera** de la barra lateral. Las canciones, listas de canciones, setlists y dossieres de prensa en la papelera se pueden restaurar durante 30 días; después desaparecen para siempre.
+
+## Descargar
+
+**Descargar** en una canción te da un archivo ChordPro sencillo. Para llevártelo todo de una vez, consulta [Tu cuenta y tus datos](/help/account-and-data).
