@@ -5,6 +5,13 @@ on:
     branches: [main]
     tags: ["v*"]
   workflow_dispatch: {}
+  # Called by release.yml after it creates a vX.Y.Z release.
+  workflow_call:
+    inputs:
+      version:
+        description: Release version without the leading v, e.g. 0.5.0
+        type: string
+        required: true
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
@@ -110,6 +117,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=tag
+            type=raw,value=v${{ inputs.version }},enable=${{ inputs.version && 'true' || 'false' }}
             type=sha,format=short
 
       - name: Create and push manifest list

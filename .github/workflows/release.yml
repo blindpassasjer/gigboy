@@ -1,0 +1,85 @@
+name: Release
+
+# Publishes a GitHub release (and its vX.Y.Z tag) whenever main carries a
+# package.json version that has no release yet, then builds the versioned
+# Docker image. Releasing is just: bump the version, add its CHANGELOG
+# section, merge to main.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.publish.outputs.created }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version on main: $version"
+
+      - name: Publish release if missing
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to do."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Notes: the CHANGELOG section for this version, under a
+          # "## vX.Y.Z — date" heading like earlier releases.
+          section=$(awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md)
+          if [ -z "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
+            echo "::error::CHANGELOG.md has no '## [$VERSION]' section; add one before releasing."
+            exit 1
+          fi
+          date=$(grep -m1 -F "## [$VERSION]" CHANGELOG.md | sed -n 's/.*\] - \([0-9-]*\).*/\1/p')
+          {
+            echo "## $tag${date:+ — $date}"
+            # Drop blank lines at the start and end of the section.
+            printf '%s\n' "$section" | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}'
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+          gh release create "$tag" \
+            --target "$GITHUB_SHA" \
+            --title "$tag" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+  # A tag created with GITHUB_TOKEN does not trigger other workflows, so the
+  # versioned image is built here instead of by docker-publish's tag trigger.
+  docker:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
