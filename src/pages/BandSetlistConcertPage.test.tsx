@@ -172,13 +172,13 @@ describe('BandSetlistConcertPage quick menu on desktop', () => {
   it('opens the quick menu with a right-click on the chart', async () => {
     render(<BandSetlistConcertPage />);
     const chart = await screen.findByTestId('chord-display');
-    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Quick actions' })).toBeNull();
 
     pointer(chart, 'pointerdown', 'mouse');
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
     chart.dispatchEvent(event);
 
-    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Quick actions' })).toBeInTheDocument();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -190,16 +190,17 @@ describe('BandSetlistConcertPage quick menu on desktop', () => {
     pointer(chart, 'pointerup', 'touch');
     fireEvent.contextMenu(chart);
 
-    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Quick actions' })).toBeNull();
   });
 
-  it('opens the quick menu from its header button', async () => {
+  it('opens the one menu, view settings included, from the cog', async () => {
     render(<BandSetlistConcertPage />);
-    const button = await screen.findByRole('button', { name: 'Quick actions' });
+    const button = await screen.findByRole('button', { name: 'Concert settings' });
 
     fireEvent.pointerDown(button);
     fireEvent.click(button);
-    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Quick actions' })).toBeInTheDocument();
     expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('radiogroup', { name: 'Show song as' })).toBeInTheDocument();
   });
 });

@@ -9,8 +9,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Added
-- **Concert mode quick menu on desktop.** Besides the two-finger tap and the M key, the quick
-  menu now opens with a right-click on the chart or the new ⋯ button in the song header.
+- **One concert mode menu, also on desktop.** The view settings (pages/scroll, chords/lyrics,
+  chord size, setlist sync) moved from the cog's popover into the quick menu, below the stage
+  actions. The cog, a two-finger tap, the M key and a right-click on the chart all open it.
+- **Skip the autoscroll countdown.** While autoscroll counts down at the top of a song, tapping
+  the autoscroll button or the chart starts scrolling right away instead of pausing.
 
 ## [0.5.0] - 2026-12-15
 

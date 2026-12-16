@@ -134,7 +134,7 @@ export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, 
         type="button"
         className={`concert-autoscroll-btn${scrolling ? ' is-playing' : ''}${adjusting ? ' is-adjusting' : ''}`}
         aria-label={!scrolling ? t('concert.startAutoscrollHold')
-          : waitingForTap ? t('concert.carryOnHold')
+          : waitingForTap || countdown != null ? t('concert.carryOnHold')
             : t('concert.pauseAutoscrollHold')}
         aria-pressed={scrolling}
         style={{ transform: `translateY(${offset}px)` }}

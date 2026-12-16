@@ -8255,7 +8255,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   position: fixed;
   z-index: 40;
   left: 50%;
-  top: 50%;
   transform: translate(-50%, -50%);
   width: min(20rem, calc(100vw - 2rem));
   display: flex;
@@ -8267,6 +8266,25 @@ input, select, textarea { font: inherit; color: var(--text); }
   border-radius: var(--radius-lg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
   touch-action: manipulation;
+  /* Stage actions and view settings together can outgrow a phone: keep clear of the top bar
+     that slides in while the menu is open, and scroll inside. */
+  top: calc(50% + var(--topbar-height) / 2);
+  max-height: calc(100dvh - var(--topbar-height) - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The view settings, at the bottom of the menu: a plain section, not a popover. */
+.concert-quick-menu .concert-quick-menu-settings {
+  position: static;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-xs) var(--space-xs);
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  align-items: stretch;
 }
 
 .concert-quick-menu-row {

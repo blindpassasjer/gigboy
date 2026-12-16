@@ -42,7 +42,7 @@ Si los toques accidentales pasan página cuando no quieres, desactiva **Tocar pa
 
 ## Acciones rápidas
 
-Toca la partitura con **dos dedos** para abrir un menú en el centro de la pantalla. En un ordenador, pulsa **M**, haz clic derecho en la partitura o haz clic en el botón **⋯** de arriba. La barra superior de la app (menú, perfil, etc.) está oculta en el modo concierto y aparece mientras este menú está abierto. Desde ahí puedes iniciar o pausar el desplazamiento automático, saltar a la canción anterior o siguiente, abrir la lista de canciones, **editar la canción**, activar o desactivar el **destello** del pulso y el **clic** del metrónomo, y cambiar el tamaño del texto. El destello y el clic siguen el BPM de la canción, así que solo aparecen en canciones que lo tienen. El destello es suave y silencioso, para que lleves el tiempo sin un clic en los oídos; el primer tiempo de cada compás destella más grande y en su propio color (ámbar, salvo que lo cambies en **Perfil → Preferencias**), según el compás de la canción (4/4 si no hay ninguno). El clic siempre está desactivado al entrar en el modo concierto. Toca fuera del menú para cerrarlo.
+Toca la partitura con **dos dedos** para abrir un menú en el centro de la pantalla. En un ordenador, pulsa **M**, haz clic derecho en la partitura o haz clic en el engranaje arriba a la derecha. Los ajustes de vista están al final del mismo menú (consulta [Ajustes](#ajustes)). La barra superior de la app (menú, perfil, etc.) está oculta en el modo concierto y aparece mientras este menú está abierto. Desde ahí puedes iniciar o pausar el desplazamiento automático, saltar a la canción anterior o siguiente, abrir la lista de canciones, **editar la canción**, activar o desactivar el **destello** del pulso y el **clic** del metrónomo, y cambiar el tamaño del texto. El destello y el clic siguen el BPM de la canción, así que solo aparecen en canciones que lo tienen. El destello es suave y silencioso, para que lleves el tiempo sin un clic en los oídos; el primer tiempo de cada compás destella más grande y en su propio color (ámbar, salvo que lo cambies en **Perfil → Preferencias**), según el compás de la canción (4/4 si no hay ninguno). El clic siempre está desactivado al entrar en el modo concierto. Toca fuera del menú para cerrarlo.
 
 **Editar canción** abre la página de edición de la canción. Al guardar o cancelar, vuelves al modo concierto en la misma canción.
 
@@ -54,7 +54,7 @@ Con un ratón, lleva el puntero contra el borde izquierdo de la pantalla para qu
 
 ## Ajustes
 
-Pulsa el engranaje arriba a la derecha.
+Están al final del mismo menú: toca con dos dedos o pulsa el engranaje arriba a la derecha (en un ordenador también **M** o el clic derecho).
 
 ![Ajustes del concierto.](concert-settings)
 
@@ -79,7 +79,7 @@ Con el desplazamiento automático activado, hay un botón redondo (una doble fle
 
 **La velocidad es de la canción.** Mientras arrastras, el botón muestra cuánto tarda la canción entera en recorrerse, por ejemplo **3:20**. Ese tiempo es el mismo en cualquier pantalla y con cualquier tamaño de texto: un móvil y una tableta llevan el mismo ritmo. Una canción sin velocidad guardada empieza desde su **Duración**, si la tiene.
 
-**Leer por adelantado.** El desplazamiento automático mantiene la línea que estás tocando a un tercio de la pantalla, para que el resto muestre lo que viene. Al principio de una canción, la partitura no se mueve hasta que la música llega a esa línea (el botón cuenta los segundos) y luego se desplaza. Cerca del final se detiene en cuanto la última línea está en pantalla, y lees el resto sin desplazar.
+**Leer por adelantado.** El desplazamiento automático mantiene la línea que estás tocando a un tercio de la pantalla, para que el resto muestre lo que viene. Al principio de una canción, la partitura no se mueve hasta que la música llega a esa línea (el botón cuenta los segundos; tócalo, o toca la partitura, para empezar a desplazarse ya) y luego se desplaza. Cerca del final se detiene en cuanto la última línea está en pantalla, y lees el resto sin desplazar.
 
 Cuando cambias la velocidad, una barra abajo pregunta **Velocidad de desplazamiento ajustada. ¿Guardar los cambios?** **Guardar** la conserva para toda la banda; si pasas a otra canción sin guardar, se vuelve a la velocidad guardada. Solo los miembros que pueden editar canciones pueden guardarla, así que quienes solo ven no reciben la barra: para ellos el cambio dura hasta que salen de la canción.
 

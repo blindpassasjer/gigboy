@@ -42,7 +42,7 @@ Hvis feiltrykk blar når du ikke vil, kan du slå av **Trykk for å bla** under 
 
 ## Hurtighandlinger
 
-Trykk på arket med **to fingre** for å åpne en meny midt på skjermen. På en datamaskin kan du trykke **M**, høyreklikke på arket eller klikke på **⋯**-knappen øverst. Appens topplinje (meny, profil og så videre) er skjult i konsertmodus og dukker opp mens denne menyen er åpen. Herfra kan du starte eller pause autorulling, hoppe til forrige eller neste sang, åpne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klikk** av og på, og endre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises bare på sanger som har det. Blinket er mykt og lydløst, så du kan holde takten uten klikk i ørene; første slag i hver takt blinker større og i en egen farge (rav, med mindre du endrer det under **Profil → Innstillinger**), etter sangens taktart (4/4 hvis ingen er satt). Klikket er alltid av når du går inn i konsertmodus. Trykk utenfor menyen for å lukke den.
+Trykk på arket med **to fingre** for å åpne en meny midt på skjermen. På en datamaskin kan du trykke **M**, høyreklikke på arket eller klikke på tannhjulet øverst til høyre. Visningsinnstillingene ligger nederst i samme meny (se [Innstillinger](#innstillinger)). Appens topplinje (meny, profil og så videre) er skjult i konsertmodus og dukker opp mens denne menyen er åpen. Herfra kan du starte eller pause autorulling, hoppe til forrige eller neste sang, åpne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klikk** av og på, og endre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises bare på sanger som har det. Blinket er mykt og lydløst, så du kan holde takten uten klikk i ørene; første slag i hver takt blinker større og i en egen farge (rav, med mindre du endrer det under **Profil → Innstillinger**), etter sangens taktart (4/4 hvis ingen er satt). Klikket er alltid av når du går inn i konsertmodus. Trykk utenfor menyen for å lukke den.
 
 **Rediger sang** åpner redigeringssiden for sangen. Når du lagrer eller avbryter, kommer du tilbake til konsertmodus på samme sang.
 
@@ -54,7 +54,7 @@ Med mus kan du skyve pekeren mot venstre kant av skjermen for å hente frem appe
 
 ## Innstillinger
 
-Trykk på tannhjulet øverst til høyre.
+De ligger nederst i samme meny: trykk med to fingre, eller trykk på tannhjulet øverst til høyre (på en datamaskin også **M** eller et høyreklikk).
 
 ![Konsertinnstillinger.](concert-settings)
 
@@ -79,7 +79,7 @@ Med autorulling på sitter en rund knapp (en dobbel pil nedover) til høyre for 
 
 **Hastigheten hører til sangen.** Mens du drar, viser knappen hvor lang tid hele sangen tar å spille gjennom, for eksempel **3:20**. Den tiden er den samme på alle skjermer og i alle tekststørrelser: en telefon og et nettbrett holder samme tempo. En sang uten lagret hastighet starter fra **Varighet**, hvis den har en.
 
-**Les i forveien.** Autorullingen holder linjen du spiller omtrent en tredjedel ned på skjermen, så resten av skjermen viser hva som kommer. I starten av en sang står arket stille til musikken når den linjen (knappen teller ned sekundene), og så ruller det. Mot slutten stopper det når siste linje er på skjermen, og du leser resten uten rulling.
+**Les i forveien.** Autorullingen holder linjen du spiller omtrent en tredjedel ned på skjermen, så resten av skjermen viser hva som kommer. I starten av en sang står arket stille til musikken når den linjen (knappen teller ned sekundene; trykk på den, eller på arket, for å begynne å rulle med en gang), og så ruller det. Mot slutten stopper det når siste linje er på skjermen, og du leser resten uten rulling.
 
 Når du endrer hastigheten, spør en linje nederst **Rullehastigheten er endret. Lagre endringene?** **Lagre** beholder den for alle i bandet; går du videre til en annen sang uten å lagre, går den tilbake til den lagrede hastigheten. Bare medlemmer som kan redigere sanger, kan lagre den, så lesere får ikke linjen: for dem varer endringen til de forlater sangen.
 
