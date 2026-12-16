@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-16
+
 ### Added
 - **One concert mode menu, also on desktop.** The view settings (pages/scroll, chords/lyrics,
   chord size, setlist sync) moved from the cog's popover into the quick menu, below the stage
