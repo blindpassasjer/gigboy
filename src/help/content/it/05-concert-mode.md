@@ -38,7 +38,7 @@ Se i tocchi accidentali girano pagina quando non vuoi, disattiva **Tocca per gir
 
 ## Dimensione del testo
 
-**− A** e **+ A** rimpiccioliscono o ingrandiscono tutto lo spartito: testo, accordi e nomi delle sezioni insieme. Per rendere gli accordi più grandi o più piccoli del testo, usa **Dimensione degli accordi** nell'ingranaggio (vedi [Impostazioni](#impostazioni)). Le dimensioni vengono ricordate su questo dispositivo.
+Nel menu (vedi sotto), **− A** e **+ A** rimpiccioliscono o ingrandiscono tutto lo spartito: testo, accordi e nomi delle sezioni insieme. Per rendere gli accordi più grandi o più piccoli del testo, usa **Dimensione degli accordi** nell'ingranaggio (vedi [Impostazioni](#impostazioni)). Le dimensioni vengono ricordate su questo dispositivo.
 
 ## Azioni rapide
 

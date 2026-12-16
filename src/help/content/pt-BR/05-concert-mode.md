@@ -38,7 +38,7 @@ Se toques acidentais viram a página quando você não quer, desligue **Tocar pa
 
 ## Tamanho do texto
 
-**− A** e **+ A** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
+No menu (veja abaixo), **− A** e **+ A** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
 
 ## Ações rápidas
 

@@ -38,7 +38,7 @@ Si los toques accidentales pasan página cuando no quieres, desactiva **Tocar pa
 
 ## Tamaño del texto
 
-**− A** y **+ A** hacen más pequeña o más grande toda la partitura: letra, acordes y nombres de sección a la vez. Para que los acordes sean más grandes o más pequeños que la letra, usa **Tamaño de los acordes** en el engranaje (consulta [Ajustes](#ajustes)). Tus tamaños se recuerdan en este dispositivo.
+En el menú (ver abajo), **− A** y **+ A** hacen más pequeña o más grande toda la partitura: letra, acordes y nombres de sección a la vez. Para que los acordes sean más grandes o más pequeños que la letra, usa **Tamaño de los acordes** en el engranaje (consulta [Ajustes](#ajustes)). Tus tamaños se recuerdan en este dispositivo.
 
 ## Acciones rápidas
 

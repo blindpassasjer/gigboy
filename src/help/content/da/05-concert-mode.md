@@ -38,7 +38,7 @@ Hvis fejltryk bladrer, når du ikke vil, kan du slå **Tryk for at bladre** fra 
 
 ## Tekststørrelse
 
-**− A** og **+ A** gør hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
+I menuen (se nedenfor) gør **− A** og **+ A** hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
 
 ## Hurtige handlinger
 

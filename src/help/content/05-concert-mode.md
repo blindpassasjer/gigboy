@@ -38,7 +38,7 @@ If stray taps turn pages when you don't want them to, switch off **Tap to turn p
 
 ## Text size
 
-**− A** and **+ A** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
+In the menu (see below), **− A** and **+ A** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
 
 ## Quick actions
 

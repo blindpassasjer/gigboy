@@ -1968,12 +1968,13 @@ export default function ConcertModeView({
         )}
       </div>
 
-      <footer
-        className={`concert-nav-footer${showNavButtons ? '' : ' concert-nav-footer--no-nav'}`}
-        // Lifted clear of the unsaved-speed bar while it's shown.
-        style={scrollSaveBarHeight ? { bottom: `calc(.95rem + ${scrollSaveBarHeight}px)` } : undefined}
-      >
-        {showNavButtons && (
+      {/* Previous / next page. Text size lives in the menu. */}
+      {showNavButtons && (
+        <footer
+          className="concert-nav-footer"
+          // Lifted clear of the unsaved-speed bar while it's shown.
+          style={scrollSaveBarHeight ? { bottom: `calc(.95rem + ${scrollSaveBarHeight}px)` } : undefined}
+        >
           <button
             type="button"
             className="concert-nav-btn"
@@ -1983,26 +1984,6 @@ export default function ConcertModeView({
           >
             <ChevronLeft size={18} /> {t('concert.previous')}
           </button>
-        )}
-        <div className="concert-font-size" role="group" aria-label={t('concert.textSize')}>
-          <button
-            type="button"
-            onClick={() => changeFontScale(-FONT_SCALE_STEP)}
-            disabled={fontScale <= FONT_SCALE_MIN}
-            aria-label={t('concert.decreaseText')}
-          >
-            <Minus size={12} />A
-          </button>
-          <button
-            type="button"
-            onClick={() => changeFontScale(FONT_SCALE_STEP)}
-            disabled={fontScale >= FONT_SCALE_MAX}
-            aria-label={t('concert.increaseText')}
-          >
-            <Plus size={12} />A
-          </button>
-        </div>
-        {showNavButtons && (
           <button
             type="button"
             className="concert-nav-btn concert-nav-btn--primary"
@@ -2012,8 +1993,8 @@ export default function ConcertModeView({
           >
             {t('concert.next')} <ChevronRight size={18} />
           </button>
-        )}
-      </footer>
+        </footer>
+      )}
 
       {activeChord && chordInstrument && (
         <ChordDiagram

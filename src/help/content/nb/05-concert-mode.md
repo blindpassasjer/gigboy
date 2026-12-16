@@ -38,7 +38,7 @@ Hvis feiltrykk blar når du ikke vil, kan du slå av **Trykk for å bla** under 
 
 ## Tekststørrelse
 
-**− A** og **+ A** gjør hele arket mindre eller større: tekst, akkorder og delnavn sammen. For å gjøre akkordene større eller mindre enn teksten bruker du **Akkordstørrelse** under tannhjulet (se [Innstillinger](#innstillinger)). Størrelsene huskes på denne enheten.
+I menyen (se nedenfor) gjør **− A** og **+ A** hele arket mindre eller større: tekst, akkorder og delnavn sammen. For å gjøre akkordene større eller mindre enn teksten bruker du **Akkordstørrelse** under tannhjulet (se [Innstillinger](#innstillinger)). Størrelsene huskes på denne enheten.
 
 ## Hurtighandlinger
 
