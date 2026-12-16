@@ -38,11 +38,11 @@ Hvis fejltryk bladrer, når du ikke vil, kan du slå **Tryk for at bladre** fra 
 
 ## Tekststørrelse
 
-**− A** og **+ A** gør hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
+I menuen (se nedenfor) gør **− A** og **+ A** hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
 
 ## Hurtige handlinger
 
-Tryk på arket med **to fingre** for at åbne en menu midt på skærmen. Appens topbjælke (menu, profil og så videre) er skjult i koncerttilstand og dukker op, mens menuen er åben. Herfra kan du starte eller sætte autorulning på pause, springe til forrige eller næste sang, åbne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klik** til og fra og ændre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises kun på sange, der har et. Blinket er blødt og lydløst, så du kan holde takten uden klik i ørerne; første slag i hver takt blinker større og i sin egen farve (rav, medmindre du ændrer det under **Profil → Indstillinger**), efter sangens taktart (4/4, hvis ingen er angivet). Klikket er altid slået fra, når du går ind i koncerttilstand. Tryk uden for menuen for at lukke den.
+Tryk på arket med **to fingre** for at åbne en menu midt på skærmen. På en computer kan du trykke **M**, højreklikke på arket eller klikke på tandhjulet øverst til højre. Visningsindstillingerne ligger nederst i samme menu (se [Indstillinger](#indstillinger)). Appens topbjælke (menu, profil og så videre) er skjult i koncerttilstand og dukker op, mens menuen er åben. Herfra kan du starte eller sætte autorulning på pause, springe til forrige eller næste sang, åbne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klik** til og fra og ændre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises kun på sange, der har et. Blinket er blødt og lydløst, så du kan holde takten uden klik i ørerne; første slag i hver takt blinker større og i sin egen farve (rav, medmindre du ændrer det under **Profil → Indstillinger**), efter sangens taktart (4/4, hvis ingen er angivet). Klikket er altid slået fra, når du går ind i koncerttilstand. Tryk uden for menuen for at lukke den.
 
 **Rediger sang** åbner sangens redigeringsside. Når du gemmer eller annullerer, kommer du tilbage til koncerttilstand på samme sang.
 
@@ -54,7 +54,7 @@ Med en mus kan du skubbe markøren mod skærmens venstre kant for at hente appen
 
 ## Indstillinger
 
-Tryk på tandhjulet øverst til højre.
+De ligger nederst i samme menu: tryk med to fingre, eller tryk på tandhjulet øverst til højre (på en computer også **M** eller et højreklik).
 
 ![Koncertindstillinger.](concert-settings)
 
@@ -79,7 +79,7 @@ Med autorulning slået til sidder der en rund knap (en dobbelt pil nedad) til h�
 
 **Hastigheden hører til sangen.** Mens du trækker, viser knappen, hvor lang tid hele sangen tager at spille igennem, for eksempel **3:20**. Den tid er den samme på alle skærme og i alle tekststørrelser: en telefon og en tablet holder samme tempo. En sang uden gemt hastighed starter fra sin **Varighed**, hvis den har en.
 
-**Læs forud.** Autorulningen holder den linje, du spiller, cirka en tredjedel nede på skærmen, så resten af skærmen viser, hvad der kommer. I starten af en sang står arket stille, indtil musikken når den linje (knappen tæller sekunderne ned), og så ruller det. Mod slutningen stopper det, når sidste linje er på skærmen, og du læser resten uden rulning.
+**Læs forud.** Autorulningen holder den linje, du spiller, cirka en tredjedel nede på skærmen, så resten af skærmen viser, hvad der kommer. I starten af en sang står arket stille, indtil musikken når den linje (knappen tæller sekunderne ned; tryk på den, eller på arket, for at begynde at rulle med det samme), og så ruller det. Mod slutningen stopper det, når sidste linje er på skærmen, og du læser resten uden rulning.
 
 Når du ændrer hastigheden, spørger en bjælke nederst **Rulningshastigheden er ændret. Gem ændringerne?** **Gem** beholder den for alle i bandet; går du videre til en anden sang uden at gemme, går den tilbage til den gemte hastighed. Kun medlemmer, der kan redigere sange, kan gemme den, så læsere får ikke bjælken: for dem gælder ændringen, indtil de forlader sangen.
 

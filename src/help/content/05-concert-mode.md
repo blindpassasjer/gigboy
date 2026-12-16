@@ -38,11 +38,11 @@ If stray taps turn pages when you don't want them to, switch off **Tap to turn p
 
 ## Text size
 
-**− A** and **+ A** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
+In the menu (see below), **− A** and **+ A** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
 
 ## Quick actions
 
-Tap the chart with **two fingers** to open a menu in the middle of the screen. The app's top bar (menu, profile and so on) is hidden in concert mode and appears while this menu is open. From there you can start or pause autoscroll, jump to the previous or next song, open the song list, **edit the song**, turn the **beat flash** and the metronome **click sound** on or off, and change the text size. The flash and click follow the song's BPM, so they only appear on songs that have one. The flash is soft and silent, so you can keep time without a click in your ears; the first beat of each bar flashes larger and in its own colour (amber unless you change it under **Profile → Preferences**), following the song's time signature (4/4 if none is set). The click is always off when you enter concert mode. Tap outside the menu to close it.
+Tap the chart with **two fingers** to open a menu in the middle of the screen. On a computer, press **M**, right-click the chart or click the cog at the top right. The view settings are at the bottom of the same menu (see [Settings](#settings)). The app's top bar (menu, profile and so on) is hidden in concert mode and appears while this menu is open. From there you can start or pause autoscroll, jump to the previous or next song, open the song list, **edit the song**, turn the **beat flash** and the metronome **click sound** on or off, and change the text size. The flash and click follow the song's BPM, so they only appear on songs that have one. The flash is soft and silent, so you can keep time without a click in your ears; the first beat of each bar flashes larger and in its own colour (amber unless you change it under **Profile → Preferences**), following the song's time signature (4/4 if none is set). The click is always off when you enter concert mode. Tap outside the menu to close it.
 
 **Edit song** opens the song's edit page. When you save or cancel, you're taken back to concert mode on the same song.
 
@@ -54,7 +54,7 @@ With a mouse, push the pointer against the left edge of the screen to bring in t
 
 ## Settings
 
-Press the cog in the top right.
+They sit at the bottom of the same menu: tap with two fingers, or press the cog in the top right (on a computer also **M** or a right-click).
 
 ![Concert settings.](concert-settings)
 
@@ -79,7 +79,7 @@ With autoscroll on, a round button (a double down arrow) sits at the right of th
 
 **The speed belongs to the song.** While you drag, the button shows how long the whole song takes to play through, like **3:20**. That time is the same on every screen and at every text size: a phone and a tablet keep the same pace. A song without a saved speed starts from its **Duration**, if it has one.
 
-**Reading ahead.** Autoscroll keeps the line you're playing about a third of the way down the screen, so the rest of the screen shows what's coming. At the start of a song the chart stays put until the music reaches that line (the button counts down the seconds), then scrolls. Near the end it stops once the last line is on screen, and you read the rest without scrolling.
+**Reading ahead.** Autoscroll keeps the line you're playing about a third of the way down the screen, so the rest of the screen shows what's coming. At the start of a song the chart stays put until the music reaches that line (the button counts down the seconds; tap it, or the chart, to start scrolling right away), then scrolls. Near the end it stops once the last line is on screen, and you read the rest without scrolling.
 
 When you change the speed, a bar at the bottom asks **Scroll speed adjusted. Save changes?** **Save** keeps it for everyone in the band; moving on to another song without saving goes back to the saved speed. Only members who can edit songs can save it, so viewers don't get the bar: for them the change lasts until they leave the song.
 

@@ -38,11 +38,11 @@ Se i tocchi accidentali girano pagina quando non vuoi, disattiva **Tocca per gir
 
 ## Dimensione del testo
 
-**− A** e **+ A** rimpiccioliscono o ingrandiscono tutto lo spartito: testo, accordi e nomi delle sezioni insieme. Per rendere gli accordi più grandi o più piccoli del testo, usa **Dimensione degli accordi** nell'ingranaggio (vedi [Impostazioni](#impostazioni)). Le dimensioni vengono ricordate su questo dispositivo.
+Nel menu (vedi sotto), **− A** e **+ A** rimpiccioliscono o ingrandiscono tutto lo spartito: testo, accordi e nomi delle sezioni insieme. Per rendere gli accordi più grandi o più piccoli del testo, usa **Dimensione degli accordi** nell'ingranaggio (vedi [Impostazioni](#impostazioni)). Le dimensioni vengono ricordate su questo dispositivo.
 
 ## Azioni rapide
 
-Tocca lo spartito con **due dita** per aprire un menu al centro dello schermo. La barra superiore dell'app (menu, profilo e così via) è nascosta in modalità concerto e compare mentre questo menu è aperto. Da qui puoi avviare o mettere in pausa lo scorrimento automatico, passare al brano precedente o successivo, aprire l'elenco dei brani, **modificare il brano**, attivare o disattivare il **lampeggio** del tempo e il **clic** del metronomo, e cambiare la dimensione del testo. Lampeggio e clic seguono il BPM del brano, quindi compaiono solo sui brani che lo hanno. Il lampeggio è leggero e silenzioso, così tieni il tempo senza un clic nelle orecchie; il primo battito di ogni battuta lampeggia più grande e con un colore suo (ambra, a meno che tu non lo cambi in **Profilo → Preferenze**), secondo il tempo del brano (4/4 se non è impostato). Il clic è sempre spento quando entri in modalità concerto. Tocca fuori dal menu per chiuderlo.
+Tocca lo spartito con **due dita** per aprire un menu al centro dello schermo. Sul computer, premi **M**, fai clic destro sullo spartito o fai clic sull'ingranaggio in alto a destra. Le impostazioni di visualizzazione sono in fondo allo stesso menu (vedi [Impostazioni](#impostazioni)). La barra superiore dell'app (menu, profilo e così via) è nascosta in modalità concerto e compare mentre questo menu è aperto. Da qui puoi avviare o mettere in pausa lo scorrimento automatico, passare al brano precedente o successivo, aprire l'elenco dei brani, **modificare il brano**, attivare o disattivare il **lampeggio** del tempo e il **clic** del metronomo, e cambiare la dimensione del testo. Lampeggio e clic seguono il BPM del brano, quindi compaiono solo sui brani che lo hanno. Il lampeggio è leggero e silenzioso, così tieni il tempo senza un clic nelle orecchie; il primo battito di ogni battuta lampeggia più grande e con un colore suo (ambra, a meno che tu non lo cambi in **Profilo → Preferenze**), secondo il tempo del brano (4/4 se non è impostato). Il clic è sempre spento quando entri in modalità concerto. Tocca fuori dal menu per chiuderlo.
 
 **Modifica brano** apre la pagina di modifica del brano. Quando salvi o annulli, torni alla modalità concerto sullo stesso brano.
 
@@ -54,7 +54,7 @@ Con il mouse, spingi il puntatore contro il bordo sinistro dello schermo per far
 
 ## Impostazioni
 
-Premi l'ingranaggio in alto a destra.
+Si trovano in fondo allo stesso menu: tocca con due dita o premi l'ingranaggio in alto a destra (sul computer anche **M** o il clic destro).
 
 ![Impostazioni concerto.](concert-settings)
 
@@ -79,7 +79,7 @@ Con lo scorrimento automatico attivo, a destra dello spartito c'è un pulsante r
 
 **La velocità appartiene al brano.** Mentre trascini, il pulsante mostra quanto dura lo scorrimento dell'intero brano, per esempio **3:20**. Quel tempo è lo stesso su ogni schermo e con ogni dimensione del testo: un telefono e un tablet tengono lo stesso passo. Un brano senza velocità salvata parte dalla sua **Durata**, se ce l'ha.
 
-**Leggere in anticipo.** Lo scorrimento automatico tiene la riga che stai suonando a circa un terzo dello schermo, così il resto mostra cosa arriva. All'inizio di un brano lo spartito resta fermo finché la musica non raggiunge quella riga (il pulsante conta i secondi), poi scorre. Verso la fine si ferma quando l'ultima riga è sullo schermo, e leggi il resto senza scorrere.
+**Leggere in anticipo.** Lo scorrimento automatico tiene la riga che stai suonando a circa un terzo dello schermo, così il resto mostra cosa arriva. All'inizio di un brano lo spartito resta fermo finché la musica non raggiunge quella riga (il pulsante conta i secondi; toccalo, o tocca lo spartito, per iniziare subito a scorrere), poi scorre. Verso la fine si ferma quando l'ultima riga è sullo schermo, e leggi il resto senza scorrere.
 
 Quando cambi la velocità, una barra in basso chiede **Velocità di scorrimento modificata. Salvare le modifiche?** **Salva** la mantiene per tutta la band; se passi a un altro brano senza salvare, torna la velocità salvata. Solo i membri che possono modificare i brani possono salvarla, quindi chi ha solo accesso in lettura non vede la barra: per loro la modifica dura finché non lasciano il brano.
 

@@ -38,11 +38,11 @@ Se toques acidentais viram a página quando você não quer, desligue **Tocar pa
 
 ## Tamanho do texto
 
-**− A** e **+ A** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
+No menu (veja abaixo), **− A** e **+ A** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
 
 ## Ações rápidas
 
-Toque na cifra com **dois dedos** para abrir um menu no meio da tela. A barra superior do app (menu, perfil etc.) fica escondida no modo show e aparece enquanto esse menu está aberto. Dali você pode iniciar ou pausar a rolagem automática, pular para a música anterior ou a próxima, abrir a lista de músicas, **editar a música**, ligar ou desligar o **piscar** do pulso e o **clique** do metrônomo, e mudar o tamanho do texto. O piscar e o clique seguem o BPM da música, então só aparecem em músicas que têm um. O piscar é suave e silencioso, para você manter o tempo sem clique no ouvido; o primeiro tempo de cada compasso pisca maior e numa cor própria (âmbar, a não ser que você mude em **Perfil → Preferências**), seguindo a fórmula de compasso da música (4/4 se não houver). O clique sempre começa desligado quando você entra no modo show. Toque fora do menu para fechá-lo.
+Toque na cifra com **dois dedos** para abrir um menu no meio da tela. No computador, pressione **M**, clique com o botão direito na cifra ou clique na engrenagem no canto superior direito. As configurações de exibição ficam no fim do mesmo menu (veja [Configurações](#configuracoes)). A barra superior do app (menu, perfil etc.) fica escondida no modo show e aparece enquanto esse menu está aberto. Dali você pode iniciar ou pausar a rolagem automática, pular para a música anterior ou a próxima, abrir a lista de músicas, **editar a música**, ligar ou desligar o **piscar** do pulso e o **clique** do metrônomo, e mudar o tamanho do texto. O piscar e o clique seguem o BPM da música, então só aparecem em músicas que têm um. O piscar é suave e silencioso, para você manter o tempo sem clique no ouvido; o primeiro tempo de cada compasso pisca maior e numa cor própria (âmbar, a não ser que você mude em **Perfil → Preferências**), seguindo a fórmula de compasso da música (4/4 se não houver). O clique sempre começa desligado quando você entra no modo show. Toque fora do menu para fechá-lo.
 
 **Editar música** abre a página de edição da música. Quando você salva ou cancela, volta ao modo show na mesma música.
 
@@ -54,7 +54,7 @@ Com um mouse, encoste o ponteiro na borda esquerda da tela para trazer a barra l
 
 ## Configurações
 
-Aperte a engrenagem no canto superior direito.
+Elas ficam no fim do mesmo menu: toque com dois dedos ou aperte a engrenagem no canto superior direito (no computador também **M** ou o clique direito).
 
 ![Configurações do show.](concert-settings)
 
@@ -79,7 +79,7 @@ Com a rolagem automática ligada, há um botão redondo (uma seta dupla para bai
 
 **A velocidade é da música.** Enquanto você arrasta, o botão mostra quanto tempo a música inteira leva para rolar, por exemplo **3:20**. Esse tempo é o mesmo em qualquer tela e em qualquer tamanho de texto: um celular e um tablet mantêm o mesmo ritmo. Uma música sem velocidade salva começa pela sua **Duração**, se tiver uma.
 
-**Lendo adiante.** A rolagem automática mantém a linha que você está tocando a cerca de um terço da tela, para o resto da tela mostrar o que vem. No início de uma música, a cifra fica parada até a música chegar nessa linha (o botão faz a contagem regressiva dos segundos) e então rola. Perto do fim ela para assim que a última linha aparece na tela, e você lê o resto sem rolar.
+**Lendo adiante.** A rolagem automática mantém a linha que você está tocando a cerca de um terço da tela, para o resto da tela mostrar o que vem. No início de uma música, a cifra fica parada até a música chegar nessa linha (o botão faz a contagem regressiva dos segundos; toque nele, ou na cifra, para começar a rolar na hora) e então rola. Perto do fim ela para assim que a última linha aparece na tela, e você lê o resto sem rolar.
 
 Quando você muda a velocidade, uma barra embaixo pergunta **Velocidade de rolagem ajustada. Salvar as alterações?** **Salvar** mantém a velocidade para toda a banda; se você passar para outra música sem salvar, volta a velocidade salva. Só membros que podem editar músicas conseguem salvar, então quem só visualiza não recebe a barra: para essas pessoas a mudança vale até saírem da música.
 
