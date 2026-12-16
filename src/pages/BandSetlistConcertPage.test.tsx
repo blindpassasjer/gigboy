@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BandSetlistConcertPage from './BandSetlistConcertPage';
 import type { Song } from '../types';
@@ -148,5 +148,58 @@ describe('BandSetlistConcertPage notes visibility', () => {
     });
 
     expect(screen.getByTestId('notes-overlay')).toHaveAttribute('data-note-count', '1');
+  });
+});
+
+// jsdom's pointer events carry no pointerType, so set it by hand.
+function pointer(target: Element, type: string, pointerType: string) {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'pointerType', { value: pointerType });
+  Object.defineProperty(event, 'pointerId', { value: 7 });
+  fireEvent(target, event);
+}
+
+describe('BandSetlistConcertPage quick menu on desktop', () => {
+  beforeEach(() => {
+    localStorage.setItem('gigboy.concert.quickMenuIntroSeen', '1');
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.removeItem('gigboy.concert.quickMenuIntroSeen');
+  });
+
+  it('opens the quick menu with a right-click on the chart', async () => {
+    render(<BandSetlistConcertPage />);
+    const chart = await screen.findByTestId('chord-display');
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    pointer(chart, 'pointerdown', 'mouse');
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    chart.dispatchEvent(event);
+
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('leaves a long press on a touch screen alone', async () => {
+    render(<BandSetlistConcertPage />);
+    const chart = await screen.findByTestId('chord-display');
+
+    pointer(chart, 'pointerdown', 'touch');
+    pointer(chart, 'pointerup', 'touch');
+    fireEvent.contextMenu(chart);
+
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('opens the quick menu from its header button', async () => {
+    render(<BandSetlistConcertPage />);
+    const button = await screen.findByRole('button', { name: 'Quick actions' });
+
+    fireEvent.pointerDown(button);
+    fireEvent.click(button);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'true');
   });
 });

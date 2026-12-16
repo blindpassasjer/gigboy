@@ -6,6 +6,7 @@ import {
   ChevronRight,
   List,
   Minus,
+  MoreHorizontal,
   Pause,
   Play,
   Plus,
@@ -1289,6 +1290,9 @@ export default function ConcertModeView({
   }, []);
 
   const touchesRef = useRef(new Map<number, { x: number; y: number }>());
+  // The kind of pointer that last pressed the chart: a long press on touch screens also
+  // fires contextmenu, and only a mouse right-click should open the quick menu.
+  const lastPointerTypeRef = useRef('');
   // Where the last press on the chart started: a click that ends far from it was a drag
   // (e.g. selecting text with the mouse), not a tap.
   const pressRef = useRef<{ x: number; y: number } | null>(null);
@@ -1300,6 +1304,7 @@ export default function ConcertModeView({
 
   const onSurfacePointerDownCapture = useCallback((e: React.PointerEvent) => {
     pressRef.current = { x: e.clientX, y: e.clientY };
+    lastPointerTypeRef.current = e.pointerType;
     if (e.pointerType !== 'touch') return;
     const touches = touchesRef.current;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1339,6 +1344,17 @@ export default function ConcertModeView({
       setQuickMenu(true);
     }
   }, [endSongSwipe]);
+
+  // Right-click on the chart: the mouse twin of a two-finger tap. Fields, links and the
+  // settings popover keep the browser's own menu.
+  const onSurfaceContextMenu = useCallback((e: React.MouseEvent) => {
+    if (lastPointerTypeRef.current === 'touch') return;
+    const target = e.target as Element;
+    if (target.closest('input, textarea, select, a, .concert-settings')) return;
+    e.preventDefault();
+    setActiveChord(null);
+    setQuickMenu(true);
+  }, []);
 
   // The app's top bar is hidden in concert mode and slides in while the menu is open.
   useEffect(() => {
@@ -1711,6 +1727,7 @@ export default function ConcertModeView({
           onPointerUpCapture={onSurfacePointerEndCapture}
           onPointerCancelCapture={onSurfacePointerEndCapture}
           onClick={handleSurfaceTap}
+          onContextMenu={onSurfaceContextMenu}
         >
           <div className="concert-song-header concert-song-header--compact">
             <div className="concert-song-header-main">
@@ -1751,6 +1768,17 @@ export default function ConcertModeView({
                   <List size={18} />
                 </button>
               )}
+              <button
+                type="button"
+                className={`concert-icon-btn concert-quick-menu-btn${quickMenu ? ' is-active' : ''}`}
+                onClick={() => { setActiveChord(null); setQuickMenu((open) => !open); }}
+                aria-label={t('concert.quickActions')}
+                aria-haspopup="menu"
+                aria-expanded={quickMenu}
+                title={t('concert.quickActionsTitle')}
+              >
+                <MoreHorizontal size={18} />
+              </button>
             <div
               className="concert-settings"
               ref={settingsRef}
@@ -2143,7 +2171,7 @@ export default function ConcertModeView({
               {isCoarsePointer ? (
                 <Trans i18nKey="concert.introTouch" components={{ strong: <strong /> }} />
               ) : (
-                <Trans i18nKey="concert.introKeyboard" components={{ kbd: <kbd /> }} />
+                <Trans i18nKey="concert.introKeyboard" components={{ kbd: <kbd />, strong: <strong /> }} />
               )}
             </p>
             <p className="concert-intro-detail">

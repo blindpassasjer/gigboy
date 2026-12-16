@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Concert mode quick menu on desktop.** Besides the two-finger tap and the M key, the quick
+  menu now opens with a right-click on the chart or the new ⋯ button in the song header.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added
