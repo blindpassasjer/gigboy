@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-17
+
 ### Changed
 - **The tuner starts listening as soon as you open it.** No extra **Start tuner** press after
   opening the tuner from a song; **Stop tuner** still turns the microphone off.
