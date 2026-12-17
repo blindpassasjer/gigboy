@@ -263,12 +263,27 @@
     "startAria": "Attiva il microfono dell'accordatore",
     "stopAria": "Disattiva il microfono dell'accordatore",
     "micDenied": "Accesso al microfono negato",
-    "instrument": "Strumento",
+    "tuning": "Strumento e accordatura",
     "instruments": {
       "guitar": "Chitarra",
       "bass": "Basso",
       "ukulele": "Ukulele",
       "chromatic": "Cromatico"
+    },
+    "tunings": {
+      "standard": "Standard",
+      "dropD": "Drop D",
+      "halfStepDown": "Mezzo tono sotto",
+      "fullStepDown": "Un tono sotto",
+      "dropC": "Drop C",
+      "dadgad": "DADGAD",
+      "openG": "Open G",
+      "openD": "Open D",
+      "openE": "Open E",
+      "fiveString": "5 corde",
+      "lowG": "Sol basso",
+      "baritone": "Baritono",
+      "dTuning": "Accordatura in Re"
     },
     "strings": "Corde",
     "stringTuned": "{{string}} accordata",
@@ -276,6 +291,8 @@
     "note": "Nota",
     "string": "Corda {{string}}",
     "playNote": "Suona una corda",
+    "playString": "Suona {{string}}",
+    "listen": "Ascolta…",
     "inTune": "Intonata",
     "tuned": "Accordata!",
     "tuneUp": "Alza",
@@ -286,7 +303,12 @@
     "cents": "{{value}} cent",
     "noCents": "-- cent",
     "gaugeLabel": "Scostamento in cent",
-    "resetStrings": "Azzera corde"
+    "resetStrings": "Azzera corde",
+    "auto": "Auto",
+    "autoHint": "Auto riconosce la corda che suoni. Disattivalo, o tocca una meccanica, per scegliere tu la corda e sentirne la nota.",
+    "pickString": "Accorda {{string}} e senti la nota",
+    "pickTunedString": "{{string}} è accordata. Accordala di nuovo e senti la nota",
+    "chime": "Suono quando una corda è accordata"
   },
   "songList": {
     "noLyricPreview": "Nessuna anteprima del testo.",

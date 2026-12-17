@@ -219,7 +219,8 @@ textarea {
     .visual-metronome-tap,
     .visual-metronome-sound,
     .visual-tuner-toggle,
-    .visual-tuner-string-btn,
+    .visual-tuner-peg,
+    .visual-tuner-icon-btn,
     .tab-play-btn,
     .tab-loop-btn,
     .tab-edit-btn,
@@ -3168,23 +3169,8 @@ input, select, textarea { font: inherit; color: var(--text); }
   font-weight: var(--fw-label);
 }
 
-.visual-tuner-status {
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: .01em;
-  color: var(--text);
-}
 
-.visual-tuner-status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  transition: color .2s;
-}
 
-.visual-tuner-status.is-in-tune {
-  color: #1f8b4c;
-}
 
 .visual-tuner {
   transition: border-color .25s, box-shadow .25s, background-color .25s;
@@ -3202,9 +3188,20 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .visual-tuner-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-2xs);
+}
+
+.visual-tuner-controls .visual-tuner-toggle {
+  white-space: nowrap;
+}
+
+.visual-tuner-controls .visual-tuner-instrument {
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 13rem;
 }
 
 .visual-tuner-instrument {
@@ -3216,45 +3213,10 @@ input, select, textarea { font: inherit; color: var(--text); }
   background: var(--surface);
 }
 
-.visual-tuner-strings {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3xs);
-}
 
-.visual-tuner-string {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  min-width: 1.7rem;
-  height: 1.5rem;
-  padding: 0 var(--space-3xs);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  color: var(--muted);
-  background: var(--surface);
-  transition: color .2s, background-color .2s, border-color .2s, transform .2s;
-}
 
-.visual-tuner-string.is-active {
-  color: var(--text);
-  border-color: var(--accent);
-  transform: scale(1.08);
-}
 
-.visual-tuner-string.is-tuned {
-  color: #fff;
-  border-color: #1f8b4c;
-  background: #1f8b4c;
-}
 
-.visual-tuner-string.is-active.is-in-tune:not(.is-tuned) {
-  color: #1f8b4c;
-  border-color: #1f8b4c;
-}
 
 .visual-tuner-footer {
   display: flex;
@@ -3316,73 +3278,12 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: #c06d0d;
 }
 
-.visual-tuner-gauge {
-  position: relative;
-  width: 100%;
-  height: .9rem;
-  border-radius: var(--radius-pill);
-  background:
-    linear-gradient(to right,
-      rgba(192,57,43,0.42) 0%,
-      rgba(203,141,46,0.40) 36%,
-      rgba(31,139,76,0.60) 50%,
-      rgba(203,141,46,0.40) 64%,
-      rgba(192,57,43,0.42) 100%
-    );
-  background:
-    linear-gradient(to right,
-      color-mix(in srgb, var(--danger) 42%, transparent) 0%,
-      color-mix(in srgb, #cb8d2e 40%, transparent) 36%,
-      color-mix(in srgb, #1f8b4c 60%, transparent) 50%,
-      color-mix(in srgb, #cb8d2e 40%, transparent) 64%,
-      color-mix(in srgb, var(--danger) 42%, transparent) 100%
-    );
-  overflow: hidden;
-}
 
-.visual-tuner-gauge.is-in-tune {
-  box-shadow: inset 0 0 0 1px rgba(31,139,76,0.45);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #1f8b4c 45%, transparent);
-}
 
-.visual-tuner-center {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 2px;
-  height: .9rem;
-  background: color-mix(in srgb, var(--text) 55%, transparent);
-}
 
-.visual-tuner-needle {
-  position: absolute;
-  top: 0;
-  width: 2px;
-  height: .9rem;
-  background: color-mix(in srgb, var(--text) 88%, transparent);
-  transform: translateX(-50%);
-  transition: left .15s ease-out, background-color .2s;
-}
 
-.visual-tuner-gauge.is-in-tune .visual-tuner-needle {
-  background: #1f8b4c;
-  width: 3px;
-}
 
-/* The in-tune window: about ±4 cents around the centre line. */
-.visual-tuner-zone {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 46%;
-  width: 8%;
-  background: color-mix(in srgb, #1f8b4c 30%, transparent);
-  transition: background-color .2s;
-}
 
-.visual-tuner-gauge.is-in-tune .visual-tuner-zone {
-  background: color-mix(in srgb, #1f8b4c 75%, transparent);
-}
 
 .visual-tuner-cents {
   font-weight: 600;
@@ -3394,6 +3295,320 @@ input, select, textarea { font: inherit; color: var(--text); }
   text-align: center;
   font-size: var(--text-2xs);
   color: var(--muted);
+}
+
+/* ── Tuner: headstock with tappable pegs ── */
+.visual-tuner-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.visual-tuner-icon-btn[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.visual-tuner-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.visual-tuner-notes {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+
+.visual-tuner-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  padding: 0;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.visual-tuner-auto.is-on {
+  color: var(--accent);
+}
+
+.visual-tuner-auto-track {
+  position: relative;
+  width: 1.9rem;
+  height: 1.05rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--muted) 35%, transparent);
+  transition: background-color .2s;
+}
+
+.visual-tuner-auto.is-on .visual-tuner-auto-track {
+  background: var(--accent);
+}
+
+.visual-tuner-auto-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.05rem - 4px);
+  height: calc(1.05rem - 4px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .2s;
+}
+
+.visual-tuner-auto.is-on .visual-tuner-auto-thumb {
+  transform: translateX(.85rem);
+}
+
+.visual-tuner-headstock {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  justify-content: center;
+  column-gap: var(--space-2xs);
+}
+
+.visual-tuner-pegs {
+  display: flex;
+  flex-direction: column;
+}
+
+.visual-tuner-pegs.is-left {
+  grid-column: 1;
+  align-items: flex-end;
+}
+
+.visual-tuner-pegs.is-right {
+  grid-column: 3;
+  align-items: flex-start;
+}
+
+.visual-tuner-head {
+  grid-column: 2;
+  display: block;
+  overflow: visible;
+}
+
+.visual-tuner-head-shape {
+  fill: color-mix(in srgb, var(--text) 10%, var(--surface));
+  stroke: color-mix(in srgb, var(--text) 22%, transparent);
+  stroke-width: 1;
+}
+
+.visual-tuner-head-post {
+  fill: color-mix(in srgb, var(--text) 45%, var(--surface));
+}
+
+.visual-tuner-head-nut {
+  fill: color-mix(in srgb, var(--text) 30%, var(--surface));
+}
+
+.visual-tuner-head-string {
+  stroke: color-mix(in srgb, var(--text) 38%, transparent);
+  stroke-width: 1.2;
+  transition: stroke .2s, stroke-width .2s;
+}
+
+.visual-tuner-head-string.is-tuned {
+  stroke: #1f8b4c;
+}
+
+.visual-tuner-head-string.is-active {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.visual-tuner-head-string.is-active.is-in-tune {
+  stroke: #1f8b4c;
+}
+
+.visual-tuner-head-string.is-ringing {
+  animation: visual-tuner-ring .09s linear infinite alternate;
+}
+
+@keyframes visual-tuner-ring {
+  from { transform: translateX(-.4px); }
+  to { transform: translateX(.4px); }
+}
+
+.visual-tuner-peg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  margin: calc((44px - 2.3rem) / 2) 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  transition: color .2s, background-color .2s, border-color .2s, transform .2s, box-shadow .2s;
+}
+
+.visual-tuner-peg:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.visual-tuner-peg.is-active {
+  border-color: var(--accent);
+  transform: scale(1.08);
+}
+
+.visual-tuner-peg.is-selected {
+  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.visual-tuner-peg.is-tuned:not(.is-selected) {
+  color: #1f8b4c;
+  border-color: #1f8b4c;
+}
+
+.visual-tuner-peg.is-active.is-in-tune {
+  color: #fff;
+  border-color: #1f8b4c;
+  background: #1f8b4c;
+}
+
+.visual-tuner-peg.is-playing {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.visual-tuner-peg-check {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  color: #fff;
+  background: #1f8b4c;
+  border: 2px solid var(--surface);
+}
+
+/* ── Tuner: the dial the note bubble slides along (±50 cents) ── */
+.visual-tuner-dial {
+  position: relative;
+  width: 100%;
+  height: 3.2rem;
+  margin: var(--space-2xs) 0;
+}
+
+/* The bubble's centre travels between --dial-inset and 100% - --dial-inset, so it never hangs off the edge. */
+.visual-tuner-dial {
+  --dial-inset: 1.5rem;
+}
+
+.visual-tuner-dial-scale {
+  position: absolute;
+  left: var(--dial-inset);
+  right: var(--dial-inset);
+  top: 50%;
+  height: 1.1rem;
+  transform: translateY(-50%);
+  background:
+    repeating-linear-gradient(to right,
+      color-mix(in srgb, var(--text) 30%, transparent) 0 1px,
+      transparent 1px 10%) 0 0 / calc(100% + 1px) 100% no-repeat,
+    repeating-linear-gradient(to right,
+      color-mix(in srgb, var(--text) 14%, transparent) 0 1px,
+      transparent 1px 5%) 0 50% / calc(100% + 1px) 50% no-repeat;
+}
+
+.visual-tuner-zone {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--dial-inset) + (100% - 2 * var(--dial-inset)) * .46);
+  width: calc((100% - 2 * var(--dial-inset)) * .08);
+  height: 1.1rem;
+  transform: translateY(-50%);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #1f8b4c 25%, transparent);
+  transition: background-color .2s;
+}
+
+.visual-tuner-dial.is-in-tune .visual-tuner-zone {
+  background: color-mix(in srgb, #1f8b4c 60%, transparent);
+}
+
+.visual-tuner-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.visual-tuner-bubble {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 2.9rem;
+  height: 2.9rem;
+  padding: 0 var(--space-3xs);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--danger);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+  transition: left .15s ease-out, background-color .2s;
+}
+
+.visual-tuner-bubble sub {
+  font-size: .55em;
+  font-weight: 700;
+  vertical-align: baseline;
+  position: relative;
+  top: .25em;
+}
+
+.visual-tuner-bubble.is-close {
+  background: #cb8d2e;
+}
+
+.visual-tuner-bubble.is-in-tune {
+  background: #1f8b4c;
+}
+
+.visual-tuner-bubble.is-idle {
+  color: var(--muted);
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  box-shadow: none;
+}
+
+.visual-tuner-status {
+  display: inline-flex;
+  align-items: baseline;
 }
 
 .visual-tuner-error {
@@ -3419,15 +3634,11 @@ input, select, textarea { font: inherit; color: var(--text); }
   background: color-mix(in srgb, var(--song-header-accent) 18%, var(--song-item-bg));
 }
 
-.song-view-header .visual-tuner-status,
 .song-view-header .visual-tuner-cents,
 .song-view-header .visual-tuner-label {
   color: var(--song-item-chip-text);
 }
 
-.song-view-header .visual-tuner-status.is-in-tune {
-  color: #1f8b4c;
-}
 
 .song-view-header .visual-tuner-side,
 .song-view-header .visual-tuner-hz,
@@ -9264,7 +9475,7 @@ input, select, textarea { font: inherit; color: var(--text); }
     min-width: auto;
   }
 
-  .visual-tuner-gauge {
+  .visual-tuner-dial {
     width: 100%;
   }
 

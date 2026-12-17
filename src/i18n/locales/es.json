@@ -263,12 +263,27 @@
     "startAria": "Activar el micrófono del afinador",
     "stopAria": "Desactivar el micrófono del afinador",
     "micDenied": "Acceso al micrófono denegado",
-    "instrument": "Instrumento",
+    "tuning": "Instrumento y afinación",
     "instruments": {
       "guitar": "Guitarra",
       "bass": "Bajo",
       "ukulele": "Ukelele",
       "chromatic": "Cromático"
+    },
+    "tunings": {
+      "standard": "Estándar",
+      "dropD": "Drop D",
+      "halfStepDown": "Medio tono abajo",
+      "fullStepDown": "Un tono abajo",
+      "dropC": "Drop C",
+      "dadgad": "DADGAD",
+      "openG": "Sol abierta",
+      "openD": "Re abierta",
+      "openE": "Mi abierta",
+      "fiveString": "5 cuerdas",
+      "lowG": "Sol grave",
+      "baritone": "Barítono",
+      "dTuning": "Afinación en Re"
     },
     "strings": "Cuerdas",
     "stringTuned": "{{string}} afinada",
@@ -276,6 +291,8 @@
     "note": "Nota",
     "string": "Cuerda {{string}}",
     "playNote": "Toca una cuerda",
+    "playString": "Toca {{string}}",
+    "listen": "Escucha…",
     "inTune": "Afinada",
     "tuned": "¡Afinada!",
     "tuneUp": "Sube",
@@ -286,7 +303,12 @@
     "cents": "{{value}} cents",
     "noCents": "-- cents",
     "gaugeLabel": "Desviación de afinación en cents",
-    "resetStrings": "Reiniciar cuerdas"
+    "resetStrings": "Reiniciar cuerdas",
+    "auto": "Auto",
+    "autoHint": "Auto detecta la cuerda que tocas. Desactívalo, o toca una clavija, para elegir la cuerda tú mismo y oír su nota.",
+    "pickString": "Afinar {{string}} y oír su nota",
+    "pickTunedString": "{{string}} está afinada. Afinarla de nuevo y oír su nota",
+    "chime": "Sonido al afinar una cuerda"
   },
   "songList": {
     "noLyricPreview": "Aún no hay vista previa de la letra.",

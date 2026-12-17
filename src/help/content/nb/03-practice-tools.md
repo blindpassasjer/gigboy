@@ -17,6 +17,8 @@ Trykk på play for å starte klikket. Det starter på sangens egen BPM; endre te
 
 Trykk på **Start stemmer**, gi tilgang til mikrofonen når nettleseren spør, og spill en streng.
 
+Velg instrument og stemming i listen: standard, drop D, et halvt eller helt trinn ned, DADGAD, åpne stemminger, 5-strengs bass, ukulele med lav G og baryton, eller kromatisk. Med **Auto** på finner stemmeapparatet strengen du spiller og lyser opp stemmeskruen. Trykk på en stemmeskrue for å stemme den strengen selv: du hører tonen, stemmeapparatet måler bare mot den strengen, og når den er stemt, kommer en lyd og den går videre til neste. Slå av lyden med bjelleknappen.
+
 > **Tips:** På iPhone og iPad fungerer mikrofonen, stemmeapparatet og opptakeren bare når Gigboy-en din serveres over HTTPS.
 
 ## Opptaker

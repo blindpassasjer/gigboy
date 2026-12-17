@@ -17,6 +17,8 @@ Premi play per avviare il clic. Parte dal BPM del brano; cambia il tempo con **�
 
 Premi **Avvia accordatore**, consenti l'accesso al microfono quando il browser lo chiede e suona una corda.
 
+Scegli lo strumento e l'accordatura dall'elenco: standard, drop D, mezzo tono o un tono sotto, DADGAD, accordature aperte, basso a 5 corde, ukulele con Sol basso e baritono, o cromatico. Con **Auto** attivo, l'accordatore riconosce la corda che suoni e ne illumina la meccanica. Tocca una meccanica per accordare tu quella corda: senti la sua nota, l'accordatore misura solo rispetto a quella corda e, quando è accordata, suona un avviso e passa alla successiva. Disattiva il suono con il pulsante della campanella.
+
 > **Suggerimento:** Su iPhone e iPad, microfono, accordatore e registratore funzionano solo quando il tuo Gigboy è servito in HTTPS.
 
 ## Registratore

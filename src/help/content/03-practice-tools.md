@@ -17,6 +17,8 @@ Press play to start the click. It starts at the song's own BPM; change the tempo
 
 Press **Start tuner**, allow microphone access when your browser asks, and play a string.
 
+Pick your instrument and tuning from the list: standard, drop D, half or full step down, DADGAD, open tunings, 5-string bass, low-G and baritone ukulele, or chromatic. With **Auto** on, the tuner finds the string you play and lights up its peg. Tap a peg to tune that string yourself: you hear its note, the tuner measures only against that string, and once it is in tune it chimes and moves on to the next one. Turn the chime off with the bell button.
+
 > **Tip:** On iPhone and iPad the microphone, tuner and recorder only work when your Gigboy is served over HTTPS.
 
 ## Recorder

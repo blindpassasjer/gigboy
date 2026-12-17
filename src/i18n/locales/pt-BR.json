@@ -263,12 +263,27 @@
     "startAria": "Ligar o microfone do afinador",
     "stopAria": "Desligar o microfone do afinador",
     "micDenied": "Acesso ao microfone negado",
-    "instrument": "Instrumento",
+    "tuning": "Instrumento e afinação",
     "instruments": {
       "guitar": "Violão/Guitarra",
       "bass": "Baixo",
       "ukulele": "Ukulele",
       "chromatic": "Cromático"
+    },
+    "tunings": {
+      "standard": "Padrão",
+      "dropD": "Drop D",
+      "halfStepDown": "Meio tom abaixo",
+      "fullStepDown": "Um tom abaixo",
+      "dropC": "Drop C",
+      "dadgad": "DADGAD",
+      "openG": "Sol aberto",
+      "openD": "Ré aberto",
+      "openE": "Mi aberto",
+      "fiveString": "5 cordas",
+      "lowG": "Sol grave",
+      "baritone": "Barítono",
+      "dTuning": "Afinação em Ré"
     },
     "strings": "Cordas",
     "stringTuned": "{{string}} afinada",
@@ -276,6 +291,8 @@
     "note": "Nota",
     "string": "Corda {{string}}",
     "playNote": "Toque uma corda",
+    "playString": "Toque {{string}}",
+    "listen": "Ouça…",
     "inTune": "Afinada",
     "tuned": "Afinada!",
     "tuneUp": "Suba",
@@ -286,7 +303,12 @@
     "cents": "{{value}} cents",
     "noCents": "-- cents",
     "gaugeLabel": "Desvio de afinação em cents",
-    "resetStrings": "Zerar cordas"
+    "resetStrings": "Zerar cordas",
+    "auto": "Auto",
+    "autoHint": "O modo Auto reconhece a corda que você toca. Desligue, ou toque numa tarraxa, para escolher a corda e ouvir a nota.",
+    "pickString": "Afinar {{string}} e ouvir a nota",
+    "pickTunedString": "{{string}} está afinada. Afinar de novo e ouvir a nota",
+    "chime": "Som quando uma corda fica afinada"
   },
   "songList": {
     "noLyricPreview": "Ainda não há prévia da letra.",

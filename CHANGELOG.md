@@ -8,6 +8,16 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-17
+
+### Added
+- **A headstock tuner.** The tuner shows your instrument's headstock with
+  a peg for each string. With **Auto** on it finds the string you play; tap a peg to tune that
+  string yourself and hear its note. The note slides along a dial and turns green when it's in
+  tune, a short chime plays (the bell turns it off), and in manual mode it moves on to the next
+  string. New tunings: drop D, half and full step down, drop C, DADGAD, open G, D and E;
+  drop D, half step down and 5-string for bass; low G, baritone and D tuning for ukulele.
+
 ## [0.5.1] - 2026-12-16
 
 ### Added
