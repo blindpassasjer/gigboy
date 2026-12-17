@@ -15,7 +15,7 @@ Tryk på afspil for at starte klikket. Det starter i sangens eget BPM; ændr tem
 
 ![Stemmeapparatpanelet.](tool-tuner)
 
-Tryk på **Start stemmeapparat**, giv adgang til mikrofonen, når browseren spørger, og spil en streng.
+Stemmeapparatet begynder at lytte, så snart du åbner det. Giv adgang til mikrofonen, når browseren spørger, og spil en streng. **Stop stemmeapparat** slår mikrofonen fra uden at lukke panelet.
 
 Vælg instrument og stemning på listen: standard, drop D, et halvt eller helt trin ned, DADGAD, åbne stemninger, 5-strenget bas, ukulele med lav G og baryton eller kromatisk. Med **Auto** slået til finder stemmeapparatet den streng, du spiller, og lyser stemmeskruen op. Tryk på en stemmeskrue for selv at stemme den streng: du hører tonen, stemmeapparatet måler kun mod den streng, og når den er stemt, lyder et signal, og det går videre til den næste. Slå lyden fra med klokkeknappen.
 
