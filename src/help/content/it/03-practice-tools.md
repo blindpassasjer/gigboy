@@ -15,7 +15,7 @@ Premi play per avviare il clic. Parte dal BPM del brano; cambia il tempo con **â
 
 ![Il pannello dell'accordatore.](tool-tuner)
 
-Premi **Avvia accordatore**, consenti l'accesso al microfono quando il browser lo chiede e suona una corda.
+L'accordatore inizia ad ascoltare appena lo apri. Consenti l'accesso al microfono quando il browser lo chiede e suona una corda. **Ferma accordatore** spegne il microfono senza chiudere il pannello.
 
 Scegli lo strumento e l'accordatura dall'elenco: standard, drop D, mezzo tono o un tono sotto, DADGAD, accordature aperte, basso a 5 corde, ukulele con Sol basso e baritono, o cromatico. Con **Auto** attivo, l'accordatore riconosce la corda che suoni e ne illumina la meccanica. Tocca una meccanica per accordare tu quella corda: senti la sua nota, l'accordatore misura solo rispetto a quella corda e, quando Ã¨ accordata, suona un avviso e passa alla successiva. Disattiva il suono con il pulsante della campanella.
 

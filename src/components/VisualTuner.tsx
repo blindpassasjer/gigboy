@@ -23,6 +23,8 @@ import {
 
 interface Props {
   className?: string;
+  /** Start listening as soon as the tuner opens (it is opened by a tap, so the browser allows the microphone). */
+  autoStart?: boolean;
 }
 
 const INSTRUMENT_STORAGE_KEY = 'gigboy-tuner-instrument';
@@ -91,9 +93,9 @@ function foldOctave(midi: number, target: number): number {
   return Math.abs(shifted - target) <= 1 ? shifted : midi;
 }
 
-export default function VisualTuner({ className = '' }: Props) {
+export default function VisualTuner({ className = '', autoStart = false }: Props) {
   const { t } = useTranslation();
-  const [isListening, setIsListening] = useState(false);
+  const [isListening, setIsListening] = useState(autoStart);
   const [error, setError] = useState<string | null>(null);
   const [instrument, setInstrument] = useState<TunerInstrument>(loadInstrument);
   const [tuningId, setTuningId] = useState(() => findTuning(instrument, readStorage(TUNING_STORAGE_KEY)).id);

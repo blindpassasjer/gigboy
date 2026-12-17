@@ -679,7 +679,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                       </span>
                       <button className="floating-tool-close" onClick={() => setShowTuner(false)} aria-label={t('songView.closeTuner')}><X size={14} /></button>
                     </div>
-                    <VisualTuner className="song-view-tuner" />
+                    <VisualTuner className="song-view-tuner" autoStart />
                   </div>
                 )}
 
