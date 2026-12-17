@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-17
+
 ### Added
 - **A headstock tuner.** The tuner shows your instrument's headstock with
   a peg for each string. With **Auto** on it finds the string you play; tap a peg to tune that
