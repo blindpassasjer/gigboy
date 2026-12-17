@@ -17,6 +17,8 @@ Aperte play para começar o clique. Ele começa no BPM da própria música; mude
 
 Aperte **Iniciar afinador**, permita o acesso ao microfone quando o navegador pedir e toque uma corda.
 
+Escolha o instrumento e a afinação na lista: padrão, drop D, meio tom ou um tom abaixo, DADGAD, afinações abertas, baixo de 5 cordas, ukulele com Sol grave e barítono, ou cromático. Com o **Auto** ligado, o afinador reconhece a corda que você toca e acende a tarraxa dela. Toque numa tarraxa para afinar essa corda você mesmo: você ouve a nota, o afinador mede só em relação a essa corda e, quando ela fica afinada, toca um aviso e passa para a próxima. Desligue o som no botão do sino.
+
 > **Dica:** No iPhone e no iPad, o microfone, o afinador e o gravador só funcionam quando o seu Gigboy é servido via HTTPS.
 
 ## Gravador

@@ -263,12 +263,27 @@
     "startAria": "Start mikrofonen til stemmeapparatet",
     "stopAria": "Stop mikrofonen til stemmeapparatet",
     "micDenied": "Adgang til mikrofonen blev nægtet",
-    "instrument": "Instrument",
+    "tuning": "Instrument og stemning",
     "instruments": {
       "guitar": "Guitar",
       "bass": "Bas",
       "ukulele": "Ukulele",
       "chromatic": "Kromatisk"
+    },
+    "tunings": {
+      "standard": "Standard",
+      "dropD": "Drop D",
+      "halfStepDown": "Halvt trin ned",
+      "fullStepDown": "Helt trin ned",
+      "dropC": "Drop C",
+      "dadgad": "DADGAD",
+      "openG": "Åben G",
+      "openD": "Åben D",
+      "openE": "Åben E",
+      "fiveString": "5 strenge",
+      "lowG": "Lav G",
+      "baritone": "Baryton",
+      "dTuning": "D-stemning"
     },
     "strings": "Strenge",
     "stringTuned": "{{string}} er stemt",
@@ -276,6 +291,8 @@
     "note": "Tone",
     "string": "Streng {{string}}",
     "playNote": "Spil en streng",
+    "playString": "Spil {{string}}",
+    "listen": "Lyt …",
     "inTune": "Stemt",
     "tuned": "Stemt!",
     "tuneUp": "Stram op",
@@ -286,7 +303,12 @@
     "cents": "{{value}} cent",
     "noCents": "-- cent",
     "gaugeLabel": "Afvigelse i cent",
-    "resetStrings": "Nulstil strenge"
+    "resetStrings": "Nulstil strenge",
+    "auto": "Auto",
+    "autoHint": "Auto finder den streng, du spiller. Slå den fra, eller tryk på en stemmeskrue, for selv at vælge strengen og høre tonen.",
+    "pickString": "Stem {{string}} og hør tonen",
+    "pickTunedString": "{{string}} er stemt. Stem den igen og hør tonen",
+    "chime": "Lyd, når en streng er stemt"
   },
   "songList": {
     "noLyricPreview": "Ingen forhåndsvisning af teksten endnu.",

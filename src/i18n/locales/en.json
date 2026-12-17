@@ -263,12 +263,27 @@
     "startAria": "Start tuner microphone",
     "stopAria": "Stop tuner microphone",
     "micDenied": "Microphone access denied",
-    "instrument": "Instrument",
+    "tuning": "Instrument and tuning",
     "instruments": {
       "guitar": "Guitar",
       "bass": "Bass",
       "ukulele": "Ukulele",
       "chromatic": "Chromatic"
+    },
+    "tunings": {
+      "standard": "Standard",
+      "dropD": "Drop D",
+      "halfStepDown": "Half step down",
+      "fullStepDown": "Full step down",
+      "dropC": "Drop C",
+      "dadgad": "DADGAD",
+      "openG": "Open G",
+      "openD": "Open D",
+      "openE": "Open E",
+      "fiveString": "5-string",
+      "lowG": "Low G",
+      "baritone": "Baritone",
+      "dTuning": "D tuning"
     },
     "strings": "Strings",
     "stringTuned": "{{string}} tuned",
@@ -276,6 +291,8 @@
     "note": "Note",
     "string": "String {{string}}",
     "playNote": "Play a string",
+    "playString": "Play {{string}}",
+    "listen": "Listen…",
     "inTune": "In tune",
     "tuned": "Tuned!",
     "tuneUp": "Tune up",
@@ -286,7 +303,12 @@
     "cents": "{{value}} cents",
     "noCents": "-- cents",
     "gaugeLabel": "Tuning deviation in cents",
-    "resetStrings": "Reset strings"
+    "resetStrings": "Reset strings",
+    "auto": "Auto",
+    "autoHint": "Auto finds the string you play. Turn it off, or tap a peg, to pick the string yourself and hear its note.",
+    "pickString": "Tune {{string}} and hear its note",
+    "pickTunedString": "{{string}} is tuned. Tune it again and hear its note",
+    "chime": "Chime when a string is tuned"
   },
   "bandErrors": {
     "notSignedIn": "Not signed in.",

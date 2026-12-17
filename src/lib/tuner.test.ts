@@ -3,9 +3,13 @@ import {
   InTuneTracker,
   PitchSmoother,
   TUNINGS,
+  TUNING_PRESETS,
   detectPitch,
   downsample,
+  findTuning,
   frequencyToMidiFloat,
+  headstockLayout,
+  nextUntunedString,
   pickString,
 } from './tuner';
 
@@ -121,5 +125,45 @@ describe('pickString', () => {
   it('gives up far from every string', () => {
     expect(pickString(30, guitar, null)).toBeNull();
     expect(pickString(80, guitar, null)).toBeNull();
+  });
+});
+
+describe('tuning presets', () => {
+  it('starts every instrument on its standard tuning', () => {
+    expect(TUNING_PRESETS.guitar[0].strings).toBe(TUNINGS.guitar);
+    expect(TUNING_PRESETS.bass[0].strings).toBe(TUNINGS.bass);
+    expect(TUNING_PRESETS.ukulele[0].strings).toBe(TUNINGS.ukulele);
+  });
+
+  it('labels drop D and falls back to standard for an unknown tuning', () => {
+    expect(findTuning('guitar', 'dropD').strings.map((s) => s.label)).toEqual(['D2', 'A2', 'D3', 'G3', 'B3', 'E4']);
+    expect(findTuning('guitar', 'nope').id).toBe('standard');
+    expect(findTuning('bass', 'dadgad').id).toBe('standard');
+  });
+
+  it('gives every preset a unique id per instrument', () => {
+    for (const presets of Object.values(TUNING_PRESETS)) {
+      const ids = presets.map((preset) => preset.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+});
+
+describe('headstockLayout', () => {
+  it('puts a guitar on a 3+3 head with the low E peg nearest the nut', () => {
+    expect(headstockLayout(6)).toEqual({ left: [2, 1, 0], right: [3, 4, 5] });
+  });
+
+  it('puts the extra string of an odd count on the left', () => {
+    expect(headstockLayout(5)).toEqual({ left: [2, 1, 0], right: [3, 4] });
+    expect(headstockLayout(4)).toEqual({ left: [1, 0], right: [2, 3] });
+  });
+});
+
+describe('nextUntunedString', () => {
+  it('moves on to the next string that still needs tuning, wrapping round', () => {
+    expect(nextUntunedString(6, new Set([0]), 0)).toBe(1);
+    expect(nextUntunedString(6, new Set([0, 1, 5]), 5)).toBe(2);
+    expect(nextUntunedString(4, new Set([0, 1, 2, 3]), 1)).toBeNull();
   });
 });

@@ -29,6 +29,66 @@ export const TUNINGS: Record<TunerInstrument, TunerString[]> = {
 
 export const TUNER_INSTRUMENTS: TunerInstrument[] = ['guitar', 'bass', 'ukulele', 'chromatic'];
 
+export interface TuningPreset {
+  /** Stable id, also the translation key under tuner.tunings. */
+  id: string;
+  strings: TunerString[];
+}
+
+/** Tunings per instrument; the first one is the default. */
+export const TUNING_PRESETS: Record<TunerInstrument, TuningPreset[]> = {
+  chromatic: [{ id: 'chromatic', strings: [] }],
+  guitar: [
+    { id: 'standard', strings: TUNINGS.guitar },
+    { id: 'dropD', strings: [38, 45, 50, 55, 59, 64].map(noteOf) },
+    { id: 'halfStepDown', strings: [39, 44, 49, 54, 58, 63].map(noteOf) },
+    { id: 'fullStepDown', strings: [38, 43, 48, 53, 57, 62].map(noteOf) },
+    { id: 'dropC', strings: [36, 43, 48, 53, 57, 62].map(noteOf) },
+    { id: 'dadgad', strings: [38, 45, 50, 55, 57, 62].map(noteOf) },
+    { id: 'openG', strings: [38, 43, 50, 55, 59, 62].map(noteOf) },
+    { id: 'openD', strings: [38, 45, 50, 54, 57, 62].map(noteOf) },
+    { id: 'openE', strings: [40, 47, 52, 56, 59, 64].map(noteOf) },
+  ],
+  bass: [
+    { id: 'standard', strings: TUNINGS.bass },
+    { id: 'dropD', strings: [26, 33, 38, 43].map(noteOf) },
+    { id: 'halfStepDown', strings: [27, 32, 37, 42].map(noteOf) },
+    { id: 'fiveString', strings: [23, 28, 33, 38, 43].map(noteOf) },
+  ],
+  ukulele: [
+    { id: 'standard', strings: TUNINGS.ukulele },
+    { id: 'lowG', strings: [55, 60, 64, 69].map(noteOf) },
+    { id: 'baritone', strings: [50, 55, 59, 64].map(noteOf) },
+    { id: 'dTuning', strings: [69, 62, 66, 71].map(noteOf) },
+  ],
+};
+
+export function findTuning(instrument: TunerInstrument, id: string | null | undefined): TuningPreset {
+  const presets = TUNING_PRESETS[instrument];
+  return presets.find((preset) => preset.id === id) ?? presets[0];
+}
+
+/**
+ * Where each string's tuning peg sits on a two-sided headstock, like a real 3+3 guitar
+ * head seen from the front: the lower-numbered half of the strings on the left, listed
+ * top to bottom (so the lowest string's peg is nearest the nut), the rest on the right.
+ */
+export function headstockLayout(count: number): { left: number[]; right: number[] } {
+  const leftCount = Math.ceil(count / 2);
+  const left = Array.from({ length: leftCount }, (_, i) => leftCount - 1 - i);
+  const right = Array.from({ length: count - leftCount }, (_, i) => leftCount + i);
+  return { left, right };
+}
+
+/** The next string after `from` (wrapping round) that isn't tuned yet, or null when all are. */
+export function nextUntunedString(count: number, tuned: ReadonlySet<number>, from: number): number | null {
+  for (let step = 1; step <= count; step += 1) {
+    const index = (from + step) % count;
+    if (!tuned.has(index)) return index;
+  }
+  return null;
+}
+
 export function frequencyToMidiFloat(frequency: number): number {
   return 69 + 12 * Math.log2(frequency / 440);
 }
