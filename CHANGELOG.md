@@ -14,6 +14,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   New: **Tap** tempo, clicks per beat (quarters, eighths, triplets or sixteenths), and per-beat
   accents: tap a pad to make that beat accented, normal, soft or silent. The click is now timed
   on the audio clock, so it stays steady when the device is busy.
+- **A clearer beat flash in concert mode.** The flash is now a thin band round the screen edge,
+  sized to the screen, so a phone's chart stays readable. Each flash fades before the next beat
+  at any tempo, and above 180 BPM only beat one flashes. In the stage theme the default beat-one
+  colour is red, so it no longer looks like the other (yellow) beats.
+- **The concert-mode beat flash is off by default.** Turn it on with **Flash** in the quick menu;
+  the choice is remembered on that device.
 
 ## [0.5.3] - 2026-12-17
 

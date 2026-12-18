@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { parseBeatsPerBar } from '../utils/metronome';
+import { flashFor, parseBeatsPerBar } from '../utils/metronome';
 import { resumeAudioContext } from '../lib/webAudio';
 
 interface Props {
@@ -15,6 +15,11 @@ interface Props {
   audioContext: AudioContext | null;
   /** CSS colour for beat one of the bar (the user's preference). */
   downbeatColor?: string;
+  /**
+   * Which preference that colour is (see DownbeatColor), so the stylesheet can swap it for
+   * one that stands out where it would match the theme's own beat colour.
+   */
+  downbeatColorName?: string;
   /**
    * A clock shared with other devices, as its lead over `performance.now()` in ms (see
    * useServerClockOffset). Given, the bars are counted from its zero, so every device on it
@@ -51,8 +56,9 @@ function scheduleClick(ctx: AudioContext, at: number, isDownbeat: boolean): Osci
 }
 
 /**
- * Concert Mode beat: flashes the screen edge on every beat of the current song's tempo
- * (bigger and in its own colour on beat one of the bar, per the time signature) and/or
+ * Concert Mode beat: flashes a thin band round the screen edge on every beat of the current
+ * song's tempo (wider and in its own colour on beat one of the bar, per the time signature;
+ * above MAX_FLASH_EVERY_BEAT_BPM on beat one only, see flashFor) and/or
  * plays a click (higher on beat one). Renders nothing without a tempo.
  *
  * Timing doesn't rest on a JavaScript timer firing on the beat (they fire late whenever the
@@ -66,7 +72,7 @@ function scheduleClick(ctx: AudioContext, at: number, isDownbeat: boolean): Osci
  * Given a shared clock (in a setlist session), the grid is laid on it instead, so the band's
  * devices flash and click together without sending the beat around.
  */
-export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, audioContext, downbeatColor, sharedClock }: Props) {
+export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, audioContext, downbeatColor, downbeatColorName, sharedClock }: Props) {
   const bpm = typeof tempo === 'number' && Number.isFinite(tempo) && tempo > 0
     ? Math.round(tempo)
     : null;
@@ -111,12 +117,14 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
     const grid = gridRef.current;
     const beatAt = (n: number) => grid.anchor + n * beatMs;
     const firstBeatFrom = (ms: number) => Math.max(0, Math.ceil((ms - grid.anchor) / beatMs));
-    const showFlash = (isDownbeat: boolean, inMs: number) => {
+    const showFlash = (n: number, inMs: number) => {
       const layer = layerRef.current;
-      if (!layer) return;
+      const beat = flashFor(n, bpm, beatsPerBar);
+      if (!layer || !beat) return;
       const el = document.createElement('span');
-      el.className = `concert-metronome-flash${isDownbeat ? ' is-downbeat' : ''}`;
+      el.className = `concert-metronome-flash${beat.isDownbeat ? ' is-downbeat' : ''}`;
       el.style.animationDelay = `${Math.max(0, inMs)}ms`;
+      el.style.animationDuration = `${beat.durationMs}ms`;
       el.addEventListener('animationend', () => el.remove());
       layer.appendChild(el);
     };
@@ -137,7 +145,7 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
       // Fallen behind (e.g. back from the background): skip missed beats, don't burst.
       grid.nextFlash = Math.max(grid.nextFlash, firstBeatFrom(now));
       for (; beatAt(grid.nextFlash) < now + LOOKAHEAD_S * 1000; grid.nextFlash += 1) {
-        if (flashRef.current) showFlash(grid.nextFlash % beatsPerBar === 0, beatAt(grid.nextFlash) - now);
+        if (flashRef.current) showFlash(grid.nextFlash, beatAt(grid.nextFlash) - now);
       }
       // Next wake-up: as the next beat still to be queued comes within the lookahead.
       const wakeFor = (beatMs: number) => {
@@ -183,6 +191,7 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
     <div
       ref={layerRef}
       className="concert-metronome-layer"
+      data-downbeat-color={downbeatColorName}
       style={downbeatColor ? ({ '--metronome-flash-downbeat-color': downbeatColor } as React.CSSProperties) : undefined}
       aria-hidden="true"
     />,

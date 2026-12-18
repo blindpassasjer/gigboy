@@ -3740,25 +3740,23 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 :root {
-  --metronome-flash-blur: 4rem;
-  --metronome-flash-spread: .5rem;
-  --metronome-flash-opacity: 65%;
-  --metronome-flash-blur-downbeat: 6rem;
-  --metronome-flash-spread-downbeat: .8rem;
-  --metronome-flash-opacity-downbeat: 80%;
+  /* The beat flash is a band round the screen edge, sized to the screen (its shorter side)
+     so a phone keeps its chart readable and a tablet still gets a clear rim. */
+  --metronome-flash-band: clamp(10px, 3vmin, 28px);
+  --metronome-flash-opacity: 80%;
+  --metronome-flash-band-downbeat: clamp(14px, 4.5vmin, 40px);
+  --metronome-flash-opacity-downbeat: 90%;
   /* Beat one of the bar gets its own colour so the bar line can be felt at a glance. */
   --metronome-flash-downbeat-color: #f5a524;
 }
 
 /* Stage mode needs the beat to register in peripheral vision under bright/colored
-   stage light, so push the edge glow noticeably wider and more opaque than indoors. */
+   stage light, so the band is wider and fully opaque. */
 [data-theme="stage"] {
-  --metronome-flash-blur: 7rem;
-  --metronome-flash-spread: 1rem;
-  --metronome-flash-opacity: 85%;
-  --metronome-flash-blur-downbeat: 10rem;
-  --metronome-flash-spread-downbeat: 1.4rem;
-  --metronome-flash-opacity-downbeat: 95%;
+  --metronome-flash-band: clamp(12px, 3.5vmin, 32px);
+  --metronome-flash-opacity: 100%;
+  --metronome-flash-band-downbeat: clamp(18px, 5.5vmin, 48px);
+  --metronome-flash-opacity-downbeat: 100%;
 }
 
 /* Holds the beat flashes (see ConcertMetronomeFlash); takes no space itself. */
@@ -3769,26 +3767,46 @@ input, select, textarea { font: inherit; color: var(--text); }
   pointer-events: none;
 }
 
+/* Where the chosen beat-one colour is all but the theme's own beat colour, beat one would
+   look like any other beat: swap in one that stands out. (Picking "accent" asks for the same
+   colour on purpose; the wider band still marks beat one then.) */
+[data-theme="stage"] .concert-metronome-layer[data-downbeat-color="amber"] {
+  --metronome-flash-downbeat-swap: #ff3b30;
+}
+
+:root:not([data-theme="stage"]) .concert-metronome-layer[data-downbeat-color="blue"] {
+  --metronome-flash-downbeat-swap: #f5a524;
+}
+
 .concert-metronome-flash {
+  --flash-color: color-mix(in srgb, var(--accent) var(--metronome-flash-opacity), transparent);
+  --flash-band: var(--metronome-flash-band);
+
   position: fixed;
   inset: 0;
   z-index: 9000;
   pointer-events: none;
   /* Queued slightly ahead of its beat (animation-delay): invisible until the beat. */
   opacity: 0;
-  /* The glow is drawn once per beat and only its opacity animates, which the GPU does on
-     its own. Animating the (full-screen, heavily blurred) shadow itself meant repainting
-     the whole screen every frame of every beat, which runs a tablet hot. */
-  box-shadow: inset 0 0 var(--metronome-flash-blur) var(--metronome-flash-spread) color-mix(in srgb, var(--accent) var(--metronome-flash-opacity), transparent);
+  /* Four edge gradients, fading inward. Only opacity animates, which the GPU does on its
+     own; the band itself is cheap to draw, unlike the screen-wide blurred shadow it replaced. */
+  background:
+    linear-gradient(to bottom, var(--flash-color), transparent) top / 100% var(--flash-band) no-repeat,
+    linear-gradient(to top, var(--flash-color), transparent) bottom / 100% var(--flash-band) no-repeat,
+    linear-gradient(to right, var(--flash-color), transparent) left / var(--flash-band) 100% no-repeat,
+    linear-gradient(to left, var(--flash-color), transparent) right / var(--flash-band) 100% no-repeat;
   will-change: opacity;
   animation-name: concert-edge-flash;
+  /* Set per beat from the tempo (see ConcertMetronomeFlash); these are the longest. */
   animation-duration: .32s;
   animation-timing-function: ease-out;
   animation-fill-mode: forwards;
 }
 
 .concert-metronome-flash.is-downbeat {
-  box-shadow: inset 0 0 var(--metronome-flash-blur-downbeat) var(--metronome-flash-spread-downbeat) color-mix(in srgb, var(--metronome-flash-downbeat-color) var(--metronome-flash-opacity-downbeat), transparent);
+  --flash-color: color-mix(in srgb, var(--metronome-flash-downbeat-swap, var(--metronome-flash-downbeat-color)) var(--metronome-flash-opacity-downbeat), transparent);
+  --flash-band: var(--metronome-flash-band-downbeat);
+
   animation-duration: .4s;
 }
 
