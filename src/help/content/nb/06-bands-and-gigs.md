@@ -56,6 +56,10 @@ Trykk på den runde knappen på Konserter-siden for å legge til en konsert, og 
 
 En øving legges i den samme kalenderen. Når du legger til eller redigerer en oppføring, velger du **Øving** øverst i skjemaet. En øving har tid, sted, settliste, **sanger å øve på**, sanglister og notater. Den vises i grønt i kalenderen, er med i kalenderfeeden din og vises aldri på et pressekit.
 
+### Hvem kan
+
+Alle medlemmer, også de som bare kan se, kan si om de kan komme på en spillejobb eller øving. Under **Kan du?** på kortet trykker du **Ja**, **Kanskje** eller **Nei**; trykk på svaret ditt igjen for å fjerne det. Alle svarene vises under, med en opptelling, så du ser med en gang hvem som er med og hvem som ikke har svart. I listevisningen står opptellingen på slutten av hver rad. Du kan ikke endre svaret når spillejobben eller øvingen har startet, og en avlyst en spør ikke.
+
 ### Abonner i kalenderen din
 
 Trykk på **Kalenderfeed** på Konserter-siden for å få din private kalenderlenke. Legg den til i Google Kalender, Apple Kalender eller Outlook, så dukker bandets konserter opp der, med tidsplan og kontakt, og holdes oppdatert. Lenken er privat for deg, så ikke del den.

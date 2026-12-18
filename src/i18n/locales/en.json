@@ -1353,7 +1353,19 @@
     "songLists": "Song lists",
     "addSongList": "Add a song list…",
     "noSongLists": "No song lists in the band yet",
-    "removeItem": "Remove {{name}}"
+    "removeItem": "Remove {{name}}",
+    "availability": {
+      "question": "Can you make it?",
+      "title": "Who’s in",
+      "yes": "Yes",
+      "maybe": "Maybe",
+      "no": "No",
+      "none": "Not answered",
+      "you": "{{name}} (you)",
+      "clear": "Tap again to clear your answer",
+      "summary": "{{yes}} yes · {{maybe}} maybe · {{no}} no · {{none}} not answered",
+      "saveFailed": "Could not save your answer."
+    }
   },
   "bandMembers": {
     "removed": "Member removed.",

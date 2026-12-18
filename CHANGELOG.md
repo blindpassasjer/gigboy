@@ -9,6 +9,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Added
+- **Who can make it.** Every band member, viewers too, can answer **Yes**, **Maybe** or **No** for
+  each upcoming gig and rehearsal, right on its card. Everyone's answers show underneath with a
+  count of who's in and who hasn't answered, and the list view shows the counts on each row.
+  Answers lock once the gig has started; cancelled gigs don't ask.
 - **Breaks in setlists.** Add a break between sets with the cup button at the top of a setlist, or
   after any song in reorder mode. A break has a length (15 minutes to start with) and an optional
   name such as "Encore". Each set shows its own running time, and the printed sheet lists the sets

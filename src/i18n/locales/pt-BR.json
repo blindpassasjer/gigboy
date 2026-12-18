@@ -1213,7 +1213,19 @@
     "songLists": "Listas de músicas",
     "addSongList": "Adicionar uma lista de músicas…",
     "noSongLists": "A banda ainda não tem listas de músicas",
-    "removeItem": "Remover {{name}}"
+    "removeItem": "Remover {{name}}",
+    "availability": {
+      "question": "Você pode ir?",
+      "title": "Quem vai",
+      "yes": "Sim",
+      "maybe": "Talvez",
+      "no": "Não",
+      "none": "Sem resposta",
+      "you": "{{name}} (você)",
+      "clear": "Toque de novo para apagar sua resposta",
+      "summary": "{{yes}} sim · {{maybe}} talvez · {{no}} não · {{none}} sem resposta",
+      "saveFailed": "Não foi possível salvar sua resposta."
+    }
   },
   "bandMembers": {
     "removed": "Integrante removido.",

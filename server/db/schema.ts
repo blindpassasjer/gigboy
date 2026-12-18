@@ -253,6 +253,26 @@ export const gigs = pgTable(
 );
 
 /**
+ * One member's answer to "can you make it?" for one gig or rehearsal: 'yes', 'no' or 'maybe'.
+ * No row means the member hasn't answered. Rows of members who later leave the band are kept but
+ * not listed (the API joins band_members), so they reappear if the member rejoins.
+ */
+export const gigAvailability = pgTable(
+  'gig_availability',
+  {
+    gigId: text('gig_id').notNull().references(() => gigs.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    bandId: text('band_id').notNull().references(() => bands.id, { onDelete: 'cascade' }),
+    status: text('status').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.gigId, table.userId] }),
+    check('gig_availability_status_check', sql`${table.status} in ('yes', 'no', 'maybe')`),
+  ],
+);
+
+/**
  * Per-member iCal subscription token. Calendar apps can't send cookies, so the URL token is the
  * credential — but it's bound to a user and re-checked against band_members on every fetch, so a
  * member who is removed from the band loses the feed even though they still know the URL.

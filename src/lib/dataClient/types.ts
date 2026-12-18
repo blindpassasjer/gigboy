@@ -1,4 +1,4 @@
-import type { Band, Gig, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
+import type { AvailabilityStatus, Band, Gig, GigAvailability, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type { User } from '../../context/AuthContext';
 import type { UserPreferences } from '../userPreferences';
 import type { SongAttachment } from '../songAttachments';
@@ -25,6 +25,7 @@ export interface DataClient {
   bandRiders: BandScopedCrudClient<InputList>;
   bandTours: BandScopedCrudClient<Tour>;
   bandGigs: BandScopedCrudClient<Gig>;
+  gigAvailability: GigAvailabilityClient;
   calendarFeed: CalendarFeedClient;
   publicRiders: PublicRidersClient;
   bandAttachments: BandAttachmentsClient;
@@ -220,6 +221,14 @@ export interface CalendarFeed {
  * server re-checks membership on every fetch, so a removed member's link stops working. Any
  * member (viewers included) may manage their own feed.
  */
+/** Members' yes / no / maybe answers for gigs and rehearsals. Each member can only set their own. */
+export interface GigAvailabilityClient {
+  /** Every current member's answers across the band's gigs. */
+  list(bandId: string): Promise<GigAvailability[]>;
+  /** Sets the signed-in member's answer; null clears it. */
+  set(bandId: string, gigId: string, status: AvailabilityStatus | null): Promise<GigAvailability | null>;
+}
+
 export interface CalendarFeedClient {
   get(bandId: string): Promise<CalendarFeed | null>;
   /** Idempotent: returns the existing active feed if there is one. */

@@ -32,8 +32,9 @@ import { isDemoMode } from '../lib/demo/demoMode';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import GigsCalendar from '../components/GigsCalendar';
+import GigAvailabilityPanel, { AvailabilitySummary } from '../components/GigAvailabilityPanel';
 import SearchClearButton from '../components/SearchClearButton';
-import type { Gig, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
+import type { AvailabilityStatus, Gig, GigAvailability, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
 import { useTranslation } from 'react-i18next';
 
 type ViewMode = 'calendar' | 'cards' | 'list';
@@ -185,6 +186,9 @@ export default function BandGigsPage() {
   const [songLists, setSongLists] = useState<SongList[]>([]);
   const [pressKits, setPressKits] = useState<PressKit[]>([]);
   const [riders, setRiders] = useState<InputList[]>([]);
+  const [availability, setAvailability] = useState<GigAvailability[]>([]);
+  // Gigs the signed-in member answered while the band's answers were still loading, so the load can't undo them.
+  const answeredWhileLoading = useRef(new Set<string>());
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -245,7 +249,18 @@ export default function BandGigsPage() {
     } finally {
       setLoaded(true);
     }
-  }, [refreshBandGigs]);
+    // Loaded on its own so a failure here never hides the gigs themselves.
+    try {
+      answeredWhileLoading.current.clear();
+      const answers = await dataClient.gigAvailability.list(bandId);
+      const touched = answeredWhileLoading.current;
+      const mineTouched = (a: GigAvailability) => a.userId === user?.id && touched.has(a.gigId);
+      setAvailability((prev) => [...answers.filter((a) => !mineTouched(a)), ...prev.filter(mineTouched)]);
+    } catch (error) {
+      console.error('Failed to load availability.', error);
+      setAvailability([]);
+    }
+  }, [refreshBandGigs, user?.id]);
 
   useEffect(() => {
     if (id && band) void load(id);
@@ -332,6 +347,12 @@ export default function BandGigsPage() {
   }, [visibleGigs]);
 
   const selectedGig = visibleGigs.find((g) => g.id === selectedId) ?? null;
+
+  const availabilityByGig = useMemo(() => {
+    const map = new Map<string, GigAvailability[]>();
+    for (const answer of availability) map.set(answer.gigId, [...(map.get(answer.gigId) ?? []), answer]);
+    return map;
+  }, [availability]);
 
   if (loading && !band) return <p className="bands-status">{t('bandDetail.loading')}</p>;
 
@@ -427,6 +448,34 @@ export default function BandGigsPage() {
     navigate(`/bands/${id}/gigs`);
   };
 
+  /** Saves the signed-in member's answer, showing it at once and rolling back if the save fails. */
+  const handleAnswer = async (gig: Gig, status: AvailabilityStatus | null) => {
+    const userId = user?.id;
+    if (!userId) return;
+    const previous = availability;
+    answeredWhileLoading.current.add(gig.id);
+    const others = previous.filter((a) => !(a.gigId === gig.id && a.userId === userId));
+    setAvailability(status ? [...others, { gigId: gig.id, userId, status, updatedAt: new Date().toISOString() }] : others);
+    try {
+      await dataClient.gigAvailability.set(id, gig.id, status);
+    } catch (error) {
+      setAvailability(previous);
+      toast.error(error instanceof Error ? error.message : t('gigs.availability.saveFailed'));
+    }
+  };
+
+  /** Who's in: hidden for cancelled entries, read-only once the gig or rehearsal has started. */
+  const renderAvailability = (gig: Gig) =>
+    gig.status !== 'cancelled' && (
+      <GigAvailabilityPanel
+        band={band}
+        currentUserId={user?.id}
+        answers={availabilityByGig.get(gig.id) ?? []}
+        canAnswer={new Date(gig.startsAt).getTime() > Date.now()}
+        onAnswer={(status) => void handleAnswer(gig, status)}
+      />
+    );
+
   const runFeed = async (action: () => Promise<CalendarFeed | null>, success?: string) => {
     setFeedBusy(true);
     try {
@@ -515,6 +564,7 @@ export default function BandGigsPage() {
           )}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
+          {renderAvailability(gig)}
         </div>
         {gigActions(gig)}
       </div>
@@ -592,6 +642,7 @@ export default function BandGigsPage() {
           {setlistName && <p className="gigs-item-line">{t('gigs.setlist')}: {setlistName}</p>}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
+          {renderAvailability(gig)}
         </div>
         {gigActions(gig)}
       </div>
@@ -616,7 +667,10 @@ export default function BandGigsPage() {
           </span>
           <span className="gigs-row-venue">{gig.venue ?? ''}</span>
           <span className="gigs-row-time">{formatTime(gig.startsAt)}</span>
-          {gig.status !== 'confirmed' && <span className="gigs-status">{statusLabel(gig.status)}</span>}
+          <span className="gigs-row-end">
+            {gig.status !== 'confirmed' && <span className="gigs-status">{statusLabel(gig.status)}</span>}
+            {gig.status !== 'cancelled' && <AvailabilitySummary band={band} answers={availabilityByGig.get(gig.id) ?? []} />}
+          </span>
         </button>
         {expanded && <div className="gigs-row-detail">{renderGigCard(gig)}</div>}
       </li>

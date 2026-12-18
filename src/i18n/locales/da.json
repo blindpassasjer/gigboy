@@ -1179,7 +1179,19 @@
     "songLists": "Sanglister",
     "addSongList": "Tilføj en sangliste …",
     "noSongLists": "Ingen sanglister i bandet endnu",
-    "removeItem": "Fjern {{name}}"
+    "removeItem": "Fjern {{name}}",
+    "availability": {
+      "question": "Kan du?",
+      "title": "Hvem er med",
+      "yes": "Ja",
+      "maybe": "Måske",
+      "no": "Nej",
+      "none": "Ikke svaret",
+      "you": "{{name}} (dig)",
+      "clear": "Tryk igen for at fjerne dit svar",
+      "summary": "{{yes}} ja · {{maybe}} måske · {{no}} nej · {{none}} ikke svaret",
+      "saveFailed": "Kunne ikke gemme dit svar."
+    }
   },
   "bandMembers": {
     "removed": "Medlemmet er fjernet.",
