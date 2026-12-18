@@ -72,8 +72,16 @@ export interface Tour {
 
 export type GigStatus = 'confirmed' | 'tentative' | 'cancelled';
 
+/** A show, or a band rehearsal. Missing means 'gig' (older data). Rehearsals never appear on press kits. */
+export type GigKind = 'gig' | 'rehearsal';
+
 export interface Gig {
   id: string;
+  kind?: GigKind;
+  /** Band songs to play (gig) or work on (rehearsal), in order. */
+  songIds?: string[];
+  /** Band song lists attached on top of the one setlist. */
+  songListIds?: string[];
   /** The tour this gig belongs to, if any. */
   tourId?: string;
   title: string;

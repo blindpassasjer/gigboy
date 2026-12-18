@@ -39,7 +39,7 @@ import { BREAK_ID_PREFIX } from '../setlistBreaks';
 
 const STORAGE_KEY = 'gigboy-demo-store';
 /** Bump when the seeded sample data changes, so returning visitors get the new content. */
-const SEED_VERSION = 6;
+const SEED_VERSION = 7;
 const SESSION_KEY = 'gigboy-demo-session';
 const DEMO_USER_ID = 'demo-user';
 const DEMO_BAND_ID = 'demo-band';
@@ -694,7 +694,33 @@ function seed(): DemoState {
     createdAt: now(),
     updatedAt: now(),
   }));
-  const gigs = [...coreGigs, ...generatedGigs];
+  // Two rehearsals before the first gig: one working through new songs, one running the gig's setlist.
+  const rehearsalCommon = { kind: 'rehearsal' as const, timezone, venue: 'Rehearsal room', address: '4 Workshop Lane', createdAt: now(), updatedAt: now() };
+  const rehearsals: Gig[] = [
+    {
+      ...rehearsalCommon,
+      id: genId('gig'),
+      title: 'Rehearsal: new songs',
+      startsAt: gigTime(2, 18, 0),
+      endsAt: gigTime(2, 21, 0),
+      songIds: songs.slice(-3).map((s) => s.id),
+      songListIds: songLists.length > 1 ? [songLists[1].id] : undefined,
+      notes: 'Bring the capo. We start with the harmonies on the chorus.',
+      status: 'confirmed',
+    },
+    {
+      ...rehearsalCommon,
+      id: genId('gig'),
+      title: 'Run-through for Saturday',
+      startsAt: gigTime(5, 18, 30),
+      endsAt: gigTime(5, 21, 0),
+      setlistId: setlists[0].id,
+      songIds: setlists[0].songIds.slice(0, 2),
+      notes: 'Full set, in order, with the endings tight.',
+      status: 'confirmed',
+    },
+  ];
+  const gigs = [...coreGigs, ...rehearsals, ...generatedGigs];
 
   // A booking kit lists the near future — this year's and next year's confirmed, upcoming, non-private gigs —
   // not five years of dates. (The Electronic Press Kit lists them too; the wedding kit lists none.)

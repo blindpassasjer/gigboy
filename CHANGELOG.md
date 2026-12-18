@@ -14,6 +14,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   name such as "Encore". Each set shows its own running time, and the printed sheet lists the sets
   under their own headings. In concert mode the end of a set leads to a break screen with a
   countdown and the song the next set opens with.
+- **Rehearsals on the calendar.** Pick **Rehearsal** at the top of the gig form to add one. A
+  rehearsal has a time, a place, a setlist, the songs to work on and any song lists, and notes.
+  It shows in green on the calendar and as a badge in the cards and list views, and it's in your
+  calendar feed (with its songs). Rehearsals are never listed on a press kit.
+- **Songs and song lists on gigs.** Gigs and rehearsals can now carry any number of songs and
+  song lists on top of their one setlist, and the card links to each. **Add the setlist's songs**
+  copies a setlist's songs into the list in one tap.
 - **Page-turner pedals in concert mode.** **Page Down** and **Page Up** now turn the page like the
   right and left arrows, so Bluetooth page-turner pedals that send those keys work.
 

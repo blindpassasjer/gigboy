@@ -1,5 +1,5 @@
 {
-  "id": "f4e716e3-d966-4029-a0b0-94d15d1f6193",
+  "id": "5c245317-cd99-4352-89ab-2c04289bf540",
   "prevId": "e2ef861c-fcff-48fe-9b5c-47eedd961e29",
   "version": "7",
   "dialect": "postgresql",
@@ -874,6 +874,25 @@
           "primaryKey": false,
           "notNull": true
         },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'gig'"
+        },
+        "song_ids": {
+          "name": "song_ids",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "song_list_ids": {
+          "name": "song_list_ids",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "tour_id": {
           "name": "tour_id",
           "type": "text",
@@ -1067,6 +1086,10 @@
         "gigs_status_check": {
           "name": "gigs_status_check",
           "value": "\"gigs\".\"status\" in ('confirmed', 'tentative', 'cancelled')"
+        },
+        "gigs_kind_check": {
+          "name": "gigs_kind_check",
+          "value": "\"gigs\".\"kind\" in ('gig', 'rehearsal')"
         }
       },
       "isRLSEnabled": false
@@ -1839,12 +1862,6 @@
         },
         "song_notes": {
           "name": "song_notes",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "breaks": {
-          "name": "breaks",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false

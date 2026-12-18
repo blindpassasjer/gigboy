@@ -47,9 +47,14 @@ Para cada show você pode guardar:
 - o **local** e o endereço;
 - uma **pessoa de contato** com telefone e e-mail;
 - notas ("Estacione no beco dos fundos. Dois sets de 45 minutos");
-- o **setlist**, o **rider técnico** e o **kit de imprensa** daquele show.
+- o **setlist**, o **rider técnico** e o **kit de imprensa** daquele show;
+- as **músicas** e **listas de músicas** que vão tocar, além do setlist.
 
 Aperte o botão redondo na página de Shows para adicionar um show, e agrupe shows em uma **turnê** com o **+** ao lado de **Turnês** na barra lateral. Shows antigos vão para o arquivo sozinhos.
+
+### Ensaios
+
+Um ensaio vai no mesmo calendário. Ao adicionar ou editar uma entrada, escolha **Ensaio** no topo do formulário. Um ensaio tem horário, local, setlist, as **músicas para ensaiar**, listas de músicas e notas. Ele aparece em verde no calendário, entra no seu feed de calendário e nunca aparece num kit de imprensa.
 
 ### Assine no seu calendário
 
