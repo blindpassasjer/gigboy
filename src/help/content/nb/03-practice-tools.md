@@ -25,10 +25,11 @@ Velg instrument og stemming i listen: standard, drop D, et halvt eller helt trin
 
 ![Opptakerpanelet.](tool-recorder)
 
-Ta opp et take rett fra sangsiden, eller bruk **Last opp fil** for å legge til et du allerede har. Opptakene lagres på sangen, så hele bandet kan lytte. Et take lagres med en gang du trykker **Stopp**; gi det nytt navn eller slett det i listen.
+Trykk på den røde knappen for å ta opp et take rett fra sangsiden, eller bruk **Last opp fil** for å legge til et du allerede har. Trykk på firkanten for å stoppe: opptaket lagres med en gang og havner øverst i listen som **Take 1**, **Take 2** og så videre, så hele bandet kan lytte.
 
-- Trykk på play på et opptak for å lytte.
-- Legg igjen en **kommentar på et tidspunkt i opptaket** («fiks overgangen på 1:12»). Klikker du på kommentaren senere, hopper spilleren til akkurat det stedet.
+- Trykk på et take for å åpne det: spill det av, hopp 5 sekunder tilbake eller fram, og se hvem som tok det opp og når. Der kan du også gi nytt navn til eller slette dine egne opptak.
+- **Øv på et vanskelig parti:** dra over bølgeformen for å spille det partiet i løkke, eller trykk **Løkke** for å gjenta 8 sekunder fra der du er. Spill i **50 %, 75 % eller 90 %** fart; tonehøyden blir den samme.
+- Legg igjen en **kommentar på et tidspunkt i opptaket** («fiks overgangen på 1:12»). Den vises som en nål på bølgeformen. Trykk på tiden for å hoppe dit, eller på løkkeknappen ved siden av for å gjenta akkurat det partiet.
 - Opptak teller med i bandets lagring, som vises i sidepanelet.
 
 ## Notater

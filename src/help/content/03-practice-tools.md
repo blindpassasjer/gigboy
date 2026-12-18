@@ -25,10 +25,11 @@ Pick your instrument and tuning from the list: standard, drop D, half or full st
 
 ![The recorder panel.](tool-recorder)
 
-Record a take straight from the song page, or **Upload file** to add one you already have. Recordings are saved to the song, so the whole band can listen back. A take is saved as soon as you press **Stop**; rename or delete it in the list.
+Tap the red button to record a take straight from the song page, or **Upload file** to add one you already have. Tap the square to stop: the take is saved right away and shows at the top of the list as **Take 1**, **Take 2** and so on, so the whole band can listen back.
 
-- Press play on a take to listen.
-- Leave a **comment at a moment in the take** ("fix the turnaround at 1:12"). Clicking the comment later jumps the player to that spot.
+- Tap a take to open it: play it, skip 5 seconds back or forward, and see who recorded it and when. Rename or delete your own takes there.
+- **Practise a tricky bit:** drag across the waveform to loop that section, or press **Loop** to repeat 8 seconds from where you are. Play at **50%, 75% or 90%** speed; the pitch stays the same.
+- Leave a **comment at a moment in the take** ("fix the turnaround at 1:12"). It shows as a pin on the waveform. Tap its time to jump there, or the loop button beside it to repeat that bit.
 - Recordings count toward your band's storage, shown in the sidebar.
 
 ## Notes

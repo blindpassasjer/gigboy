@@ -4,18 +4,40 @@ import SongRecorder from './SongRecorder';
 import type { Song } from '../types';
 import type { User } from '../context/AuthContext';
 
-const uploadRecording = vi.fn();
+import type { SongRecording } from '../lib/songRecordings';
 
-vi.mock('../hooks/useSongRecordings', () => ({
-  useSongRecordings: () => ({
-    recordings: [],
-    loading: false,
-    uploading: false,
-    uploadError: null,
-    uploadRecording,
-    deleteRecording: vi.fn(),
-    renameRecording: vi.fn(),
-  }),
+const { uploadRecording, state } = vi.hoisted(() => ({
+  uploadRecording: vi.fn(),
+  state: { initial: [] as SongRecording[] },
+}));
+
+vi.mock('../hooks/useSongRecordings', async () => {
+  const React = await import('react');
+  return {
+    useSongRecordings: () => {
+      const [recordings, setRecordings] = React.useState<SongRecording[]>(state.initial);
+      return {
+        recordings,
+        loading: false,
+        uploading: false,
+        uploadError: null,
+        uploadRecording: async (blob: Blob, name: string, durationMs: number, recorder: SongRecording['recorder'], bars?: number[]) => {
+          await uploadRecording(blob, name, durationMs, recorder, bars);
+          const rec: SongRecording = {
+            id: `new-${Date.now()}`, name, storagePath: '', downloadUrl: 'blob:saved', durationMs,
+            sizeBytes: blob.size, mimeType: blob.type, createdAt: new Date().toISOString(), recorder,
+          };
+          setRecordings((prev) => [rec, ...prev]);
+          return rec;
+        },
+        deleteRecording: vi.fn(),
+        renameRecording: vi.fn(),
+      };
+    },
+  };
+});
+vi.mock('../hooks/useRecordingComments', () => ({
+  useRecordingComments: () => ({ comments: [], loading: false, error: null, add: vi.fn(), remove: vi.fn() }),
 }));
 vi.mock('../hooks/useStorageUsage', () => ({ useStorageUsage: () => ({ usedBytes: 0 }) }));
 vi.mock('../lib/mediaAccess', () => ({ getMicrophoneUnavailableReason: () => null }));
@@ -57,6 +79,7 @@ const user = { id: 'u1', fullName: 'Sam Player', email: 'sam@example.com', avata
 describe('SongRecorder', () => {
   beforeEach(() => {
     uploadRecording.mockReset();
+    state.initial = [];
     vi.stubGlobal('AudioContext', FakeAudioContext);
     vi.stubGlobal('MediaRecorder', FakeMediaRecorder);
     Object.defineProperty(navigator, 'mediaDevices', {
@@ -80,8 +103,8 @@ describe('SongRecorder', () => {
     uploadRecording.mockResolvedValue(undefined);
     render(<SongRecorder song={song} user={user} bandId="band-1" />);
 
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Start recording/ })); });
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Stop/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Record a take' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Stop and save' })); });
 
     await waitFor(() => expect(uploadRecording).toHaveBeenCalledTimes(1));
     const [blob, name, , recorder, bars] = uploadRecording.mock.calls[0];
@@ -89,7 +112,7 @@ describe('SongRecorder', () => {
     expect(name).toMatch(/^Wonderwall - \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
     expect(recorder).toMatchObject({ userId: 'u1', displayName: 'Sam Player' });
     expect(Array.isArray(bars)).toBe(true);
-    expect(await screen.findByText(/Saved as/)).toBeTruthy();
+    expect(await screen.findByText('Saved')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Try saving again/ })).toBeNull();
   });
 
@@ -110,14 +133,55 @@ describe('SongRecorder', () => {
     uploadRecording.mockRejectedValueOnce(new Error('Network down')).mockResolvedValueOnce(undefined);
     render(<SongRecorder song={song} user={user} bandId="band-1" />);
 
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Start recording/ })); });
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Stop/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Record a take' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Stop and save' })); });
 
     const retry = await screen.findByRole('button', { name: /Try saving again/ });
     expect(screen.getByText('Network down')).toBeTruthy();
 
     await act(async () => { fireEvent.click(retry); });
     await waitFor(() => expect(uploadRecording).toHaveBeenCalledTimes(2));
-    expect(await screen.findByText(/Saved as/)).toBeTruthy();
+    expect(await screen.findByText('Saved')).toBeTruthy();
+  });
+
+  it('lists takes newest first, as "Take N" unless renamed, with the newest open', () => {
+    const take = (id: string, name: string, at: string): SongRecording => ({
+      id, name, storagePath: '', downloadUrl: `blob:${id}`, durationMs: 20000, sizeBytes: 1000, mimeType: 'audio/webm',
+      createdAt: at, recorder: { userId: 'u1', displayName: 'Sam Player', avatar: null }, waveformBars: [0.2, 0.5, 0.9],
+    });
+    state.initial = [
+      take('r3', 'Wonderwall - 2026-12-18 10:00', '2026-12-18T10:00:00Z'),
+      take('r2', 'Good one', '2026-12-17T10:00:00Z'),
+      take('r1', 'Wonderwall - 2026-12-16 10:00', '2026-12-16T10:00:00Z'),
+    ];
+    render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    const titles = screen.getAllByRole('button', { expanded: true }).concat(screen.getAllByRole('button', { expanded: false }));
+    expect(titles.map((b) => b.querySelector('.take-row__name')?.textContent)).toEqual(['Take 3', 'Good one', 'Take 1']);
+    expect(screen.getByRole('button', { name: /Take 3/, expanded: true })).toBeTruthy();
+    // Only the open take shows its waveform and practice tools.
+    expect(screen.getAllByRole('slider', { name: /Drag across to loop/ })).toHaveLength(1);
+  });
+
+  it('loops a section and changes speed on the open take', async () => {
+    state.initial = [{
+      id: 'r1', name: 'Wonderwall - 2026-12-16 10:00', storagePath: '', downloadUrl: 'blob:r1', durationMs: 30000,
+      sizeBytes: 1000, mimeType: 'audio/webm', createdAt: '2026-12-16T10:00:00Z', waveformBars: [0.2, 0.5],
+    }];
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const { container } = render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    const audio = container.querySelector('audio') as HTMLAudioElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Loop' }));
+    const loopBtn = screen.getByRole('button', { pressed: true });
+    expect(loopBtn.textContent).toBe('0:00–0:08');
+    expect(play).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('radio', { name: '75%' }));
+    expect(audio.playbackRate).toBe(0.75);
+    expect(screen.getByRole('radio', { name: '75%' }).getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.click(loopBtn);
+    expect(screen.getByRole('button', { name: 'Loop' }).getAttribute('aria-pressed')).toBe('false');
+    play.mockRestore();
   });
 });

@@ -25,10 +25,11 @@ Vælg instrument og stemning på listen: standard, drop D, et halvt eller helt t
 
 ![Optagerpanelet.](tool-recorder)
 
-Optag et take direkte fra sangsiden, eller brug **Upload fil** til at tilføje et, du allerede har. Optagelserne gemmes på sangen, så hele bandet kan lytte med. Et take gemmes, så snart du trykker **Stop**; omdøb eller slet det i listen.
+Tryk på den røde knap for at optage et take direkte fra sangsiden, eller brug **Upload fil** til at tilføje et, du allerede har. Tryk på firkanten for at stoppe: takeet gemmes med det samme og lægger sig øverst i listen som **Take 1**, **Take 2** og så videre, så hele bandet kan lytte med.
 
-- Tryk på afspil på et take for at lytte.
-- Skriv en **kommentar til et bestemt tidspunkt i takeet** ("ret overgangen ved 1:12"). Klikker du på kommentaren senere, springer afspilleren til netop det sted.
+- Tryk på et take for at åbne det: afspil det, spring 5 sekunder tilbage eller frem, og se hvem der optog det og hvornår. Her kan du også omdøbe eller slette dine egne takes.
+- **Øv en svær passage:** træk hen over bølgeformen for at loope det stykke, eller tryk **Loop** for at gentage 8 sekunder fra hvor du er. Afspil i **50 %, 75 % eller 90 %** tempo; tonehøjden forbliver den samme.
+- Skriv en **kommentar til et bestemt tidspunkt i takeet** ("ret overgangen ved 1:12"). Den vises som en nål på bølgeformen. Tryk på tiden for at springe dertil, eller på loop-knappen ved siden af for at gentage netop det stykke.
 - Optagelser tæller med i bandets lagerplads, som vises i sidepanelet.
 
 ## Noter

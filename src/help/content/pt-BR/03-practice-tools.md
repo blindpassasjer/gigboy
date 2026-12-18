@@ -25,10 +25,11 @@ Escolha o instrumento e a afinação na lista: padrão, drop D, meio tom ou um t
 
 ![O painel do gravador.](tool-recorder)
 
-Grave um take direto da página da música, ou use **Enviar arquivo** para adicionar um que você já tem. As gravações ficam salvas na música, para a banda toda poder ouvir. O take é salvo assim que você toca em **Parar**; renomeie ou apague na lista.
+Toque no botão vermelho para gravar um take direto da página da música, ou use **Enviar arquivo** para adicionar um que você já tem. Toque no quadrado para parar: o take é salvo na hora e aparece no topo da lista como **Take 1**, **Take 2** e assim por diante, para a banda toda poder ouvir.
 
-- Aperte play em um take para ouvir.
-- Deixe um **comentário em um momento do take** ("arrumar a virada em 1:12"). Clicar no comentário depois leva o player direto para aquele ponto.
+- Toque em um take para abrir: toque, pule 5 segundos para trás ou para frente, e veja quem gravou e quando. Ali você também renomeia ou apaga os seus takes.
+- **Treine um trecho difícil:** arraste sobre a onda para repetir aquele trecho em loop, ou toque em **Loop** para repetir 8 segundos a partir de onde você está. Toque a **50%, 75% ou 90%** da velocidade; o tom continua o mesmo.
+- Deixe um **comentário em um momento do take** ("arrumar a virada em 1:12"). Ele aparece como um marcador na onda. Toque no tempo para pular até lá, ou no botão de loop ao lado para repetir aquele trecho.
 - As gravações contam no armazenamento da banda, mostrado na barra lateral.
 
 ## Notas

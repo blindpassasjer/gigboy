@@ -9,6 +9,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Added
+- **Practise with recordings.** Drag across a take's waveform to loop that section, or press
+  **Loop** to repeat 8 seconds from the playhead. Play at 50%, 75% or 90% speed without the
+  pitch changing. Each timed comment has a loop button to repeat that bit.
 - **Who can make it.** Every band member, viewers too, can answer **Yes**, **Maybe** or **No** for
   each upcoming gig and rehearsal, right on its card. Everyone's answers show underneath with a
   count of who's in and who hasn't answered, and the list view shows the counts on each row.
@@ -29,6 +32,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   right and left arrows, so Bluetooth page-turner pedals that send those keys work.
 
 ### Changed
+- **A new recorder.** One big record button, a live level strip and timer while you record, and
+  takes listed newest first as **Take 1**, **Take 2**… with who recorded them. Tap a take to open
+  its player, with the waveform, comment pins, 5-second skips, loop and speed.
 - **Recordings save themselves.** Pressing **Stop** saves the take right away, named after the
   song and the time, with no Save/Discard step. Uploading an audio file saves it the same way.
   Rename or delete a take from the list. If saving fails (no network, storage full), the take
