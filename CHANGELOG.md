@@ -17,6 +17,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   song lists on top of their one setlist, and the card links to each. **Add the setlist's songs**
   copies a setlist's songs into the list in one tap.
 
+### Changed
+- **Recordings save themselves.** Pressing **Stop** saves the take right away, named after the
+  song and the time, with no Save/Discard step. Uploading an audio file saves it the same way.
+  Rename or delete a take from the list. If saving fails (no network, storage full), the take
+  is kept with **Try saving again** and **Discard**, so it isn't lost.
+
 ## [0.5.4] - 2026-12-18
 
 ### Added

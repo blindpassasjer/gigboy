@@ -714,7 +714,10 @@
     "none": "Ingen optagelser endnu",
     "commentCount_one": "{{count}} kommentar",
     "commentCount_other": "{{count}} kommentarer",
-    "loadCommentsFailed": "Kunne ikke indlæse kommentarerne."
+    "loadCommentsFailed": "Kunne ikke indlæse kommentarerne.",
+    "savingTake": "Gemmer optagelsen…",
+    "savedAs": "Gemt som “{{name}}”",
+    "retrySave": "Prøv at gemme igen"
   },
   "notes": {
     "dragToMove": "Træk for at flytte",

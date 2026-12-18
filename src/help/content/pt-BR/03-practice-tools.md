@@ -25,7 +25,7 @@ Escolha o instrumento e a afinação na lista: padrão, drop D, meio tom ou um t
 
 ![O painel do gravador.](tool-recorder)
 
-Grave um take direto da página da música, ou use **Enviar arquivo** para adicionar um que você já tem. As gravações ficam salvas na música, para a banda toda poder ouvir.
+Grave um take direto da página da música, ou use **Enviar arquivo** para adicionar um que você já tem. As gravações ficam salvas na música, para a banda toda poder ouvir. O take é salvo assim que você toca em **Parar**; renomeie ou apague na lista.
 
 - Aperte play em um take para ouvir.
 - Deixe um **comentário em um momento do take** ("arrumar a virada em 1:12"). Clicar no comentário depois leva o player direto para aquele ponto.

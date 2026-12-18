@@ -25,7 +25,7 @@ Pick your instrument and tuning from the list: standard, drop D, half or full st
 
 ![The recorder panel.](tool-recorder)
 
-Record a take straight from the song page, or **Upload file** to add one you already have. Recordings are saved to the song, so the whole band can listen back.
+Record a take straight from the song page, or **Upload file** to add one you already have. Recordings are saved to the song, so the whole band can listen back. A take is saved as soon as you press **Stop**; rename or delete it in the list.
 
 - Press play on a take to listen.
 - Leave a **comment at a moment in the take** ("fix the turnaround at 1:12"). Clicking the comment later jumps the player to that spot.

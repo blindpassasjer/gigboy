@@ -4864,6 +4864,18 @@ input, select, textarea { font: inherit; color: var(--text); }
 .recorder-save-form { display: flex; flex-direction: column; gap: var(--space-sm); }
 .recorder-save-actions { display: flex; gap: var(--space-sm); }
 .recorder-error { color: var(--danger); font-size: var(--text-sm); }
+.recorder-saving-row { color: var(--text-muted); font-size: var(--text-sm); gap: var(--space-sm); }
+.recorder-spinner { animation: recorder-spin 0.9s linear infinite; }
+@keyframes recorder-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .recorder-spinner { animation: none; } }
+.recorder-saved-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs, 0.25rem);
+  margin: 0;
+  color: var(--success, var(--accent));
+  font-size: var(--text-sm);
+}
 
 /* Recorder — new sub-layouts */
 .recorder-recording-row {
