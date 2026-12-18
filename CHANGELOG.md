@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **The tuner in concert mode.** A **Tuner** button in the concert-mode menu opens the tuner over
+  the chart, without leaving the song. Tap outside it, press ✕ or **Esc** to close it.
+
 ### Changed
 - **A clearer beat flash in concert mode.** The flash is now a thin band round the screen edge,
   sized to the screen, so a phone's chart stays readable. Each flash fades before the next beat
