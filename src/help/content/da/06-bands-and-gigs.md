@@ -47,9 +47,14 @@ For hver koncert kan du gemme:
 - **spillested** og adresse;
 - en **kontaktperson** med telefon og e-mail;
 - noter ("Parkér i baggården. To sæt à 45 minutter");
-- **sætlisten**, den **tekniske rider** og **pressekittet** til den koncert.
+- **sætlisten**, den **tekniske rider** og **pressekittet** til den koncert;
+- **sange** og **sanglister**, I skal spille, ud over sætlisten.
 
 Tryk på den runde knap på siden Koncerter for at tilføje en koncert, og saml koncerter i en **turné** med **+** ved **Turnéer** i sidepanelet. Gamle koncerter flyttes af sig selv til et arkiv.
+
+### Øvninger
+
+En øvning kommer i den samme kalender. Når du tilføjer eller redigerer en post, vælger du **Øvning** øverst i formularen. En øvning har tid, sted, sætliste, **sange at øve**, sanglister og noter. Den vises med grønt i kalenderen, er med i dit kalenderfeed og vises aldrig på et pressekit.
 
 ### Abonnér i din kalender
 

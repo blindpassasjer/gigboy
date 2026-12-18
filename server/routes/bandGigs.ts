@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { bandRiders, gigs, pressKits, setlists, tours } from '../db/schema.js';
+import { bandRiders, gigs, pressKits, setlists, songLists, songs, tours } from '../db/schema.js';
 import { buildBandCrudRouter } from './bandResources.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor } from '../middleware/bandAccess.js';
@@ -11,6 +11,7 @@ import { removeNullish } from '../lib/serialize.js';
 type GigRow = typeof gigs.$inferSelect;
 
 const STATUSES = ['confirmed', 'tentative', 'cancelled'] as const;
+const KINDS = ['gig', 'rehearsal'] as const;
 
 function optionalString(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value : null;
@@ -25,7 +26,10 @@ function optionalDate(value: unknown): Date | null {
 export function toApi(row: GigRow) {
   return removeNullish({
     id: row.id,
+    kind: row.kind,
     title: row.title,
+    songIds: row.songIds?.length ? row.songIds : undefined,
+    songListIds: row.songListIds?.length ? row.songListIds : undefined,
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt?.toISOString(),
     getInAt: row.getInAt?.toISOString(),
@@ -49,26 +53,33 @@ export function toApi(row: GigRow) {
 
 function fromBody(body: Record<string, unknown>, id: string, bandId: string) {
   const status = STATUSES.find((s) => s === body.status) ?? 'confirmed';
+  const kind = KINDS.find((k) => k === body.kind) ?? 'gig';
+  const rehearsal = kind === 'rehearsal';
   return {
     id,
     bandId,
+    kind,
+    // Already narrowed to this band's songs and song lists by validateGigBody.
+    songIds: Array.isArray(body.songIds) && body.songIds.length > 0 ? (body.songIds as string[]) : null,
+    songListIds: Array.isArray(body.songListIds) && body.songListIds.length > 0 ? (body.songListIds as string[]) : null,
     title: typeof body.title === 'string' ? body.title : '',
     // Validated non-null by validateGigBody; the fallback only satisfies the type.
     startsAt: optionalDate(body.startsAt) ?? new Date(),
     endsAt: optionalDate(body.endsAt),
-    getInAt: optionalDate(body.getInAt),
-    soundCheckAt: optionalDate(body.soundCheckAt),
+    // Show-only fields: a rehearsal has no get-in, sound check, venue contact, rider or press kit.
+    getInAt: rehearsal ? null : optionalDate(body.getInAt),
+    soundCheckAt: rehearsal ? null : optionalDate(body.soundCheckAt),
     timezone: optionalString(body.timezone),
     venue: optionalString(body.venue),
     address: optionalString(body.address),
-    contactName: optionalString(body.contactName),
-    contactPhone: optionalString(body.contactPhone),
-    contactEmail: optionalString(body.contactEmail),
+    contactName: rehearsal ? null : optionalString(body.contactName),
+    contactPhone: rehearsal ? null : optionalString(body.contactPhone),
+    contactEmail: rehearsal ? null : optionalString(body.contactEmail),
     notes: optionalString(body.notes),
     tourId: optionalString(body.tourId),
     setlistId: optionalString(body.setlistId),
-    pressKitId: optionalString(body.pressKitId),
-    riderId: optionalString(body.riderId),
+    pressKitId: rehearsal ? null : optionalString(body.pressKitId),
+    riderId: rehearsal ? null : optionalString(body.riderId),
     status,
     updatedAt: new Date(),
   };
@@ -108,6 +119,26 @@ async function attachmentsBelongToBand(
   return null;
 }
 
+/**
+ * Attached songs or song lists, deduplicated and narrowed to this band's own — the ids aren't FKs, so
+ * this is what keeps another band's titles from leaking through a gig.
+ */
+async function ownIds(
+  table: typeof songs | typeof songLists,
+  bandId: string,
+  value: unknown,
+): Promise<string[]> {
+  if (!Array.isArray(value)) return [];
+  const requested = [...new Set(value.filter((id): id is string => typeof id === 'string' && id.length > 0))];
+  if (requested.length === 0) return [];
+  const rows = await db
+    .select({ id: table.id })
+    .from(table)
+    .where(and(eq(table.bandId, bandId), inArray(table.id, requested)));
+  const owned = new Set(rows.map((r) => r.id));
+  return requested.filter((id) => owned.has(id));
+}
+
 /** Rejects bad gig bodies before the CRUD handlers run (their fromBody() would otherwise paper over them). */
 async function validateGigBody(req: Request, res: Response, next: NextFunction) {
   try {
@@ -126,11 +157,17 @@ async function validateGigBody(req: Request, res: Response, next: NextFunction) 
       res.status(400).json({ error: 'endsAt must be after startsAt.' });
       return;
     }
+    if (body.kind !== undefined && !KINDS.some((k) => k === body.kind)) {
+      res.status(400).json({ error: 'kind must be gig or rehearsal.' });
+      return;
+    }
     const error = await attachmentsBelongToBand(req.params.bandId, body);
     if (error) {
       res.status(400).json({ error });
       return;
     }
+    body.songIds = await ownIds(songs, req.params.bandId, body.songIds);
+    body.songListIds = await ownIds(songLists, req.params.bandId, body.songListIds);
     next();
   } catch (err) {
     console.error('Failed to validate gig:', err);

@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Rehearsals on the calendar.** Pick **Rehearsal** at the top of the gig form to add one. A
+  rehearsal has a time, a place, a setlist, the songs to work on and any song lists, and notes.
+  It shows in green on the calendar and as a badge in the cards and list views, and it's in your
+  calendar feed (with its songs). Rehearsals are never listed on a press kit.
+- **Songs and song lists on gigs.** Gigs and rehearsals can now carry any number of songs and
+  song lists on top of their one setlist, and the card links to each. **Add the setlist's songs**
+  copies a setlist's songs into the list in one tap.
+
 ## [0.5.4] - 2026-12-18
 
 ### Added

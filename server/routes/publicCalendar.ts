@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { and, asc, eq, gte } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { bandMembers, bandRiders, bands, calendarFeeds, gigs, pressKits, setlists, tours } from '../db/schema.js';
+import { bandMembers, bandRiders, bands, calendarFeeds, gigs, pressKits, setlists, songLists, songs, tours } from '../db/schema.js';
 import { buildIcs } from '../lib/ics.js';
 
 export const publicCalendarRouter = Router({ mergeParams: true });
@@ -41,8 +41,23 @@ function formatTime(d: Date, timezone: string | null): string {
 function buildDescription(
   g: GigRow,
   names: { tour: string | null; setlist: string | null; pressKit: string | null; rider: string | null },
+  music: { songLists: string[]; songs: string[] },
 ): string | null {
   const lines: string[] = [];
+  const musicLines = () => {
+    if (music.songLists.length > 0) lines.push(`Song lists: ${music.songLists.join(', ')}`);
+    if (music.songs.length > 0) {
+      lines.push('', g.kind === 'rehearsal' ? 'Songs to work on:' : 'Songs:', ...music.songs.map((title) => `- ${title}`));
+    }
+  };
+  if (g.kind === 'rehearsal') {
+    lines.push('Rehearsal', `Starts: ${formatTime(g.startsAt, g.timezone)}`);
+    if (names.tour) lines.push(`Tour: ${names.tour}`);
+    if (names.setlist) lines.push(`Setlist: ${names.setlist}`);
+    musicLines();
+    if (g.notes) lines.push('', g.notes);
+    return lines.join('\n');
+  }
   if (g.getInAt) lines.push(`Get in: ${formatTime(g.getInAt, g.timezone)}`);
   if (g.soundCheckAt) lines.push(`Sound check: ${formatTime(g.soundCheckAt, g.timezone)}`);
   lines.push(`On stage: ${formatTime(g.startsAt, g.timezone)}`);
@@ -52,6 +67,7 @@ function buildDescription(
   if (names.setlist) lines.push(`Setlist: ${names.setlist}`);
   if (names.rider) lines.push(`Tech rider: ${names.rider}`);
   if (names.pressKit) lines.push(`Press kit: ${names.pressKit}`);
+  musicLines();
   if (g.notes) lines.push('', g.notes);
   return lines.join('\n');
 }
@@ -93,15 +109,42 @@ publicCalendarRouter.get('/calendar/:token.ics', async (req, res) => {
       .where(and(eq(gigs.bandId, feed.bandId), gte(gigs.startsAt, new Date(Date.now() - 365 * 86_400_000))))
       .orderBy(asc(gigs.startsAt));
 
+    // Attached songs and song lists by name; one lookup each for the whole feed, scoped to the band.
+    const songIds = [...new Set(rows.flatMap(({ gig: g }) => g.songIds ?? []))];
+    const songListIds = [...new Set(rows.flatMap(({ gig: g }) => g.songListIds ?? []))];
+    const songTitle = new Map<string, string>();
+    const songListName = new Map<string, string>();
+    if (songIds.length > 0) {
+      const songRows = await db
+        .select({ id: songs.id, title: songs.title })
+        .from(songs)
+        .where(and(eq(songs.bandId, feed.bandId), inArray(songs.id, songIds)));
+      for (const row of songRows) songTitle.set(row.id, row.title);
+    }
+    if (songListIds.length > 0) {
+      const listRows = await db
+        .select({ id: songLists.id, name: songLists.name })
+        .from(songLists)
+        .where(and(eq(songLists.bandId, feed.bandId), inArray(songLists.id, songListIds)));
+      for (const row of listRows) songListName.set(row.id, row.name);
+    }
+
     const body = buildIcs(
       `${feed.bandName} gigs`,
       rows.map(({ gig: g, tourName, setlistName, pressKitName, riderName }) => ({
         uid: `${g.id}@gigboy`,
-        title: g.title,
+        title: g.kind === 'rehearsal' && !/^rehears/i.test(g.title) ? `Rehearsal: ${g.title}` : g.title,
         startsAt: g.startsAt,
         endsAt: g.endsAt && g.endsAt > g.startsAt ? g.endsAt : null, // never emit DTEND before DTSTART
         location: [g.venue, g.address].filter(Boolean).join(', ') || null,
-        description: buildDescription(g, { tour: tourName, setlist: setlistName, pressKit: pressKitName, rider: riderName }),
+        description: buildDescription(
+          g,
+          { tour: tourName, setlist: setlistName, pressKit: pressKitName, rider: riderName },
+          {
+            songLists: (g.songListIds ?? []).flatMap((id) => songListName.get(id) ?? []),
+            songs: (g.songIds ?? []).flatMap((id) => songTitle.get(id) ?? []),
+          },
+        ),
         status: g.status as 'confirmed' | 'tentative' | 'cancelled',
         updatedAt: g.updatedAt,
       })),

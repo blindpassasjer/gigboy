@@ -116,9 +116,10 @@ export default function GigsCalendar({ gigs, month, onMonthChange, selectedId, o
                 <button
                   key={gig.id}
                   type="button"
-                  className={`gigs-chip gigs-chip--${gig.status}${new Date(gig.startsAt).getTime() < nowMs ? ' gigs-chip--past' : ''}${selectedId === gig.id ? ' gigs-chip--selected' : ''}`}
+                  className={`gigs-chip gigs-chip--${gig.status}${gig.kind === 'rehearsal' ? ' gigs-chip--rehearsal' : ''}${new Date(gig.startsAt).getTime() < nowMs ? ' gigs-chip--past' : ''}${selectedId === gig.id ? ' gigs-chip--selected' : ''}`}
                   onClick={() => onSelect(selectedId === gig.id ? null : gig.id)}
-                  title={`${timeLabel(gig.startsAt)} ${gig.title}`}
+                  title={`${timeLabel(gig.startsAt)} ${gig.kind === 'rehearsal' ? `${t('gigs.rehearsal')}: ` : ''}${gig.title}`}
+                  aria-label={gig.kind === 'rehearsal' ? `${t('gigs.rehearsal')}, ${timeLabel(gig.startsAt)} ${gig.title}` : undefined}
                 >
                   <span className="gigs-chip-time">{timeLabel(gig.startsAt)}</span> {gig.title}
                 </button>
