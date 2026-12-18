@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-18
+
 ### Added
 - **Practise with recordings.** Drag across a take's waveform to loop that section, or press
   **Loop** to repeat 8 seconds from the playhead. Play at 50%, 75% or 90% speed without the
