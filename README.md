@@ -195,6 +195,10 @@ npm install
 npm run dev
 ```
 
+Tests: `npm test` runs the unit and server tests; `npm run test:e2e` runs browser smoke tests
+(library, song tools, concert mode, user guide) against the demo build, on a desktop and a phone
+screen. The first time, install the browser with `npx playwright install chromium`. CI runs both.
+
 Open [http://localhost:5173](http://localhost:5173) for the frontend. The API server runs
 separately — see the "Development (without Docker)" section of [SELFHOSTING.md](SELFHOSTING.md)
 for running `server:dev` against a local Postgres instance.
@@ -257,7 +261,7 @@ server/
 
 ## Codebase knowledge graph
 
-`graphify-out/graph.json` is a generated knowledge graph of this codebase (symbols/functions/components as nodes, relationships as edges), used by AI coding assistants to navigate the project faster than blind file search. Regenerate it after code changes with:
+`graphify-out/graph.json` is a generated knowledge graph of this codebase (symbols/functions/components as nodes, relationships as edges), used by AI coding assistants to navigate the project faster than blind file search. It isn't committed (it was 49 MB and went stale between refreshes); build it locally when you want one:
 
 ```bash
 graphify update .

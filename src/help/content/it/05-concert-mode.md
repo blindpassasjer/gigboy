@@ -30,7 +30,7 @@ Per impostazione predefinita i brani lunghi sono divisi in **pagine**, che si gi
 
 - toccare la metà destra dello spartito, o premere **Successivo**, per andare avanti;
 - toccare la metà sinistra dello spartito, o premere **Precedente**, per tornare indietro;
-- usare le frecce sinistra e destra della tastiera, o premere **Spazio** per andare avanti (con lo scorrimento automatico attivo, Spazio avvia e mette in pausa lo scorrimento).
+- usare le frecce sinistra e destra della tastiera (o Pag Su e Pag Giù, che sono i tasti inviati dalla maggior parte dei pedali Bluetooth voltapagina), o premere **Spazio** per andare avanti (con lo scorrimento automatico attivo, Spazio avvia e mette in pausa lo scorrimento).
 
 Andando oltre l'ultima pagina di un brano arrivi all'inizio del brano successivo.
 

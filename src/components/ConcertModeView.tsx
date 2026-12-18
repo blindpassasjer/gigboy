@@ -1581,7 +1581,7 @@ export default function ConcertModeView({
       // Esc closes whatever is open (the menus close themselves); with nothing open, it
       // leaves concert mode. A menu that closed on this Esc marks it handled: its state may
       // already read closed here, since React applies that update before this listener runs.
-      if (breakOpen && (event.key === 'Escape' || event.key === 'ArrowLeft')) {
+      if (breakOpen && (event.key === 'Escape' || event.key === 'ArrowLeft' || event.key === 'PageUp')) {
         event.preventDefault();
         setBreakAfterIndex(null);
         return;
@@ -1594,7 +1594,8 @@ export default function ConcertModeView({
         return;
       }
 
-      if (event.key === 'ArrowRight') {
+      // Page Down/Up too: most Bluetooth page-turner pedals send those (or the arrows).
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
         event.preventDefault();
         goToNextPage();
       }
@@ -1613,7 +1614,7 @@ export default function ConcertModeView({
         else goToNextPage();
       }
 
-      if (event.key === 'ArrowLeft') {
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
         event.preventDefault();
         goToPrevPage();
       }

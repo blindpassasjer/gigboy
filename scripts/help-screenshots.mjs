@@ -27,10 +27,16 @@ const MAIN = { x: 220, y: BANNER, width: 1060, height: 760 };
 const TOOLS = { x: 300, y: BANNER + 90, width: 900, height: 510 };
 
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+// A fake microphone, so the tuner (which starts listening when opened) shows its headstock
+// instead of "microphone access denied".
+const browser = await chromium.launch({
+  args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+});
 
 async function session({ width = 1280, height = 760, dark = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height: height + BANNER }, deviceScaleFactor: 1 });
+  // Skip concert mode's one-time "two-finger tap" intro, which would cover the concert shots.
+  await context.addInitScript(() => localStorage.setItem('gigboy.concert.quickMenuIntroSeen', '1'));
   if (dark) await context.addInitScript(() => localStorage.setItem('gigboy-theme', 'dark'));
   const page = await context.newPage();
   await page.goto(BASE);
@@ -60,7 +66,7 @@ const click = async (page, selector) => { await page.click(selector); await page
 {
   const s = await session();
   await save(s, 'library');
-  await click(s.page, 'button:has-text("Filters")');
+  await click(s.page, 'button[aria-controls="song-filter-panel"]');
   await save(s, 'library-filters');
   await s.context.close();
 }
@@ -84,7 +90,11 @@ const click = async (page, selector) => { await page.click(selector); await page
   await page.evaluate(() => window.scrollTo(0, 0));
   await click(page, 'button[aria-label="Hide metronome"]');
   await click(page, 'button[aria-label="Show tuner"]');
-  await save(s, 'tool-tuner', { clip: TOOLS });
+  // The headstock tuner is tall too: frame its panel.
+  await page.locator('.visual-tuner').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(800);
+  await save(s, 'tool-tuner', { clip: await panelClip(page, '.visual-tuner >> nth=0') });
+  await page.evaluate(() => window.scrollTo(0, 0));
   await click(page, 'button[aria-label="Hide tuner"]');
   await click(page, 'button[aria-label="Show recorder"]');
   await save(s, 'tool-recorder', { clip: TOOLS });
@@ -93,9 +103,9 @@ const click = async (page, selector) => { await page.click(selector); await page
   await save(s, 'add-to-menu', { clip: { x: 220, y: BANNER + 60, width: 700, height: 540 } });
   await page.keyboard.press('Escape');
   await page.mouse.click(1000, 700);
-  await click(page, 'button[aria-label="Show handwritten notes"]');
+  await click(page, 'button[aria-label="Show notes"]');
   await save(s, 'tool-notes', { clip: TOOLS });
-  await click(page, 'button[aria-label="Hide handwritten notes"]');
+  await click(page, 'button[aria-label="Hide notes"]');
   await click(page, 'button[aria-label="Show chord finder"]');
   await save(s, 'tool-chord-finder', { clip: TOOLS });
   await click(page, 'button[aria-label="Hide chord finder"]');
@@ -143,7 +153,7 @@ const click = async (page, selector) => { await page.click(selector); await page
   const { page } = s;
   await click(page, 'text=All gigs');
   await save(s, 'gigs-calendar');
-  await click(page, 'button:has-text("Cards")');
+  await click(page, 'button[aria-label="Cards view"]');
   await save(s, 'gigs-cards');
   await click(page, 'text=Electronic Press Kit');
   await save(s, 'press-kit');

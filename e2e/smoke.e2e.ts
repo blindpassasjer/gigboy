@@ -1,0 +1,73 @@
+import { expect, test as base, type Page } from '@playwright/test';
+
+/**
+ * Smoke tests: the main screens open and their key controls respond, with no uncaught errors.
+ * They run against the demo build, so the data is the seeded "Gigboy Demo Band".
+ */
+const test = base.extend<{ page: Page }>({
+  page: async ({ page }, provide) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    // Skip concert mode's one-time intro overlay.
+    await page.addInitScript(() => localStorage.setItem('gigboy.concert.quickMenuIntroSeen', '1'));
+    await page.goto('/');
+    await expect(page.getByText('Amazing Grace').first()).toBeVisible();
+    await provide(page);
+    expect(errors, 'uncaught errors in the page').toEqual([]);
+  },
+});
+
+/** On a phone the sidebar is a drawer: open it first. */
+async function openSidebarLink(page: Page, name: string) {
+  const toggle = page.getByRole('button', { name: 'Open sidebar' });
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByText(name, { exact: true }).first().click();
+}
+
+test('library lists the songs and filters by search', async ({ page }) => {
+  await page.getByPlaceholder(/Search songs/).fill('danny');
+  await expect(page.getByText('Danny Boy').first()).toBeVisible();
+  await expect(page.getByText('Amazing Grace')).toHaveCount(0);
+});
+
+test('song page: metronome and tuner open', async ({ page }) => {
+  await page.getByText('Amazing Grace').first().click();
+  await expect(page.getByRole('heading', { name: 'Amazing Grace' }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Show metronome' }).click();
+  await expect(page.locator('.metronome')).toBeVisible();
+  await page.getByRole('button', { name: 'Hide metronome' }).click();
+
+  await page.getByRole('button', { name: 'Show tuner' }).click();
+  await expect(page.getByRole('button', { name: /Stop tuner/ })).toBeVisible();
+});
+
+test('concert mode: pages turn, the menu and its tuner open', async ({ page }) => {
+  await openSidebarLink(page, 'Saturday Night Gig');
+  await page.locator('a[title^="Start concert"]').first().click();
+  // Page Down turns pages and then moves on to the next song; Page Up comes back.
+  const position = page.locator('.concert-song-position');
+  await expect(position).toHaveText('1/4');
+  for (let i = 0; i < 10 && (await position.textContent()) === '1/4'; i += 1) {
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(300);
+  }
+  await expect(position).toHaveText('2/4');
+  await page.keyboard.press('PageUp');
+  await expect(position).toHaveText('1/4');
+
+  await page.keyboard.press('m');
+  await page.getByRole('button', { name: 'Tuner' }).click();
+  await expect(page.getByRole('button', { name: /Stop tuner/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Stop tuner/ })).toHaveCount(0);
+});
+
+test('user guide opens an article with its pictures', async ({ page }) => {
+  await page.goto('/help');
+  await page.getByRole('link', { name: /Concert mode/i }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const img = page.locator('main img').first();
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+});
