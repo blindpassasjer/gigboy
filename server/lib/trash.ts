@@ -219,6 +219,10 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         bandId: row.bandId!,
         // The tour may have been deleted since; the gig comes back ungrouped rather than failing the FK.
         tourId: null,
+        kind: payload.kind === 'rehearsal' ? 'rehearsal' : 'gig',
+        // Loose ids; a song or list deleted since is simply skipped when shown.
+        songIds: Array.isArray(payload.songIds) ? (payload.songIds as string[]) : null,
+        songListIds: Array.isArray(payload.songListIds) ? (payload.songListIds as string[]) : null,
         title: (payload.title as string) ?? '',
         startsAt: new Date(payload.startsAt as string),
         endsAt: payload.endsAt ? new Date(payload.endsAt as string) : null,

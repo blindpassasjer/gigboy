@@ -47,9 +47,14 @@ Para cada concierto puedes guardar:
 - la **sala** y la dirección;
 - una **persona de contacto** con teléfono y correo;
 - notas ("Aparcad en el callejón de atrás. Dos pases de 45 minutos");
-- el **setlist**, el **rider técnico** y el **dossier de prensa** de ese concierto.
+- el **setlist**, el **rider técnico** y el **dossier de prensa** de ese concierto;
+- las **canciones** y **listas de canciones** que vais a tocar, además del setlist.
 
 Pulsa el botón redondo de la página de Conciertos para añadir un concierto, y agrupa conciertos en una **gira** con el **+** junto a **Giras** en la barra lateral. Los conciertos pasados se mueven solos a un archivo.
+
+### Ensayos
+
+Un ensayo va en el mismo calendario. Al añadir o editar una entrada, elige **Ensayo** arriba del formulario. Un ensayo tiene hora, lugar, setlist, las **canciones para trabajar**, listas de canciones y notas. Se ve en verde en el calendario, aparece en tu feed de calendario y nunca se muestra en un dossier de prensa.
 
 ### Suscríbete en tu calendario
 

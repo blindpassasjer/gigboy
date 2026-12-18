@@ -47,9 +47,14 @@ For hver konsert kan du lagre:
 - **stedet** og adressen;
 - en **kontaktperson** med telefon og e-post;
 - notater («Parker i bakgården. To sett à 45 minutter»);
-- **settlisten**, den **tekniske rideren** og **pressekitet** for den konserten.
+- **settlisten**, den **tekniske rideren** og **pressekitet** for den konserten;
+- **sanger** og **sanglister** dere skal spille, i tillegg til settlisten.
 
 Trykk på den runde knappen på Konserter-siden for å legge til en konsert, og samle konserter i en **turné** med **+** ved **Turneer** i sidepanelet. Gamle konserter flyttes til et arkiv av seg selv.
+
+### Øvinger
+
+En øving legges i den samme kalenderen. Når du legger til eller redigerer en oppføring, velger du **Øving** øverst i skjemaet. En øving har tid, sted, settliste, **sanger å øve på**, sanglister og notater. Den vises i grønt i kalenderen, er med i kalenderfeeden din og vises aldri på et pressekit.
 
 ### Abonner i kalenderen din
 

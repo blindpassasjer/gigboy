@@ -51,4 +51,19 @@ describe('GigsCalendar', () => {
     expect(cells[6].textContent).toContain('1');
     expect(cells[0].textContent).toContain('26'); // Mon 26 Oct spills in
   });
+
+  it('marks rehearsals apart from shows, also for screen readers', () => {
+    render(
+      <GigsCalendar
+        gigs={[gig({ id: 'r', title: 'Band practice', kind: 'rehearsal' }), gig({ id: 's', title: 'Show' })]}
+        month={new Date(2026, 10, 1)}
+        onMonthChange={() => {}}
+        selectedId={null}
+        onSelect={() => {}}
+      />,
+    );
+    const rehearsal = screen.getByRole('button', { name: /Rehearsal, .*Band practice/ });
+    expect(rehearsal.className).toContain('gigs-chip--rehearsal');
+    expect(screen.getByRole('button', { name: /Show/ }).className).not.toContain('gigs-chip--rehearsal');
+  });
 });

@@ -47,9 +47,14 @@ For each gig you can keep:
 - the **venue** and address;
 - a **contact person** with phone and email;
 - notes ("Park in the back alley. Two sets of 45 minutes");
-- the **setlist**, **technical rider** and **press kit** for that gig.
+- the **setlist**, **technical rider** and **press kit** for that gig;
+- any **songs** and **song lists** you'll play, on top of the setlist.
 
 Press the round button on the Gigs page to add a gig, and group gigs into a **tour** with the **+** next to **Tours** in the sidebar. Old gigs move into an archive on their own.
+
+### Rehearsals
+
+A rehearsal goes on the same calendar. When you add or edit an entry, pick **Rehearsal** at the top of the form. A rehearsal has a time, a place, a setlist, the **songs to work on** and any song lists, and notes. It shows in green on the calendar, it's in your calendar feed, and it's never listed on a press kit.
 
 ### Subscribe in your calendar
 

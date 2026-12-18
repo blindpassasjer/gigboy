@@ -47,9 +47,14 @@ Per ogni concerto puoi tenere:
 - il **locale** e l'indirizzo;
 - un **referente** con telefono ed email;
 - note ("Parcheggiare nel vicolo sul retro. Due set da 45 minuti");
-- la **scaletta**, il **rider tecnico** e la **cartella stampa** di quel concerto.
+- la **scaletta**, il **rider tecnico** e la **cartella stampa** di quel concerto;
+- i **brani** e le **liste di brani** da suonare, oltre alla scaletta.
 
 Premi il pulsante rotondo nella pagina Concerti per aggiungere un concerto, e raggruppa i concerti in un **tour** con il **+** accanto a **Tour** nella barra laterale. I concerti passati finiscono da soli in un archivio.
+
+### Prove
+
+Una prova va nello stesso calendario. Quando aggiungi o modifichi una voce, scegli **Prova** in cima al modulo. Una prova ha orario, luogo, scaletta, i **brani da provare**, liste di brani e note. Compare in verde nel calendario, è nel tuo feed calendario e non viene mai mostrata in una cartella stampa.
 
 ### Iscriviti dal tuo calendario
 

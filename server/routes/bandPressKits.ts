@@ -105,7 +105,11 @@ bandPressKitsRouter.put('/:id', requireBandEditor, async (req, res) => {
       // Only this band's gigs may be listed on this band's kit (the ids are stored loosely, not as FKs).
       const requested = body.gigIds.filter((g): g is string => typeof g === 'string');
       const owned = requested.length
-        ? await db.select({ id: gigs.id }).from(gigs).where(and(eq(gigs.bandId, req.params.bandId), inArray(gigs.id, requested)))
+        ? await db
+            .select({ id: gigs.id })
+            .from(gigs)
+            // Shows only: a rehearsal is never a public date.
+            .where(and(eq(gigs.bandId, req.params.bandId), eq(gigs.kind, 'gig'), inArray(gigs.id, requested)))
         : [];
       const ownedIds = new Set(owned.map((g) => g.id));
       updates.gigIds = requested.filter((g) => ownedIds.has(g));
