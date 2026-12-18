@@ -1,6 +1,6 @@
 import i18n from '../../i18n';
 import { translateServerError } from '../../i18n/serverErrors';
-import type { Band, Gig, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
+import type { Band, Gig, GigAvailability, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type { User } from '../../context/AuthContext';
 import type { SongAttachment } from '../songAttachments';
 import type { TrashListItem } from '../../components/TrashView';
@@ -20,6 +20,7 @@ import type {
   BandTrashClient,
   CalendarFeed,
   CalendarFeedClient,
+  GigAvailabilityClient,
   DataClient,
   InviteContext,
   PressKitImage,
@@ -204,6 +205,25 @@ function toCalendarFeed(feed: { token: string; feedPath: string }): CalendarFeed
 }
 
 type ApiCalendarFeed = { token: string; feedPath: string };
+
+const gigAvailabilityClient: GigAvailabilityClient = {
+  async list(bandId) {
+    const data = await apiFetch<{ availability: GigAvailability[] }>(`/bands/${bandId}/gig-availability`);
+    return data.availability;
+  },
+  async set(bandId, gigId, status) {
+    const path = `/bands/${bandId}/gig-availability/${encodeURIComponent(gigId)}`;
+    if (status === null) {
+      await apiFetch<Record<string, never>>(path, { method: 'DELETE' });
+      return null;
+    }
+    const data = await apiFetch<{ availability: GigAvailability }>(path, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+    return data.availability;
+  },
+};
 
 const calendarFeedClient: CalendarFeedClient = {
   async get(bandId) {
@@ -524,6 +544,7 @@ export const apiClient: DataClient = {
   bandRiders: createBandScopedCrudClient<InputList>('riders', 'rider', 'riders'),
   bandTours: createBandScopedCrudClient<Tour>('tours', 'tour', 'tours'),
   bandGigs: createBandScopedCrudClient<Gig>('gigs', 'gig', 'gigs'),
+  gigAvailability: gigAvailabilityClient,
   calendarFeed: calendarFeedClient,
   publicRiders: publicRidersClient,
   bandAttachments: bandAttachmentsClient,

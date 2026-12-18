@@ -176,6 +176,13 @@
       "when": 1797609453752,
       "tag": "0024_setlist_breaks",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797609746947,
+      "tag": "0025_gig_availability",
+      "breakpoints": true
     }
   ]
 }

@@ -71,3 +71,17 @@ test('user guide opens an article with its pictures', async ({ page }) => {
   await expect(img).toBeVisible();
   expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 });
+
+test('gigs: a member answers whether they can make it', async ({ page }) => {
+  await page.goto('/bands/demo-band/gigs');
+  await page.getByRole('button', { name: 'Cards view' }).click();
+  const card = page.locator('.gigs-item', { hasText: 'Saturday Night at The Corner Pub' }).first();
+  const yes = card.getByRole('button', { name: 'Yes', exact: true });
+  await yes.click();
+  await expect(yes).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.locator('.gigs-avail-member.gigs-avail--yes', { hasText: '(you)' })).toBeVisible();
+  // Tapping the same answer again takes it back.
+  await yes.click();
+  await expect(yes).toHaveAttribute('aria-pressed', 'false');
+  await expect(card.locator('.gigs-avail-member.gigs-avail--none', { hasText: '(you)' })).toBeVisible();
+});

@@ -75,6 +75,16 @@ export type GigStatus = 'confirmed' | 'tentative' | 'cancelled';
 /** A show, or a band rehearsal. Missing means 'gig' (older data). Rehearsals never appear on press kits. */
 export type GigKind = 'gig' | 'rehearsal';
 
+/** A member's answer to "can you make it?" for a gig or rehearsal. No answer is simply absent. */
+export type AvailabilityStatus = 'yes' | 'no' | 'maybe';
+
+export interface GigAvailability {
+  gigId: string;
+  userId: string;
+  status: AvailabilityStatus;
+  updatedAt: string;
+}
+
 export interface Gig {
   id: string;
   kind?: GigKind;

@@ -1,7 +1,9 @@
 import i18n from '../../i18n';
 import type {
   Band,
+  AvailabilityStatus,
   Gig,
+  GigAvailability,
   InputList,
   PressKit,
   Setlist,
@@ -1096,6 +1098,40 @@ export function regenerateCalendarFeed(bandId: string): { token: string; feedUrl
 export function disableCalendarFeed(bandId: string): void {
   assertBand(bandId);
   calendarFeedToken = null;
+}
+
+// ---- Gig availability (members' yes / no / maybe) ----
+
+// Kept in memory only, like the calendar feed. The sample bandmate has already answered the upcoming gigs.
+let gigAvailability: GigAvailability[] | null = null;
+
+export function listGigAvailability(bandId: string): GigAvailability[] {
+  assertBand(bandId);
+  if (!gigAvailability) {
+    const answers: AvailabilityStatus[] = ['yes', 'maybe', 'yes', 'no'];
+    gigAvailability = state.gigs
+      .filter((g) => new Date(g.startsAt).getTime() > Date.now())
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+      .map((g, i) => ({
+        gigId: g.id,
+        userId: OTHER_MEMBER_ID,
+        status: answers[i % answers.length],
+        updatedAt: new Date().toISOString(),
+      }));
+  }
+  const gigIds = new Set(state.gigs.map((g) => g.id));
+  return gigAvailability.filter((a) => gigIds.has(a.gigId));
+}
+
+export function setGigAvailability(
+  bandId: string,
+  gigId: string,
+  status: AvailabilityStatus | null,
+): GigAvailability | null {
+  const rest = listGigAvailability(bandId).filter((a) => !(a.gigId === gigId && a.userId === DEMO_USER_ID));
+  const answer = status ? { gigId, userId: DEMO_USER_ID, status, updatedAt: new Date().toISOString() } : null;
+  gigAvailability = answer ? [...rest, answer] : rest;
+  return answer;
 }
 
 // ---- Press kit shares ----
