@@ -16,11 +16,13 @@ function stripHtml(html: string): string {
 
 function replaceMetaContent(html: string, attr: 'property' | 'name', value: string, content: string): string {
   const re = new RegExp(`(<meta\\s+${attr}=["']${value}["']\\s+content=["'])[^"']*(["']\\s*/?>)`, 'i');
-  return html.replace(re, `$1${content}$2`);
+  // A replacer function, not a string: band names and press kit text may contain `$&`, `$'` and
+  // the like, which a replacement string would expand into pieces of the page.
+  return html.replace(re, (_match, before: string, after: string) => `${before}${content}${after}`);
 }
 
 function replaceTitle(html: string, title: string): string {
-  return html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
+  return html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`);
 }
 
 /**
@@ -50,7 +52,7 @@ export function renderPressKitOgHtml(indexHtml: string, data: PublicPressKitData
   html = replaceMetaContent(html, 'name', 'twitter:image', image);
   html = replaceMetaContent(html, 'property', 'og:type', 'profile');
   html = replaceMetaContent(html, 'name', 'description', description);
-  html = html.replace(/<\/head>/i, `<meta property="og:url" content="${escapedPageUrl}"></head>`);
+  html = html.replace(/<\/head>/i, () => `<meta property="og:url" content="${escapedPageUrl}"></head>`);
 
   return html;
 }

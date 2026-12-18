@@ -16,6 +16,7 @@ import {
 import { localStorageAdapter } from '../storage/localStorageAdapter.js';
 import { sanitizeSetlistBreaks } from './setlistBreaks.js';
 import { isUniqueViolation } from './pgErrors.js';
+import { httpUrlOrNull } from './safeUrl.js';
 
 /** Matches TrashListItem['itemType'] in src/components/TrashView.tsx, minus the not-built-in-self-host variants. */
 export type TrashItemType =
@@ -154,7 +155,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         title: (payload.title as string) ?? '',
         artist: (payload.artist as string | undefined) ?? null,
         author: (payload.author as string | undefined) ?? null,
-        playbackUrl: (payload.playbackUrl as string | undefined) ?? null,
+        playbackUrl: httpUrlOrNull(payload.playbackUrl),
         language: (payload.language as string) ?? 'en',
         secondaryLanguages: (payload.secondaryLanguages as string[] | undefined) ?? null,
         tags: (payload.tags as string[] | undefined) ?? null,

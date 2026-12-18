@@ -61,6 +61,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 6168;
 const DIST_DIR = path.resolve(__dirname, '../dist');
 
+// Cached once at startup (not re-read per request) — index.html doesn't change while the server runs.
+const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
+let cachedIndexHtml: string | null = null;
+try {
+  cachedIndexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
+} catch (err) {
+  console.warn('Could not read dist/index.html at startup; press kit OG-tag SSR is disabled.', err);
+}
+
 const app = express();
 app.disable('x-powered-by');
 
@@ -77,7 +86,8 @@ const trustProxy =
   : trustProxyRaw;
 app.set('trust proxy', trustProxy);
 
-app.use(securityHeaders);
+// The CSP allows index.html's own inline scripts by hash, so it's built from the file served.
+app.use(securityHeaders(cachedIndexHtml));
 app.use(express.json({ limit: '5mb' }));
 // The server's clock, for devices in a setlist session to share a metronome beat. Ahead of the
 // session lookup so it answers at once: the round trip is what the client measures by.
@@ -136,14 +146,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Cached once at startup (not re-read per request) — index.html doesn't change while the server runs.
-const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
-let cachedIndexHtml: string | null = null;
-try {
-  cachedIndexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
-} catch (err) {
-  console.warn('Could not read dist/index.html at startup; press kit OG-tag SSR is disabled.', err);
-}
 
 /**
  * Ports functions/public/press-kit/[token].ts's Cloudflare HTMLRewriter-based OG-tag injection to

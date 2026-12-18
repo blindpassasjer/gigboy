@@ -5,7 +5,7 @@ import { bandInvites, bandMembers, bands, sessions, users } from '../db/schema.j
 import { generateSessionToken, sessionExpiry, setSessionCookie } from '../middleware/session.js';
 import { toPublicUser } from '../lib/user.js';
 import { DUPLICATE_ACCOUNT_ERROR, isUniqueViolation, validateSignup } from '../lib/accountSignup.js';
-import { canInviteWithSignup } from '../lib/bandSignup.js';
+import { canInviteWithSignup, inviterStillInBand } from '../lib/bandSignup.js';
 
 type BandInviteRow = typeof bandInvites.$inferSelect;
 
@@ -17,6 +17,9 @@ async function usableInvite(
   if (!invite) return { status: 404, error: 'Invite not found.' };
   if (invite.status === 'revoked') return { status: 410, error: 'This invite has been revoked.' };
   if (invite.expiresAt.getTime() < Date.now()) return { status: 410, error: 'This invite has expired.' };
+  if (!(await inviterStillInBand(invite.bandId, invite.inviterId))) {
+    return { status: 410, error: 'This invite has been revoked.' };
+  }
   return { invite };
 }
 

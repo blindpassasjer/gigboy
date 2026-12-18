@@ -5,7 +5,7 @@ import { bandInvites, bandMembers, bands } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { toBandApi } from '../lib/band.js';
-import { canInviteWithSignup } from '../lib/bandSignup.js';
+import { canInviteWithSignup, inviterStillInBand } from '../lib/bandSignup.js';
 import { resolveOrigin } from '../lib/http.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -166,6 +166,10 @@ bandsRouter.post('/invites/:inviteId/accept', async (req, res) => {
       res.status(410).json({ error: 'This invite has expired.' });
       return;
     }
+    if (!(await inviterStillInBand(invite.bandId, invite.inviterId))) {
+      res.status(409).json({ error: 'This invite has been revoked.' });
+      return;
+    }
 
     // Idempotent upsert: accepting twice is a no-op, not an error. Invite row is left untouched
     // (stays 'pending' and reusable) — intentional, matches current Firestore behavior.
@@ -208,9 +212,23 @@ bandsRouter.delete('/:id/members/:userId', requireBandMember, async (req, res) =
       return;
     }
 
-    await db
-      .delete(bandMembers)
-      .where(and(eq(bandMembers.bandId, bandId), eq(bandMembers.userId, targetUserId)));
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(bandMembers)
+        .where(and(eq(bandMembers.bandId, bandId), eq(bandMembers.userId, targetUserId)));
+      // Invite links are reusable and not tied to a person, so someone the owner removes could
+      // otherwise rejoin with any open link they had seen. Removing a member closes every open
+      // link of the band (the owner makes a new one for the next person); leaving closes only the
+      // leaver's own links.
+      await tx
+        .update(bandInvites)
+        .set({ status: 'revoked' })
+        .where(
+          isSelf
+            ? and(eq(bandInvites.bandId, bandId), eq(bandInvites.inviterId, targetUserId), eq(bandInvites.status, 'pending'))
+            : and(eq(bandInvites.bandId, bandId), eq(bandInvites.status, 'pending')),
+        );
+    });
     res.json({});
   } catch (err) {
     console.error('Failed to remove band member:', err);

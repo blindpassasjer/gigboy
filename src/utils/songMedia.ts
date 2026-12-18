@@ -22,15 +22,19 @@ function normalizeUrl(rawUrl: string): URL | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
 
+  let url: URL;
   try {
-    return new URL(trimmed);
+    url = new URL(trimmed);
   } catch {
     try {
-      return new URL(`https://${trimmed}`);
+      url = new URL(`https://${trimmed}`);
     } catch {
       return null;
     }
   }
+  // Only web links: the original URL becomes a link's href, and a javascript: URL with a
+  // matching "host" (javascript://www.youtube.com/…%0aalert(1)) would otherwise get through.
+  return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
 }
 
 function parseSpotify(url: URL): SpotifySongMedia | null {

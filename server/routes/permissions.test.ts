@@ -48,6 +48,8 @@ vi.mock('../db/client.js', async () => {
 const { bandsRouter } = await import('./bands.js');
 const { bandSetlistsRouter } = await import('./bandSetlists.js');
 const { bandTrashRouter } = await import('./bandTrash.js');
+const { bandSongsRouter } = await import('./bandSongs.js');
+const { bandPressKitsRouter } = await import('./bandPressKits.js');
 
 let base: string;
 let server: ReturnType<express.Express['listen']>;
@@ -75,6 +77,8 @@ beforeAll(async () => {
   });
   app.use('/api/bands/:bandId/setlists', bandSetlistsRouter);
   app.use('/api/bands/:bandId/trash', bandTrashRouter);
+  app.use('/api/bands/:bandId/songs', bandSongsRouter);
+  app.use('/api/bands/:bandId/press-kits', bandPressKitsRouter);
   app.use('/api/bands', bandsRouter);
   await new Promise<void>((resolve) => { server = app.listen(0, resolve); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -147,5 +151,32 @@ describe('setlists', () => {
     expect((await call('DELETE', `/api/bands/b1/trash/${item.trashId}`, 'viewer')).status).toBe(403); // owner-only
     expect((await call('DELETE', '/api/bands/b1/trash', 'viewer')).status).toBe(403);
     expect((await call('POST', `/api/bands/b1/trash/${item.trashId}/restore`, 'editor')).status).toBe(200);
+  });
+});
+
+describe('links members type in', () => {
+  it('keeps only web links as a song\'s playback link', async () => {
+    const save = async (playbackUrl: string) =>
+      (await call('POST', '/api/bands/b1/songs', 'editor', { id: 'link-song', title: 'Linked', playbackUrl })).json.song?.playbackUrl ?? null;
+    expect(await save('https://www.youtube.com/watch?v=abc')).toBe('https://www.youtube.com/watch?v=abc');
+    expect(await save('youtu.be/abc')).toBe('youtu.be/abc');
+    expect(await save('javascript://www.youtube.com/watch?v=x%0aalert(1)')).toBeNull();
+    expect(await save('data:text/html,<script>alert(1)</script>')).toBeNull();
+  });
+
+  it('drops anything but web links from a press kit\'s video and pre-save links', async () => {
+    const kitId = (await call('POST', '/api/bands/b1/press-kits', 'editor', { name: 'Kit' })).json.pressKit.id as string;
+    const evil = 'javascript://open.spotify.com/track/x%0aalert(1)';
+    const res = await call('PUT', `/api/bands/b1/press-kits/${kitId}`, 'editor', {
+      videoUrls: ['https://youtu.be/abc', evil],
+      selectedVideoUrls: [evil],
+      presaveUrls: ['https://distrokid.com/hyperfollow/x', evil, 42],
+      selectedPresaveUrls: ['https://distrokid.com/hyperfollow/x', evil],
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.pressKit.videoUrls).toEqual(['https://youtu.be/abc']);
+    expect(res.json.pressKit.selectedVideoUrls).toEqual([]);
+    expect(res.json.pressKit.presaveUrls).toEqual(['https://distrokid.com/hyperfollow/x']);
+    expect(res.json.pressKit.selectedPresaveUrls).toEqual(['https://distrokid.com/hyperfollow/x']);
   });
 });

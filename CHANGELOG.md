@@ -8,6 +8,18 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Security
+- **Removed members can't rejoin with an old invite link.** Removing someone from a band now
+  closes all of the band's open invite links (make a new one for the next person), and leaving a
+  band closes the leaver's own links. A link also stops working once the person who made it is no
+  longer in the band.
+- **Only web links in songs and press kits.** A song's playback link and a press kit's video and
+  pre-save links must be `http(s)` links; a `javascript:` link disguised with a YouTube or Spotify
+  address is refused by the server and never shown as a link.
+- **Stricter Content Security Policy.** Inline scripts are now allowed only by hash, so injected
+  markup or a `javascript:` link can't run script on the app's origin.
+- Band names with `$` sequences no longer garble a shared press kit's link preview.
+
 ## [0.5.6] - 2026-12-18
 
 ### Changed

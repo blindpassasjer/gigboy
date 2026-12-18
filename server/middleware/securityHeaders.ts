@@ -1,4 +1,22 @@
+import { createHash } from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
+
+/**
+ * CSP hash sources (`'sha256-…'`) for the inline scripts the page ships, so they can run without
+ * allowing every inline script. Data blocks such as `application/ld+json` aren't run, so they need
+ * none. Exported for tests.
+ */
+export function inlineScriptHashes(html: string): string[] {
+  const hashes: string[] = [];
+  const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  for (const [, attrs, body] of html.matchAll(scriptTag)) {
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs)?.[1]?.toLowerCase();
+    if (type && type !== 'module' && type !== 'text/javascript' && type !== 'application/javascript') continue;
+    hashes.push(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+  }
+  return hashes;
+}
 
 /**
  * Baseline security response headers, applied to every response. Kept deliberately small (no
@@ -9,33 +27,36 @@ import type { Request, Response, NextFunction } from 'express';
  *
  * HSTS is intentionally omitted here — self-host instances are commonly served over plain HTTP
  * on a LAN (see SELFHOSTING.md). Set it at the reverse proxy that terminates TLS instead.
+ *
+ * `indexHtml` is the built index.html the server hands out: its inline scripts are allowed by
+ * hash. There's no `'unsafe-inline'` for scripts, so injected markup can't run script, and neither
+ * can a `javascript:` link.
  */
-export function securityHeaders(_req: Request, res: Response, next: NextFunction): void {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader(
-    'Content-Security-Policy',
-    [
-      "default-src 'self'",
-      // index.html ships one first-party inline bootstrap snippet (the ?p= redirect decoder),
-      // hence 'unsafe-inline' for scripts; the app loads no third-party script origins.
-      "script-src 'self' 'unsafe-inline'",
-      // Tone.js schedules audio via a Worker constructed from a blob: URL; without this,
-      // worker-src falls back to script-src (no blob:) and the browser blocks it outright,
-      // silently killing tab/tuner/metronome playback.
-      "worker-src 'self' blob:",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
-      "media-src 'self' blob:",
-      "font-src 'self' data:",
-      // 'self' plus https: so an optionally-configured Sentry DSN (VITE_SENTRY_DSN) can report.
-      "connect-src 'self' https:",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "object-src 'none'",
-    ].join('; '),
-  );
-  next();
+export function securityHeaders(indexHtml: string | null) {
+  const policy = [
+    "default-src 'self'",
+    ['script-src', "'self'", ...(indexHtml ? inlineScriptHashes(indexHtml) : [])].join(' '),
+    // Tone.js schedules audio via a Worker constructed from a blob: URL; without this,
+    // worker-src falls back to script-src (no blob:) and the browser blocks it outright,
+    // silently killing tab/tuner/metronome playback.
+    "worker-src 'self' blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "font-src 'self' data:",
+    // 'self' plus https: so an optionally-configured Sentry DSN (VITE_SENTRY_DSN) can report.
+    "connect-src 'self' https:",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join('; ');
+
+  return function applySecurityHeaders(_req: Request, res: Response, next: NextFunction): void {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Content-Security-Policy', policy);
+    next();
+  };
 }

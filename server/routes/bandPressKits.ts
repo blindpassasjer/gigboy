@@ -6,6 +6,7 @@ import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { removeNullish } from '../lib/serialize.js';
 import { insertTrashItem } from '../lib/trash.js';
+import { httpUrlList } from '../lib/safeUrl.js';
 
 type PressKitRow = typeof pressKits.$inferSelect;
 
@@ -94,12 +95,12 @@ bandPressKitsRouter.put('/:id', requireBandEditor, async (req, res) => {
     if ('icon' in body) updates.icon = (body.icon as string | null) ?? null;
     if (typeof body.richText === 'string') updates.richText = body.richText;
     if (Array.isArray(body.imageIds)) updates.imageIds = body.imageIds as string[];
-    if (Array.isArray(body.videoUrls)) updates.videoUrls = body.videoUrls as string[];
-    if (Array.isArray(body.selectedVideoUrls)) updates.selectedVideoUrls = body.selectedVideoUrls as string[];
+    if (Array.isArray(body.videoUrls)) updates.videoUrls = httpUrlList(body.videoUrls);
+    if (Array.isArray(body.selectedVideoUrls)) updates.selectedVideoUrls = httpUrlList(body.selectedVideoUrls);
     if ('presaveReleaseName' in body) updates.presaveReleaseName = (body.presaveReleaseName as string | null) ?? null;
     if ('presaveReleaseDate' in body) updates.presaveReleaseDate = (body.presaveReleaseDate as string | null) ?? null;
-    if (Array.isArray(body.presaveUrls)) updates.presaveUrls = body.presaveUrls as string[];
-    if (Array.isArray(body.selectedPresaveUrls)) updates.selectedPresaveUrls = body.selectedPresaveUrls as string[];
+    if (Array.isArray(body.presaveUrls)) updates.presaveUrls = httpUrlList(body.presaveUrls);
+    if (Array.isArray(body.selectedPresaveUrls)) updates.selectedPresaveUrls = httpUrlList(body.selectedPresaveUrls);
 
     if (Array.isArray(body.gigIds)) {
       // Only this band's gigs may be listed on this band's kit (the ids are stored loosely, not as FKs).
