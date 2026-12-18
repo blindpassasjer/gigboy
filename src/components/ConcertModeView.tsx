@@ -42,7 +42,7 @@ import { chordDiagramInstrument, chordNotationPreference, DEFAULT_DOWNBEAT_COLOR
 import { transposeChord, type ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
-import { clampScrollSeconds } from '../lib/songScroll';
+import { clampScrollSeconds, SCROLL_SECONDS_MAX, SCROLL_SECONDS_MIN } from '../lib/songScroll';
 import { parsePause, pauseSeconds } from '../utils/scrollPause';
 import { formatDuration } from '../utils/duration';
 import { Trans, useTranslation } from 'react-i18next';
@@ -158,26 +158,27 @@ function pageOfLineId(contentEl: HTMLElement, offsets: number[], lineId: number)
  * line being played (the "play line") a third of the way down the screen, leaving two thirds of
  * look-ahead. It tracks a play position moving down the chart at the music's pace, from the top
  * to the chart's end over the song's scroll time (less its pauses). The scroll follows it at
- * scrollTop = play position − a third of the screen, so:
- * - at the start it holds still (a "lead-in") until the play position reaches the play line;
- *   scrolling sooner would push lines off the top before they're played;
- * - it stops early, once the chart's end reaches the bottom of the screen, and the rest is read
- *   without scrolling. The next-song cue after the chart just scrolls on at the same speed.
+ * the end, once the chart's end reaches the bottom of the screen; the rest is read without
+ * scrolling. The next-song cue after the chart just scrolls on at the same speed.
+ * The chart starts moving the moment autoscroll starts (no lead-in, no countdown): the scroll
+ * runs a little slower than the play position (`rate` of it), so the line being played starts at
+ * the top of the screen and drifts down to the play line as the song goes on. It's never pushed
+ * off the top before it's played, and the scroll still ends when the play position gets there.
  */
 interface ScrollGeometry {
   /** Height (px) of the chart, from the top of the scroll to the end of the notes stage. */
   chartHeight: number;
   /** Scroll distance (px) from the top until the chart's end reaches the bottom of the screen. */
   distance: number;
-  /** How far the play line sits below the top of the screen (px): the lead-in at the start. */
-  leadIn: number;
-  /** Each {hold} marker: the raw directive value, the scroll position (play position − lead-in,
-   * negative during the lead-in) at which it fires, and whether autoscroll ever gets there: a
-   * marker in the last screenful is reached after scrolling has stopped. */
+  /** The scroll's pace as a share of the play position's (0–1): scroll = play position × rate. */
+  rate: number;
+  /** Each {hold} marker: the raw directive value, the scroll position (play position × rate)
+   * at which it fires, and whether autoscroll ever gets there: a marker in the last screenful
+   * is reached after scrolling has stopped. */
   pauses: { value: string; trigger: number; fires: boolean }[];
 }
 
-const EMPTY_GEOMETRY: ScrollGeometry = { chartHeight: 0, distance: 0, leadIn: 0, pauses: [] };
+const EMPTY_GEOMETRY: ScrollGeometry = { chartHeight: 0, distance: 0, rate: 1, pauses: [] };
 
 // The play line: this far down the screen.
 const PLAY_LINE = 1 / 3;
@@ -189,19 +190,21 @@ function measureScrollGeometry(viewport: HTMLElement, content: HTMLElement): Scr
   const stage = content.querySelector('.song-notes-stage') ?? content;
   const chartHeight = stage.getBoundingClientRect().bottom - contentRect.top + contentTop;
   const distance = Math.max(0, chartHeight - viewport.clientHeight);
-  const leadIn = viewport.clientHeight * PLAY_LINE;
+  // The scroll ends (at `distance`) when the play position reaches the play line's place then.
+  const end = distance + viewport.clientHeight * PLAY_LINE;
+  const rate = end > 0 ? distance / end : 1;
   const pauses = Array.from(content.querySelectorAll<HTMLElement>('[data-scroll-pause]')).map((el) => {
     const y = el.getBoundingClientRect().top - contentRect.top + contentTop;
-    const trigger = y - leadIn;
+    const trigger = y * rate;
     return { value: el.dataset.scrollPause ?? '', trigger, fires: trigger <= distance };
   });
-  return { chartHeight, distance, leadIn, pauses };
+  return { chartHeight, distance, rate, pauses };
 }
 
 function sameGeometry(a: ScrollGeometry, b: ScrollGeometry): boolean {
   return Math.abs(a.distance - b.distance) < 0.5
     && Math.abs(a.chartHeight - b.chartHeight) < 0.5
-    && Math.abs(a.leadIn - b.leadIn) < 0.5
+    && Math.abs(a.rate - b.rate) < 0.0005
     && a.pauses.length === b.pauses.length
     && a.pauses.every((p, i) => p.value === b.pauses[i].value && p.fires === b.pauses[i].fires
       && Math.abs(p.trigger - b.pauses[i].trigger) < 0.5);
@@ -368,20 +371,9 @@ export default function ConcertModeView({
   // The scroll pause autoscroll is holding at, if any: which marker, and when it ends
   // (performance.now() time; null waits for a tap).
   const [activePause, setActivePause] = useState<{ index: number; endsAt: number | null } | null>(null);
-  // Whole seconds until the lead-in at the top of the song ends and the chart starts moving, shown
-  // on the autoscroll button (the chart standing still while "playing" would look broken); null
-  // otherwise.
-  const [leadInSeconds, setLeadInSeconds] = useState<number | null>(null);
-  const leadInSecondsRef = useRef(leadInSeconds);
-  leadInSecondsRef.current = leadInSeconds;
-  // A tap during the lead-in: start moving now instead of pausing.
-  const skipLeadInRef = useRef(false);
   const activePauseRef = useRef(activePause);
   const scrollPausesRef = useRef<{ trigger: number; seconds: number | null; fires: boolean }[]>([]);
-  const scrollLeadInRef = useRef(0);
-  // Where the lead-in had got to (a negative scroll position) when autoscroll was paused at the
-  // top of the song, to carry on from there; null starts it afresh. Reset for each song.
-  const leadInPosRef = useRef<number | null>(null);
+  const scrollRateRef = useRef(1);
   // One finger moving on the chart: autoscroll holds still while the user scrolls by hand.
   // A finger merely resting there (steadying the tablet) doesn't count.
   const touchingRef = useRef(false);
@@ -443,7 +435,7 @@ export default function ConcertModeView({
     [scrollGeometry.pauses, activeSong?.tempo, activeSong?.timeSignature],
   );
   scrollPausesRef.current = scrollGeometry.pauses.map((p, i) => ({ trigger: p.trigger, seconds: scrollPauseSeconds[i], fires: p.fires }));
-  scrollLeadInRef.current = scrollGeometry.leadIn;
+  scrollRateRef.current = scrollGeometry.rate;
   const scrollPauseTotal = scrollPauseSeconds.reduce<number>((sum, s) => sum + (s ?? 0), 0);
   // The px the play position covers over the song; 0 when the chart fits without scrolling.
   const scrollDistance = scrollGeometry.distance > 0 ? scrollGeometry.chartHeight : 0;
@@ -463,6 +455,21 @@ export default function ConcertModeView({
     if (!activeSong || scrollDistance <= 0) return;
     const seconds = pxToScrollSeconds(px);
     setScrollAdjust({ songId: activeSong.id, seconds: done ? clampScrollSeconds(seconds) : seconds });
+    setScrollSaveState({ saving: false, error: null });
+  };
+
+  // The quick menu's speed stepper: a tenth faster or slower each press, as the song's scroll
+  // time (pauses don't change). Same unsaved change as dragging the autoscroll button.
+  const scrollPlaySeconds = shownScrollSeconds !== null ? shownScrollSeconds - scrollPauseTotal : null;
+  const canScrollFaster = shownScrollSeconds !== null && shownScrollSeconds > SCROLL_SECONDS_MIN
+    && scrollPxPerSecond < SCROLL_SPEED_MAX * 2;
+  const canScrollSlower = shownScrollSeconds !== null && shownScrollSeconds < SCROLL_SECONDS_MAX;
+  const stepScrollSpeed = (faster: boolean) => {
+    if (!activeSong || scrollPlaySeconds === null) return;
+    const playSeconds = Math.max(1, faster ? scrollPlaySeconds / 1.1 : scrollPlaySeconds * 1.1);
+    const minPlaySeconds = scrollDistance / (SCROLL_SPEED_MAX * 2);
+    const seconds = clampScrollSeconds(Math.max(playSeconds, minPlaySeconds) + scrollPauseTotal);
+    setScrollAdjust({ songId: activeSong.id, seconds });
     setScrollSaveState({ saving: false, error: null });
   };
 
@@ -552,7 +559,6 @@ export default function ConcertModeView({
     setActiveChord(null);
     // An unsaved speed change belongs to the song it was made on.
     setScrollAdjust(null);
-    leadInPosRef.current = null;
     setScrollSaveState({ saving: false, error: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex]);
@@ -824,11 +830,6 @@ export default function ConcertModeView({
       startPause(null);
       return;
     }
-    // Counting down to the start: skip the rest of the wait, like tapping through a hold.
-    if (leadInSecondsRef.current != null) {
-      skipLeadInRef.current = true;
-      return;
-    }
     setScrolling((v) => !v);
   }, [startPause]);
 
@@ -838,8 +839,7 @@ export default function ConcertModeView({
   // into a translateY on the content instead, so the chart glides. While the user scrolls by hand
   // (a finger down, or the scroll still moving from a drag, wheel or button), it holds
   // still and then carries on from wherever that left it.
-  // `pos` is the scroll position the play line asks for (see ScrollGeometry): negative during
-  // the lead-in at the top of the song, where the chart holds still.
+  // `pos` moves at the play position's speed × the geometry's rate (see ScrollGeometry).
   // Scrolling down past a {hold} marker's trigger holds still there for the pause's length
   // (or until tapped). Scrolling by hand or rewinding cancels a pause; one that was scrolled
   // past by hand doesn't fire, and one scrolled back above fires again.
@@ -849,11 +849,8 @@ export default function ConcertModeView({
     const content = contentRef.current;
     let raf = 0;
     let last = performance.now();
-    // At the top of the song: the lead-in, from where it was paused or from the start (a hair
-    // before it, so a pause marker on the very first line fires too).
-    let pos = viewport.scrollTop >= 0.5
-      ? viewport.scrollTop
-      : (leadInPosRef.current ?? -scrollLeadInRef.current - 0.01);
+    // At the top of the song: a hair before it, so a pause marker on the very first line fires too.
+    let pos = viewport.scrollTop >= 0.5 ? viewport.scrollTop : -0.01;
     // The scrollTop as the browser took it the last time this loop set it: anything else moved
     // the scroll since.
     let written = viewport.scrollTop;
@@ -869,7 +866,6 @@ export default function ConcertModeView({
       written = viewport.scrollTop;
       // Past the end scrollTop stops short; never shift the chart further than a pixel.
       shift(Math.min(1, Math.max(0, target - written)));
-      leadInPosRef.current = target < 0 ? target : null;
     };
     if (content) content.style.willChange = 'transform';
     const tick = (now: number) => {
@@ -893,8 +889,6 @@ export default function ConcertModeView({
         shift(0);
         pos = viewport.scrollTop;
         written = pos;
-        leadInPosRef.current = null;
-        setLeadInSeconds(null);
         raf = requestAnimationFrame(tick);
         return;
       }
@@ -906,13 +900,7 @@ export default function ConcertModeView({
         }
         startPause(null);
       }
-      // The lead-in was skipped: jump to where the chart starts moving. Holds on the first
-      // screen are skipped with it.
-      if (skipLeadInRef.current) {
-        skipLeadInRef.current = false;
-        if (pos < 0) pos = 0;
-      }
-      let next = pos + scrollSpeedRef.current * dt;
+      let next = pos + scrollSpeedRef.current * scrollRateRef.current * dt;
       const hit = scrollPausesRef.current.findIndex((p) => p.fires && pos < p.trigger && p.trigger <= next);
       if (hit !== -1) {
         next = scrollPausesRef.current[hit].trigger;
@@ -921,9 +909,6 @@ export default function ConcertModeView({
       }
       pos = next;
       scrollTo(pos);
-      const speed = scrollSpeedRef.current;
-      const leadIn = pos < 0 && speed > 0 ? Math.ceil(-pos / speed) : null;
-      setLeadInSeconds((current) => (current === leadIn ? current : leadIn));
       if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1) {
         setScrolling(false);
         return;
@@ -939,8 +924,6 @@ export default function ConcertModeView({
         if (content.style.transform === applied) content.style.transform = '';
         content.style.willChange = '';
       }
-      setLeadInSeconds(null);
-      skipLeadInRef.current = false;
       if (activePauseRef.current) startPause(null);
     };
   }, [scrolling, rewinding, autoscroll, continuous, startPause]);
@@ -2008,9 +1991,9 @@ export default function ConcertModeView({
               scrolling={scrolling}
               speed={Math.min(SCROLL_SPEED_MAX, Math.max(SCROLL_SPEED_MIN, Math.round(scrollPxPerSecond)))}
               speedLabel={shownScrollSeconds !== null ? formatDuration(shownScrollSeconds) : undefined}
-              countdown={activePause
-                ? (activePause.endsAt === null ? null : Math.ceil(Math.max(0, activePause.endsAt - pauseNow) / 1000))
-                : leadInSeconds}
+              countdown={activePause && activePause.endsAt !== null
+                ? Math.ceil(Math.max(0, activePause.endsAt - pauseNow) / 1000)
+                : null}
               waitingForTap={activePause?.endsAt === null}
               min={SCROLL_SPEED_MIN}
               max={SCROLL_SPEED_MAX}
@@ -2325,6 +2308,36 @@ export default function ConcertModeView({
                 </button>
               ))}
             </div>
+            {autoscroll && continuous && (
+              <>
+                <span className="concert-settings-caption" id="concert-settings-scroll-speed">{t('concert.scrollSpeed')}</span>
+                <div className="concert-settings-stepper" role="group" aria-labelledby="concert-settings-scroll-speed">
+                  <button
+                    type="button"
+                    onClick={() => stepScrollSpeed(false)}
+                    disabled={!canScrollSlower}
+                    aria-label={t('concert.scrollSlower')}
+                  >
+                    <Minus size={14} />
+                  </button>
+                  <span
+                    className="concert-settings-stepper-value"
+                    aria-live="polite"
+                    title={shownScrollSeconds !== null ? t('concert.scrollsThroughIn', { time: formatDuration(shownScrollSeconds) }) : undefined}
+                  >
+                    {shownScrollSeconds !== null ? formatDuration(shownScrollSeconds) : '–'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => stepScrollSpeed(true)}
+                    disabled={!canScrollFaster}
+                    aria-label={t('concert.scrollFaster')}
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
+              </>
+            )}
             <span className="concert-settings-caption" id="concert-settings-content">{t('concert.show')}</span>
             <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-content">
               {CHART_CONTENT_OPTIONS.map((option) => (

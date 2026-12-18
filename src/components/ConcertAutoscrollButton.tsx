@@ -8,8 +8,8 @@ interface Props {
   speed: number;
   /** Shown on the handle while adjusting instead of the raw speed, e.g. the song's scroll time. */
   speedLabel?: string;
-  /** Seconds until the chart moves again (the lead-in at the top of a song, or a scroll pause):
-   * shown on the button in place of the pause sign while scrolling. */
+  /** Seconds until the chart moves again after a timed scroll pause: shown on the button in
+   * place of the pause sign while scrolling. */
   countdown?: number | null;
   /** Holding at a pause that waits for a tap: the button shows the start arrow. */
   waitingForTap?: boolean;
