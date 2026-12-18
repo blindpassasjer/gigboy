@@ -112,7 +112,7 @@ export default function ProfilePreferences() {
                 aria-label={t(`profile.prefs.colors.${option.value}`)}
                 title={t(`profile.prefs.colors.${option.value}`)}
                 disabled={saving}
-                className={`profile-pref-swatch${downbeatColor === option.value ? ' is-selected' : ''}`}
+                className={`profile-pref-swatch${option.value === 'accent' ? ' profile-pref-swatch--same' : ''}${downbeatColor === option.value ? ' is-selected' : ''}`}
                 style={{ '--swatch-color': option.css } as React.CSSProperties}
                 onClick={() => {
                   if (option.value !== downbeatColor) {
@@ -131,32 +131,30 @@ export default function ProfilePreferences() {
             {t('profile.prefs.tapToTurn')}
             <span className="profile-settings-muted">{t('profile.prefs.tapToTurnHint')}</span>
           </div>
-          <label className="toggle-label">
-            <input
-              type="checkbox"
-              checked={tapToNavigate}
-              disabled={saving}
-              aria-labelledby="pref-tap-label"
-              onChange={(e) => { void save({ concertTapToNavigate: e.target.checked }); }}
-            />
-            {tapToNavigate ? t('profile.prefs.on') : t('profile.prefs.off')}
-          </label>
+          <input
+            type="checkbox"
+            role="switch"
+            className="profile-pref-switch"
+            checked={tapToNavigate}
+            disabled={saving}
+            aria-labelledby="pref-tap-label"
+            onChange={(e) => { void save({ concertTapToNavigate: e.target.checked }); }}
+          />
         </div>
         <div className="profile-pref-row">
           <div className="profile-pref-label" id="pref-nav-buttons-label">
             {t('profile.prefs.navButtons')}
             <span className="profile-settings-muted">{t('profile.prefs.navButtonsHint')}</span>
           </div>
-          <label className="toggle-label">
-            <input
-              type="checkbox"
-              checked={showNavButtons}
-              disabled={saving}
-              aria-labelledby="pref-nav-buttons-label"
-              onChange={(e) => { void save({ concertShowNavButtons: e.target.checked }); }}
-            />
-            {showNavButtons ? t('profile.prefs.on') : t('profile.prefs.off')}
-          </label>
+          <input
+            type="checkbox"
+            role="switch"
+            className="profile-pref-switch"
+            checked={showNavButtons}
+            disabled={saving}
+            aria-labelledby="pref-nav-buttons-label"
+            onChange={(e) => { void save({ concertShowNavButtons: e.target.checked }); }}
+          />
         </div>
       </div>
     </section>

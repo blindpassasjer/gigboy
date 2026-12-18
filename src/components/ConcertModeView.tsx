@@ -20,6 +20,7 @@ import {
   VolumeX,
   X,
   Zap,
+  ZapOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -1747,7 +1748,7 @@ export default function ConcertModeView({
         <h2>
           {isMultiSong && <span className="concert-song-position">{index + 1}/{songs.length}</span>}
           {song.title}
-          {song.artist && <span className="concert-song-artist"> · {song.artist}</span>}
+          {song.artist && <span className="concert-song-artist">{song.artist}</span>}
           {song.capo !== undefined && song.capo > 0 && <span className="capo-badge">Capo {song.capo}</span>}
         </h2>
         {note && <p className="concert-song-note">{note}</p>}
@@ -1768,7 +1769,7 @@ export default function ConcertModeView({
 
   return (
     <section
-      className="concert-mode"
+      className={`concert-mode${showNavButtons ? ' concert-mode--nav-buttons' : ''}`}
       aria-label={title || undefined}
       style={{ '--concert-font-scale': fontScale, '--concert-chord-scale': chordScale } as React.CSSProperties}
     >
@@ -2252,7 +2253,8 @@ export default function ConcertModeView({
                 className={`concert-quick-tile${pulse ? ' is-on' : ''}`}
                 onClick={() => changePulse(!pulse)}
               >
-                <Zap size={20} /><span>{t('concert.flash')}</span>
+                {pulse ? <Zap size={20} /> : <ZapOff size={20} />}<span>{t('concert.flash')}</span>
+                <span className="concert-quick-tile-state">{pulse ? t('concert.stateOn') : t('concert.stateOff')}</span>
               </button>
               <button
                 type="button"
@@ -2261,31 +2263,10 @@ export default function ConcertModeView({
                 onClick={() => changeClickSound(!clickSound)}
               >
                 {clickSound ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>{t('concert.click')}</span>
+                <span className="concert-quick-tile-state">{clickSound ? t('concert.stateOn') : t('concert.stateOff')}</span>
               </button>
             </div>
           )}
-          {/* Text size stays open so it can be stepped several times. */}
-          <div className="concert-quick-menu-row concert-quick-menu-row--size" role="group" aria-label={t('concert.textSize')}>
-            <button
-              type="button"
-              className="concert-quick-tile"
-              onClick={() => changeFontScale(-FONT_SCALE_STEP)}
-              disabled={fontScale <= FONT_SCALE_MIN}
-              aria-label={t('concert.decreaseText')}
-            >
-              <span className="concert-quick-tile-glyph"><Minus size={14} />A</span>
-            </button>
-            <span className="concert-quick-menu-label">{t('concert.textSize')}</span>
-            <button
-              type="button"
-              className="concert-quick-tile"
-              onClick={() => changeFontScale(FONT_SCALE_STEP)}
-              disabled={fontScale >= FONT_SCALE_MAX}
-              aria-label={t('concert.increaseText')}
-            >
-              <span className="concert-quick-tile-glyph"><Plus size={14} />A</span>
-            </button>
-          </div>
           {/* View settings, below the stage actions. They keep the menu open. */}
           <div className="concert-settings-panel concert-quick-menu-settings" role="group" aria-label={t('concert.settings')}>
             <span className="concert-settings-caption" id="concert-settings-view">{t('concert.showSongAs')}</span>
@@ -2338,6 +2319,27 @@ export default function ConcertModeView({
                 </div>
               </>
             )}
+            {/* Text size: a stepper showing the current size, like chord size below. */}
+            <span className="concert-settings-caption" id="concert-settings-text-size">{t('concert.textSize')}</span>
+            <div className="concert-settings-stepper" role="group" aria-labelledby="concert-settings-text-size">
+              <button
+                type="button"
+                onClick={() => changeFontScale(-FONT_SCALE_STEP)}
+                disabled={fontScale <= FONT_SCALE_MIN}
+                aria-label={t('concert.decreaseText')}
+              >
+                <Minus size={14} />
+              </button>
+              <span className="concert-settings-stepper-value" aria-live="polite">{Math.round(fontScale * 100)}%</span>
+              <button
+                type="button"
+                onClick={() => changeFontScale(FONT_SCALE_STEP)}
+                disabled={fontScale >= FONT_SCALE_MAX}
+                aria-label={t('concert.increaseText')}
+              >
+                <Plus size={14} />
+              </button>
+            </div>
             <span className="concert-settings-caption" id="concert-settings-content">{t('concert.show')}</span>
             <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-content">
               {CHART_CONTENT_OPTIONS.map((option) => (

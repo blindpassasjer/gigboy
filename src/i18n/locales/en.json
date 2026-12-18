@@ -44,6 +44,7 @@
     "createPressKit": "Create press kit",
     "createInputList": "Create input list",
     "demoBanner": "You're viewing a live demo with sample data — nothing leaves your browser.",
+    "demoBannerShort": "Live demo with sample data",
     "selfHost": "Self-host your own",
     "openSidebar": "Open sidebar",
     "closeSidebar": "Close sidebar",
@@ -252,9 +253,7 @@
       "tapToTurn": "Tap to turn pages",
       "tapToTurnHint": "Tap the chart to turn pages (left half back, right half forward), or when scrolling, to scroll (upper half up, lower half down). Turn off if stray taps get in your way; swipes, keys and the buttons still work.",
       "navButtons": "Previous / Next buttons",
-      "navButtonsHint": "Show the Previous and Next buttons at the bottom of the screen. Turn off for more room if you turn pages by tapping, swiping or with a pedal.",
-      "on": "On",
-      "off": "Off"
+      "navButtonsHint": "Show the Previous and Next buttons at the bottom of the screen. Turn off for more room if you turn pages by tapping, swiping or with a pedal."
     }
   },
   "tuner": {
@@ -1150,6 +1149,8 @@
     "smallerChords": "Smaller chords",
     "largerChords": "Larger chords",
     "click": "Click",
+    "stateOn": "On",
+    "stateOff": "Off",
     "flash": "Flash",
     "couldNotSave": "Couldn't save: {{error}}",
     "speedAdjusted": "Scroll speed adjusted. Save changes?",
