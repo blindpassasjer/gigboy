@@ -1,0 +1,27 @@
+/* Preview page chrome only; the tuners use Gigboy's own styles. */
+body { margin: 0; background: var(--bg); color: var(--text); }
+.pv { max-width: 980px; margin: 0 auto; padding: clamp(16px, 4vw, 40px) max(4vw, 16px) 48px; display: grid; gap: 20px; }
+.pv-head h1 { margin: 0 0 6px; font-size: 32px; line-height: 1.1; }
+.pv-head p { margin: 0; color: var(--muted); max-width: 62ch; font-size: 16px; }
+.pv-panel { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 16px; display: grid; gap: 14px; }
+.pv-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; justify-self: start; gap: 2px; }
+.pv-seg button { border: 0; background: none; padding: 8px 16px; min-height: 40px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.pv-seg button.on { background: var(--accent); color: #fff; }
+.pv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pv-row > span { width: 4.5em; font-weight: 600; }
+.pv-row select { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); min-height: 44px; }
+.pv-slider input { flex: 1 1 220px; accent-color: var(--accent); min-height: 44px; }
+.pv-slider output { width: 6.5em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pv-quick { display: flex; gap: 8px; flex-wrap: wrap; }
+.pv-quick button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+.pv-quick button:hover { border-color: var(--accent); color: var(--accent); }
+.pv-checks { display: flex; gap: 8px 20px; flex-wrap: wrap; color: var(--muted); }
+.pv-checks label { display: inline-flex; gap: 8px; align-items: center; min-height: 36px; }
+.pv-note { margin: 0; color: var(--muted); max-width: 70ch; }
+.pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.pv-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--surface); display: grid; gap: 10px; }
+.pv-card h2 { margin: 0; font-size: 17px; }
+.pv-card .visual-tuner { width: 100%; }
+.pv-old h2 { color: var(--muted); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) { .pv-grid { grid-template-columns: minmax(0, 1fr); } }

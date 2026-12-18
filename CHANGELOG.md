@@ -12,6 +12,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Page-turner pedals in concert mode.** **Page Down** and **Page Up** now turn the page like the
   right and left arrows, so Bluetooth page-turner pedals that send those keys work.
 
+### Development
+- **Browser smoke tests.** `npm run test:e2e` (Playwright) opens the demo build on a desktop and a
+  phone screen and checks the library, the song tools, concert mode and the user guide. CI runs it.
+- **Dependabot** opens one grouped PR for npm security fixes, and a monthly one for GitHub Actions.
+- **Design previews live in the repo** under `previews/` (tuner, metronome);
+  `npm run preview:build -- tuner` makes a single shareable HTML file.
+- The user guide's screenshots are regenerated, and `scripts/help-screenshots.mjs` runs again.
+- `graphify-out/` (49 MB, out of date) is no longer committed.
+
 ### Security
 - **Dependency updates for published advisories.** Tiptap 3.35 (song notes editor), sharp 0.35
   (band logo thumbnails), Express 4.22.3, DOMPurify, multer, React Router and Capacitor patch
