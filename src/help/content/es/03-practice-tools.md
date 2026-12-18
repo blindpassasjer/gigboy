@@ -25,10 +25,11 @@ Elige el instrumento y la afinación en la lista: estándar, drop D, medio tono 
 
 ![El panel de la grabadora.](tool-recorder)
 
-Graba una toma directamente desde la página de la canción, o usa **Subir archivo** para añadir una que ya tengas. Las grabaciones se guardan en la canción, para que toda la banda pueda escucharlas. La toma se guarda en cuanto pulsas **Detener**; cámbiale el nombre o bórrala en la lista.
+Toca el botón rojo para grabar una toma directamente desde la página de la canción, o usa **Subir archivo** para añadir una que ya tengas. Toca el cuadrado para detener: la toma se guarda al instante y aparece arriba en la lista como **Toma 1**, **Toma 2**, etc., para que toda la banda pueda escucharla.
 
-- Pulsa reproducir en una toma para escucharla.
-- Deja un **comentario en un momento de la toma** ("arreglar el cambio en 1:12"). Al hacer clic en el comentario más tarde, el reproductor salta a ese punto.
+- Toca una toma para abrirla: reprodúcela, salta 5 segundos atrás o adelante, y mira quién la grabó y cuándo. Ahí también puedes cambiar el nombre o borrar tus propias tomas.
+- **Practica una parte difícil:** arrastra sobre la onda para repetir esa parte en bucle, o pulsa **Bucle** para repetir 8 segundos desde donde estás. Reproduce al **50 %, 75 % o 90 %** de velocidad; el tono no cambia.
+- Deja un **comentario en un momento de la toma** ("arreglar el cambio en 1:12"). Aparece como una marca sobre la onda. Toca su tiempo para saltar allí, o el botón de bucle a su lado para repetir esa parte.
 - Las grabaciones cuentan para el almacenamiento de la banda, que se muestra en la barra lateral.
 
 ## Notas

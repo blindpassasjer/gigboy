@@ -1,6 +1,8 @@
 import { formatDateTime as formatLocaleDateTime } from '../i18n/format';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Play, Pause, Trash2, RotateCw, X, Pencil, Check, Upload, MessageSquare, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check, ChevronDown, Loader2, MessageSquare, Pause, Pencil, Play, Repeat, RotateCcw, RotateCw, Square, Trash2, Upload, X,
+} from 'lucide-react';
 import { useSongRecordings } from '../hooks/useSongRecordings';
 import { useRecordingComments } from '../hooks/useRecordingComments';
 import { useStorageUsage } from '../hooks/useStorageUsage';
@@ -14,6 +16,14 @@ import { createResumedAudioContext, pickRecordingMimeType, setAudioSessionType }
 import { useTranslation } from 'react-i18next';
 
 const WAVEFORM_SAMPLES = 100;
+/** Bars kept in the live level strip while recording. */
+const LIVE_BARS = 90;
+/** Practice speeds; the browser keeps the pitch when it slows down. */
+const SPEEDS = [0.5, 0.75, 0.9, 1];
+/** Seconds the Loop button loops from the playhead. */
+const QUICK_LOOP_S = 8;
+/** Shortest loop a drag makes; anything shorter counts as a tap to seek. */
+const MIN_LOOP_S = 0.4;
 
 interface Props {
   song: Song;
@@ -34,8 +44,10 @@ interface PendingTake {
   waveformBars: number[] | null;
 }
 
+interface Loop { a: number; b: number }
+
 function formatTime(ms: number): string {
-  const totalSec = Math.floor(ms / 1000);
+  const totalSec = Math.floor(Math.max(0, ms) / 1000);
   const m = Math.floor(totalSec / 60);
   const s = totalSec % 60;
   return `${m}:${s.toString().padStart(2, '0')}`;
@@ -50,26 +62,17 @@ function formatDateTime(date: Date): string {
   return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function RecorderAvatar({ avatar, name }: { avatar: string | null; name: string }) {
+function RecorderAvatar({ avatar, name, size }: { avatar: string | null; name: string; size?: 'sm' }) {
+  const cls = `rec-avatar${size ? ` rec-avatar--${size}` : ''}`;
   if (avatar) {
-    return <span className="rec-avatar rec-avatar--emoji" title={name}>{avatar}</span>;
+    return <span className={`${cls} rec-avatar--emoji`} title={name}>{avatar}</span>;
   }
   const initials = name.trim().slice(0, 1).toUpperCase();
-  return <span className="rec-avatar rec-avatar--initials" title={name}>{initials}</span>;
-}
-
-interface WaveformProgressProps {
-  audioUrl: string;
-  progress: number;
-  onSeek: (e: React.MouseEvent<HTMLDivElement>) => void;
-  ariaLabel: string;
-  className?: string;
-  waveformBars?: number[];
+  return <span className={`${cls} rec-avatar--initials`} title={name}>{initials}</span>;
 }
 
 function computeWaveformPeaks(channelData: Float32Array, samples = WAVEFORM_SAMPLES): number[] {
@@ -95,9 +98,7 @@ function computeWaveformPeaks(channelData: Float32Array, samples = WAVEFORM_SAMP
 
   return peaks.map((peak) => {
     const normalized = peak / maxPeak;
-    // Power curve < 1 expands quiet parts upward; > 1 exaggerates dynamics.
-    // 0.5 (sqrt) compresses — we want the opposite: use power > 1 so loud
-    // peaks stay tall and quiet parts shrink toward the floor.
+    // Power > 1 keeps loud peaks tall and lets quiet parts shrink toward the floor.
     const exaggerated = Math.pow(normalized, 1.8);
     return Math.max(0.04, exaggerated * 0.96);
   });
@@ -116,8 +117,7 @@ async function computeWaveformPeaksFromBlob(blob: Blob, samples = WAVEFORM_SAMPL
 }
 
 // Minimum pixel span (bar + gap) a bar needs to stay visible instead of
-// collapsing to sub-pixel width — the floating recorder card is narrow
-// (max-width 360px) so 100 fixed bars can shrink to nothing there.
+// collapsing to sub-pixel width — the floating recorder card is narrow.
 const MIN_BAR_SPAN_PX = 4;
 
 function downsampleBars(bars: number[], count: number): number[] {
@@ -134,31 +134,25 @@ function downsampleBars(bars: number[], count: number): number[] {
   });
 }
 
-function WaveformProgress({ audioUrl, progress, onSeek, ariaLabel, className, waveformBars }: WaveformProgressProps) {
-  const [bars, setBars] = useState<number[] | null>(null);
-  const [hoverRatio, setHoverRatio] = useState<number | null>(null);
-  const [visibleBarCount, setVisibleBarCount] = useState(WAVEFORM_SAMPLES);
-  const barsContainerRef = useRef<HTMLDivElement>(null);
-
+/** Waveform peaks for a take: stored ones if we have them, else decoded from the audio. */
+function useWaveformBars(audioUrl: string, stored?: number[] | null): number[] | null {
+  const [bars, setBars] = useState<number[] | null>(stored && stored.length > 0 ? stored : null);
   useEffect(() => {
+    if (stored && stored.length > 0) {
+      setBars(stored);
+      return;
+    }
     let cancelled = false;
     const abortController = new AbortController();
-
-    async function loadWaveform() {
-      if (waveformBars && waveformBars.length > 0) {
-        setBars(waveformBars);
-        return;
-      }
-
+    setBars(null);
+    (async () => {
       try {
         const response = await fetch(audioUrl, { signal: abortController.signal });
         const arrayBuffer = await response.arrayBuffer();
         const audioContext = new AudioContext();
-
         try {
           const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-          if (cancelled) return;
-          setBars(computeWaveformPeaks(audioBuffer.getChannelData(0)));
+          if (!cancelled) setBars(computeWaveformPeaks(audioBuffer.getChannelData(0)));
         } finally {
           void audioContext.close();
         }
@@ -167,27 +161,161 @@ function WaveformProgress({ audioUrl, progress, onSeek, ariaLabel, className, wa
           setBars(Array.from({ length: WAVEFORM_SAMPLES }, () => 0.3));
         }
       }
-    }
-
-    setBars(null);
-    void loadWaveform();
-
+    })();
     return () => {
       cancelled = true;
       abortController.abort();
     };
-  }, [audioUrl, waveformBars]);
+  }, [audioUrl, stored]);
+  return bars;
+}
+
+/* ───────────────────────── Player ───────────────────────── */
+
+// Only one take plays at a time across the page.
+let activeAudio: HTMLAudioElement | null = null;
+
+/**
+ * Drives one take's <audio>: smooth playhead, A–B loop and pitch-safe speed.
+ * Times are in seconds.
+ */
+function useTakePlayer(fallbackDurationS: number) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [rate, setRateState] = useState(1);
+  const [loop, setLoopState] = useState<Loop | null>(null);
+  const loopRef = useRef<Loop | null>(null);
+  loopRef.current = loop;
+  const rafRef = useRef(0);
+
+  const duration = useCallback(() => {
+    const el = audioRef.current;
+    return el && isFinite(el.duration) && el.duration > 0 ? el.duration : fallbackDurationS;
+  }, [fallbackDurationS]);
+
+  const tick = useCallback(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    const lp = loopRef.current;
+    if (lp && el.currentTime >= lp.b) el.currentTime = lp.a;
+    setTime(el.currentTime);
+    rafRef.current = requestAnimationFrame(tick);
+  }, []);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(rafRef.current);
+    if (activeAudio === audioRef.current) activeAudio = null;
+  }, []);
+
+  const play = useCallback(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (activeAudio && activeAudio !== el) activeAudio.pause();
+    activeAudio = el;
+    const lp = loopRef.current;
+    if (lp && (el.currentTime < lp.a || el.currentTime >= lp.b)) el.currentTime = lp.a;
+    void el.play();
+  }, []);
+  const pause = useCallback(() => audioRef.current?.pause(), []);
+  const toggle = useCallback(() => {
+    if (audioRef.current?.paused) play();
+    else pause();
+  }, [play, pause]);
+  const seek = useCallback((s: number) => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.currentTime = Math.max(0, Math.min(duration() - 0.05, s));
+    setTime(el.currentTime);
+  }, [duration]);
+  const skip = useCallback((d: number) => seek((audioRef.current?.currentTime ?? 0) + d), [seek]);
+  const setRate = useCallback((v: number) => {
+    setRateState(v);
+    if (audioRef.current) audioRef.current.playbackRate = v;
+  }, []);
+  const setLoop = useCallback((lp: Loop | null) => {
+    const next = lp && lp.b - lp.a >= MIN_LOOP_S ? lp : null;
+    setLoopState(next);
+    const el = audioRef.current;
+    if (next && el && (el.currentTime < next.a || el.currentTime > next.b)) {
+      el.currentTime = next.a;
+      setTime(next.a);
+    }
+  }, []);
+  /** Loop a few seconds from a moment, e.g. a timed note, and start playing. */
+  const loopFrom = useCallback((s: number, len = QUICK_LOOP_S) => {
+    const a = Math.max(0, s);
+    setLoop({ a, b: Math.min(duration(), a + len) });
+    play();
+  }, [duration, setLoop, play]);
+
+  const audioProps = {
+    ref: audioRef,
+    preload: 'metadata' as const,
+    onPlay: () => {
+      setPlaying(true);
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    onPause: () => {
+      setPlaying(false);
+      cancelAnimationFrame(rafRef.current);
+      if (audioRef.current) setTime(audioRef.current.currentTime);
+    },
+    onEnded: () => {
+      const el = audioRef.current;
+      const lp = loopRef.current;
+      if (el && lp) {
+        el.currentTime = lp.a;
+        void el.play();
+        return;
+      }
+      setPlaying(false);
+      cancelAnimationFrame(rafRef.current);
+      if (el) el.currentTime = 0;
+      setTime(0);
+    },
+    onSeeked: () => { if (audioRef.current) setTime(audioRef.current.currentTime); },
+    onLoadedMetadata: () => {
+      const el = audioRef.current;
+      if (!el) return;
+      el.playbackRate = rate;
+      // Keep pitch when slowed down (on by default; older Safari needs the prefix).
+      el.preservesPitch = true;
+      (el as HTMLAudioElement & { webkitPreservesPitch?: boolean }).webkitPreservesPitch = true;
+    },
+  };
+
+  return { audioProps, playing, time, rate, loop, duration, play, pause, toggle, seek, skip, setRate, setLoop, loopFrom };
+}
+type TakePlayer = ReturnType<typeof useTakePlayer>;
+
+interface TakeWaveformProps {
+  audioUrl: string;
+  storedBars?: number[] | null;
+  player: TakePlayer;
+  durationS: number;
+  ariaLabel: string;
+  pins?: { id: string; atS: number; label: string; onClick: () => void; jumpLabel: string }[];
+}
+
+/** Tap to seek, drag across to loop that section; timed notes sit on it as pins. */
+function TakeWaveform({ audioUrl, storedBars, player, durationS, ariaLabel, pins = [] }: TakeWaveformProps) {
+  const bars = useWaveformBars(audioUrl, storedBars);
+  const [visibleBarCount, setVisibleBarCount] = useState(WAVEFORM_SAMPLES);
+  const [selection, setSelection] = useState<Loop | null>(null);
+  const barsContainerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ x0: number; s0: number; moved: boolean; rect: DOMRect } | null>(null);
 
   useEffect(() => {
     const el = barsContainerRef.current;
     if (!el) return;
-
     function updateVisibleCount(width: number) {
       const fitted = Math.floor(width / MIN_BAR_SPAN_PX);
       setVisibleBarCount(Math.max(16, Math.min(WAVEFORM_SAMPLES, fitted)));
     }
-
     updateVisibleCount(el.offsetWidth);
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => updateVisibleCount(entry.contentRect.width));
     observer.observe(el);
     return () => observer.disconnect();
@@ -195,95 +323,165 @@ function WaveformProgress({ audioUrl, progress, onSeek, ariaLabel, className, wa
 
   const fullBars = bars ?? Array.from({ length: WAVEFORM_SAMPLES }, () => 0.24);
   const renderedBars = downsampleBars(fullBars, visibleBarCount);
+  const dur = durationS > 0 ? durationS : 1;
+  const progress = Math.min(1, player.time / dur);
+  const region = selection ?? player.loop;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setHoverRatio((e.clientX - rect.left) / rect.width);
-  }
+  const toS = (clientX: number, rect: DOMRect) => Math.max(0, Math.min(1, (clientX - rect.left) / (rect.width || 1))) * dur;
 
   return (
-    <div
-      className={`waveform-progress${className ? ` ${className}` : ''}`}
-      onClick={onSeek}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setHoverRatio(null)}
-      role="slider"
-      aria-label={ariaLabel}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(progress * 100)}
-    >
-      <div className="waveform-progress__bars" aria-hidden="true" ref={barsContainerRef}>
-        {renderedBars.map((height, index) => {
-          const barRatio = (index + 1) / renderedBars.length;
-          const isPlayed = barRatio <= progress;
-          const isHovered = !isPlayed && hoverRatio !== null && barRatio <= hoverRatio;
-
-          return (
+    <div className="take-wave">
+      <div
+        className="take-wave__hit"
+        role="slider"
+        tabIndex={0}
+        aria-label={ariaLabel}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(dur)}
+        aria-valuenow={Math.round(player.time)}
+        aria-valuetext={formatTime(player.time * 1000)}
+        onPointerDown={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          dragRef.current = { x0: e.clientX, s0: toS(e.clientX, rect), moved: false, rect };
+        }}
+        onPointerMove={(e) => {
+          const d = dragRef.current;
+          if (!d) return;
+          if (Math.abs(e.clientX - d.x0) > 6) d.moved = true;
+          if (d.moved) {
+            const s = toS(e.clientX, d.rect);
+            setSelection({ a: Math.min(d.s0, s), b: Math.max(d.s0, s) });
+          }
+        }}
+        onPointerUp={(e) => {
+          const d = dragRef.current;
+          dragRef.current = null;
+          setSelection(null);
+          if (!d) return;
+          if (d.moved) {
+            const s = toS(e.clientX, d.rect);
+            player.setLoop({ a: Math.min(d.s0, s), b: Math.max(d.s0, s) });
+            player.play();
+          } else {
+            player.seek(d.s0);
+          }
+        }}
+        onPointerCancel={() => { dragRef.current = null; setSelection(null); }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); player.skip(5); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); player.skip(-5); }
+          if (e.key === 'Home') { e.preventDefault(); player.seek(0); }
+          if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); player.toggle(); }
+        }}
+      >
+        {region && (
+          <span
+            className="take-wave__loop"
+            style={{ left: `${(region.a / dur) * 100}%`, width: `${((region.b - region.a) / dur) * 100}%` }}
+          />
+        )}
+        <div className="take-wave__bars" aria-hidden="true" ref={barsContainerRef}>
+          {renderedBars.map((height, index) => (
             <span
-              key={`${audioUrl}-${index}`}
-              className={`waveform-progress__bar${isPlayed ? ' waveform-progress__bar--played' : isHovered ? ' waveform-progress__bar--hover' : ''}`}
+              key={index}
+              className={`take-wave__bar${(index + 0.5) / renderedBars.length <= progress ? ' take-wave__bar--played' : ''}`}
               style={{ height: `${Math.round(height * 100)}%` }}
             />
-          );
-        })}
+          ))}
+        </div>
+        <span className="take-wave__head" style={{ left: `${progress * 100}%` }} aria-hidden="true" />
+      </div>
+      {pins.map((pin) => (
+        <button
+          key={pin.id}
+          type="button"
+          className="take-wave__pin"
+          style={{ left: `${Math.min(100, (pin.atS / dur) * 100)}%` }}
+          title={pin.label}
+          aria-label={pin.jumpLabel}
+          onClick={pin.onClick}
+        />
+      ))}
+    </div>
+  );
+}
+
+function PlayerTools({ player, durationS }: { player: TakePlayer; durationS: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="take-tools">
+      <button
+        type="button"
+        className={`take-chip${player.loop ? ' take-chip--on' : ''}`}
+        onClick={() => (player.loop ? player.setLoop(null) : player.loopFrom(player.time, Math.min(QUICK_LOOP_S, durationS)))}
+        title={player.loop ? t('recorder.stopLoop') : t('recorder.loopHint')}
+        aria-pressed={!!player.loop}
+      >
+        <Repeat size={14} />
+        {player.loop
+          ? `${formatTime(player.loop.a * 1000)}–${formatTime(player.loop.b * 1000)}`
+          : t('recorder.loop')}
+      </button>
+      <div className="take-speed" role="radiogroup" aria-label={t('recorder.speed')}>
+        {SPEEDS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="radio"
+            aria-checked={player.rate === s}
+            className={player.rate === s ? 'take-speed--on' : ''}
+            onClick={() => player.setRate(s)}
+          >
+            {Math.round(s * 100)}%
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-interface SavedPlayerProps {
+/* ───────────────────────── A take in the list ───────────────────────── */
+
+interface TakeRowProps {
   recording: SongRecording;
+  title: string;
+  number: number;
+  open: boolean;
+  fresh: boolean;
   currentUserId: string;
   bandId: string;
   songId: string;
+  onToggleOpen: () => void;
   onDelete: (r: SongRecording) => void;
   onRename: (r: SongRecording, newName: string) => void;
 }
 
-function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRename }: SavedPlayerProps) {
+function TakeRow({
+  recording, title, number, open, fresh, currentUserId, bandId, songId, onToggleOpen, onDelete, onRename,
+}: TakeRowProps) {
   const { t } = useTranslation();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [showComments, setShowComments] = useState(false);
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  const durationMs = recording.durationMs;
-  const seekToMs = (ms: number) => {
-    const el = audioRef.current;
-    if (el) el.currentTime = ms / 1000;
-  };
-
-  const comments = useRecordingComments({
-    bandId,
-    songId,
-    recordingId: recording.id,
-    enabled: showComments,
-  });
+  const durationS = recording.durationMs / 1000;
+  const player = useTakePlayer(durationS);
+  const [playWhenOpen, setPlayWhenOpen] = useState(false);
+  const comments = useRecordingComments({ bandId, songId, recordingId: recording.id, enabled: open });
   const commentCount = comments.comments.length || recording.commentCount || 0;
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const { pause } = player;
 
-  function togglePlay() {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      void audioRef.current.play();
+  useEffect(() => {
+    if (!open) pause();
+  }, [open, pause]);
+
+  // Play pressed on a closed row: open it, then play once its player exists.
+  useEffect(() => {
+    if (open && playWhenOpen) {
+      setPlayWhenOpen(false);
+      player.play();
     }
-  }
-
-  function handleSeek(e: React.MouseEvent<HTMLDivElement>) {
-    if (!audioRef.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const audio = audioRef.current;
-    const duration = isFinite(audio.duration) && audio.duration > 0
-      ? audio.duration
-      : recording.durationMs / 1000;
-    if (duration > 0) audio.currentTime = ratio * duration;
-  }
+  }, [open, playWhenOpen, player]);
 
   function openRename() {
     setRenameValue(recording.name);
@@ -293,12 +491,7 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
 
   function confirmRename() {
     const nextName = renameValue.trim() || recording.name;
-    onRename(recording, nextName);
-    setRenaming(false);
-  }
-
-  function cancelRename() {
-    setRenameValue(recording.name);
+    if (nextName !== recording.name) onRename(recording, nextName);
     setRenaming(false);
   }
 
@@ -307,159 +500,131 @@ function SavedPlayer({ recording, currentUserId, bandId, songId, onDelete, onRen
       confirmLabel: t('common.delete'),
       cancelLabel: t('common.cancel'),
     });
-    if (!confirmed) return;
-    onDelete(recording);
+    if (confirmed) onDelete(recording);
   }
 
-  const canRename = recording.recorder?.userId === currentUserId;
-  const canDelete = recording.recorder?.userId === currentUserId;
+  const isMine = recording.recorder?.userId === currentUserId;
+  const timedComments = comments.comments.filter((c) => c.atMs !== null);
 
   return (
-    <li className="audio-player audio-player--saved">
-      <audio
-        ref={audioRef}
-        src={recording.downloadUrl}
-        preload="metadata"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onEnded={() => { setIsPlaying(false); setProgress(0); }}
-        onTimeUpdate={() => {
-          const el = audioRef.current;
-          const dur = el && (isFinite(el.duration) && el.duration > 0 ? el.duration : recording.durationMs / 1000);
-          if (el && dur) setProgress(el.currentTime / dur);
-        }}
-        onSeeked={() => {
-          const el = audioRef.current;
-          const dur = el && (isFinite(el.duration) && el.duration > 0 ? el.duration : recording.durationMs / 1000);
-          if (el && dur) setProgress(el.currentTime / dur);
-        }}
-      />
-      <div className="recorder-preview-playback">
-        <button className="play-btn" onClick={togglePlay} aria-label={isPlaying ? t('recorder.pause') : t('recorder.play')}>
-          {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+    <li className={`take-row${open ? ' take-row--open' : ''}${fresh ? ' take-row--fresh' : ''}`}>
+      {open && <audio src={recording.downloadUrl} {...player.audioProps} />}
+      <div className="take-row__head">
+        <button
+          type="button"
+          className="take-row__play"
+          onClick={() => {
+            if (open) player.toggle();
+            else { setPlayWhenOpen(true); onToggleOpen(); }
+          }}
+          aria-label={player.playing ? t('recorder.pause') : t('recorder.playTake', { n: number })}
+        >
+          {player.playing ? <Pause size={15} /> : <Play size={15} />}
         </button>
-
-        <div className="recorder-waveform-wrap">
-          <WaveformProgress
-            audioUrl={recording.downloadUrl}
-            progress={progress}
-            onSeek={handleSeek}
-            ariaLabel={t('recorder.seek')}
-            className="recorder-preview-bar"
-            waveformBars={recording.waveformBars}
-          />
-          {durationMs > 0 && comments.comments.map((comment) => (
-            comment.atMs === null ? null : (
-              <button
-                key={comment.id}
-                type="button"
-                className="recording-comment-marker"
-                style={{ left: `${Math.min(100, (comment.atMs / durationMs) * 100)}%` }}
-                title={`${formatTime(comment.atMs)} — ${comment.body}`}
-                aria-label={t('recorder.jumpToComment', { time: formatTime(comment.atMs) })}
-                onClick={() => seekToMs(comment.atMs!)}
-              />
-            )
-          ))}
-        </div>
-
-        <span className="recorder-elapsed" title={t('recorder.duration')}>
-          {formatTime(progress * recording.durationMs)} / {formatTime(recording.durationMs)}
-        </span>
-      </div>
-
-      <div className="recording-rename-row">
-        <div className="player-info">
-          {renaming ? (
-            <input
-              ref={renameInputRef}
-              className="player-name-input"
-              value={renameValue}
-              onChange={(e) => setRenameValue(e.target.value)}
-              onBlur={confirmRename}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') confirmRename();
-                if (e.key === 'Escape') cancelRename();
-              }}
-              aria-label={t('recorder.renameRecording')}
-            />
-          ) : (
-            <span className="player-name" title={recording.name}>{recording.name}</span>
-          )}
-          <span className="player-date">
-            {formatLocaleDateTime(recording.createdAt)} · {formatFileSize(recording.sizeBytes)}
+        <button type="button" className="take-row__title" onClick={onToggleOpen} aria-expanded={open}>
+          <strong>
+            <span className="take-row__name">{title}</span>
+            {fresh && <span className="take-saved"><Check size={12} /> {t('recorder.saved')}</span>}
+          </strong>
+          <span className="take-row__meta">
+            {recording.recorder && (
+              <RecorderAvatar avatar={recording.recorder.avatar} name={recording.recorder.displayName} size="sm" />
+            )}
+            {recording.recorder?.displayName && <span>{recording.recorder.displayName} ·</span>}
+            <span>{formatLocaleDateTime(recording.createdAt)}</span>
           </span>
-        </div>
-
-        {recording.recorder && (
-          <RecorderAvatar
-            avatar={recording.recorder.avatar}
-            name={recording.recorder.displayName}
-          />
+        </button>
+        <span className="take-row__dur">{formatTime(open ? player.time * 1000 : recording.durationMs)}</span>
+        {!open && commentCount > 0 && (
+          <span className="take-row__badge" title={t('recorder.commentCount', { count: commentCount })}>
+            <MessageSquare size={11} />{commentCount}
+          </span>
         )}
-
-        {canRename && (
-          renaming ? (
-            <>
-              <button
-                className="icon-btn icon-btn--confirm"
-                onClick={confirmRename}
-                aria-label={t('attachments.confirmRename')}
-                title={t('common.confirm')}
-              >
-                <Check size={14} />
-              </button>
-              <button
-                className="icon-btn icon-btn--cancel"
-                onClick={cancelRename}
-                aria-label={t('attachments.cancelRename')}
-                title={t('common.cancel')}
-              >
-                <X size={14} />
-              </button>
-            </>
-          ) : (
-            <button
-              className="icon-btn icon-btn--rename"
-              onClick={openRename}
-              aria-label={t('recorder.renameRecordingName', { name: recording.name })}
-              title={t('common.rename')}
-            >
-              <Pencil size={14} />
-            </button>
-          )
-        )}
-
-        {canDelete && (
-          <button
-            className="icon-btn icon-btn--delete"
-            onClick={() => {
-              void confirmDelete();
-            }}
-            aria-label={t('recorder.deleteRecordingName', { name: recording.name })}
-            title={t('common.delete')}
-          >
-            <Trash2 size={14} />
-          </button>
-        )}
+        <ChevronDown size={16} className="take-row__chev" aria-hidden="true" />
       </div>
 
-      <button
-        type="button"
-        className={`recording-comments-toggle${showComments ? ' recording-comments-toggle--open' : ''}`}
-        onClick={() => setShowComments((v) => !v)}
-      >
-        <MessageSquare size={13} />
-        {commentCount > 0 ? t('recorder.commentCount', { count: commentCount }) : t('recorder.comments')}
-      </button>
+      {open && (
+        <div className="take-row__body">
+          <TakeWaveform
+            audioUrl={recording.downloadUrl}
+            storedBars={recording.waveformBars}
+            player={player}
+            durationS={durationS}
+            ariaLabel={t('recorder.seekOrLoop')}
+            pins={durationS > 0 ? timedComments.map((c) => ({
+              id: c.id,
+              atS: c.atMs! / 1000,
+              label: `${formatTime(c.atMs!)} — ${c.body}`,
+              jumpLabel: t('recorder.jumpToComment', { time: formatTime(c.atMs!) }),
+              onClick: () => player.seek(c.atMs! / 1000),
+            })) : []}
+          />
+          <div className="take-times">
+            <span>{formatTime(player.time * 1000)}</span>
+            <span>{formatTime(recording.durationMs)}</span>
+          </div>
+          <div className="take-transport">
+            <button type="button" className="take-icon" onClick={() => player.skip(-5)} aria-label={t('recorder.back5')}>
+              <RotateCcw size={18} />
+            </button>
+            <button type="button" className="take-transport__play" onClick={player.toggle} aria-label={player.playing ? t('recorder.pause') : t('recorder.play')}>
+              {player.playing ? <Pause size={22} /> : <Play size={22} />}
+            </button>
+            <button type="button" className="take-icon" onClick={() => player.skip(5)} aria-label={t('recorder.forward5')}>
+              <RotateCw size={18} />
+            </button>
+          </div>
+          <PlayerTools player={player} durationS={durationS} />
 
-      {showComments && (
-        <RecordingCommentsSection
-          comments={comments}
-          currentUserId={currentUserId}
-          currentPlayheadMs={progress * durationMs}
-          onSeek={seekToMs}
-        />
+          <div className="take-file">
+            {renaming ? (
+              <input
+                ref={renameInputRef}
+                className="player-name-input"
+                value={renameValue}
+                onChange={(e) => setRenameValue(e.target.value)}
+                onBlur={confirmRename}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') confirmRename();
+                  if (e.key === 'Escape') setRenaming(false);
+                }}
+                aria-label={t('recorder.renameRecording')}
+              />
+            ) : (
+              <span className="take-file__name" title={recording.name}>{recording.name}</span>
+            )}
+            {isMine && !renaming && (
+              <button
+                type="button"
+                className="take-icon"
+                onClick={openRename}
+                aria-label={t('recorder.renameRecordingName', { name: recording.name })}
+                title={t('common.rename')}
+              >
+                <Pencil size={14} />
+              </button>
+            )}
+            {isMine && (
+              <button
+                type="button"
+                className="take-icon take-icon--danger"
+                onClick={() => { void confirmDelete(); }}
+                aria-label={t('recorder.deleteRecordingName', { name: recording.name })}
+                title={t('common.delete')}
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+
+          <RecordingCommentsSection
+            comments={comments}
+            currentUserId={currentUserId}
+            currentPlayheadMs={player.time * 1000}
+            onSeek={(ms) => player.seek(ms / 1000)}
+            onLoopFrom={(ms) => player.loopFrom(ms / 1000, Math.min(QUICK_LOOP_S, durationS))}
+          />
+        </div>
       )}
     </li>
   );
@@ -470,6 +635,7 @@ interface RecordingCommentsSectionProps {
   currentUserId: string;
   currentPlayheadMs: number;
   onSeek: (ms: number) => void;
+  onLoopFrom: (ms: number) => void;
 }
 
 function RecordingCommentsSection({
@@ -477,6 +643,7 @@ function RecordingCommentsSection({
   currentUserId,
   currentPlayheadMs,
   onSeek,
+  onLoopFrom,
 }: RecordingCommentsSectionProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
@@ -507,29 +674,40 @@ function RecordingCommentsSection({
         <ul className="recording-comments-list">
           {comments.comments.map((comment) => (
             <li key={comment.id} className="recording-comment">
-              <div className="recording-comment-head">
-                {comment.atMs !== null && (
-                  <button
-                    type="button"
-                    className="recording-comment-timestamp"
-                    onClick={() => onSeek(comment.atMs!)}
-                  >
-                    {formatTime(comment.atMs)}
-                  </button>
-                )}
+              {comment.atMs !== null && (
+                <button
+                  type="button"
+                  className="recording-comment-timestamp"
+                  onClick={() => onSeek(comment.atMs!)}
+                >
+                  {formatTime(comment.atMs)}
+                </button>
+              )}
+              <div className="recording-comment-text">
                 <strong>{comment.authorDisplayName || t('songHistory.someone')}</strong>
-                {comment.authorUserId === currentUserId && (
-                  <button
-                    type="button"
-                    className="recording-comment-delete"
-                    onClick={() => { void comments.remove(comment.id); }}
-                    aria-label={t('recorder.deleteComment')}
-                  >
-                    <X size={11} />
-                  </button>
-                )}
+                <p className="recording-comment-body">{comment.body}</p>
               </div>
-              <p className="recording-comment-body">{comment.body}</p>
+              {comment.atMs !== null && (
+                <button
+                  type="button"
+                  className="take-icon take-icon--sm"
+                  onClick={() => onLoopFrom(comment.atMs!)}
+                  aria-label={t('recorder.loopFrom', { time: formatTime(comment.atMs) })}
+                  title={t('recorder.loopFrom', { time: formatTime(comment.atMs) })}
+                >
+                  <Repeat size={13} />
+                </button>
+              )}
+              {comment.authorUserId === currentUserId && (
+                <button
+                  type="button"
+                  className="take-icon take-icon--sm"
+                  onClick={() => { void comments.remove(comment.id); }}
+                  aria-label={t('recorder.deleteComment')}
+                >
+                  <X size={12} />
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -550,7 +728,7 @@ function RecordingCommentsSection({
         />
         <label className="recording-comment-pin">
           <input type="checkbox" checked={pinToTime} onChange={(e) => setPinToTime(e.target.checked)} />
-          Pin to {formatTime(currentPlayheadMs)}
+          {t('recorder.pinTo', { time: formatTime(currentPlayheadMs) })}
         </label>
         <button
           type="button"
@@ -564,6 +742,8 @@ function RecordingCommentsSection({
     </div>
   );
 }
+
+/* ───────────────────────── Recorder ───────────────────────── */
 
 export default function SongRecorder({ song, user, bandId }: Props) {
   const { t } = useTranslation();
@@ -580,26 +760,39 @@ export default function SongRecorder({ song, user, bandId }: Props) {
 
   const [recState, setRecState] = useState<RecorderState>('idle');
   const [elapsed, setElapsed] = useState(0);
+  const [liveBars, setLiveBars] = useState<number[]>([]);
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
-  const [previewName, setPreviewName] = useState('');
-  const [previewDurationMs, setPreviewDurationMs] = useState(0);
-  const [previewWaveformBars, setPreviewWaveformBars] = useState<number[] | null>(null);
-  const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
-  const [previewProgress, setPreviewProgress] = useState(0);
+  // A take that failed to save, kept so it can be played, renamed and retried.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [failedTake, setFailedTake] = useState<PendingTake | null>(null);
+  const [failedName, setFailedName] = useState('');
   const [error, setError] = useState<string | null>(uploadError);
-  const [lastSavedName, setLastSavedName] = useState<string | null>(null);
+
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [freshId, setFreshId] = useState<string | null>(null);
+  const openedFirstRef = useRef(false);
 
   useEffect(() => {
-    if (uploadError) {
-      setError(uploadError);
-    }
+    if (uploadError) setError(uploadError);
   }, [uploadError]);
 
-  // Recording/preview state lives only in memory (MediaRecorder blob, not yet
-  // saved) — a background app reload would silently drop it with no warning,
-  // unlike form edits which get a beforeunload prompt.
+  // Open the newest take once the list first loads.
+  useEffect(() => {
+    if (!openedFirstRef.current && recordings.length > 0) {
+      openedFirstRef.current = true;
+      setOpenId(recordings[0].id);
+    }
+  }, [recordings]);
+
+  // The "Saved" mark fades after a few seconds; the take stays open at the top.
+  useEffect(() => {
+    if (!freshId) return;
+    const id = setTimeout(() => setFreshId(null), 4000);
+    return () => clearTimeout(id);
+  }, [freshId]);
+
+  // Recording/unsaved state lives only in memory (MediaRecorder blob, not yet
+  // saved) — a background app reload would silently drop it with no warning.
   useEffect(() => {
     if (recState === 'idle') return;
     return markReloadUnsafe();
@@ -609,16 +802,26 @@ export default function SongRecorder({ song, user, bandId }: Props) {
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
   const elapsedStartRef = useRef<number>(0);
-  const elapsedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const previewAudioRef = useRef<HTMLAudioElement>(null);
-  const previewUrlRef = useRef<string | null>(null);
-  previewUrlRef.current = previewUrl;
+  const meterRafRef = useRef(0);
+  const lastLivePushRef = useRef(0);
+  const failedUrlRef = useRef<string | null>(null);
+  failedUrlRef.current = failedUrl;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const failedPlayer = useTakePlayer((failedTake?.durationMs ?? 0) / 1000);
+
+  // Default names look like "Song - 2026-12-18 09:34"; those show as "Take N".
+  const defaultNamePattern = useMemo(
+    () => new RegExp(`^${escapeRegExp(song.title)} - \\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$`),
+    [song.title],
+  );
 
   const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    cancelAnimationFrame(meterRafRef.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    analyserRef.current = null;
     if (audioCtxRef.current) {
       void audioCtxRef.current.close();
       audioCtxRef.current = null;
@@ -628,10 +831,74 @@ export default function SongRecorder({ song, user, bandId }: Props) {
   useEffect(() => {
     return () => {
       stopStream();
-      if (elapsedTimerRef.current) clearInterval(elapsedTimerRef.current);
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      if (failedUrlRef.current) URL.revokeObjectURL(failedUrlRef.current);
     };
   }, [stopStream]);
+
+  const meterTick = useCallback(() => {
+    const now = performance.now();
+    setElapsed(Date.now() - elapsedStartRef.current);
+    const analyser = analyserRef.current;
+    if (analyser && now - lastLivePushRef.current > 70) {
+      lastLivePushRef.current = now;
+      const buf = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buf);
+      let peak = 0;
+      for (let i = 0; i < buf.length; i += 1) peak = Math.max(peak, Math.abs(buf[i]));
+      const level = Math.min(1, peak * 1.3);
+      setLiveBars((prev) => [...prev.slice(-(LIVE_BARS - 1)), Math.max(0.06, level)]);
+    }
+    meterRafRef.current = requestAnimationFrame(meterTick);
+  }, []);
+
+  function clearFailedTake() {
+    if (failedUrlRef.current) URL.revokeObjectURL(failedUrlRef.current);
+    setFailedUrl(null);
+    setFailedTake(null);
+  }
+
+  /** Keep a take that could not be saved, so it can be played, renamed and retried. */
+  function keepFailedTake(take: PendingTake, message: string) {
+    if (failedUrlRef.current) URL.revokeObjectURL(failedUrlRef.current);
+    setFailedUrl(URL.createObjectURL(take.blob));
+    setFailedTake(take);
+    setFailedName(take.name);
+    setError(message);
+    setRecState('failed');
+  }
+
+  /** Save a take straight away: stopping a recording (or picking a file) saves it, no confirm step. */
+  async function saveTake(take: PendingTake) {
+    setError(null);
+    setRecState('saving');
+    if (usedBytesRef.current + take.blob.size > storageQuotaBytes) {
+      keepFailedTake(take, t('serverErrors.storageQuotaExceeded', {
+        used: Math.round(usedBytesRef.current / (1024 * 1024)),
+        quota: Math.round(storageQuotaBytes / (1024 * 1024)),
+      }));
+      return;
+    }
+    const displayName = user.fullName?.trim() || user.username?.trim() || user.email;
+    const name = take.name.trim() || `${song.title} - ${formatDateTime(new Date())}`;
+    try {
+      const saved = await uploadRecording(
+        take.blob,
+        name,
+        take.durationMs,
+        { userId: user.id, displayName, avatar: user.avatar },
+        take.waveformBars ?? undefined,
+      );
+      clearFailedTake();
+      if (saved) {
+        openedFirstRef.current = true;
+        setOpenId(saved.id);
+        setFreshId(saved.id);
+      }
+      setRecState('idle');
+    } catch (err) {
+      keepFailedTake(take, err instanceof Error ? err.message : t('recorder.saveFailed'));
+    }
+  }
 
   async function startRecording() {
     setError(null);
@@ -670,6 +937,14 @@ export default function SongRecorder({ song, user, bandId }: Props) {
       hpf.connect(limiter);
       limiter.connect(dest);
 
+      // Level meter for the live strip; taps the same signal that is recorded.
+      if (typeof ctx.createAnalyser === 'function') {
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        limiter.connect(analyser);
+        analyserRef.current = analyser;
+      }
+
       streamRef.current = stream;
       audioCtxRef.current = ctx;
 
@@ -695,8 +970,6 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         const blob = new Blob(chunksRef.current, { type: recordedMime });
         const name = `${song.title} - ${formatDateTime(new Date())}`;
         stopStream();
-        if (elapsedTimerRef.current) clearInterval(elapsedTimerRef.current);
-        setElapsed(0);
         setRecState('saving');
         void computeWaveformPeaksFromBlob(blob)
           .catch((err) => {
@@ -706,28 +979,28 @@ export default function SongRecorder({ song, user, bandId }: Props) {
           .then((waveformBars) => saveTake({ blob, name, durationMs, waveformBars }));
       };
 
+      // Stop any take that's playing so it isn't recorded too.
+      activeAudio?.pause();
       recorder.start(1000);
       mediaRecorderRef.current = recorder;
       elapsedStartRef.current = Date.now();
-      elapsedTimerRef.current = setInterval(() => {
-        setElapsed(Date.now() - elapsedStartRef.current);
-      }, 500);
+      lastLivePushRef.current = 0;
+      setElapsed(0);
+      setLiveBars([]);
+      meterRafRef.current = requestAnimationFrame(meterTick);
 
       setRecState('recording');
     } catch (err) {
+      stopStream();
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg.toLowerCase().includes('denied') ? t('recorder.micDenied') : t('recorder.micError', { error: msg }));
     }
   }
 
   function stopRecording() {
-    if (elapsedTimerRef.current) clearInterval(elapsedTimerRef.current);
+    cancelAnimationFrame(meterRafRef.current);
     mediaRecorderRef.current?.stop();
     mediaRecorderRef.current = null;
-  }
-
-  function triggerFileUpload() {
-    fileInputRef.current?.click();
   }
 
   async function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
@@ -751,7 +1024,6 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         void audioContext.close();
       }
 
-      setRecState('saving');
       await saveTake({
         blob: file,
         name: file.name.replace(/\.[^./]+$/, ''),
@@ -764,112 +1036,29 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     }
   }
 
-  function discardPreview() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(null);
-    setPreviewBlob(null);
-    setPreviewWaveformBars(null);
-    setIsPreviewPlaying(false);
-    setPreviewProgress(0);
+  function discardFailedTake() {
+    clearFailedTake();
     setError(null);
     setRecState('idle');
   }
 
-  /** Keep a take that could not be saved, so it can be played, renamed and retried. */
-  function keepFailedTake(take: PendingTake, message: string) {
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    setPreviewUrl(URL.createObjectURL(take.blob));
-    setPreviewBlob(take.blob);
-    setPreviewName(take.name);
-    setPreviewDurationMs(take.durationMs);
-    setPreviewWaveformBars(take.waveformBars);
-    setPreviewProgress(0);
-    setIsPreviewPlaying(false);
-    setError(message);
-    setRecState('failed');
-  }
-
-  /** Save a take straight away: stopping a recording (or picking a file) saves it, no confirm step. */
-  async function saveTake(take: PendingTake) {
-    setError(null);
-    setLastSavedName(null);
-    setRecState('saving');
-    if (usedBytesRef.current + take.blob.size > storageQuotaBytes) {
-      keepFailedTake(take, t('serverErrors.storageQuotaExceeded', {
-        used: Math.round(usedBytesRef.current / (1024 * 1024)),
-        quota: Math.round(storageQuotaBytes / (1024 * 1024)),
-      }));
-      return;
-    }
-    const displayName = user.fullName?.trim() || user.username?.trim() || user.email;
-    const name = take.name.trim() || `${song.title} - ${formatDateTime(new Date())}`;
-    try {
-      await uploadRecording(
-        take.blob,
-        name,
-        take.durationMs,
-        { userId: user.id, displayName, avatar: user.avatar },
-        take.waveformBars ?? undefined,
-      );
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-      setPreviewUrl(null);
-      setPreviewBlob(null);
-      setPreviewWaveformBars(null);
-      setLastSavedName(name);
-      setRecState('idle');
-    } catch (err) {
-      keepFailedTake(take, err instanceof Error ? err.message : t('recorder.saveFailed'));
-    }
-  }
-
   function retrySave() {
-    if (!previewBlob) return;
-    void saveTake({
-      blob: previewBlob,
-      name: previewName,
-      durationMs: previewDurationMs,
-      waveformBars: previewWaveformBars,
-    });
-  }
-
-  // The "Saved" note fades after a few seconds; the take is already at the top of the list.
-  useEffect(() => {
-    if (!lastSavedName) return;
-    const id = setTimeout(() => setLastSavedName(null), 5000);
-    return () => clearTimeout(id);
-  }, [lastSavedName]);
-
-  function togglePreviewPlay() {
-    if (!previewAudioRef.current) return;
-    if (isPreviewPlaying) {
-      previewAudioRef.current.pause();
-    } else {
-      void previewAudioRef.current.play();
-    }
-  }
-
-  function handlePreviewSeek(e: React.MouseEvent<HTMLDivElement>) {
-    if (!previewAudioRef.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const audio = previewAudioRef.current;
-    const duration = isFinite(audio.duration) && audio.duration > 0
-      ? audio.duration
-      : previewDurationMs / 1000;
-    if (duration > 0) audio.currentTime = ratio * duration;
+    if (!failedTake) return;
+    void saveTake({ ...failedTake, name: failedName });
   }
 
   return (
     <div className="song-recorder">
-      {/* ── Controls ─────────────────────────────────── */}
-      <div className="recorder-controls">
+      {/* ── Record deck ─────────────────────────────── */}
+      <div className={`take-deck take-deck--${recState}`}>
         {recState === 'idle' && (
-          <div className="recorder-idle-actions">
-            <button className="rec-btn rec-btn--start" onClick={startRecording}>
-              <Mic size={14} /> {t('recorder.start')}
+          <>
+            <button type="button" className="take-deck__rec" onClick={() => { void startRecording(); }} aria-label={t('recorder.recordTake')}>
+              <span />
             </button>
-            <button className="rec-btn rec-btn--upload" onClick={triggerFileUpload}>
-              <Upload size={14} /> {t('recorder.uploadFile')}
+            <p className="take-deck__hint">{t('recorder.tapToRecord')}</p>
+            <button type="button" className="take-deck__upload" onClick={() => fileInputRef.current?.click()}>
+              <Upload size={13} /> {t('recorder.uploadFile')}
             </button>
             <input
               ref={fileInputRef}
@@ -879,88 +1068,67 @@ export default function SongRecorder({ song, user, bandId }: Props) {
               style={{ display: 'none' }}
               aria-label={t('recorder.uploadAudio')}
             />
-          </div>
+          </>
         )}
 
-        {recState === 'recording' && (
-          <div className="recorder-recording-row">
-            <span className="recorder-indicator">● REC</span>
-            <span className="recorder-elapsed">{formatTime(elapsed)}</span>
-            <button className="rec-btn rec-btn--stop" onClick={stopRecording}>
-              <MicOff size={14} /> {t('recorder.stop')}
-            </button>
-          </div>
-        )}
-
-        {recState === 'saving' && (
-          <div className="recorder-recording-row recorder-saving-row" role="status">
-            <Loader2 size={14} className="recorder-spinner" />
-            <span>{t('recorder.savingTake')}</span>
-          </div>
-        )}
-
-        {recState === 'idle' && lastSavedName && (
-          <p className="recorder-saved-note" role="status">
-            <Check size={14} /> {t('recorder.savedAs', { name: lastSavedName })}
-          </p>
-        )}
-
-        {recState === 'failed' && previewUrl && (
-          <div className="recorder-preview-section">
-            <audio
-              ref={previewAudioRef}
-              src={previewUrl}
-              preload="metadata"
-              onPlay={() => setIsPreviewPlaying(true)}
-              onPause={() => setIsPreviewPlaying(false)}
-              onEnded={() => { setIsPreviewPlaying(false); setPreviewProgress(0); }}
-              onTimeUpdate={() => {
-                const el = previewAudioRef.current;
-                const dur = el && (isFinite(el.duration) && el.duration > 0 ? el.duration : previewDurationMs / 1000);
-                if (el && dur) setPreviewProgress(el.currentTime / dur);
-              }}
-              onSeeked={() => {
-                const el = previewAudioRef.current;
-                const dur = el && (isFinite(el.duration) && el.duration > 0 ? el.duration : previewDurationMs / 1000);
-                if (el && dur) setPreviewProgress(el.currentTime / dur);
-              }}
-            />
-            <div className="recorder-preview-playback">
-              <button
-                className="play-btn"
-                onClick={togglePreviewPlay}
-                aria-label={isPreviewPlaying ? t('recorder.pausePreview') : t('recorder.playPreview')}
-              >
-                {isPreviewPlaying ? <Pause size={14} /> : <Play size={14} />}
-              </button>
-              <WaveformProgress
-                audioUrl={previewUrl}
-                progress={previewProgress}
-                onSeek={handlePreviewSeek}
-                ariaLabel={t('recorder.seekPreview')}
-                className="recorder-preview-bar"
-                waveformBars={previewWaveformBars ?? undefined}
-              />
-              <span className="recorder-elapsed" title={t('recorder.duration')}>
-                {formatTime(previewProgress * previewDurationMs)} / {formatTime(previewDurationMs)}
-              </span>
+        {(recState === 'recording' || recState === 'saving') && (
+          <>
+            <div className="take-deck__live" aria-hidden="true">
+              {liveBars.map((v, i) => <span key={i} style={{ height: `${Math.round(v * 100)}%` }} />)}
             </div>
-            <div className="recorder-save-form">
-              <input
-                className="recorder-name-input"
-                value={previewName}
-                onChange={(e) => setPreviewName(e.target.value)}
-                placeholder={t('recorder.namePlaceholder')}
-                aria-label={t('recorder.namePlaceholder')}
+            <div className="take-deck__row">
+              {recState === 'recording' ? (
+                <>
+                  <span className="take-deck__dot" aria-hidden="true" />
+                  <span className="take-deck__time" role="timer">{formatTime(elapsed)}</span>
+                  <button type="button" className="take-deck__stop" onClick={stopRecording} aria-label={t('recorder.stopAndSave')}>
+                    <Square size={18} fill="currentColor" />
+                  </button>
+                </>
+              ) : (
+                <span className="take-deck__saving" role="status">
+                  <Loader2 size={15} className="recorder-spinner" /> {t('recorder.savingTake')}
+                </span>
+              )}
+            </div>
+          </>
+        )}
+
+        {recState === 'failed' && failedUrl && failedTake && (
+          <div className="take-failed">
+            <audio src={failedUrl} {...failedPlayer.audioProps} />
+            <div className="take-failed__player">
+              <button
+                type="button"
+                className="take-row__play"
+                onClick={failedPlayer.toggle}
+                aria-label={failedPlayer.playing ? t('recorder.pausePreview') : t('recorder.playPreview')}
+              >
+                {failedPlayer.playing ? <Pause size={15} /> : <Play size={15} />}
+              </button>
+              <TakeWaveform
+                audioUrl={failedUrl}
+                storedBars={failedTake.waveformBars}
+                player={failedPlayer}
+                durationS={failedTake.durationMs / 1000}
+                ariaLabel={t('recorder.seekPreview')}
               />
-              <div className="recorder-save-actions">
-                <button className="rec-btn rec-btn--save" onClick={retrySave} disabled={uploading}>
-                  <RotateCw size={14} /> {uploading ? t('common.saving') : t('recorder.retrySave')}
-                </button>
-                <button className="rec-btn rec-btn--reset" onClick={discardPreview}>
-                  <X size={14} /> {t('recorder.discard')}
-                </button>
-              </div>
+              <span className="take-row__dur">{formatTime(failedTake.durationMs)}</span>
+            </div>
+            <input
+              className="recorder-name-input"
+              value={failedName}
+              onChange={(e) => setFailedName(e.target.value)}
+              placeholder={t('recorder.namePlaceholder')}
+              aria-label={t('recorder.namePlaceholder')}
+            />
+            <div className="recorder-save-actions">
+              <button className="rec-btn rec-btn--save" onClick={retrySave} disabled={uploading}>
+                <RotateCw size={14} /> {uploading ? t('common.saving') : t('recorder.retrySave')}
+              </button>
+              <button className="rec-btn rec-btn--reset" onClick={discardFailedTake}>
+                <X size={14} /> {t('recorder.discard')}
+              </button>
             </div>
           </div>
         )}
@@ -968,7 +1136,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         {error && <p className="recorder-error">{error}</p>}
       </div>
 
-      {/* ── Recordings list ───────────────────────────── */}
+      {/* ── Takes ───────────────────────────────────── */}
       <div className="recordings-section">
         <div className="recordings-header">
           <h2><span>{t('recorder.title')}</span></h2>
@@ -978,22 +1146,29 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         ) : recordings.length === 0 ? (
           <p className="no-recordings">{t('recorder.none')}</p>
         ) : (
-          <ul className="recordings-list">
-            {recordings.map((rec) => (
-              <SavedPlayer
-                key={rec.id}
-                recording={rec}
-                currentUserId={user.id}
-                bandId={bandId}
-                songId={song.id}
-                onDelete={deleteRecording}
-                onRename={renameRecording}
-              />
-            ))}
+          <ul className="take-list">
+            {recordings.map((rec, index) => {
+              const number = recordings.length - index;
+              return (
+                <TakeRow
+                  key={rec.id}
+                  recording={rec}
+                  number={number}
+                  title={defaultNamePattern.test(rec.name) ? t('recorder.takeN', { n: number }) : rec.name}
+                  open={openId === rec.id}
+                  fresh={freshId === rec.id}
+                  currentUserId={user.id}
+                  bandId={bandId}
+                  songId={song.id}
+                  onToggleOpen={() => setOpenId((cur) => (cur === rec.id ? null : rec.id))}
+                  onDelete={deleteRecording}
+                  onRename={renameRecording}
+                />
+              );
+            })}
           </ul>
         )}
       </div>
     </div>
   );
 }
-

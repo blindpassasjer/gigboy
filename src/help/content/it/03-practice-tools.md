@@ -25,10 +25,11 @@ Scegli lo strumento e l'accordatura dall'elenco: standard, drop D, mezzo tono o 
 
 ![Il pannello del registratore.](tool-recorder)
 
-Registra una take direttamente dalla pagina del brano, oppure usa **Carica file** per aggiungerne una che hai già. Le registrazioni vengono salvate sul brano, così tutta la band può riascoltarle. La take viene salvata appena premi **Ferma**; rinominala o eliminala dall'elenco.
+Tocca il pulsante rosso per registrare una take direttamente dalla pagina del brano, oppure usa **Carica file** per aggiungerne una che hai già. Tocca il quadrato per fermarti: la take viene salvata subito e compare in cima all'elenco come **Take 1**, **Take 2** e così via, così tutta la band può riascoltarla.
 
-- Premi play su una take per ascoltarla.
-- Lascia un **commento in un punto preciso della take** ("sistemare il passaggio a 1:12"). Cliccando poi sul commento, il player salta a quel punto.
+- Tocca una take per aprirla: riproducila, salta 5 secondi indietro o avanti, e vedi chi l'ha registrata e quando. Lì puoi anche rinominare o eliminare le tue take.
+- **Studia un passaggio difficile:** trascina sulla forma d'onda per ripetere in loop quella parte, oppure premi **Loop** per ripetere 8 secondi da dove sei. Riproduci al **50%, 75% o 90%** della velocità; l'intonazione resta la stessa.
+- Lascia un **commento in un punto preciso della take** ("sistemare il passaggio a 1:12"). Compare come un segnaposto sulla forma d'onda. Tocca il suo tempo per saltarci, o il pulsante loop accanto per ripetere quel punto.
 - Le registrazioni contano nello spazio della band, mostrato nella barra laterale.
 
 ## Note

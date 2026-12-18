@@ -33,17 +33,18 @@ export function useSongRecordings({ bandId, songId }: Params) {
   }, [bandId, songId]);
 
   const uploadRecording = useCallback(
-    async (blob: Blob, name: string, durationMs: number, recorder: RecorderIdentity, waveformBars?: number[]) => {
+    async (blob: Blob, name: string, durationMs: number, recorder: RecorderIdentity, waveformBars?: number[]): Promise<SongRecording> => {
       setUploading(true);
       setUploadError(null);
       try {
         const rec = await uploadSongRecording(bandId, songId, blob, name, durationMs, recorder, waveformBars);
         setRecordings((prev) => [rec, ...prev]);
+        return rec;
       } catch (err) {
         const msg = err instanceof Error ? err.message : i18n.t('recorder.saveFailed');
         console.error('Failed to upload recording', err);
         setUploadError(msg);
-        throw err; // re-throw so SongRecorder can skip discardPreview
+        throw err; // re-throw so SongRecorder keeps the take for a retry
       } finally {
         setUploading(false);
       }
