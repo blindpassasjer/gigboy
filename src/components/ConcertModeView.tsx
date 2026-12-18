@@ -20,6 +20,7 @@ import {
   VolumeX,
   X,
   Zap,
+  ZapOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -2252,7 +2253,8 @@ export default function ConcertModeView({
                 className={`concert-quick-tile${pulse ? ' is-on' : ''}`}
                 onClick={() => changePulse(!pulse)}
               >
-                <Zap size={20} /><span>{t('concert.flash')}</span>
+                {pulse ? <Zap size={20} /> : <ZapOff size={20} />}<span>{t('concert.flash')}</span>
+                <span className="concert-quick-tile-state">{pulse ? t('concert.stateOn') : t('concert.stateOff')}</span>
               </button>
               <button
                 type="button"
@@ -2261,6 +2263,7 @@ export default function ConcertModeView({
                 onClick={() => changeClickSound(!clickSound)}
               >
                 {clickSound ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>{t('concert.click')}</span>
+                <span className="concert-quick-tile-state">{clickSound ? t('concert.stateOn') : t('concert.stateOff')}</span>
               </button>
             </div>
           )}

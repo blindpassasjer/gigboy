@@ -288,6 +288,14 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .demo-banner-link:hover { text-decoration: underline; }
 .demo-banner .demo-banner-link { color: var(--accent); }
+.demo-banner-short { display: none; }
+
+/* Phones: the full sentence wraps onto two lines and spills out of the fixed-height banner. */
+@media (max-width: 600px) {
+  .demo-banner { gap: var(--space-md); flex-wrap: nowrap; white-space: nowrap; }
+  .demo-banner-full { display: none; }
+  .demo-banner-short { display: inline; }
+}
 
 /* ─── App Shell ─────────────────────────────────────────────────────────────── */
 /* Fixed-height shell keeps the sidebar + main-content inside the viewport on wide screens. */
@@ -329,6 +337,16 @@ input, select, textarea { font: inherit; color: var(--text); }
   transform: none;
   visibility: visible;
   transition: transform .2s ease;
+}
+
+/* ...and the song moves down with it, so the bar doesn't cover the title, page count and Stop.
+   A transform, not a margin, so the chart isn't re-paginated each time the menu opens. */
+.main-content--concert .concert-content-wrap {
+  transition: transform .2s ease;
+}
+
+:root[data-concert-topbar="shown"] .main-content--concert .concert-content-wrap {
+  transform: translateY(var(--topbar-height));
 }
 
 .app-shell:has(.main-content--concert) .app-body {
@@ -4601,6 +4619,14 @@ input, select, textarea { font: inherit; color: var(--text); }
   margin: 0;
   overflow-x: auto;
   white-space: pre;
+  /* Scroll shadows: a soft edge shows on a side with more tab to scroll to (phones), and
+     disappears at the start / end, where the "local" covers slide over it. */
+  background:
+    linear-gradient(to right, var(--bg) 40%, transparent) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 40%, transparent) right center / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--text) 22%, transparent), transparent) left center / .9rem 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--text) 22%, transparent), transparent) right center / .9rem 100% no-repeat scroll,
+    var(--bg);
   color: var(--text);
   display: block;
 }
@@ -8684,6 +8710,19 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .concert-quick-tile:disabled {
   opacity: .35;
+}
+
+/* On / Off under a toggle's name, so its state doesn't rest on colour alone. */
+.concert-quick-tile-state {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.concert-quick-tile.is-on .concert-quick-tile-state {
+  color: var(--accent);
 }
 
 .concert-song-header--compact h2 {
