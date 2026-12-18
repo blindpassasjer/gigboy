@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-18
+
 ### Security
 - **Password needed to change your email or delete your account.** Profile asks for your current
   password, so someone using a computer you left signed in can't lock you out or delete your
