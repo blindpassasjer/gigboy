@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-18
+
 ### Changed
 - **Autoscroll starts right away.** In concert mode the chart now moves the moment you press play,
   with no countdown first. It starts a little slower than the music, so the line being played
