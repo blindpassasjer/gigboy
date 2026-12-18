@@ -26,7 +26,7 @@ By default long songs are split into **pages**, which turn sideways like a book.
 
 - tap the right half of the chart, or press **Next**, to go forward;
 - tap the left half of the chart, or press **Previous**, to go back;
-- use the left and right arrow keys on a keyboard, or press **Space** to go forward (with autoscroll on, Space starts and pauses the scrolling instead).
+- use the left and right arrow keys (or Page Up and Page Down, which most Bluetooth page-turner pedals send) on a keyboard, or press **Space** to go forward (with autoscroll on, Space starts and pauses the scrolling instead).
 
 Going past the last page of a song takes you to the start of the next song.
 

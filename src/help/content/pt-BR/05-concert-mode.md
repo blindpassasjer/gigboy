@@ -26,7 +26,7 @@ Por padrão, músicas longas são divididas em **páginas**, que viram para o la
 
 - tocar na metade direita da cifra, ou apertar **Próxima**, para avançar;
 - tocar na metade esquerda da cifra, ou apertar **Anterior**, para voltar;
-- usar as setas para a esquerda e para a direita do teclado, ou apertar **Espaço** para avançar (com a rolagem automática ligada, o Espaço inicia e pausa a rolagem).
+- usar as setas para a esquerda e para a direita do teclado (ou Page Up e Page Down, que é o que a maioria dos pedais Bluetooth de virar página envia), ou apertar **Espaço** para avançar (com a rolagem automática ligada, o Espaço inicia e pausa a rolagem).
 
 Passando da última página de uma música, você vai para o início da próxima.
 

@@ -26,7 +26,7 @@ Som standard deles lange sanger opp i **sider**, som blas sidelengs som i en bok
 
 - trykke på høyre halvdel av arket, eller på **Neste**, for å gå videre;
 - trykke på venstre halvdel av arket, eller på **Forrige**, for å gå tilbake;
-- bruke venstre og høyre piltast på et tastatur, eller trykke **mellomrom** for å gå videre (med autorulling på starter og pauser mellomrom rullingen i stedet).
+- bruke venstre og høyre piltast (eller Page Up og Page Down, som de fleste Bluetooth-sidevenderpedaler sender) på et tastatur, eller trykke **mellomrom** for å gå videre (med autorulling på starter og pauser mellomrom rullingen i stedet).
 
 Går du forbi siste side i en sang, kommer du til starten av neste sang.
 

@@ -1568,7 +1568,8 @@ export default function ConcertModeView({
         return;
       }
 
-      if (event.key === 'ArrowRight') {
+      // Page Down/Up too: most Bluetooth page-turner pedals send those (or the arrows).
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
         event.preventDefault();
         goToNextPage();
       }
@@ -1587,7 +1588,7 @@ export default function ConcertModeView({
         else goToNextPage();
       }
 
-      if (event.key === 'ArrowLeft') {
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
         event.preventDefault();
         goToPrevPage();
       }
