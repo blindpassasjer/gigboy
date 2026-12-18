@@ -34,7 +34,7 @@ import ConcertAutoscrollButton from './ConcertAutoscrollButton';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
-import { chordDiagramInstrument, chordNotationPreference, downbeatColorCss } from '../lib/userPreferences';
+import { chordDiagramInstrument, chordNotationPreference, DEFAULT_DOWNBEAT_COLOR, downbeatColorCss } from '../lib/userPreferences';
 import { transposeChord, type ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
@@ -1707,6 +1707,7 @@ export default function ConcertModeView({
           flash={pulse}
           audioContext={clickSound ? clickAudio : null}
           downbeatColor={downbeatColorCss(user?.preferences?.concertDownbeatColor)}
+          downbeatColorName={user?.preferences?.concertDownbeatColor ?? DEFAULT_DOWNBEAT_COLOR}
           sharedClock={sharedClock}
         />
       )}
