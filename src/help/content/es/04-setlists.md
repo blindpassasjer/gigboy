@@ -24,6 +24,14 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 
 ![El menú Añadir a de una canción.](add-to-menu)
 
+## Descansos entre sets
+
+¿Tocáis más de un set? Pulsa el botón de la **taza** arriba del setlist para añadir un **descanso** al final, o activa **Reordenar canciones** y pulsa la taza de una canción para poner un descanso justo después. Mueve un descanso con sus flechas, como una canción.
+
+- Un descanso nuevo dura 15 minutos. Pulsa su lápiz para cambiar la duración o darle un nombre, como **Bis** o **Discursos**. Deja la duración vacía para un descanso sin tiempo fijo.
+- Cada descanso muestra la duración del set que cierra, y la parte de arriba del setlist muestra el número de sets y el tiempo total de descanso.
+- La hoja impresa muestra cada set bajo su propio título, con el descanso entre ellos.
+
 ## Nombre e icono
 
 Pulsa el lápiz junto al nombre de la lista para renombrarla, o haz clic en el pequeño icono para elegir un emoji para la barra lateral.

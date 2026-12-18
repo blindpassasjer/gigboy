@@ -189,6 +189,8 @@ export const setlists = pgTable(
     icon: text('icon'),
     songIds: jsonb('song_ids').$type<string[]>().notNull().default([]),
     songNotes: jsonb('song_notes').$type<Record<string, string>>(),
+    /** Breaks between sets, keyed by their `break:<id>` entry in song_ids. */
+    breaks: jsonb('breaks').$type<Record<string, { label?: string; minutes?: number }>>(),
     sortOrder: integer('sort_order'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

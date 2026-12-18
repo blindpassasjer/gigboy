@@ -911,7 +911,22 @@
     "addFromList_one": "Aggiungi {{count}} brano da questa lista",
     "addFromList_other": "Aggiungi {{count}} brani da questa lista",
     "addFromList_many": "Aggiungi {{count}} brani da questa lista",
-    "notePreview": "Nota: {{note}}"
+    "notePreview": "Nota: {{note}}",
+    "breakDefault": "Pausa",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Aggiungi pausa",
+    "addBreakAfter": "Aggiungi una pausa dopo {{title}}",
+    "editBreak": "Modifica {{label}}",
+    "removeBreak": "Rimuovi {{label}} dalla scaletta",
+    "breakName": "Nome",
+    "breakNamePlaceholder": "Pausa, Bis, Discorsi…",
+    "breakLength": "Durata (minuti)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_many": "{{count}} set",
+    "setCount_other": "{{count}} set",
+    "setEnds": "Fine del {{summary}}",
+    "plusBreaks": "+ {{minutes}} min di pausa"
   },
   "concert": {
     "noSongs": "Nessun brano da mostrare.",
@@ -1006,7 +1021,15 @@
       "bothTitle": "Il testo con gli accordi sopra",
       "lyricsTitle": "Solo il testo, senza accordi, intavolature o ritmiche",
       "chordsTitle": "Solo gli accordi di ogni riga, senza testo"
-    }
+    },
+    "breakElapsed": "dall’inizio della pausa",
+    "breakOver": "oltre la pausa prevista",
+    "breakLeft": "rimasti di {{minutes}} min",
+    "breakBackToChart": "Torna allo spartito",
+    "breakNextSet": "Il set {{number}} apre con",
+    "breakStartSet": "Inizia set {{number}}",
+    "startBreakAria": "Inizia {{label}}",
+    "thenSong": "poi {{title}}"
   },
   "bandDetail": {
     "band": "Band",

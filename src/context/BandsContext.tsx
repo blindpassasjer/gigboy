@@ -7,6 +7,7 @@ import type {
   Band,
   SongHandNoteDocument,
   Setlist,
+  SetlistBreak,
   Song,
   SongList,
   StageplotItem,
@@ -26,6 +27,7 @@ import {
 } from '../lib/inputLists';
 import { useAuth } from './AuthContext';
 import { moveIdBefore } from '../utils/arrayUtils';
+import { newBreakId, sanitizeBreaks } from '../lib/setlistBreaks';
 import { dataClient } from '../lib/dataClient';
 import { selectBandLogo, uploadBandLogoAsset } from '../lib/bandLogos';
 import { toUploadableImage } from '../utils/imageThumbnail';
@@ -162,6 +164,9 @@ interface BandsContextValue {
   removeSongFromBandSetlist: (bandId: string, setlistId: string, songId: string) => Promise<string | null>;
   moveSongInBandSetlist: (bandId: string, setlistId: string, songId: string, beforeSongId: string | null) => Promise<string | null>;
   updateSongNoteInBandSetlist: (bandId: string, setlistId: string, songId: string, note: string) => Promise<string | null>;
+  /** Adds a break after `afterId` (a song or break in the setlist), or at the end when null. */
+  addBreakToBandSetlist: (bandId: string, setlistId: string, afterId: string | null, info?: SetlistBreak) => Promise<string | null>;
+  updateBreakInBandSetlist: (bandId: string, setlistId: string, breakId: string, info: SetlistBreak) => Promise<string | null>;
   addBandTour: (bandId: string, name: string) => Promise<{ tourId: string | null; error: string | null }>;
   renameBandTour: (bandId: string, tourId: string, name: string) => Promise<string | null>;
   deleteBandTour: (bandId: string, tourId: string) => Promise<string | null>;
@@ -1632,10 +1637,13 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const nextSongIds = targetSetlist.songIds.filter((entry) => entry !== songId);
     const nextSongNotes = { ...(targetSetlist.songNotes ?? {}) };
     delete nextSongNotes[songId];
+    const nextBreaks = { ...(targetSetlist.breaks ?? {}) };
+    delete nextBreaks[songId];
     const nextSetlist = {
       ...targetSetlist,
       songIds: nextSongIds,
       songNotes: Object.keys(nextSongNotes).length > 0 ? nextSongNotes : undefined,
+      breaks: Object.keys(nextBreaks).length > 0 ? nextBreaks : undefined,
       updatedAt: now,
     };
     const nextSetlists = previousSetlists.map((setlist) => (
@@ -1766,6 +1774,76 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistSong');
     }
   }, [bandSetlistsByBandId, bands, userId]);
+
+  /** Optimistically replaces one band setlist, rolling back if the save fails. */
+  const saveBandSetlistChange = useCallback(async (
+    bandId: string,
+    setlistId: string,
+    change: (setlist: Setlist) => Setlist | null,
+  ) => {
+    if (!userId) {
+      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
+    }
+
+    const band = bands.find((entry) => entry.id === bandId);
+    if (!band) return i18n.t('serverErrors.bandNotFound');
+    if (!band.memberIds.includes(userId)) return i18n.t('bandErrors.noPermissionBand');
+
+    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
+    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
+    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
+
+    const changed = change(targetSetlist);
+    if (!changed) return null;
+    const nextSetlist = { ...changed, updatedAt: new Date().toISOString() };
+    const nextSetlists = previousSetlists.map((setlist) => (
+      setlist.id === setlistId ? nextSetlist : setlist
+    ));
+
+    setBandSetlistsByBandId((prev) => ({
+      ...prev,
+      [bandId]: nextSetlists,
+    }));
+
+    try {
+      await dataClient.bandSetlists.update(bandId, nextSetlist);
+      return null;
+    } catch (error) {
+      setBandSetlistsByBandId((prev) => ({
+        ...prev,
+        [bandId]: previousSetlists,
+      }));
+      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
+    }
+  }, [bandSetlistsByBandId, bands, userId]);
+
+  const addBreakToBandSetlist = useCallback((
+    bandId: string,
+    setlistId: string,
+    afterId: string | null,
+    info: SetlistBreak = {},
+  ) => saveBandSetlistChange(bandId, setlistId, (setlist) => {
+    const breakId = newBreakId();
+    const songIds = [...setlist.songIds];
+    const afterIndex = afterId === null ? -1 : songIds.indexOf(afterId);
+    if (afterIndex >= 0) {
+      songIds.splice(afterIndex + 1, 0, breakId);
+    } else {
+      songIds.push(breakId);
+    }
+    return { ...setlist, songIds, breaks: { ...(setlist.breaks ?? {}), [breakId]: info } };
+  }), [saveBandSetlistChange]);
+
+  const updateBreakInBandSetlist = useCallback((
+    bandId: string,
+    setlistId: string,
+    breakId: string,
+    info: SetlistBreak,
+  ) => saveBandSetlistChange(bandId, setlistId, (setlist) => {
+    if (!setlist.songIds.includes(breakId)) return null;
+    const cleaned = sanitizeBreaks({ [breakId]: info })?.[breakId] ?? {};
+    return { ...setlist, breaks: { ...(setlist.breaks ?? {}), [breakId]: cleaned } };
+  }), [saveBandSetlistChange]);
 
   const addBandInputList = useCallback(async (
     bandId: string,
@@ -2216,6 +2294,8 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     removeSongFromBandSetlist,
     moveSongInBandSetlist,
     updateSongNoteInBandSetlist,
+    addBreakToBandSetlist,
+    updateBreakInBandSetlist,
     addBandPressKit,
     deleteBandPressKit,
     renameBandPressKit,
@@ -2256,6 +2336,8 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     loading,
     moveSongInBandSetlist,
     updateSongNoteInBandSetlist,
+    addBreakToBandSetlist,
+    updateBreakInBandSetlist,
     moveSongInBandSongList,
     moveBandSong,
     refreshBandSetlists,

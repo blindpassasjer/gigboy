@@ -891,7 +891,21 @@
     "songs": "Sange",
     "addFromList_one": "Tilføj {{count}} sang fra denne liste",
     "addFromList_other": "Tilføj {{count}} sange fra denne liste",
-    "notePreview": "Note: {{note}}"
+    "notePreview": "Note: {{note}}",
+    "breakDefault": "Pause",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Tilføj pause",
+    "addBreakAfter": "Tilføj en pause efter {{title}}",
+    "editBreak": "Rediger {{label}}",
+    "removeBreak": "Fjern {{label}} fra sætlisten",
+    "breakName": "Navn",
+    "breakNamePlaceholder": "Pause, Ekstranummer, Taler…",
+    "breakLength": "Længde (minutter)",
+    "setNumber": "Sæt {{number}}",
+    "setCount_one": "{{count}} sæt",
+    "setCount_other": "{{count}} sæt",
+    "setEnds": "Slut på {{summary}}",
+    "plusBreaks": "+ {{minutes}} min pause"
   },
   "concert": {
     "noSongs": "Ingen sange at vise.",
@@ -985,7 +999,15 @@
       "bothTitle": "Tekst med akkorderne over",
       "lyricsTitle": "Kun teksten, uden akkorder, tabs eller slagmønstre",
       "chordsTitle": "Kun akkorderne på hver linje, uden tekst"
-    }
+    },
+    "breakElapsed": "siden pausen startede",
+    "breakOver": "over den planlagte pause",
+    "breakLeft": "tilbage af {{minutes}} min",
+    "breakBackToChart": "Tilbage til noden",
+    "breakNextSet": "Sæt {{number}} åbner med",
+    "breakStartSet": "Start sæt {{number}}",
+    "startBreakAria": "Start {{label}}",
+    "thenSong": "derefter {{title}}"
   },
   "bandDetail": {
     "band": "Band",

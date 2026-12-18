@@ -1,6 +1,7 @@
 import { setlists } from '../db/schema.js';
 import { buildBandCrudRouter } from './bandResources.js';
 import { removeNullish } from '../lib/serialize.js';
+import { sanitizeSetlistBreaks } from '../lib/setlistBreaks.js';
 
 type SetlistRow = typeof setlists.$inferSelect;
 
@@ -11,6 +12,7 @@ export function toApi(row: SetlistRow) {
     icon: row.icon,
     songIds: row.songIds,
     songNotes: row.songNotes,
+    breaks: row.breaks,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt?.toISOString(),
     updatedAt: row.updatedAt?.toISOString(),
@@ -26,6 +28,7 @@ function fromBody(body: Record<string, unknown>, id: string, bandId: string) {
     icon: (body.icon as string | undefined) ?? null,
     songIds: Array.isArray(body.songIds) ? (body.songIds as string[]) : [],
     songNotes: (body.songNotes as Record<string, string> | undefined) ?? null,
+    breaks: sanitizeSetlistBreaks(body.breaks),
     sortOrder: (body.sortOrder as number | undefined) ?? null,
     updatedAt: new Date(),
   };

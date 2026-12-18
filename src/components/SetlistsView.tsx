@@ -1,8 +1,8 @@
 import { Fragment, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpDown, ChevronUp, ChevronDown, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
+import { ArrowUpDown, ChevronUp, ChevronDown, Coffee, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { Song, SongList } from '../types';
+import type { SetlistBreak, Song, SongList } from '../types';
 import { useBands } from '../context/BandsContext';
 import LanguageBadge from './LanguageBadge';
 import SongMetaBadges from './SongMetaBadges';
@@ -14,11 +14,14 @@ import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { formatDuration } from '../utils/duration';
 import { useTranslation } from 'react-i18next';
+import { MAX_BREAK_LABEL_LENGTH, MAX_BREAK_MINUTES, splitIntoSets, totalBreakMinutes, type SetlistEntry } from '../lib/setlistBreaks';
 
 interface Props {
   setlistId: string;
   setlistName: string;
   songs: Song[];
+  /** The setlist in order, breaks included. Defaults to `songs` with no breaks. */
+  entries?: SetlistEntry[];
   songNotes?: Record<string, string>;
   allSongs: Song[];
   availableSongLists?: SongList[];
@@ -28,6 +31,10 @@ interface Props {
   /** Add multiple songs in a single operation (used when adding a whole songlist) */
   onAddSongs?: (songIds: string[]) => void | Promise<void>;
   onUpdateSongNote?: (songId: string, note: string) => void | Promise<void>;
+  /** Adds a break after the given song or break, or at the end when null. Breaks are moved and
+   * removed through onMoveSong/onRemoveSong with their own ids. */
+  onAddBreak?: (afterId: string | null) => void | Promise<void>;
+  onUpdateBreak?: (breakId: string, info: SetlistBreak) => void | Promise<void>;
   extraActions?: ReactNode;
   /** Override the concert mode URL (defaults to /bands/:bandId/setlists/:id/concert when bandId is present) */
   concertRoute?: string;
@@ -60,6 +67,7 @@ export default function SetlistsView({
   setlistId,
   setlistName,
   songs,
+  entries: entriesProp,
   songNotes,
   allSongs,
   availableSongLists = [],
@@ -68,6 +76,8 @@ export default function SetlistsView({
   onAddSong,
   onAddSongs,
   onUpdateSongNote,
+  onAddBreak,
+  onUpdateBreak,
   extraActions,
   concertRoute,
   setlistIconOverride,
@@ -100,6 +110,9 @@ export default function SetlistsView({
   const [iconDraft, setIconDraft] = useState(effectiveIcon ?? '');
   const [editingSongNoteId, setEditingSongNoteId] = useState<string | null>(null);
   const [songNoteDraft, setSongNoteDraft] = useState('');
+  const [editingBreakId, setEditingBreakId] = useState<string | null>(null);
+  const [breakLabelDraft, setBreakLabelDraft] = useState('');
+  const [breakMinutesDraft, setBreakMinutesDraft] = useState('');
   const renameInputRef = useRef<HTMLInputElement>(null);
   const iconPickerRef = useRef<HTMLDivElement | null>(null);
   const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -116,11 +129,24 @@ export default function SetlistsView({
   useEffect(() => {
     setEditingSongNoteId(null);
     setSongNoteDraft('');
+    setEditingBreakId(null);
   }, [setlistId]);
 
   const totalDurationSeconds = useMemo(
     () => songs.reduce((sum, song) => sum + (song.durationSeconds ?? 0), 0),
     [songs],
+  );
+
+  const entries = useMemo<SetlistEntry[]>(
+    () => entriesProp ?? songs.map((song) => ({ kind: 'song', id: song.id, song })),
+    [entriesProp, songs],
+  );
+  const sets = useMemo(() => splitIntoSets(entries), [entries]);
+  const breakMinutes = useMemo(() => totalBreakMinutes(sets), [sets]);
+  /** The set each break ends, keyed by the break's id. */
+  const setEndingAtBreak = useMemo(
+    () => new Map(sets.flatMap((set) => (set.breakAfter ? [[set.breakAfter.id, set] as const] : []))),
+    [sets],
   );
 
   const availableSongs = useMemo(() => {
@@ -310,15 +336,41 @@ export default function SetlistsView({
     setIsRenaming(false);
   };
 
-  const moveSongUp = useCallback((index: number) => {
+  const moveEntryUp = useCallback((index: number) => {
     if (index === 0) return;
-    onMoveSong(songs[index].id, songs[index - 1].id);
-  }, [songs, onMoveSong]);
+    onMoveSong(entries[index].id, entries[index - 1].id);
+  }, [entries, onMoveSong]);
 
-  const moveSongDown = useCallback((index: number) => {
-    if (index === songs.length - 1) return;
-    onMoveSong(songs[index].id, songs[index + 2]?.id ?? null);
-  }, [songs, onMoveSong]);
+  const moveEntryDown = useCallback((index: number) => {
+    if (index === entries.length - 1) return;
+    onMoveSong(entries[index].id, entries[index + 2]?.id ?? null);
+  }, [entries, onMoveSong]);
+
+  const breakLabel = (info: SetlistBreak) => info.label?.trim() || t('setlists.breakDefault');
+
+  const startEditingBreak = (breakId: string, info: SetlistBreak) => {
+    setEditingBreakId(breakId);
+    setBreakLabelDraft(info.label ?? '');
+    setBreakMinutesDraft(info.minutes ? String(info.minutes) : '');
+  };
+
+  const saveBreak = async (breakId: string) => {
+    if (!onUpdateBreak) return;
+    const minutes = Number.parseInt(breakMinutesDraft, 10);
+    await onUpdateBreak(breakId, {
+      label: breakLabelDraft.trim() || undefined,
+      minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : undefined,
+    });
+    setEditingBreakId(null);
+  };
+
+  const setSummary = (set: { number: number; songs: Song[]; durationSeconds: number }) => [
+    t('setlists.setNumber', { number: set.number }),
+    t('songList.songCount', { count: set.songs.length }),
+    set.durationSeconds > 0 ? formatDuration(set.durationSeconds) : null,
+  ].filter(Boolean).join(' · ');
+
+  let songPosition = 0;
 
   return (
     <div className="setlist-view">
@@ -445,7 +497,9 @@ export default function SetlistsView({
             )}
             <p className="song-list-summary setlist-song-count">
               {t('songList.songCount', { count: songs.length })}
+              {sets.length > 1 && ` · ${t('setlists.setCount', { count: sets.length })}`}
               {totalDurationSeconds > 0 && ` · ${formatDuration(totalDurationSeconds)}`}
+              {totalDurationSeconds > 0 && breakMinutes > 0 && ` ${t('setlists.plusBreaks', { minutes: breakMinutes })}`}
             </p>
           </div>
           <div className="resource-header-actions">
@@ -478,6 +532,17 @@ export default function SetlistsView({
               </Link>
             )}
             {extraActions}
+            {onAddBreak && songs.length > 0 && (
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => void onAddBreak(null)}
+                title={t('setlists.addBreak')}
+                aria-label={t('setlists.addBreak')}
+              >
+                <Coffee size={14} />
+              </button>
+            )}
             <button
               className="btn btn--secondary"
               onClick={openSongPicker}
@@ -485,7 +550,7 @@ export default function SetlistsView({
             >
               <Plus size={14} />
             </button>
-            {songs.length > 1 && (
+            {entries.length > 1 && (
               <button
                 className={`btn${reorderMode ? ' btn--accent' : ' btn--secondary'}`}
                 onClick={() => setReorderMode((v) => !v)}
@@ -518,7 +583,112 @@ export default function SetlistsView({
         </div>
       ) : (
         <ul className={`setlist-songs${reorderMode ? ' is-reordering' : ''}`}>
-          {songs.map((song, index) => {
+          {entries.map((entry, index) => {
+            if (entry.kind === 'break') {
+              const endedSet = setEndingAtBreak.get(entry.id);
+              const label = breakLabel(entry.info);
+              const isEditingBreak = editingBreakId === entry.id;
+              return (
+                <li key={entry.id} className="setlist-song-item setlist-break-item">
+                  <div className="setlist-song-card setlist-break-card">
+                    {reorderMode && (
+                      <div className="setlist-reorder-btns">
+                        <button
+                          type="button"
+                          className="setlist-reorder-btn"
+                          onClick={() => moveEntryUp(index)}
+                          disabled={index === 0}
+                          aria-label={t('setlists.moveUp', { title: label })}
+                        >
+                          <ChevronUp size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="setlist-reorder-btn"
+                          onClick={() => moveEntryDown(index)}
+                          disabled={index === entries.length - 1}
+                          aria-label={t('setlists.moveDown', { title: label })}
+                        >
+                          <ChevronDown size={16} />
+                        </button>
+                      </div>
+                    )}
+                    <div className="setlist-song-position setlist-break-icon" aria-hidden="true"><Coffee size={14} /></div>
+                    <div className="setlist-break-info">
+                      <span className="setlist-break-label">
+                        {label}
+                        {entry.info.minutes ? <span className="setlist-break-minutes"> · {t('setlists.breakMinutes', { minutes: entry.info.minutes })}</span> : null}
+                      </span>
+                      {endedSet && sets.length > 1 && (
+                        <span className="setlist-break-set-summary">{t('setlists.setEnds', { summary: setSummary(endedSet) })}</span>
+                      )}
+                    </div>
+                    {onUpdateBreak ? (
+                      <button
+                        type="button"
+                        className="setlist-note-btn"
+                        onClick={() => (isEditingBreak ? setEditingBreakId(null) : startEditingBreak(entry.id, entry.info))}
+                        title={t('setlists.editBreak', { label })}
+                        aria-label={t('setlists.editBreak', { label })}
+                      >
+                        <PenLine size={14} />
+                      </button>
+                    ) : null}
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className="setlist-remove-btn"
+                        onClick={() => onRemoveSong(entry.id)}
+                        title={t('setlists.removeBreak', { label })}
+                        aria-label={t('setlists.removeBreak', { label })}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
+                  </div>
+                  {isEditingBreak ? (
+                    <form
+                      className="setlist-song-note-editor setlist-break-editor"
+                      onSubmit={(event) => { event.preventDefault(); void saveBreak(entry.id); }}
+                    >
+                      <label className="setlist-break-field">
+                        <span className="setlist-song-note-label">{t('setlists.breakName')}</span>
+                        <input
+                          type="text"
+                          className="setlist-song-note-input"
+                          value={breakLabelDraft}
+                          maxLength={MAX_BREAK_LABEL_LENGTH}
+                          onChange={(event) => setBreakLabelDraft(event.target.value)}
+                          placeholder={t('setlists.breakNamePlaceholder')}
+                          autoFocus
+                        />
+                      </label>
+                      <label className="setlist-break-field setlist-break-field--minutes">
+                        <span className="setlist-song-note-label">{t('setlists.breakLength')}</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={MAX_BREAK_MINUTES}
+                          className="setlist-song-note-input"
+                          value={breakMinutesDraft}
+                          onChange={(event) => setBreakMinutesDraft(event.target.value)}
+                        />
+                      </label>
+                      <div className="setlist-song-note-actions">
+                        <button type="submit" className="btn btn--primary">{t('common.save')}</button>
+                        <button type="button" className="btn btn--secondary" onClick={() => setEditingBreakId(null)}>
+                          {t('common.cancel')}
+                        </button>
+                      </div>
+                    </form>
+                  ) : null}
+                </li>
+              );
+            }
+
+            const song = entry.song;
+            songPosition += 1;
             const note = (songNotes?.[song.id] ?? '').trim();
             const isEditingNote = editingSongNoteId === song.id;
 
@@ -531,7 +701,7 @@ export default function SetlistsView({
                       <button
                         type="button"
                         className="setlist-reorder-btn"
-                        onClick={() => moveSongUp(index)}
+                        onClick={() => moveEntryUp(index)}
                         disabled={index === 0}
                         aria-label={t('setlists.moveUp', { title: song.title })}
                       >
@@ -540,15 +710,15 @@ export default function SetlistsView({
                       <button
                         type="button"
                         className="setlist-reorder-btn"
-                        onClick={() => moveSongDown(index)}
-                        disabled={index === songs.length - 1}
+                        onClick={() => moveEntryDown(index)}
+                        disabled={index === entries.length - 1}
                         aria-label={t('setlists.moveDown', { title: song.title })}
                       >
                         <ChevronDown size={16} />
                       </button>
                     </div>
                   )}
-                  <div className="setlist-song-position">{index + 1}</div>
+                  <div className="setlist-song-position">{songPosition}</div>
 
                   <Link
                     to={`/songs/${song.id}`}
@@ -588,6 +758,18 @@ export default function SetlistsView({
                       <FileText size={14} />
                     </button>
                   ) : null}
+
+                  {reorderMode && onAddBreak && entries[index + 1]?.kind !== 'break' && (
+                    <button
+                      type="button"
+                      className="setlist-note-btn"
+                      onClick={() => void onAddBreak(song.id)}
+                      title={t('setlists.addBreakAfter', { title: song.title })}
+                      aria-label={t('setlists.addBreakAfter', { title: song.title })}
+                    >
+                      <Coffee size={14} />
+                    </button>
+                  )}
 
                   <button
                     className="setlist-remove-btn"
@@ -638,6 +820,9 @@ export default function SetlistsView({
             </Fragment>
             );
           })}
+          {sets.length > 1 && (
+            <li className="setlist-set-footer">{setSummary(sets[sets.length - 1])}</li>
+          )}
         </ul>
       )}
 
