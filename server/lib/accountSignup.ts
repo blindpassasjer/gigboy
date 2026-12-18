@@ -52,7 +52,4 @@ export async function validateSignup(
 
 export const DUPLICATE_ACCOUNT_ERROR = 'An account with this email or username already exists.';
 
-const UNIQUE_VIOLATION = '23505';
-export function isUniqueViolation(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'code' in err && (err as { code?: string }).code === UNIQUE_VIOLATION;
-}
+export { isUniqueViolation } from './pgErrors.js';

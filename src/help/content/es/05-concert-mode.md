@@ -26,7 +26,7 @@ Por defecto, las canciones largas se dividen en **páginas**, que pasan de lado 
 
 - tocar la mitad derecha de la partitura, o pulsar **Siguiente**, para avanzar;
 - tocar la mitad izquierda de la partitura, o pulsar **Anterior**, para retroceder;
-- usar las flechas izquierda y derecha del teclado, o pulsar **Espacio** para avanzar (con el desplazamiento automático activado, Espacio inicia y pausa el desplazamiento).
+- usar las flechas izquierda y derecha del teclado (o Re Pág y Av Pág, que es lo que envían la mayoría de los pedales Bluetooth para pasar páginas), o pulsar **Espacio** para avanzar (con el desplazamiento automático activado, Espacio inicia y pausa el desplazamiento).
 
 Al pasar de la última página de una canción llegas al inicio de la siguiente.
 

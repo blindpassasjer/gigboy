@@ -39,4 +39,9 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Design preview entry points render their page from the same file; no fast refresh needed.
+    files: ['previews/*/main.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

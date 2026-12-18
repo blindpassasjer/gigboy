@@ -1,0 +1,30 @@
+# Dependabot: security fixes only, so it doesn't open a PR for every new release.
+#
+# Security update PRs also need "Dependabot security updates" turned on under
+# Settings → Code security (GitHub reads this file for how to group them).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # 0 turns off routine version-update PRs; security update PRs are not limited by this.
+    open-pull-requests-limit: 0
+    groups:
+      # One PR per week for all security fixes that stay within the current major.
+      npm-security:
+        applies-to: security-updates
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
