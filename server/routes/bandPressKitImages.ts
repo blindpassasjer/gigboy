@@ -18,6 +18,7 @@ import {
 import { insertTrashItem } from '../lib/trash.js';
 import { assertUploadWithinQuota } from '../lib/storageQuota.js';
 import { imageBytesMatchMime } from '../lib/imageSniff.js';
+import { uploadedFileName } from '../lib/attachments.js';
 
 function downloadUrlBase(req: Request): string {
   return `/api/bands/${bandIdFromReq(req)}/press-kit-images`;
@@ -129,7 +130,7 @@ bandPressKitImagesRouter.post(
       await localStorageAdapter.save(storageKey, file.buffer, file.mimetype);
       await localStorageAdapter.save(thumbStorageKey, thumb.buffer, thumb.mimetype);
 
-      const title = file.originalname || 'image';
+      const title = uploadedFileName(file.originalname) || 'image';
       const [row] = await db
         .insert(pressKitImages)
         .values({

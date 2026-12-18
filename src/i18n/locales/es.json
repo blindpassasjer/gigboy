@@ -1853,7 +1853,10 @@
     "requestFailed": "La solicitud falló con el estado {{status}}",
     "someoneElseIsLeadingThisSetlist": "Otra persona ya está dirigiendo este setlist.",
     "invalidPreferences": "Preferencias no válidas.",
-    "scrollSecondsInvalid": "El tiempo de desplazamiento debe ser un número."
+    "scrollSecondsInvalid": "El tiempo de desplazamiento debe ser un número.",
+    "enterPasswordToChangeEmail": "Introduce tu contraseña actual para cambiar tu correo electrónico.",
+    "enterPasswordToDeleteAccount": "Introduce tu contraseña actual para eliminar tu cuenta.",
+    "onlyAdminCannotDeleteAccount": "Eres el único administrador. Nombra a otra persona administradora antes de eliminar tu cuenta."
   },
   "inviteQr": {
     "scanToJoin": "Escanea para unirte",

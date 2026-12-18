@@ -10,7 +10,7 @@ Apri il **Profilo** dalla barra superiore.
 ![Il tuo profilo e le impostazioni dell'account.](profile)
 
 - Cambia **nome**, **nome utente** ed **email**.
-- Cambia la **password** (ti serve quella attuale).
+- Cambia la **password**. Per cambiare password o email ti serve la password attuale.
 - **Esci** dalla parte alta della pagina.
 - Accetta gli **inviti alle band** in sospeso in **Inviti**.
 

@@ -65,7 +65,8 @@ export interface AuthClient {
   /** Accepts an invite, creating the account and (on success) signing it in via session cookie. */
   acceptInvite(token: string, input: AcceptInviteInput): Promise<{ user: User | null; error: string | null }>;
   logout(): Promise<void>;
-  updateEmail(email: string): Promise<{ user: User | null; error: string | null }>;
+  /** Changing the email requires the current password (re-auth). */
+  updateEmail(email: string, currentPassword: string): Promise<{ user: User | null; error: string | null }>;
   updateUsername(username: string): Promise<{ user: User | null; error: string | null }>;
   updateFullName(fullName: string): Promise<{ user: User | null; error: string | null }>;
   /** Saves the preferred interface language (BCP 47 code) to the account. */
@@ -75,7 +76,7 @@ export interface AuthClient {
   /** Requires the current password (re-auth). */
   updatePassword(currentPassword: string, newPassword: string): Promise<{ error: string | null }>;
   /** Permanently deletes the account. Self-host cascades via FKs; hosted SaaS calls the existing server-side cascade. */
-  deleteAccount(): Promise<{ error: string | null }>;
+  deleteAccount(currentPassword: string): Promise<{ error: string | null }>;
 }
 
 /** A pending user invite as returned by `GET /api/admin/invites` (admin-only). */

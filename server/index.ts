@@ -5,10 +5,11 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { attachSession, startSessionCleanup } from './middleware/session.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { requireSameOriginWrites } from './middleware/sameOrigin.js';
 import { resolveOrigin } from './lib/http.js';
 import { getPublicPressKitData } from './routes/publicPressKits.js';
 import { renderPressKitOgHtml } from './lib/pressKitOg.js';
-import { authRateLimit } from './middleware/rateLimit.js';
+import { authPasswordRateLimit, authRateLimit } from './middleware/rateLimit.js';
 import { authRouter } from './routes/auth.js';
 import { adminInvitesRouter, publicInvitesRouter } from './routes/invites.js';
 import { publicBandInvitesRouter } from './routes/bandInvites.js';
@@ -57,6 +58,12 @@ if (Boolean(process.env.ADMIN_EMAIL) !== Boolean(process.env.ADMIN_PASSWORD)) {
   throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must both be set, or both left unset.');
 }
 
+// Served over HTTPS (PUBLIC_ORIGIN says so) but the session cookie isn't marked Secure: it would
+// still be sent over plain HTTP if anyone reaches the server that way. Easy to miss, so say it.
+if (process.env.PUBLIC_ORIGIN?.trim().startsWith('https://') && process.env.COOKIE_SECURE !== 'true') {
+  console.warn('PUBLIC_ORIGIN is https:// but COOKIE_SECURE is not "true". Set COOKIE_SECURE=true so the session cookie is only sent over HTTPS.');
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 6168;
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -96,10 +103,11 @@ app.get('/api/time', (_req, res) => {
   res.json({ now: Date.now() });
 });
 
+app.use('/api', requireSameOriginWrites);
 app.use(cookieParser(process.env.SESSION_SECRET));
 app.use(attachSession);
 
-app.use('/api/auth', authRateLimit, authRouter);
+app.use('/api/auth', authPasswordRateLimit, authRouter);
 app.use('/api/admin/invites', adminInvitesRouter);
 app.use('/api/admin/users', adminUsersRouter);
 app.use('/api/admin/bands', adminBandsRouter);

@@ -415,11 +415,11 @@ const authClient: AuthClient = {
   async logout() {
     await apiFetch<Record<string, never>>('/auth/logout', { method: 'POST' });
   },
-  async updateEmail(email) {
+  async updateEmail(email, currentPassword) {
     try {
       return await apiFetch<{ user: User | null; error: string | null }>('/auth/me', {
         method: 'PATCH',
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, currentPassword }),
       });
     } catch (err) {
       return { user: null, error: err instanceof Error ? err.message : i18n.t('dataErrors.updateEmail') };
@@ -475,9 +475,9 @@ const authClient: AuthClient = {
       return { error: err instanceof Error ? err.message : i18n.t('dataErrors.updatePassword') };
     }
   },
-  async deleteAccount() {
+  async deleteAccount(currentPassword) {
     try {
-      return await apiFetch<{ error: string | null }>('/auth/me', { method: 'DELETE' });
+      return await apiFetch<{ error: string | null }>('/auth/me', { method: 'DELETE', body: JSON.stringify({ currentPassword }) });
     } catch (err) {
       return { error: err instanceof Error ? err.message : i18n.t('dataErrors.deleteAccount') };
     }

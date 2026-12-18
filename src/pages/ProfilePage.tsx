@@ -41,6 +41,8 @@ export default function ProfilePage() {
   const [username, setUsername] = useState(user?.username ?? '');
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [busyEmail, setBusyEmail] = useState(false);
+  const [emailPassword, setEmailPassword] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
   const [busyUsername, setBusyUsername] = useState(false);
   const [busyFullName, setBusyFullName] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -68,12 +70,13 @@ export default function ProfilePage() {
     }
 
     setBusyEmail(true);
-    const error = await updateEmailAddress(nextEmail);
+    const error = await updateEmailAddress(nextEmail, emailPassword);
     setBusyEmail(false);
     if (error) {
       toast.error(error);
       return;
     }
+    setEmailPassword('');
 
     toast.success(t('profile.emailUpdated'));
   };
@@ -152,21 +155,23 @@ export default function ProfilePage() {
     setDeleteConfirmOpen(true);
     setDeleteStepOneConfirmed(false);
     setDeleteStepTwoPhrase('');
+    setDeletePassword('');
   };
 
   const onCancelDeleteAccount = () => {
     setDeleteConfirmOpen(false);
     setDeleteStepOneConfirmed(false);
     setDeleteStepTwoPhrase('');
+    setDeletePassword('');
   };
 
   const onDeleteAccount = async () => {
-    if (!deleteStepOneConfirmed || !deletePhraseMatches) {
+    if (!deleteStepOneConfirmed || !deletePhraseMatches || !deletePassword) {
       return;
     }
 
     setBusyDeleteAccount(true);
-    const error = await deleteAccount();
+    const error = await deleteAccount(deletePassword);
     setBusyDeleteAccount(false);
 
     if (error) {
@@ -351,6 +356,18 @@ export default function ProfilePage() {
                 required
               />
             </label>
+            {email.trim() !== user.email && (
+              <label className="form-field">
+                <span>{t('profile.currentPassword')}</span>
+                <input
+                  type="password"
+                  value={emailPassword}
+                  autoComplete="current-password"
+                  onChange={(event) => setEmailPassword(event.target.value)}
+                  required
+                />
+              </label>
+            )}
             <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyEmail}>
               {busyEmail ? t('common.saving') : t('common.save')}
             </button>
@@ -476,11 +493,22 @@ export default function ProfilePage() {
                   />
                 </label>
 
+                <label className="form-field">
+                  <span>{t('profile.currentPassword')}</span>
+                  <input
+                    type="password"
+                    value={deletePassword}
+                    onChange={(event) => setDeletePassword(event.target.value)}
+                    autoComplete="current-password"
+                    disabled={busyDeleteAccount}
+                  />
+                </label>
+
                 <div className="profile-danger-actions">
                   <button
                     type="button"
                     className="btn btn--danger"
-                    disabled={busyDeleteAccount || !deleteStepOneConfirmed || !deletePhraseMatches}
+                    disabled={busyDeleteAccount || !deleteStepOneConfirmed || !deletePhraseMatches || !deletePassword}
                     onClick={() => { void onDeleteAccount(); }}
                   >
                     <Trash2 size={16} /> {busyDeleteAccount ? t('profile.deleting') : t('profile.deletePermanently')}

@@ -10,7 +10,7 @@ Abre el **Perfil** desde la barra superior.
 ![Tu perfil y los ajustes de la cuenta.](profile)
 
 - Cambia tu **nombre**, **nombre de usuario** y **correo**.
-- Cambia tu **contraseña** (necesitas la actual).
+- Cambia tu **contraseña**. Para cambiar la contraseña o el correo electrónico necesitas la contraseña actual.
 - **Cierra sesión** desde la parte superior de la página.
 - Acepta las **invitaciones de banda** pendientes en **Invitaciones**.
 

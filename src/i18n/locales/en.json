@@ -481,7 +481,10 @@
     "requestFailed": "Request failed with status {{status}}",
     "someoneElseIsLeadingThisSetlist": "Someone else is already leading this setlist.",
     "invalidPreferences": "Invalid preferences.",
-    "scrollSecondsInvalid": "scrollSeconds must be a number."
+    "scrollSecondsInvalid": "scrollSeconds must be a number.",
+    "enterPasswordToChangeEmail": "Enter your current password to change your email.",
+    "enterPasswordToDeleteAccount": "Enter your current password to delete your account.",
+    "onlyAdminCannotDeleteAccount": "You are the only admin. Make someone else an admin before deleting your account."
   },
   "songList": {
     "noLyricPreview": "No lyric preview available yet.",

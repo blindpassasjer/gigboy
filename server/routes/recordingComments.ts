@@ -124,12 +124,17 @@ recordingCommentsRouter.patch('/:id', async (req, res) => {
   try {
     const loaded = await loadScopedRecording(req, res);
     if (!loaded) return;
-    const existing = await loadOwnComment(req, res, loaded.scope.canManageOthers);
+    // Only the author may reword a comment; editors may still delete anyone's (below).
+    const existing = await loadOwnComment(req, res, false);
     if (!existing) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const text = typeof body.body === 'string' ? body.body.trim() : existing.body;
     if (!text) {
       res.status(400).json({ error: 'Comment text is required.' });
+      return;
+    }
+    if (text.length > 2000) {
+      res.status(400).json({ error: 'Comment is too long.' });
       return;
     }
     const [row] = await db

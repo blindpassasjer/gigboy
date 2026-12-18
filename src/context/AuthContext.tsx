@@ -27,7 +27,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<string | null>;
   setUser: (user: User | null) => void;
   completeUsername: (username: string) => Promise<string | null>;
-  updateEmailAddress: (email: string) => Promise<string | null>;
+  updateEmailAddress: (email: string, currentPassword: string) => Promise<string | null>;
   updateUsername: (username: string) => Promise<string | null>;
   updateFullName: (fullName: string) => Promise<string | null>;
   /** Switches the interface language now and saves it to the account when signed in. */
@@ -35,7 +35,7 @@ interface AuthContextValue {
   updatePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   /** Saves a partial preferences update (merged with the stored ones). */
   updatePreferences: (preferences: UserPreferences) => Promise<string | null>;
-  deleteAccount: () => Promise<string | null>;
+  deleteAccount: (currentPassword: string) => Promise<string | null>;
   isDeletingAccount: boolean;
   logout: () => Promise<void>;
 }
@@ -82,8 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error;
   }, []);
 
-  const updateEmailAddress = useCallback(async (email: string) => {
-    const { user: updatedUser, error } = await dataClient.auth.updateEmail(email);
+  const updateEmailAddress = useCallback(async (email: string, currentPassword: string) => {
+    const { user: updatedUser, error } = await dataClient.auth.updateEmail(email, currentPassword);
     if (updatedUser) setUser(updatedUser);
     return error;
   }, []);
@@ -119,10 +119,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error;
   }, []);
 
-  const deleteAccountValue = useCallback(async (): Promise<string | null> => {
+  const deleteAccountValue = useCallback(async (currentPassword: string): Promise<string | null> => {
     try {
       setIsDeletingAccount(true);
-      const { error } = await dataClient.auth.deleteAccount();
+      const { error } = await dataClient.auth.deleteAccount(currentPassword);
       if (error) {
         setIsDeletingAccount(false);
         return error;

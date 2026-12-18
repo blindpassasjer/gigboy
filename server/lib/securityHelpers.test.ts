@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { httpUrlList, httpUrlOrNull } from './safeUrl.js';
 import { renderPressKitOgHtml } from './pressKitOg.js';
 import { inlineScriptHashes } from '../middleware/securityHeaders.js';
+import { requireSameOriginWrites } from '../middleware/sameOrigin.js';
+import type { NextFunction, Request, Response } from 'express';
 import type { PublicPressKitData } from '../routes/publicPressKits.js';
 
 describe('safeUrl', () => {
@@ -46,5 +48,29 @@ describe('CSP inline script hashes', () => {
     const html = `<script type="application/ld+json">{"a":1}</script><script type="module" crossorigin src="/assets/x.js"></script><script>${inline}</script>`;
     const expected = `'sha256-${createHash('sha256').update(inline).digest('base64')}'`;
     expect(inlineScriptHashes(html)).toEqual([expected]);
+  });
+});
+
+describe('same-origin writes', () => {
+  const run = (method: string, site?: string) => {
+    let status = 0;
+    let passed = false;
+    const req = { method, get: (name: string) => (name.toLowerCase() === 'sec-fetch-site' ? site : undefined) } as unknown as Request;
+    const res = { status: (code: number) => { status = code; return { json: () => undefined }; } } as unknown as Response;
+    requireSameOriginWrites(req, res, (() => { passed = true; }) as NextFunction);
+    return passed ? 'pass' : status;
+  };
+
+  it('lets reads, same-origin writes and header-less clients through', () => {
+    expect(run('GET', 'cross-site')).toBe('pass');
+    expect(run('POST', 'same-origin')).toBe('pass');
+    expect(run('POST', 'none')).toBe('pass');
+    expect(run('POST')).toBe('pass');
+  });
+
+  it('refuses writes from other sites and sibling subdomains', () => {
+    expect(run('POST', 'cross-site')).toBe(403);
+    expect(run('DELETE', 'same-site')).toBe(403);
+    expect(run('PATCH', 'same-site')).toBe(403);
   });
 });

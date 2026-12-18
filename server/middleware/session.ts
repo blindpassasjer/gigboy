@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { and, eq, lt, ne } from 'drizzle-orm';
 import { db } from '../db/client.js';
@@ -17,6 +18,22 @@ declare global {
 
 export function generateSessionToken(): string {
   return crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+}
+
+/**
+ * What the `sessions` table stores for a token: its SHA-256 (hex). The cookie carries the token
+ * itself, so a leaked copy of the database holds nothing a browser could sign in with.
+ */
+export function hashSessionToken(token: string): string {
+  return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+/** Opens a session for `userId`: stores its hash and sets the cookie with the token. */
+export async function startSession(res: Response, userId: string): Promise<void> {
+  const token = generateSessionToken();
+  const expiresAt = sessionExpiry();
+  await db.insert(sessions).values({ token: hashSessionToken(token), userId, expiresAt });
+  setSessionCookie(res, token, expiresAt);
 }
 
 export function sessionExpiry(): Date {
@@ -52,7 +69,7 @@ export async function attachSession(req: Request, _res: Response, next: NextFunc
     const token = getSessionToken(req);
     if (!token) return next();
 
-    const rows = await db.select().from(sessions).where(eq(sessions.token, token)).limit(1);
+    const rows = await db.select().from(sessions).where(eq(sessions.token, hashSessionToken(token))).limit(1);
     const session = rows[0];
     if (!session || session.expiresAt.getTime() < Date.now()) return next();
 
@@ -71,7 +88,7 @@ export async function attachSession(req: Request, _res: Response, next: NextFunc
  */
 export async function revokeOtherSessions(userId: string, keepToken: string | null): Promise<void> {
   const condition = keepToken
-    ? and(eq(sessions.userId, userId), ne(sessions.token, keepToken))
+    ? and(eq(sessions.userId, userId), ne(sessions.token, hashSessionToken(keepToken)))
     : eq(sessions.userId, userId);
   await db.delete(sessions).where(condition);
 }

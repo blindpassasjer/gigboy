@@ -1854,7 +1854,10 @@
     "requestFailed": "Richiesta non riuscita con stato {{status}}",
     "someoneElseIsLeadingThisSetlist": "Qualcun altro sta già guidando questa scaletta.",
     "invalidPreferences": "Preferenze non valide.",
-    "scrollSecondsInvalid": "Il tempo di scorrimento deve essere un numero."
+    "scrollSecondsInvalid": "Il tempo di scorrimento deve essere un numero.",
+    "enterPasswordToChangeEmail": "Inserisci la password attuale per cambiare l'email.",
+    "enterPasswordToDeleteAccount": "Inserisci la password attuale per eliminare l'account.",
+    "onlyAdminCannotDeleteAccount": "Sei l'unico amministratore. Nomina un altro amministratore prima di eliminare l'account."
   },
   "inviteQr": {
     "scanToJoin": "Scansiona per unirti",

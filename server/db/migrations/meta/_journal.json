@@ -183,6 +183,13 @@
       "when": 1797609746947,
       "tag": "0025_gig_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797634831773,
+      "tag": "0026_session_token_hash",
+      "breakpoints": true
     }
   ]
 }

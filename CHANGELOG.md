@@ -8,6 +8,27 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Security
+- **Password needed to change your email or delete your account.** Profile asks for your current
+  password, so someone using a computer you left signed in can't lock you out or delete your
+  data.
+- **The Docker container no longer runs as root.** It hands the attachments folder to the `node`
+  user on start (files from older versions included) and runs as that user.
+- **Sessions are stored as hashes.** The database keeps only a hash of each sign-in token, so a
+  copy of it can't be used to sign in. Everyone stays signed in through the upgrade.
+- **Writes from other sites are refused.** API changes from another site, including a sibling
+  subdomain, get a 403.
+- The server warns at start-up when `PUBLIC_ORIGIN` is HTTPS but `COOKIE_SECURE` isn't on.
+
+### Fixed
+- **No more "Too many requests" from just using the app.** Only sign-in and other password checks
+  are rate-limited, not every page load, so a whole band on one Wi-Fi is fine.
+- **Deleting your own account** also removes the files of bands you own, and the only admin can't
+  delete their account.
+- **Attachment and image names with letters like å, é or 歌** are saved and downloaded correctly.
+- Only the author can edit a recording comment (editors can still delete it), and edits are held
+  to the same 2,000-character limit.
+
 ## [0.5.7] - 2026-12-18
 
 ### Security

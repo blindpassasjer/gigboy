@@ -1,11 +1,9 @@
 import { Router } from 'express';
 import { and, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { users, sessions, userInvites } from '../db/schema.js';
+import { users, userInvites } from '../db/schema.js';
 import {
-  generateSessionToken,
-  sessionExpiry,
-  setSessionCookie,
+  startSession,
   requireAuth,
 } from '../middleware/session.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
@@ -186,10 +184,7 @@ publicInvitesRouter.post('/:token/accept', async (req, res) => {
       .set({ acceptedUserId: id })
       .where(eq(userInvites.id, invite.id));
 
-    const token = generateSessionToken();
-    const expiresAt = sessionExpiry();
-    await db.insert(sessions).values({ token, userId: id, expiresAt });
-    setSessionCookie(res, token, expiresAt);
+    await startSession(res, id);
 
     res.json({ user: toPublicUser(row), error: null });
   } catch (err) {

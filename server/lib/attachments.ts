@@ -48,9 +48,30 @@ export function attachmentToApi(row: AttachmentRow, downloadUrlBase: string) {
   return api;
 }
 
+/**
+ * The uploaded file's name as the browser meant it. Browsers send it as UTF-8, but multer reads it
+ * as latin1, which turned "Sång" into "SÃ¥ng". Names that aren't valid UTF-8 are kept as they came.
+ */
+export function uploadedFileName(originalname: string): string {
+  const bytes = Buffer.from(originalname, 'latin1');
+  const utf8 = bytes.toString('utf8');
+  return Buffer.from(utf8, 'utf8').equals(bytes) ? utf8 : originalname;
+}
+
 /** Sanitizes a filename for use inside a Content-Disposition header (no quotes/newlines/control chars). */
 export function sanitizeFilenameForHeader(name: string): string {
   return name.replace(/[\r\n"]/g, '').trim() || 'attachment.pdf';
+}
+
+/**
+ * A Content-Disposition value for downloading `name`. Header values can't hold characters outside
+ * Latin-1 (Node throws on them), so the plain `filename` gets an ASCII stand-in and the real name
+ * goes in `filename*` (RFC 6266), which browsers prefer.
+ */
+export function attachmentContentDisposition(name: string): string {
+  const clean = Array.from(sanitizeFilenameForHeader(name)).filter((c) => c >= ' ' && c !== '\x7f').join('');
+  const ascii = clean.replace(/[^\x20-\x7e]/g, '_').replace(/[\\]/g, '_') || 'attachment.pdf';
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(clean).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 }
 
 /** Streams a resolved storage read result to the response with the right headers, or 404s. */
@@ -65,10 +86,7 @@ export async function streamAttachment(
     return;
   }
   res.setHeader('Content-Type', row.mimeType);
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="${sanitizeFilenameForHeader(row.name)}"`,
-  );
+  res.setHeader('Content-Disposition', attachmentContentDisposition(row.name));
   res.setHeader('Content-Length', String(file.sizeBytes));
   file.stream.pipe(res);
 }
