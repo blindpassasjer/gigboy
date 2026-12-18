@@ -714,7 +714,10 @@
     "none": "Ingen opptak ennå",
     "commentCount_one": "{{count}} kommentar",
     "commentCount_other": "{{count}} kommentarer",
-    "loadCommentsFailed": "Kunne ikke laste kommentarene."
+    "loadCommentsFailed": "Kunne ikke laste kommentarene.",
+    "savingTake": "Lagrer opptaket…",
+    "savedAs": "Lagret som «{{name}}»",
+    "retrySave": "Prøv å lagre igjen"
   },
   "notes": {
     "dragToMove": "Dra for å flytte",

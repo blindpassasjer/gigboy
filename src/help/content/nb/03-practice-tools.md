@@ -25,7 +25,7 @@ Velg instrument og stemming i listen: standard, drop D, et halvt eller helt trin
 
 ![Opptakerpanelet.](tool-recorder)
 
-Ta opp et take rett fra sangsiden, eller bruk **Last opp fil** for å legge til et du allerede har. Opptakene lagres på sangen, så hele bandet kan lytte.
+Ta opp et take rett fra sangsiden, eller bruk **Last opp fil** for å legge til et du allerede har. Opptakene lagres på sangen, så hele bandet kan lytte. Et take lagres med en gang du trykker **Stopp**; gi det nytt navn eller slett det i listen.
 
 - Trykk på play på et opptak for å lytte.
 - Legg igjen en **kommentar på et tidspunkt i opptaket** («fiks overgangen på 1:12»). Klikker du på kommentaren senere, hopper spilleren til akkurat det stedet.

@@ -729,7 +729,10 @@
     "commentCount_one": "{{count}} comentario",
     "commentCount_other": "{{count}} comentarios",
     "loadCommentsFailed": "No se pudieron cargar los comentarios.",
-    "commentCount_many": "{{count}} comentarios"
+    "commentCount_many": "{{count}} comentarios",
+    "savingTake": "Guardando la toma…",
+    "savedAs": "Guardada como «{{name}}»",
+    "retrySave": "Intentar guardar de nuevo"
   },
   "notes": {
     "dragToMove": "Arrastra para mover",
