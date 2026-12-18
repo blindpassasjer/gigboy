@@ -8,6 +8,18 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Autoscroll starts right away.** In concert mode the chart now moves the moment you press play,
+  with no countdown first. It starts a little slower than the music, so the line being played
+  begins at the top of the screen and drifts down to a third of the way, and the song still
+  finishes scrolling at the same time as before.
+
+### Added
+- **Scroll speed in the concert menu.** With autoscroll on, the menu (cog, two-finger tap, M or
+  right-click) has a **Scroll speed** control: minus and plus make the song 10% slower or faster,
+  shown as the time it takes to scroll through. Editors can save it for the band from the bar at
+  the bottom.
+
 ## [0.5.5] - 2026-12-18
 
 ### Added
