@@ -7674,6 +7674,70 @@ input, select, textarea { font: inherit; color: var(--text); }
   background: color-mix(in srgb, var(--danger) 12%, var(--song-item-bg));
 }
 
+/* A break between sets: a quieter, dashed row with the running time of the set it ends. */
+.setlist-break-card {
+  --song-item-bg: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-style: dashed;
+}
+
+.setlist-break-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-md);
+  row-gap: var(--space-3xs);
+}
+
+.setlist-break-label {
+  font-weight: 600;
+  color: var(--song-item-text);
+}
+
+.setlist-break-minutes {
+  font-weight: 400;
+  color: var(--song-item-muted);
+}
+
+.setlist-break-set-summary {
+  font-size: var(--text-xs);
+  color: var(--song-item-muted);
+}
+
+.setlist-song-note-editor.setlist-break-editor {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.setlist-break-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 12rem;
+}
+
+.setlist-break-field--minutes {
+  flex: 0 0 8rem;
+}
+
+.setlist-break-editor .setlist-song-note-input {
+  min-height: 0;
+}
+
+.setlist-break-editor .setlist-song-note-actions {
+  flex-basis: 100%;
+}
+
+.setlist-set-footer {
+  list-style: none;
+  padding: var(--space-2xs) var(--space-sm);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: right;
+}
+
 .setlist-song-note-editor {
   margin: var(--space-xs) 0 0 var(--space-4xl);
   padding: var(--space-sm);
@@ -8862,6 +8926,19 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--text);
 }
 
+.concert-song-jump-break {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: var(--space-2xs) var(--space-sm);
+  padding: var(--space-3xs) 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--muted);
+}
+
 .concert-song-jump:hover {
   border-color: var(--border);
   background: var(--bg);
@@ -9012,6 +9089,12 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .concert-next-song:hover .concert-next-song-line svg {
   transform: translateX(3px);
+}
+
+.concert-next-song-break-icon {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--accent);
 }
 
 .concert-next-song-hints {
@@ -9910,6 +9993,24 @@ input, select, textarea { font: inherit; color: var(--text); }
 .setlist-print-band { text-transform: uppercase; letter-spacing: .08em; font-size: var(--text-sm); color: #555; margin: 0; }
 .setlist-print-header h1 { font-size: var(--text-2xl); margin: var(--space-2xs) 0; }
 .setlist-print-count { color: #555; margin: 0; }
+
+.setlist-print-set + .setlist-print-set { margin-top: var(--space-2xl); }
+.setlist-print-set-heading {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-md);
+  padding-bottom: var(--space-2xs);
+  border-bottom: 1px solid #ccc;
+}
+.setlist-print-set-time { font-weight: 400; color: #555; }
+.setlist-print-break {
+  margin: var(--space-xl) 0 0;
+  text-align: center;
+  font-style: italic;
+  color: #555;
+  font-size: clamp(.95rem, 2vw, 1.2rem);
+}
+.setlist-print-break::before,
+.setlist-print-break::after { content: ' — '; }
 
 .setlist-print-list {
   list-style: decimal;
@@ -14012,4 +14113,91 @@ input.stageplot-legend-number:focus {
   .concert-song-surface .chord-display {
     border-radius: 0;
   }
+}
+
+/* The break between sets in concert mode: a big countdown, then what the next set opens with. */
+.concert-break {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  background: var(--bg);
+  animation: concert-intro-fade .2s ease;
+}
+
+.concert-break-close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+}
+
+.concert-break-card {
+  width: min(32rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+
+.concert-break-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.concert-break-title svg {
+  color: var(--accent);
+}
+
+.concert-break-clock {
+  margin: var(--space-sm) 0 0;
+  font-size: clamp(4rem, 22vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+
+.concert-break-clock.is-overtime {
+  color: var(--danger, #d64545);
+}
+
+.concert-break-caption {
+  margin: 0;
+  color: var(--muted);
+}
+
+.concert-break-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  margin-top: var(--space-xl);
+}
+
+.concert-break-next-label {
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--muted);
+}
+
+.concert-break-next-title {
+  font-size: var(--text-lg);
+}
+
+.concert-break-next-hints {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.concert-break-start {
+  margin-top: var(--space-lg);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
 }

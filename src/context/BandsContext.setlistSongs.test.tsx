@@ -78,3 +78,49 @@ describe('adding a whole songlist to a band setlist', () => {
     expect(store.setlists[0].songIds).toEqual(['a', 'd']);
   });
 });
+
+describe('breaks in a band setlist', () => {
+  beforeEach(() => {
+    store.setlists = [{ id: 'setlist-1', name: 'Main', songIds: ['a', 'b', 'c'] } as Setlist];
+  });
+  afterEach(() => vi.clearAllMocks());
+
+  async function ready() {
+    render(<BandsProvider><Probe /></BandsProvider>);
+    await waitFor(() => expect(api.bands).toHaveLength(1));
+    await act(async () => { await api.refreshBandSetlists('band-1'); });
+  }
+
+  it('adds a break after a song, edits it, and removes it again', async () => {
+    await ready();
+
+    await act(async () => {
+      await api.addBreakToBandSetlist('band-1', 'setlist-1', 'a', { minutes: 15 });
+    });
+    const [first, breakId, ...rest] = store.setlists[0].songIds;
+    expect(first).toBe('a');
+    expect(breakId).toMatch(/^break:/);
+    expect(rest).toEqual(['b', 'c']);
+    expect(store.setlists[0].breaks).toEqual({ [breakId]: { minutes: 15 } });
+
+    await act(async () => {
+      await api.updateBreakInBandSetlist('band-1', 'setlist-1', breakId, { label: '  Encore ', minutes: 0 });
+    });
+    expect(store.setlists[0].breaks).toEqual({ [breakId]: { label: 'Encore' } });
+
+    await act(async () => {
+      await api.removeSongFromBandSetlist('band-1', 'setlist-1', breakId);
+    });
+    expect(store.setlists[0].songIds).toEqual(['a', 'b', 'c']);
+    expect(store.setlists[0].breaks).toBeUndefined();
+  });
+
+  it('adds a break at the end when no song is given', async () => {
+    await ready();
+    await act(async () => {
+      await api.addBreakToBandSetlist('band-1', 'setlist-1', null);
+    });
+    expect(store.setlists[0].songIds.slice(0, 3)).toEqual(['a', 'b', 'c']);
+    expect(store.setlists[0].songIds[3]).toMatch(/^break:/);
+  });
+});

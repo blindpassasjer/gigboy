@@ -162,6 +162,13 @@
       "when": 1797357804862,
       "tag": "0022_session_line_anchor",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797586267251,
+      "tag": "0023_setlist_breaks",
+      "breakpoints": true
     }
   ]
 }

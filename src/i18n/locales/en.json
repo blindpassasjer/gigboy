@@ -1062,7 +1062,21 @@
     "songs": "Songs",
     "addFromList_one": "Add {{count}} song from this list",
     "addFromList_other": "Add {{count}} songs from this list",
-    "notePreview": "Note: {{note}}"
+    "notePreview": "Note: {{note}}",
+    "breakDefault": "Break",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Add break",
+    "addBreakAfter": "Add a break after {{title}}",
+    "editBreak": "Edit {{label}}",
+    "removeBreak": "Remove {{label}} from setlist",
+    "breakName": "Name",
+    "breakNamePlaceholder": "Break, Encore, Speeches…",
+    "breakLength": "Length (minutes)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_other": "{{count}} sets",
+    "setEnds": "Ends {{summary}}",
+    "plusBreaks": "+ {{minutes}} min break"
   },
   "concert": {
     "noSongs": "No songs to display.",
@@ -1156,7 +1170,15 @@
       "bothTitle": "Lyrics with the chords above them",
       "lyricsTitle": "Just the lyrics, without chords, tabs or strumming",
       "chordsTitle": "Just the chords of each line, without lyrics"
-    }
+    },
+    "breakElapsed": "since the break started",
+    "breakOver": "over the planned break",
+    "breakLeft": "left of {{minutes}} min",
+    "breakBackToChart": "Back to the chart",
+    "breakNextSet": "Set {{number}} opens with",
+    "breakStartSet": "Start set {{number}}",
+    "startBreakAria": "Start {{label}}",
+    "thenSong": "then {{title}}"
   },
   "bandDetail": {
     "band": "Band",

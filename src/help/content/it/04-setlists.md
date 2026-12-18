@@ -24,6 +24,14 @@ Entrambe sono nella barra laterale. Premi il **+** accanto a **Liste di brani** 
 
 ![Il menu Aggiungi a di un brano.](add-to-menu)
 
+## Pause tra i set
+
+Suonate più di un set? Premi il pulsante della **tazza** in cima alla scaletta per aggiungere una **pausa** alla fine, oppure attiva **Riordina brani** e premi la tazza su un brano per mettere una pausa subito dopo. Sposta una pausa con le sue frecce, come un brano.
+
+- Una nuova pausa dura 15 minuti. Premi la matita per cambiare la durata o darle un nome, come **Bis** o **Discorsi**. Lascia vuota la durata per una pausa senza tempo fisso.
+- Ogni pausa mostra la durata del set che chiude, e la parte alta della scaletta mostra il numero di set e il tempo totale di pausa.
+- Il foglio stampato mostra ogni set sotto il proprio titolo, con la pausa in mezzo.
+
 ## Nome e icona
 
 Premi la matita accanto al nome della lista per rinominarla, oppure clicca sulla piccola icona per scegliere un'emoji per la barra laterale.

@@ -907,7 +907,22 @@
     "addFromList_one": "Adicionar {{count}} música desta lista",
     "addFromList_other": "Adicionar {{count}} músicas desta lista",
     "addFromList_many": "Adicionar {{count}} músicas desta lista",
-    "notePreview": "Nota: {{note}}"
+    "notePreview": "Nota: {{note}}",
+    "breakDefault": "Intervalo",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Adicionar intervalo",
+    "addBreakAfter": "Adicionar um intervalo depois de {{title}}",
+    "editBreak": "Editar {{label}}",
+    "removeBreak": "Remover {{label}} do setlist",
+    "breakName": "Nome",
+    "breakNamePlaceholder": "Intervalo, Bis, Discursos…",
+    "breakLength": "Duração (minutos)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_many": "{{count}} sets",
+    "setCount_other": "{{count}} sets",
+    "setEnds": "Fim do {{summary}}",
+    "plusBreaks": "+ {{minutes}} min de intervalo"
   },
   "concert": {
     "noSongs": "Nenhuma música para mostrar.",
@@ -1002,7 +1017,15 @@
       "bothTitle": "A letra com os acordes em cima",
       "lyricsTitle": "Só a letra, sem acordes, tablaturas nem batidas",
       "chordsTitle": "Só os acordes de cada linha, sem letra"
-    }
+    },
+    "breakElapsed": "desde o início do intervalo",
+    "breakOver": "além do intervalo previsto",
+    "breakLeft": "restantes de {{minutes}} min",
+    "breakBackToChart": "Voltar à cifra",
+    "breakNextSet": "O set {{number}} abre com",
+    "breakStartSet": "Começar set {{number}}",
+    "startBreakAria": "Começar {{label}}",
+    "thenSong": "depois {{title}}"
   },
   "bandDetail": {
     "band": "Banda",

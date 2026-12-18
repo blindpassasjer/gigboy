@@ -8,6 +8,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Breaks in setlists.** Add a break between sets with the cup button at the top of a setlist, or
+  after any song in reorder mode. A break has a length (15 minutes to start with) and an optional
+  name such as "Encore". Each set shows its own running time, and the printed sheet lists the sets
+  under their own headings. In concert mode the end of a set leads to a break screen with a
+  countdown and the song the next set opens with.
+
 ## [0.5.4] - 2026-12-18
 
 ### Added

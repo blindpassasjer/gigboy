@@ -14,6 +14,7 @@ import {
   trashItems,
 } from '../db/schema.js';
 import { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sanitizeSetlistBreaks } from './setlistBreaks.js';
 
 /** Matches TrashListItem['itemType'] in src/components/TrashView.tsx, minus the not-built-in-self-host variants. */
 export type TrashItemType =
@@ -196,6 +197,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         icon: (payload.icon as string | undefined) ?? null,
         songIds: Array.isArray(payload.songIds) ? (payload.songIds as string[]) : [],
         songNotes: (payload.songNotes as Record<string, string> | undefined) ?? null,
+        breaks: sanitizeSetlistBreaks(payload.breaks),
         sortOrder,
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),

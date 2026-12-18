@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import type { Band, Gig, InputList, PressKit, Setlist, Song, SongList, Tour } from '../types';
+import { isBreakId } from './setlistBreaks';
 import type { SongRecording } from './songRecordings';
 import { extensionFromImageMimeType, riderAsText, sanitizeFileName } from './pressKitZip';
 import { saveBlob } from './download';
@@ -48,11 +49,18 @@ function songListToManifest(list: SongList, songs: Song[]): string {
 
 function setlistToManifest(setlist: Setlist, songs: Song[]): string {
   const songById = new Map(songs.map((song) => [song.id, song]));
-  const lines = setlist.songIds.map((songId, index) => {
+  let position = 0;
+  const lines = setlist.songIds.map((songId) => {
+    if (isBreakId(songId)) {
+      const info = setlist.breaks?.[songId];
+      const label = info?.label ?? 'Break';
+      return `--- ${label}${info?.minutes ? ` (${info.minutes} min)` : ''} ---`;
+    }
+    position += 1;
     const song = songById.get(songId);
     const note = setlist.songNotes?.[songId];
     const label = song ? `${song.title}${song.artist ? ` — ${song.artist}` : ''}` : `(missing song ${songId})`;
-    return `${index + 1}. ${label}${note ? `\n   note: ${note}` : ''}`;
+    return `${position}. ${label}${note ? `\n   note: ${note}` : ''}`;
   });
   return [`Setlist: ${setlist.name}`, '', ...lines].join('\n');
 }
@@ -82,10 +90,17 @@ function songListToJson(list: SongList, songs: Song[], generatedAt: string): str
 
 function setlistToJson(setlist: Setlist, songs: Song[], generatedAt: string): string {
   const songById = new Map(songs.map((song) => [song.id, song]));
-  const refs = setlist.songIds
-    .map((id) => songById.get(id))
-    .filter((song): song is Song => Boolean(song))
-    .map((song) => songRef(song, setlist.songNotes?.[song.id]));
+  const refs: ReturnType<typeof songRef>[] = [];
+  // Each break says how many songs come before it, so `songs` stays a plain song list.
+  const breaks: { afterSongs: number; label?: string; minutes?: number }[] = [];
+  for (const id of setlist.songIds) {
+    if (isBreakId(id)) {
+      breaks.push({ afterSongs: refs.length, ...setlist.breaks?.[id] });
+      continue;
+    }
+    const song = songById.get(id);
+    if (song) refs.push(songRef(song, setlist.songNotes?.[song.id]));
+  }
   return JSON.stringify({
     type: 'gigboy.setlist',
     version: 1,
@@ -93,6 +108,7 @@ function setlistToJson(setlist: Setlist, songs: Song[], generatedAt: string): st
     name: setlist.name,
     icon: setlist.icon ?? null,
     songs: refs,
+    ...(breaks.length > 0 ? { breaks } : {}),
   }, null, 2);
 }
 
