@@ -6,3 +6,53 @@ export function parseBeatsPerBar(timeSignature?: string): number {
   if (!Number.isFinite(numerator) || numerator < 1) return 4;
   return Math.min(numerator, 12);
 }
+
+export const MIN_BPM = 30;
+export const MAX_BPM = 300;
+
+export function clampBpm(value: number): number {
+  if (!Number.isFinite(value)) return MIN_BPM;
+  return Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(value)));
+}
+
+/** How loud a beat clicks: 3 = accent, 2 = normal, 1 = soft, 0 = silent. */
+export type BeatAccent = 0 | 1 | 2 | 3;
+
+/** Beat one accented, the rest normal. */
+export function defaultAccents(beatsPerBar: number): BeatAccent[] {
+  return Array.from({ length: beatsPerBar }, (_, i) => (i === 0 ? 3 : 2));
+}
+
+/** Tapping a pad steps it down: accent → normal → soft → silent → accent. */
+export function nextAccent(accent: BeatAccent): BeatAccent {
+  return ((accent + 3) % 4) as BeatAccent;
+}
+
+/** Taps further apart than this start a new count. */
+export const TAP_RESET_MS = 2500;
+const TAPS_KEPT = 6;
+
+/**
+ * Adds a tap (a timestamp in ms) to the recent ones and works out the tempo from them.
+ * Returns the taps to keep and the tempo, or null until there are two taps to measure.
+ */
+export function addTap(taps: number[], now: number): { taps: number[]; bpm: number | null } {
+  const last = taps[taps.length - 1];
+  const kept = last !== undefined && now - last < TAP_RESET_MS ? [...taps, now].slice(-TAPS_KEPT) : [now];
+  if (kept.length < 2) return { taps: kept, bpm: null };
+  const average = (kept[kept.length - 1] - kept[0]) / (kept.length - 1);
+  return { taps: kept, bpm: clampBpm(60000 / average) };
+}
+
+/** The classical name for a tempo, shown under the number (the same in every language). */
+export function tempoMarking(bpm: number): string {
+  if (bpm < 60) return 'Largo';
+  if (bpm < 66) return 'Larghetto';
+  if (bpm < 76) return 'Adagio';
+  if (bpm < 108) return 'Andante';
+  if (bpm < 120) return 'Moderato';
+  if (bpm < 156) return 'Allegro';
+  if (bpm < 176) return 'Vivace';
+  if (bpm < 200) return 'Presto';
+  return 'Prestissimo';
+}

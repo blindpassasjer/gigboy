@@ -1,8 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pause, Play, Volume2, VolumeX, Plus, Minus } from 'lucide-react';
-import { parseBeatsPerBar } from '../utils/metronome';
-import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import {
+  addTap,
+  clampBpm,
+  defaultAccents,
+  MAX_BPM,
+  MIN_BPM,
+  nextAccent,
+  parseBeatsPerBar,
+  tempoMarking,
+  type BeatAccent,
+} from '../utils/metronome';
+import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 
 interface Props {
   tempo?: number;
@@ -12,27 +23,97 @@ interface Props {
   isPlaying?: boolean;
 }
 
+/** Clicks per beat: quarters, eighths, triplets, sixteenths. */
+const SUBDIVISIONS = [
+  { count: 1, symbol: '♩', key: 'quarter' },
+  { count: 2, symbol: '♫', key: 'eighth' },
+  { count: 3, symbol: '3', key: 'triplet' },
+  { count: 4, symbol: '♬', key: 'sixteenth' },
+] as const;
+
+const ACCENT_KEYS = ['silent', 'soft', 'normal', 'accent'] as const;
+
+// How far ahead clicks are queued on the audio clock, and how often the queue is topped up.
+// The audio hardware plays a queued click exactly on time even if the page is busy.
+const LOOKAHEAD_MS = 150;
+const SCHEDULE_EVERY_MS = 25;
+// Width of one BPM on the tempo ruler, and how many BPM either side of the needle are drawn.
+const RULER_PX_PER_BPM = 9;
+const RULER_REACH = 24;
+
+/** Queues one woodblock-like click at audio time `at`. */
+function scheduleClick(ctx: AudioContext, at: number, accent: BeatAccent, offBeat: boolean) {
+  if (accent === 0) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const pitch = offBeat ? 700 : accent === 3 ? 1560 : 1050;
+    const peak = offBeat ? 0.16 : accent === 3 ? 0.6 : accent === 2 ? 0.42 : 0.2;
+    const length = accent === 3 && !offBeat ? 0.09 : 0.06;
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(pitch * 1.5, at);
+    osc.frequency.exponentialRampToValueAtTime(pitch, at + 0.012);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(peak, at + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + length + 0.01);
+  } catch {
+    // AudioContext may be unavailable in some environments
+  }
+}
+
+/**
+ * The song metronome: a pad for each beat of the bar that lights as it plays, a big tempo
+ * with a sliding ruler, tap tempo, clicks per beat, and per-beat accents (tap a pad to step
+ * it through accent, normal, soft and silent). Tempo and accents are session-only and never
+ * saved to the song.
+ *
+ * Beats sit on a fixed grid of page times. Clicks are queued a little ahead on the audio
+ * clock, so they stay steady when the page is busy; the pads follow the same grid each frame.
+ */
 export default function VisualMetronome({ tempo, timeSignature, className = '', isPlaying }: Props) {
   const { t } = useTranslation();
   const baseBpm = typeof tempo === 'number' && Number.isFinite(tempo) && tempo > 0
-    ? Math.round(tempo)
+    ? clampBpm(tempo)
     : null;
-  // BPM is managed locally and never persisted to song data.
-  // Tempo overrides are session-only and reset when the song changes.
-  const [bpm, setBpm] = useState<number>(baseBpm ?? 80);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editValue, setEditValue] = useState(String(bpm));
-  const editInputRef = useRef<HTMLInputElement>(null);
   const beatsPerBar = useMemo(() => parseBeatsPerBar(timeSignature), [timeSignature]);
-  const [isRunning, setIsRunning] = useState(false);
-  const [activeBeat, setActiveBeat] = useState(0);
-  const [tick, setTick] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
 
-  // The click sound is scheduled from a setInterval tick, which is not a user gesture —
-  // Safari would create the AudioContext there in the suspended state and never play.
-  // Create (and resume) it from the button press that turns sound on / starts the beat.
+  const [bpm, setBpmState] = useState<number>(baseBpm ?? 80);
+  const [isRunning, setIsRunning] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [subdivision, setSubdivision] = useState(1);
+  const [accents, setAccents] = useState<BeatAccent[]>(() => defaultAccents(beatsPerBar));
+  // Which click of the bar is sounding: counted in clicks since start (-1 before the first).
+  const [clickCount, setClickCount] = useState(-1);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState('');
+  const [tapFlash, setTapFlash] = useState(0);
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const tapsRef = useRef<number[]>([]);
+  const rulerDrag = useRef<{ x: number; carry: number } | null>(null);
+  // The beat grid, read by the scheduler and the frame loop without restarting them.
+  const grid = useRef({
+    bpm,
+    beatsPerBar,
+    subdivision,
+    accents,
+    soundEnabled,
+    /** Page time (performance.now) of beat 0. */
+    start: 0,
+    /** Next click still to be queued, in beats from beat 0 (a multiple of 1/subdivision). */
+    nextAt: 0,
+  });
+  grid.current.beatsPerBar = beatsPerBar;
+  grid.current.accents = accents;
+  grid.current.soundEnabled = soundEnabled;
+
+  // The click is queued from a timer, which is not a user gesture — Safari would create the
+  // AudioContext there in the suspended state and never play. Create (and resume) it from the
+  // press that starts the beat or turns the sound on.
   function primeAudio() {
     setAudioSessionType('playback');
     if (!audioCtxRef.current) {
@@ -44,35 +125,36 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
     }
   }
 
-  function playClick(isDownbeat: boolean) {
-    if (!soundEnabled) return;
-    try {
-      const ctx = audioCtxRef.current;
-      if (!ctx) return;
-      resumeAudioContext(ctx);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.frequency.value = isDownbeat ? 1000 : 800;
-      gain.gain.setValueAtTime(0.35, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.06);
-    } catch {
-      // AudioContext may be unavailable in some environments
-    }
-  }
+  const setBpm = useCallback((value: number | ((previous: number) => number)) => {
+    setBpmState((previous) => {
+      const next = clampBpm(typeof value === 'function' ? value(previous) : value);
+      const g = grid.current;
+      if (next !== g.bpm) {
+        // Keep the place in the bar: re-lay the grid so "now" sits at the same beat position.
+        const now = performance.now();
+        const position = (now - g.start) / (60000 / g.bpm);
+        g.start = now - position * (60000 / next);
+        g.bpm = next;
+      }
+      return next;
+    });
+  }, []);
+
+  const changeSubdivision = (count: number) => {
+    const g = grid.current;
+    g.nextAt = Math.ceil(g.nextAt * count - 1e-6) / count;
+    g.subdivision = count;
+    setSubdivision(count);
+  };
 
   useEffect(() => {
     if (!baseBpm) return;
     setBpm(baseBpm);
-    setEditValue(String(baseBpm));
-  }, [baseBpm]);
+  }, [baseBpm, setBpm]);
 
   useEffect(() => {
-    setActiveBeat(0);
-  }, [bpm, beatsPerBar]);
+    setAccents(defaultAccents(beatsPerBar));
+  }, [beatsPerBar]);
 
   useEffect(() => {
     return () => {
@@ -80,141 +162,261 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
     };
   }, []);
 
-  // Sync to external playback: start/stop and reset beat on play
+  // Sync to external playback: start/stop and restart the bar on play
   useEffect(() => {
     if (isPlaying === undefined) return;
-    if (isPlaying) {
-      setActiveBeat(0);
-      setIsRunning(true);
-    } else {
-      setIsRunning(false);
-    }
+    setIsRunning(isPlaying);
   }, [isPlaying]);
 
   useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning) {
+      setClickCount(-1);
+      return;
+    }
+    const g = grid.current;
+    g.start = performance.now() + 60;
+    g.nextAt = 0;
 
-    const intervalMs = Math.max(80, Math.round(60000 / bpm));
-    const intervalId = window.setInterval(() => {
-      setActiveBeat((previous) => {
-        const next = (previous + 1) % beatsPerBar;
-        playClick(next === 0);
-        return next;
-      });
-      setTick((t) => t + 1);
-    }, intervalMs);
+    const schedule = () => {
+      const now = performance.now();
+      const beatMs = 60000 / g.bpm;
+      const ctx = audioCtxRef.current;
+      for (;;) {
+        const due = g.start + g.nextAt * beatMs;
+        if (due > now + LOOKAHEAD_MS) break;
+        if (due >= now - 10 && g.soundEnabled && ctx && ctx.state === 'running') {
+          const step = Math.round(g.nextAt * g.subdivision);
+          const offBeat = step % g.subdivision !== 0;
+          const beat = Math.floor(step / g.subdivision) % g.beatsPerBar;
+          const accent = g.accents[beat] ?? 2;
+          // Allow for output latency so the click is heard as its pad lights.
+          const at = ctx.currentTime + (due - now) / 1000 - (ctx.outputLatency || 0);
+          scheduleClick(ctx, Math.max(ctx.currentTime, at), offBeat ? (accent === 0 ? 0 : 1) : accent, offBeat);
+        }
+        g.nextAt = (Math.round(g.nextAt * g.subdivision) + 1) / g.subdivision;
+      }
+    };
+    schedule();
+    const timer = window.setInterval(schedule, SCHEDULE_EVERY_MS);
 
-    return () => window.clearInterval(intervalId);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bpm, beatsPerBar, isRunning, soundEnabled]);
+    let frame = 0;
+    const follow = () => {
+      const position = (performance.now() - g.start) / (60000 / g.bpm);
+      setClickCount(position < 0 ? -1 : Math.floor(position * g.subdivision));
+      frame = requestAnimationFrame(follow);
+    };
+    frame = requestAnimationFrame(follow);
 
-  const handleTempoClick = () => {
-    setIsEditing(true);
-    setEditValue(String(bpm));
+    return () => {
+      window.clearInterval(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [isRunning]);
+
+  const live = isRunning && clickCount >= 0;
+  const beatCount = live ? Math.floor(clickCount / subdivision) : -1;
+  const activeBeat = live ? beatCount % beatsPerBar : -1;
+  const clickInBeat = live ? clickCount % subdivision : -1;
+  // The pad's flash fades over most of a beat, but never lingers past half a second.
+  const flashMs = Math.min(500, Math.round((60000 / bpm) * 0.85));
+
+  const handleTap = () => {
+    const { taps, bpm: tapped } = addTap(tapsRef.current, performance.now());
+    tapsRef.current = taps;
+    if (tapped) setBpm(tapped);
+    setTapFlash((n) => n + 1);
   };
 
-  const handleTempoCommit = () => {
+  const commitEdit = () => {
     const parsed = Number.parseInt(editValue, 10);
-    if (Number.isFinite(parsed) && parsed > 0 && parsed <= 300) {
-      setBpm(Math.round(parsed));
-    }
+    if (Number.isFinite(parsed) && parsed > 0) setBpm(parsed);
     setIsEditing(false);
   };
 
-  const handleTempoKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleTempoCommit();
-    } else if (e.key === 'Escape') {
-      setIsEditing(false);
+  const handleEditKey = (e: ReactKeyboardEvent) => {
+    if (e.key === 'Enter') commitEdit();
+    else if (e.key === 'Escape') setIsEditing(false);
+  };
+
+  const handleRulerKey = (e: ReactKeyboardEvent) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (step) {
+      e.preventDefault();
+      setBpm((v) => v + step);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setBpm(MIN_BPM);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setBpm(MAX_BPM);
     }
   };
 
-  const handleTempoIncrement = (delta: number) => {
-    const newBpm = Math.max(30, Math.min(300, bpm + delta));
-    setBpm(newBpm);
-  };
+  const rulerTicks = [];
+  for (let mark = bpm - RULER_REACH; mark <= bpm + RULER_REACH; mark += 1) {
+    if (mark < MIN_BPM || mark > MAX_BPM) continue;
+    const size = mark % 10 === 0 ? ' is-ten' : mark % 5 === 0 ? ' is-five' : '';
+    rulerTicks.push(
+      <span
+        key={mark}
+        className={`metronome-ruler-tick${size}`}
+        style={{ left: `calc(50% + ${(mark - bpm) * RULER_PX_PER_BPM}px)` }}
+      >
+        {mark % 10 === 0 && <span className="metronome-ruler-label">{mark}</span>}
+      </span>,
+    );
+  }
+
+  const columns = beatsPerBar <= 6 ? beatsPerBar : Math.ceil(beatsPerBar / 2);
 
   return (
-    <div className={`visual-metronome ${className}`.trim()}>
-      <button
-        type="button"
-        className="visual-metronome-toggle"
-        onClick={() => { primeAudio(); setIsRunning((value) => !value); }}
-        aria-label={isRunning ? t('metronome.pauseVisual') : t('metronome.startVisual')}
-        title={isRunning ? t('metronome.pause') : t('metronome.start')}
-      >
-        {isRunning ? <Pause size={14} /> : <Play size={14} />}
-      </button>
-
-      <button
-        type="button"
-        className={`visual-metronome-sound${soundEnabled ? ' is-active' : ''}`}
-        onClick={() => { primeAudio(); setSoundEnabled((v) => !v); }}
-        aria-label={soundEnabled ? t('metronome.disableSound') : t('metronome.enableSound')}
-        title={soundEnabled ? t('metronome.soundOn') : t('metronome.soundOff')}
-      >
-        {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
-      </button>
-
-      <div className="visual-metronome-readout">
-        <span
-          key={isRunning ? tick : 'idle'}
-          className={`visual-metronome-light${isRunning ? ' is-running' : ''}${isRunning && activeBeat === 0 ? ' is-downbeat' : ''}`}
-          aria-hidden="true"
-        />
-        <div className="visual-metronome-tempo-controls">
-          <button
-            type="button"
-            className="visual-metronome-tempo-btn"
-            onClick={() => handleTempoIncrement(-1)}
-            title={t('metronome.decreaseTitle')}
-            aria-label={t('metronome.decrease')}
-          >
-            <Minus size={12} />
-          </button>
+    <div
+      className={`metronome ${className}`.trim()}
+      style={{ '--metronome-flash-ms': `${flashMs}ms` } as CSSProperties}
+    >
+      <div className="metronome-head">
+        <div className="metronome-tempo">
           {isEditing ? (
             <input
-              ref={editInputRef}
               type="number"
+              inputMode="numeric"
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
-              onBlur={handleTempoCommit}
-              onKeyDown={handleTempoKeyDown}
+              onBlur={commitEdit}
+              onKeyDown={handleEditKey}
               autoFocus
-              className="visual-metronome-tempo-input"
-              min="30"
-              max="300"
+              className="metronome-tempo-input"
+              min={MIN_BPM}
+              max={MAX_BPM}
+              aria-label={t('metronome.edit')}
             />
           ) : (
             <button
               type="button"
-              className="visual-metronome-tempo-display"
-              onClick={handleTempoClick}
+              className="metronome-tempo-value"
+              onClick={() => { setEditValue(String(bpm)); setIsEditing(true); }}
               title={t('metronome.editTitle')}
-              aria-label={t('metronome.edit')}
+              aria-label={`${t('metronome.edit')}: ${bpm} BPM`}
             >
-              ♩ {bpm} bpm
+              {bpm}
+              <span className="metronome-tempo-unit">bpm</span>
             </button>
           )}
-          <button
-            type="button"
-            className="visual-metronome-tempo-btn"
-            onClick={() => handleTempoIncrement(1)}
-            title={t('metronome.increaseTitle')}
-            aria-label={t('metronome.increase')}
-          >
-            <Plus size={12} />
-          </button>
+          <span className="metronome-tempo-marking">{tempoMarking(bpm)}</span>
         </div>
+        <button
+          type="button"
+          className={`metronome-play${isRunning ? ' is-running' : ''}`}
+          onClick={() => { primeAudio(); setIsRunning((value) => !value); }}
+          aria-label={isRunning ? t('metronome.pause') : t('metronome.start')}
+          title={isRunning ? t('metronome.pause') : t('metronome.start')}
+        >
+          {isRunning ? <Pause size={22} /> : <Play size={22} className="metronome-play-icon" />}
+        </button>
       </div>
 
-      <div className="visual-metronome-beats" aria-hidden="true">
-        {Array.from({ length: beatsPerBar }).map((_, index) => (
-          <span
-            key={`${beatsPerBar}-${index}`}
-            className={`visual-metronome-beat${index === activeBeat ? ' is-active' : ''}${index === 0 ? ' is-downbeat' : ''}`}
-          />
-        ))}
+      <div
+        className="metronome-ruler"
+        role="slider"
+        tabIndex={0}
+        aria-label={t('metronome.tempo')}
+        aria-valuemin={MIN_BPM}
+        aria-valuemax={MAX_BPM}
+        aria-valuenow={bpm}
+        aria-valuetext={`${bpm} BPM`}
+        title={t('metronome.rulerTitle')}
+        onKeyDown={handleRulerKey}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          rulerDrag.current = { x: e.clientX, carry: 0 };
+        }}
+        onPointerMove={(e) => {
+          const drag = rulerDrag.current;
+          if (!drag) return;
+          // The ruler moves with the finger: drag left to go faster.
+          drag.carry += (drag.x - e.clientX) / RULER_PX_PER_BPM;
+          drag.x = e.clientX;
+          const whole = Math.trunc(drag.carry);
+          if (whole) {
+            drag.carry -= whole;
+            setBpm((v) => v + whole);
+          }
+        }}
+        onPointerUp={() => { rulerDrag.current = null; }}
+        onPointerCancel={() => { rulerDrag.current = null; }}
+      >
+        {rulerTicks}
+        <span className="metronome-ruler-needle" aria-hidden="true" />
+      </div>
+
+      <div className="metronome-pads" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+        {accents.map((accent, index) => {
+          const isActive = index === activeBeat;
+          return (
+            <button
+              key={`${beatsPerBar}-${index}`}
+              type="button"
+              className={`metronome-pad${index === 0 ? ' is-downbeat' : ''}${isActive ? ' is-active' : ''}${accent === 0 ? ' is-silent' : ''}`}
+              onClick={() => setAccents((previous) => previous.map((a, i) => (i === index ? nextAccent(a) : a)))}
+              aria-label={t('metronome.beatLabel', { beat: index + 1, level: t(`metronome.${ACCENT_KEYS[accent]}`) })}
+              title={t('metronome.padTitle')}
+            >
+              {isActive && <span key={beatCount} className="metronome-pad-flash" aria-hidden="true" />}
+              <span className="metronome-pad-level" aria-hidden="true">
+                {[3, 2, 1].map((level) => (
+                  <span key={level} className={`metronome-pad-bar${accent >= level ? ' is-on' : ''}`} />
+                ))}
+              </span>
+              <span className="metronome-pad-number" aria-hidden="true">{index + 1}</span>
+              {subdivision > 1 && (
+                <span className="metronome-pad-clicks" aria-hidden="true">
+                  {Array.from({ length: subdivision }, (_, click) => (
+                    <span key={click} className={isActive && click <= clickInBeat ? 'is-on' : ''} />
+                  ))}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="metronome-controls">
+        <button
+          type="button"
+          // Alternates between two identical animations so each tap restarts the flash.
+          className={`metronome-tap${tapFlash ? (tapFlash % 2 ? ' is-tapped' : ' is-tapped-again') : ''}`}
+          onPointerDown={(e) => { if (e.pointerType !== 'mouse' || e.button === 0) handleTap(); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTap(); } }}
+          title={t('metronome.tapTitle')}
+        >
+          {t('metronome.tap')}
+        </button>
+        <div className="metronome-subdivisions" role="radiogroup" aria-label={t('metronome.subdivision')}>
+          {SUBDIVISIONS.map((option) => (
+            <button
+              key={option.count}
+              type="button"
+              role="radio"
+              aria-checked={subdivision === option.count}
+              className={subdivision === option.count ? 'is-selected' : ''}
+              onClick={() => changeSubdivision(option.count)}
+              aria-label={t(`metronome.${option.key}`)}
+              title={t(`metronome.${option.key}`)}
+            >
+              {option.symbol}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={`metronome-sound${soundEnabled ? ' is-active' : ''}`}
+          onClick={() => { primeAudio(); setSoundEnabled((v) => !v); }}
+          aria-label={soundEnabled ? t('metronome.disableSound') : t('metronome.enableSound')}
+          aria-pressed={soundEnabled}
+          title={soundEnabled ? t('metronome.soundOn') : t('metronome.soundOff')}
+        >
+          {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+        </button>
       </div>
     </div>
   );

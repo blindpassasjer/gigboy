@@ -8,6 +8,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **A new metronome.** The song metronome now has a big pad for each beat of the bar that
+  lights as it plays, a large tempo you can tap to type, and a ruler you slide to change it.
+  New: **Tap** tempo, clicks per beat (quarters, eighths, triplets or sixteenths), and per-beat
+  accents: tap a pad to make that beat accented, normal, soft or silent. The click is now timed
+  on the audio clock, so it stays steady when the device is busy.
+
 ## [0.5.3] - 2026-12-17
 
 ### Changed
