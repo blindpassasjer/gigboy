@@ -17,6 +17,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   (band logo thumbnails), Express 4.22.3, DOMPurify, multer, React Router and Capacitor patch
   releases. Node 20.9 or newer is now required to run the server outside Docker (the Docker image
   already uses Node 24).
+- **drizzle-orm 0.45** (was 0.36) and drizzle-kit 0.31. No schema or migration changes. Taken
+  emails and usernames are still reported as such: unique-constraint errors are now read through
+  drizzle's new query error wrapper.
 
 ## [0.5.4] - 2026-12-18
 
