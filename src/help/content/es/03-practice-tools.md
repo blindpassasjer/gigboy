@@ -25,7 +25,7 @@ Elige el instrumento y la afinación en la lista: estándar, drop D, medio tono 
 
 ![El panel de la grabadora.](tool-recorder)
 
-Graba una toma directamente desde la página de la canción, o usa **Subir archivo** para añadir una que ya tengas. Las grabaciones se guardan en la canción, para que toda la banda pueda escucharlas.
+Graba una toma directamente desde la página de la canción, o usa **Subir archivo** para añadir una que ya tengas. Las grabaciones se guardan en la canción, para que toda la banda pueda escucharlas. La toma se guarda en cuanto pulsas **Detener**; cámbiale el nombre o bórrala en la lista.
 
 - Pulsa reproducir en una toma para escucharla.
 - Deja un **comentario en un momento de la toma** ("arreglar el cambio en 1:12"). Al hacer clic en el comentario más tarde, el reproductor salta a ese punto.

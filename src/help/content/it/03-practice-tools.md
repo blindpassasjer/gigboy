@@ -25,7 +25,7 @@ Scegli lo strumento e l'accordatura dall'elenco: standard, drop D, mezzo tono o 
 
 ![Il pannello del registratore.](tool-recorder)
 
-Registra una take direttamente dalla pagina del brano, oppure usa **Carica file** per aggiungerne una che hai già. Le registrazioni vengono salvate sul brano, così tutta la band può riascoltarle.
+Registra una take direttamente dalla pagina del brano, oppure usa **Carica file** per aggiungerne una che hai già. Le registrazioni vengono salvate sul brano, così tutta la band può riascoltarle. La take viene salvata appena premi **Ferma**; rinominala o eliminala dall'elenco.
 
 - Premi play su una take per ascoltarla.
 - Lascia un **commento in un punto preciso della take** ("sistemare il passaggio a 1:12"). Cliccando poi sul commento, il player salta a quel punto.

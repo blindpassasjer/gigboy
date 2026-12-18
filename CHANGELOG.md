@@ -12,6 +12,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Page-turner pedals in concert mode.** **Page Down** and **Page Up** now turn the page like the
   right and left arrows, so Bluetooth page-turner pedals that send those keys work.
 
+### Changed
+- **Recordings save themselves.** Pressing **Stop** saves the take right away, named after the
+  song and the time, with no Save/Discard step. Uploading an audio file saves it the same way.
+  Rename or delete a take from the list. If saving fails (no network, storage full), the take
+  is kept with **Try saving again** and **Discard**, so it isn't lost.
+
 ### Development
 - **Browser smoke tests.** `npm run test:e2e` (Playwright) opens the demo build on a desktop and a
   phone screen and checks the library, the song tools, concert mode and the user guide. CI runs it.

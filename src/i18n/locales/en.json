@@ -888,7 +888,10 @@
     "none": "No recordings yet",
     "commentCount_one": "{{count}} comment",
     "commentCount_other": "{{count}} comments",
-    "loadCommentsFailed": "Failed to load comments."
+    "loadCommentsFailed": "Failed to load comments.",
+    "savingTake": "Saving take…",
+    "savedAs": "Saved as “{{name}}”",
+    "retrySave": "Try saving again"
   },
   "chords": {
     "sections": {
