@@ -10,7 +10,7 @@ import { dataClient } from '../lib/dataClient';
 import type { PublicTourDate } from '../lib/dataClient/types';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { saveBlob } from '../lib/download';
-import { parsePressKitMedia, detectPresavePlatformLabel } from '../utils/pressKitMedia';
+import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
 
@@ -48,7 +48,8 @@ async function fetchPublicPressKit(token: string): Promise<PublicPressKitPayload
     videoUrls: kit.selectedVideoUrls ?? kit.videoUrls ?? [],
     presaveReleaseName: kit.presaveReleaseName,
     presaveReleaseDate: kit.presaveReleaseDate,
-    presaveUrls: kit.selectedPresaveUrls ?? kit.presaveUrls ?? [],
+    // Web links only: these become hrefs on a public page.
+    presaveUrls: (kit.selectedPresaveUrls ?? kit.presaveUrls ?? []).filter((url) => /^https?:\/\//i.test(url) && normalizePresaveUrl(url) !== null),
     tourDates: tourDates ?? [],
   };
 }

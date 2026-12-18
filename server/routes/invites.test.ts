@@ -319,3 +319,52 @@ describe('server invites', () => {
     expect(listed.invitedById).toBe('admin');
   });
 });
+
+describe('band invite links after someone leaves', () => {
+  it('closes the band\'s open links when the owner removes a member, so they can\'t rejoin', async () => {
+    await h.exec(`
+      INSERT INTO users (id, email, email_lower, username, password_hash) VALUES
+        ('kicked', 'k@x', 'k@x', 'kicked', 'x'), ('joiner', 'j@x', 'j@x', 'joiner', 'x');
+      INSERT INTO band_members (band_id, user_id, role) VALUES ('b2', 'kicked', 'editor');
+    `);
+    const byOwner = (await call('POST', '/api/bands/b2/invite-link', 'other', { expiresInDays: 365 })).json.inviteId as string;
+    const byKicked = (await call('POST', '/api/bands/b2/invite-link', 'kicked', { expiresInDays: 365 })).json.inviteId as string;
+
+    expect((await call('DELETE', '/api/bands/b2/members/kicked', 'other')).status).toBe(200);
+
+    for (const link of [byOwner, byKicked]) {
+      expect((await call('POST', `/api/bands/invites/${link}/accept`, 'kicked')).status, link).toBe(409);
+      expect((await call('GET', `/api/band-invites/${link}`)).status, link).toBe(410);
+    }
+    expect((await call('GET', '/api/bands', 'kicked')).json.bands).toEqual([]);
+
+    // A fresh link from the owner works as before.
+    const fresh = (await call('POST', '/api/bands/b2/invite-link', 'other')).json.inviteId as string;
+    expect((await call('POST', `/api/bands/invites/${fresh}/accept`, 'joiner')).status).toBe(200);
+  });
+
+  it('closes only the leaver\'s own links when a member leaves', async () => {
+    await h.exec(`
+      INSERT INTO users (id, email, email_lower, username, password_hash) VALUES ('leaver', 'l@x', 'l@x', 'leaver', 'x');
+      INSERT INTO band_members (band_id, user_id, role) VALUES ('b2', 'leaver', 'editor');
+    `);
+    const byOwner = (await call('POST', '/api/bands/b2/invite-link', 'other')).json.inviteId as string;
+    const byLeaver = (await call('POST', '/api/bands/b2/invite-link', 'leaver')).json.inviteId as string;
+
+    expect((await call('DELETE', '/api/bands/b2/members/leaver', 'leaver')).status).toBe(200);
+
+    expect((await call('GET', `/api/band-invites/${byLeaver}`)).status).toBe(410);
+    expect((await call('GET', `/api/band-invites/${byOwner}`)).status).toBe(200);
+  });
+
+  it('stops working once the person who made the link is no longer in the band', async () => {
+    await h.exec(`
+      INSERT INTO users (id, email, email_lower, username, password_hash) VALUES ('gone', 'g@x', 'g@x', 'gone', 'x'), ('late', 'late@x', 'late@x', 'late', 'x');
+      INSERT INTO band_members (band_id, user_id, role) VALUES ('b2', 'gone', 'editor');
+    `);
+    const link = (await call('POST', '/api/bands/b2/invite-link', 'gone')).json.inviteId as string;
+    // Removed some other way than the members route (so the link itself was never revoked).
+    await h.exec(`DELETE FROM band_members WHERE band_id = 'b2' AND user_id = 'gone'`);
+    expect((await call('POST', `/api/bands/invites/${link}/accept`, 'late')).status).toBe(409);
+  });
+});

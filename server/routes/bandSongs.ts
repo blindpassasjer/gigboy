@@ -3,6 +3,7 @@ import { buildBandCrudRouter } from './bandResources.js';
 import { removeNullish } from '../lib/serialize.js';
 import { recordSongRevision } from '../lib/songRevisions.js';
 import { deleteSongFiles } from '../lib/songFiles.js';
+import { httpUrlOrNull } from '../lib/safeUrl.js';
 
 type SongRow = typeof songs.$inferSelect;
 
@@ -41,7 +42,7 @@ function fromBody(body: Record<string, unknown>, id: string, bandId: string) {
     title: typeof body.title === 'string' ? body.title : '',
     artist: (body.artist as string | undefined) ?? null,
     author: (body.author as string | undefined) ?? null,
-    playbackUrl: (body.playbackUrl as string | undefined) ?? null,
+    playbackUrl: httpUrlOrNull(body.playbackUrl),
     language: typeof body.language === 'string' ? body.language : 'en',
     secondaryLanguages: (body.secondaryLanguages as string[] | undefined) ?? null,
     tags: (body.tags as string[] | undefined) ?? null,

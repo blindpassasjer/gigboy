@@ -32,3 +32,17 @@ export async function canInviteWithSignup(bandId: string, userId: string): Promi
     .limit(1);
   return member?.role === 'editor';
 }
+
+/**
+ * Whether a band invite link still has someone behind it: the member who created it must still be
+ * an editor of the band. A link stops working once its creator leaves or is removed, so a removed
+ * member can't walk back in with a link they made while they were in the band.
+ */
+export async function inviterStillInBand(bandId: string, inviterId: string): Promise<boolean> {
+  const [member] = await db
+    .select({ role: bandMembers.role })
+    .from(bandMembers)
+    .where(and(eq(bandMembers.bandId, bandId), eq(bandMembers.userId, inviterId)))
+    .limit(1);
+  return member?.role === 'editor';
+}
