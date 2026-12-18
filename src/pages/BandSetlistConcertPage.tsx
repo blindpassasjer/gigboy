@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
-import type { Song } from '../types';
+import { breaksAfterSongIndex, buildSetlistEntries, splitIntoSets } from '../lib/setlistBreaks';
 import ConcertModeView from '../components/ConcertModeView';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useBandTransposePrefs } from '../hooks/useBandTransposePrefs';
@@ -29,12 +29,12 @@ export default function BandSetlistConcertPage() {
     [bandSetlists, setlistId],
   );
   const songsById = useMemo(() => new Map(bandSongs.map((song) => [song.id, song])), [bandSongs]);
-  const setlistSongs = useMemo(
-    () => (setlist?.songIds ?? [])
-      .map((songId) => songsById.get(songId))
-      .filter((song): song is Song => Boolean(song)),
-    [setlist?.songIds, songsById],
+  const sets = useMemo(
+    () => splitIntoSets(buildSetlistEntries(setlist?.songIds ?? [], songsById, setlist?.breaks)),
+    [setlist?.songIds, setlist?.breaks, songsById],
   );
+  const setlistSongs = useMemo(() => sets.flatMap((set) => set.songs), [sets]);
+  const breaksAfter = useMemo(() => breaksAfterSongIndex(sets), [sets]);
 
   useEffect(() => {
     if (!bandId) return;
@@ -90,6 +90,7 @@ export default function BandSetlistConcertPage() {
       canUseMetronome={true}
       transposeBySongId={transposeBySongId}
       session={session}
+      breaksAfter={breaksAfter}
     />
   );
 }

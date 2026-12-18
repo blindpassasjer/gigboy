@@ -12,6 +12,20 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Practise with recordings.** Drag across a take's waveform to loop that section, or press
   **Loop** to repeat 8 seconds from the playhead. Play at 50%, 75% or 90% speed without the
   pitch changing. Each timed comment has a loop button to repeat that bit.
+- **Breaks in setlists.** Add a break between sets with the cup button at the top of a setlist, or
+  after any song in reorder mode. A break has a length (15 minutes to start with) and an optional
+  name such as "Encore". Each set shows its own running time, and the printed sheet lists the sets
+  under their own headings. In concert mode the end of a set leads to a break screen with a
+  countdown and the song the next set opens with.
+- **Rehearsals on the calendar.** Pick **Rehearsal** at the top of the gig form to add one. A
+  rehearsal has a time, a place, a setlist, the songs to work on and any song lists, and notes.
+  It shows in green on the calendar and as a badge in the cards and list views, and it's in your
+  calendar feed (with its songs). Rehearsals are never listed on a press kit.
+- **Songs and song lists on gigs.** Gigs and rehearsals can now carry any number of songs and
+  song lists on top of their one setlist, and the card links to each. **Add the setlist's songs**
+  copies a setlist's songs into the list in one tap.
+- **Page-turner pedals in concert mode.** **Page Down** and **Page Up** now turn the page like the
+  right and left arrows, so Bluetooth page-turner pedals that send those keys work.
 
 ### Changed
 - **A new recorder.** One big record button, a live level strip and timer while you record, and
@@ -21,6 +35,24 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   song and the time, with no Save/Discard step. Uploading an audio file saves it the same way.
   Rename or delete a take from the list. If saving fails (no network, storage full), the take
   is kept with **Try saving again** and **Discard**, so it isn't lost.
+
+### Development
+- **Browser smoke tests.** `npm run test:e2e` (Playwright) opens the demo build on a desktop and a
+  phone screen and checks the library, the song tools, concert mode and the user guide. CI runs it.
+- **Dependabot** opens one grouped PR for npm security fixes, and a monthly one for GitHub Actions.
+- **Design previews live in the repo** under `previews/` (tuner, metronome);
+  `npm run preview:build -- tuner` makes a single shareable HTML file.
+- The user guide's screenshots are regenerated, and `scripts/help-screenshots.mjs` runs again.
+- `graphify-out/` (49 MB, out of date) is no longer committed.
+
+### Security
+- **Dependency updates for published advisories.** Tiptap 3.35 (song notes editor), sharp 0.35
+  (band logo thumbnails), Express 4.22.3, DOMPurify, multer, React Router and Capacitor patch
+  releases. Node 20.9 or newer is now required to run the server outside Docker (the Docker image
+  already uses Node 24).
+- **drizzle-orm 0.45** (was 0.36) and drizzle-kit 0.31. No schema or migration changes. Taken
+  emails and usernames are still reported as such: unique-constraint errors are now read through
+  drizzle's new query error wrapper.
 
 ## [0.5.4] - 2026-12-18
 

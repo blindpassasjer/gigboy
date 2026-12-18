@@ -919,7 +919,22 @@
     "addFromList_one": "Añadir {{count}} canción de esta lista",
     "addFromList_other": "Añadir {{count}} canciones de esta lista",
     "addFromList_many": "Añadir {{count}} canciones de esta lista",
-    "notePreview": "Nota: {{note}}"
+    "notePreview": "Nota: {{note}}",
+    "breakDefault": "Descanso",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Añadir descanso",
+    "addBreakAfter": "Añadir un descanso después de {{title}}",
+    "editBreak": "Editar {{label}}",
+    "removeBreak": "Quitar {{label}} del setlist",
+    "breakName": "Nombre",
+    "breakNamePlaceholder": "Descanso, Bis, Discursos…",
+    "breakLength": "Duración (minutos)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_many": "{{count}} sets",
+    "setCount_other": "{{count}} sets",
+    "setEnds": "Fin del {{summary}}",
+    "plusBreaks": "+ {{minutes}} min de descanso"
   },
   "concert": {
     "noSongs": "No hay canciones para mostrar.",
@@ -1014,7 +1029,15 @@
       "bothTitle": "La letra con los acordes encima",
       "lyricsTitle": "Solo la letra, sin acordes, tablaturas ni rasgueos",
       "chordsTitle": "Solo los acordes de cada línea, sin letra"
-    }
+    },
+    "breakElapsed": "desde que empezó el descanso",
+    "breakOver": "más del descanso previsto",
+    "breakLeft": "quedan de {{minutes}} min",
+    "breakBackToChart": "Volver a la partitura",
+    "breakNextSet": "El set {{number}} empieza con",
+    "breakStartSet": "Empezar set {{number}}",
+    "startBreakAria": "Empezar {{label}}",
+    "thenSong": "después {{title}}"
   },
   "bandDetail": {
     "band": "Banda",
@@ -1108,7 +1131,7 @@
     "tourName": "Nombre de la gira",
     "renameTour": "Renombrar gira",
     "tourIntro": "Conciertos de esta gira, con horarios, contactos y el setlist, el rider y el dossier de prensa de cada uno.",
-    "allIntro": "Todos los conciertos de todas las giras, con horarios, contactos y el setlist, el rider y el dossier de prensa de cada uno.",
+    "allIntro": "Todos los conciertos y ensayos de todas las giras, con horarios, contactos y la música, el rider y el dossier de prensa de cada uno.",
     "calendarFeed": "Feed de calendario",
     "calendarSubscription": "Suscripción de calendario",
     "subscribeTitle": "Suscríbete en tu calendario",
@@ -1175,7 +1198,31 @@
     "more_other": "+{{count}} más",
     "matchingCount_many": "{{count}} conciertos coinciden. Usa las flechas para recorrer los meses.",
     "pastCount_many": "{{count}} conciertos pasados",
-    "more_many": "+{{count}} más"
+    "more_many": "+{{count}} más",
+    "rehearsal": "Ensayo",
+    "kind": {
+      "gig": "Concierto",
+      "rehearsal": "Ensayo"
+    },
+    "fieldKind": "Tipo",
+    "newRehearsal": "Nuevo ensayo",
+    "editRehearsal": "Editar ensayo",
+    "saveRehearsal": "Guardar ensayo",
+    "fieldPlace": "Lugar",
+    "fieldStarts": "Empieza",
+    "startsAt": "Empieza a las {{time}}",
+    "timeRange": "{{start}}–{{end}}",
+    "songsToWorkOn": "Canciones para trabajar",
+    "addSong": "Añadir una canción…",
+    "noBandSongs": "Aún no hay canciones en la biblioteca de la banda",
+    "addSetlistSongs_one": "Añadir {{count}} canción del setlist",
+    "addSetlistSongs_many": "Añadir {{count}} canciones del setlist",
+    "addSetlistSongs_other": "Añadir {{count}} canciones del setlist",
+    "songs": "Canciones",
+    "songLists": "Listas de canciones",
+    "addSongList": "Añadir una lista de canciones…",
+    "noSongLists": "La banda aún no tiene listas de canciones",
+    "removeItem": "Quitar {{name}}"
   },
   "bandMembers": {
     "removed": "Miembro eliminado.",

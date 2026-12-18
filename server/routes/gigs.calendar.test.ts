@@ -287,3 +287,83 @@ describe('press kit tour dates', () => {
     expect(await publicIds()).toEqual([]);
   });
 });
+
+describe('rehearsals', () => {
+  const rehearsal = {
+    id: 'r1',
+    kind: 'rehearsal',
+    title: 'Rehearsal',
+    startsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    venue: 'Rehearsal room',
+    setlistId: 's1',
+    // Show-only fields a rehearsal doesn't keep.
+    getInAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    contactName: 'SECRET CONTACT',
+    status: 'confirmed',
+  };
+
+  beforeAll(async () => {
+    await h.exec(`
+      INSERT INTO songs (id, band_id, title, language, chordpro) VALUES
+        ('song-a', 'b1', 'Song A', 'en', ''), ('song-b', 'b1', 'Song B', 'en', ''),
+        ('song-x', 'b2', 'Foreign Song', 'en', '');
+      INSERT INTO song_lists (id, band_id, name) VALUES ('list-a', 'b1', 'Covers'), ('list-x', 'b2', 'Foreign List');
+    `);
+  });
+
+  it("keeps a rehearsal's own songs in order, and drops foreign ids, duplicates and show-only fields", async () => {
+    const res = await call('POST', '/api/bands/b1/gigs', 'editor', {
+      ...rehearsal,
+      songIds: ['song-b', 'song-x', 'song-a', 'song-b', 'missing'],
+      songListIds: ['list-a'],
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.gig).toMatchObject({ kind: 'rehearsal', songIds: ['song-b', 'song-a'], setlistId: 's1' });
+    expect(res.json.gig.getInAt).toBeUndefined();
+    expect(res.json.gig.contactName).toBeUndefined();
+  });
+
+  it('lets a gig carry songs and song lists too, defaults to a gig, and rejects an unknown kind', async () => {
+    const plain = await call('POST', '/api/bands/b1/gigs', 'editor', {
+      ...gig,
+      id: 'g-plain',
+      songIds: ['song-a', 'song-x'],
+      songListIds: ['list-x', 'list-a'],
+    });
+    expect(plain.json.gig).toMatchObject({ kind: 'gig', songIds: ['song-a'], songListIds: ['list-a'], contactName: 'Sam' });
+    expect((await call('POST', '/api/bands/b1/gigs', 'editor', { ...gig, id: 'g-bad', kind: 'party' })).status).toBe(400);
+  });
+
+  it('shows in the member calendar feed as a rehearsal with its songs', async () => {
+    const token = (await call('POST', '/api/bands/b1/calendar-feed', 'editor')).json.feed.token;
+    const ics = (await call('GET', `/api/public/calendar/${token}.ics`)).text.replace(/\r\n /g, '');
+    const event = ics.split('BEGIN:VEVENT').find((e) => e.includes('UID:r1@gigboy'))!;
+    expect(event).toContain('SUMMARY:Rehearsal'); // already says rehearsal, so no "Rehearsal: Rehearsal"
+    expect(event).not.toContain('Rehearsal: Rehearsal');
+    expect(event).toContain('Songs to work on:\\n- Song B\\n- Song A');
+    expect(event).toContain('Setlist: Set One');
+    expect(event).toContain('Song lists: Covers');
+    expect(event).not.toContain('On stage');
+    expect(event).not.toContain('SECRET');
+    expect(ics).not.toContain('Foreign Song');
+    const show = ics.split('BEGIN:VEVENT').find((e) => e.includes('UID:g-plain@gigboy'))!;
+    expect(show).toContain('Songs:\\n- Song A');
+    expect(show).toContain('Song lists: Covers');
+    expect(show).toContain('On stage');
+  });
+
+  it('is never listed on a press kit, even if it was picked while it was a gig', async () => {
+    const future = new Date(Date.now() + 9 * 86_400_000).toISOString();
+    await call('POST', '/api/bands/b1/gigs', 'editor', { id: 'pk-show', title: 'Show', startsAt: future, status: 'confirmed' });
+    const kitId = (await call('POST', '/api/bands/b1/press-kits', 'editor', { name: 'Kit 2' })).json.pressKit.id;
+    const share = (await call('POST', `/api/bands/b1/press-kits/${kitId}/share`, 'editor')).json.share.token;
+    const put = await call('PUT', `/api/bands/b1/press-kits/${kitId}`, 'editor', { gigIds: ['pk-show', 'r1'] });
+    expect(put.json.pressKit.gigIds).toEqual(['pk-show']);
+    const ids = async () =>
+      ((await call('GET', `/api/public/press-kits/${share}`)).json.tourDates as Array<{ id: string }>).map((d) => d.id);
+    expect(await ids()).toEqual(['pk-show']);
+
+    await call('PUT', '/api/bands/b1/gigs/pk-show', 'editor', { id: 'pk-show', kind: 'rehearsal', title: 'Show', startsAt: future, status: 'confirmed' });
+    expect(await ids()).toEqual([]);
+  });
+});

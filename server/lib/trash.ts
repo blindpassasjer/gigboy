@@ -14,6 +14,8 @@ import {
   trashItems,
 } from '../db/schema.js';
 import { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sanitizeSetlistBreaks } from './setlistBreaks.js';
+import { isUniqueViolation } from './pgErrors.js';
 
 /** Matches TrashListItem['itemType'] in src/components/TrashView.tsx, minus the not-built-in-self-host variants. */
 export type TrashItemType =
@@ -119,10 +121,6 @@ async function nextSortOrder(
 
 export type RestoreResult = { ok: true } | { ok: false; status: number; error: string };
 
-const UNIQUE_VIOLATION = '23505';
-function isUniqueViolation(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'code' in err && (err as { code?: string }).code === UNIQUE_VIOLATION;
-}
 
 /**
  * Re-inserts a trashed row into its live table from `row.payload`, appending to the end of its
@@ -196,6 +194,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         icon: (payload.icon as string | undefined) ?? null,
         songIds: Array.isArray(payload.songIds) ? (payload.songIds as string[]) : [],
         songNotes: (payload.songNotes as Record<string, string> | undefined) ?? null,
+        breaks: sanitizeSetlistBreaks(payload.breaks),
         sortOrder,
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
@@ -222,6 +221,10 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         bandId: row.bandId!,
         // The tour may have been deleted since; the gig comes back ungrouped rather than failing the FK.
         tourId: null,
+        kind: payload.kind === 'rehearsal' ? 'rehearsal' : 'gig',
+        // Loose ids; a song or list deleted since is simply skipped when shown.
+        songIds: Array.isArray(payload.songIds) ? (payload.songIds as string[]) : null,
+        songListIds: Array.isArray(payload.songListIds) ? (payload.songListIds as string[]) : null,
         title: (payload.title as string) ?? '',
         startsAt: new Date(payload.startsAt as string),
         endsAt: payload.endsAt ? new Date(payload.endsAt as string) : null,

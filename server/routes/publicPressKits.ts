@@ -68,7 +68,7 @@ export async function getPublicPressKitData(token: string): Promise<PublicPressK
   const gigIds = Array.isArray(row.kit.gigIds) ? row.kit.gigIds : [];
   let tourDates: PublicTourDate[] = [];
   if (gigIds.length > 0) {
-    // Only gigs picked on the kit, and of those only confirmed, upcoming ones — filtered here so nothing
+    // Only gigs picked on the kit, and of those only confirmed, upcoming shows — filtered here so nothing
     // private is ever serialized.
     const dateRows = await db
       .select({
@@ -87,6 +87,8 @@ export async function getPublicPressKitData(token: string): Promise<PublicPressK
         and(
           eq(gigs.bandId, row.kit.bandId),
           inArray(gigs.id, gigIds),
+          // Rehearsals are private to the band, even if one was picked on the kit before it became one.
+          eq(gigs.kind, 'gig'),
           eq(gigs.status, 'confirmed'),
           gte(gigs.startsAt, new Date()),
         ),

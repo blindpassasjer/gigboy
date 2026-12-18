@@ -45,9 +45,19 @@ export interface Setlist {
   songIds: string[];
   /** Optional note keyed by song ID for setlist-specific performance cues. */
   songNotes?: Record<string, string>;
+  /** Breaks between sets, keyed by their `break:` entry in `songIds` (see lib/setlistBreaks). */
+  breaks?: Record<string, SetlistBreak>;
   createdAt?: string;
   updatedAt?: string;
   sortOrder?: number;
+}
+
+/** A break between two sets of a setlist. */
+export interface SetlistBreak {
+  /** Shown instead of "Break", e.g. "Encore" or "Speeches". */
+  label?: string;
+  /** Planned length, for the set times and the concert-mode countdown. */
+  minutes?: number;
 }
 
 /** A named run of gigs (e.g. "Summer 2026"). Gigs can also stand alone with no tour. */
@@ -62,8 +72,16 @@ export interface Tour {
 
 export type GigStatus = 'confirmed' | 'tentative' | 'cancelled';
 
+/** A show, or a band rehearsal. Missing means 'gig' (older data). Rehearsals never appear on press kits. */
+export type GigKind = 'gig' | 'rehearsal';
+
 export interface Gig {
   id: string;
+  kind?: GigKind;
+  /** Band songs to play (gig) or work on (rehearsal), in order. */
+  songIds?: string[];
+  /** Band song lists attached on top of the one setlist. */
+  songListIds?: string[];
   /** The tour this gig belongs to, if any. */
   tourId?: string;
   title: string;

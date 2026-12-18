@@ -20,13 +20,17 @@ La modalità concerto è una vista pulita per suonare sul palco. Mostra un brano
 - **Avviso del brano successivo**: in una scaletta, la fine di ogni brano (l'ultima pagina, o il fondo quando scorri) mostra un piccolo avviso con il brano successivo, la sua tonalità e il capotasto, e la sua nota della scaletta. Toccalo per passare subito a quel brano.
 - I pulsanti **Precedente / Successivo** in basso, con i pulsanti della dimensione del testo **− A / + A** in mezzo. Puoi nascondere Precedente e Successivo in Preferenze, nella pagina del profilo.
 
+## Pause
+
+Se la scaletta ha [pause tra i set](/help/setlists), l'ultimo brano di un set finisce con un avviso di **pausa** al posto del brano successivo. Girando pagina (o toccando l'avviso) si apre la schermata della pausa: un grande conto alla rovescia, poi di quanto siete oltre il tempo, e il brano con cui apre il set successivo, con la tonalità. Premi **Inizia set 2** o gira di nuovo pagina per continuare, oppure ✕ / **Esc** per tornare allo spartito. Il conto alla rovescia è solo sul tuo dispositivo.
+
 ## Spostarsi tra pagine e brani
 
 Per impostazione predefinita i brani lunghi sono divisi in **pagine**, che si girano di lato come in un libro. La pagina in cui ti trovi e quante sono (2/3) compaiono in alto a destra. Puoi:
 
 - toccare la metà destra dello spartito, o premere **Successivo**, per andare avanti;
 - toccare la metà sinistra dello spartito, o premere **Precedente**, per tornare indietro;
-- usare le frecce sinistra e destra della tastiera, o premere **Spazio** per andare avanti (con lo scorrimento automatico attivo, Spazio avvia e mette in pausa lo scorrimento).
+- usare le frecce sinistra e destra della tastiera (o Pag Su e Pag Giù, che sono i tasti inviati dalla maggior parte dei pedali Bluetooth voltapagina), o premere **Spazio** per andare avanti (con lo scorrimento automatico attivo, Spazio avvia e mette in pausa lo scorrimento).
 
 Andando oltre l'ultima pagina di un brano arrivi all'inizio del brano successivo.
 

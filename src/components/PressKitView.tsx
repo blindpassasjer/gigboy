@@ -497,6 +497,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   const tourGroups = useMemo(() => {
     const nowMs = Date.now();
     const visible = bandGigs
+      // Rehearsals are private to the band and never listed on a kit.
+      .filter((g) => g.kind !== 'rehearsal')
       .filter((g) => new Date(g.startsAt).getTime() >= nowMs || gigIds.includes(g.id))
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     const groups = bandTours

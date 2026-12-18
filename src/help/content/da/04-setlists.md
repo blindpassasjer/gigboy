@@ -24,6 +24,14 @@ Begge ligger i sidepanelet. Tryk på **+** ved **Sanglister** eller **Sætlister
 
 ![Menuen Tilføj til på en sang.](add-to-menu)
 
+## Pauser mellem sæt
+
+Spiller I mere end ét sæt? Tryk på **kop**-knappen øverst i sætlisten for at tilføje en **pause** til sidst, eller slå **Skift rækkefølge** til og tryk på koppen ved en sang for at lægge en pause lige efter den. Flyt en pause med pilene, ligesom en sang.
+
+- En ny pause er 15 minutter. Tryk på blyanten for at ændre længden eller give den et navn, fx **Ekstranummer** eller **Taler**. Lad længden stå tom for en pause uden fast tid.
+- Hver pause viser spilletiden for det sæt, den afslutter, og toppen af sætlisten viser antal sæt og samlet pausetid.
+- Udskriften viser hvert sæt under sin egen overskrift, med pausen imellem.
+
 ## Navn og ikon
 
 Tryk på blyanten ved listens navn for at omdøbe den, eller klik på det lille ikon for at vælge en emoji til sidepanelet.

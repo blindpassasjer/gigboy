@@ -919,7 +919,22 @@
     "addFromList_one": "Adicionar {{count}} música desta lista",
     "addFromList_other": "Adicionar {{count}} músicas desta lista",
     "addFromList_many": "Adicionar {{count}} músicas desta lista",
-    "notePreview": "Nota: {{note}}"
+    "notePreview": "Nota: {{note}}",
+    "breakDefault": "Intervalo",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Adicionar intervalo",
+    "addBreakAfter": "Adicionar um intervalo depois de {{title}}",
+    "editBreak": "Editar {{label}}",
+    "removeBreak": "Remover {{label}} do setlist",
+    "breakName": "Nome",
+    "breakNamePlaceholder": "Intervalo, Bis, Discursos…",
+    "breakLength": "Duração (minutos)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_many": "{{count}} sets",
+    "setCount_other": "{{count}} sets",
+    "setEnds": "Fim do {{summary}}",
+    "plusBreaks": "+ {{minutes}} min de intervalo"
   },
   "concert": {
     "noSongs": "Nenhuma música para mostrar.",
@@ -1014,7 +1029,15 @@
       "bothTitle": "A letra com os acordes em cima",
       "lyricsTitle": "Só a letra, sem acordes, tablaturas nem batidas",
       "chordsTitle": "Só os acordes de cada linha, sem letra"
-    }
+    },
+    "breakElapsed": "desde o início do intervalo",
+    "breakOver": "além do intervalo previsto",
+    "breakLeft": "restantes de {{minutes}} min",
+    "breakBackToChart": "Voltar à cifra",
+    "breakNextSet": "O set {{number}} abre com",
+    "breakStartSet": "Começar set {{number}}",
+    "startBreakAria": "Começar {{label}}",
+    "thenSong": "depois {{title}}"
   },
   "bandDetail": {
     "band": "Banda",
@@ -1108,7 +1131,7 @@
     "tourName": "Nome da turnê",
     "renameTour": "Renomear turnê",
     "tourIntro": "Shows desta turnê, com horários, contatos e o setlist, o rider e o kit de imprensa de cada um.",
-    "allIntro": "Todos os shows de todas as turnês, com horários, contatos e o setlist, o rider e o kit de imprensa de cada um.",
+    "allIntro": "Todos os shows e ensaios de todas as turnês, com horários, contatos e as músicas, o rider e o kit de imprensa de cada um.",
     "calendarFeed": "Feed de calendário",
     "calendarSubscription": "Assinatura de calendário",
     "subscribeTitle": "Assine no seu calendário",
@@ -1175,7 +1198,31 @@
     "more_other": "+{{count}} mais",
     "matchingCount_many": "{{count}} shows encontrados. Use as setas para navegar pelos meses.",
     "pastCount_many": "{{count}} shows anteriores",
-    "more_many": "+{{count}} mais"
+    "more_many": "+{{count}} mais",
+    "rehearsal": "Ensaio",
+    "kind": {
+      "gig": "Show",
+      "rehearsal": "Ensaio"
+    },
+    "fieldKind": "Tipo",
+    "newRehearsal": "Novo ensaio",
+    "editRehearsal": "Editar ensaio",
+    "saveRehearsal": "Salvar ensaio",
+    "fieldPlace": "Local",
+    "fieldStarts": "Começa",
+    "startsAt": "Começa às {{time}}",
+    "timeRange": "{{start}}–{{end}}",
+    "songsToWorkOn": "Músicas para ensaiar",
+    "addSong": "Adicionar uma música…",
+    "noBandSongs": "Ainda não há músicas na biblioteca da banda",
+    "addSetlistSongs_one": "Adicionar {{count}} música do setlist",
+    "addSetlistSongs_many": "Adicionar {{count}} músicas do setlist",
+    "addSetlistSongs_other": "Adicionar {{count}} músicas do setlist",
+    "songs": "Músicas",
+    "songLists": "Listas de músicas",
+    "addSongList": "Adicionar uma lista de músicas…",
+    "noSongLists": "A banda ainda não tem listas de músicas",
+    "removeItem": "Remover {{name}}"
   },
   "bandMembers": {
     "removed": "Integrante removido.",

@@ -20,13 +20,17 @@ El modo concierto es una vista limpia para tocar en el escenario. Muestra una ca
 - **Aviso de la siguiente canción**: en un setlist, el final de cada canción (su última página, o el final al desplazar) muestra un pequeño aviso con la siguiente canción, su tonalidad y cejilla, y su nota del setlist. Tócalo para ir directamente a esa canción.
 - Los botones **Anterior / Siguiente** abajo, con los botones de tamaño de texto **− A / + A** entre ellos. Puedes ocultar Anterior y Siguiente en Preferencias, en tu página de perfil.
 
+## Descansos
+
+Si el setlist tiene [descansos entre sets](/help/setlists), la última canción de un set termina con un aviso de **descanso** en lugar de la siguiente canción. Al pasar de página (o tocar el aviso) se abre la pantalla de descanso: una gran cuenta atrás, después cuánto os habéis pasado, y la canción con la que empieza el siguiente set, con su tonalidad. Pulsa **Empezar set 2** o pasa la página otra vez para seguir, o ✕ / **Esc** para volver a la partitura. La cuenta atrás es solo de tu dispositivo.
+
 ## Moverse entre páginas y canciones
 
 Por defecto, las canciones largas se dividen en **páginas**, que pasan de lado como en un libro. La página en la que estás y cuántas hay (2/3) aparecen arriba a la derecha. Puedes:
 
 - tocar la mitad derecha de la partitura, o pulsar **Siguiente**, para avanzar;
 - tocar la mitad izquierda de la partitura, o pulsar **Anterior**, para retroceder;
-- usar las flechas izquierda y derecha del teclado, o pulsar **Espacio** para avanzar (con el desplazamiento automático activado, Espacio inicia y pausa el desplazamiento).
+- usar las flechas izquierda y derecha del teclado (o Re Pág y Av Pág, que es lo que envían la mayoría de los pedales Bluetooth para pasar páginas), o pulsar **Espacio** para avanzar (con el desplazamiento automático activado, Espacio inicia y pausa el desplazamiento).
 
 Al pasar de la última página de una canción llegas al inicio de la siguiente.
 

@@ -20,13 +20,17 @@ Konsertmodus er en ren visning for scenen. Den viser én sang om gangen med stor
 - **Neste sang**: i en settliste viser slutten av hver sang (siste side, eller bunnen når du ruller) et lite hint om neste sang, med toneart, capo og settlistenotat. Trykk på det for å gå rett til den sangen.
 - Knappene **Forrige / Neste** nederst, med tekststørrelsesknappene **− A / + A** mellom dem. Du kan skjule Forrige og Neste under Innstillinger på profilsiden.
 
+## Pauser
+
+Har settlisten [pauser mellom sett](/help/setlists), slutter siste sang i et sett med et **pause**-hint i stedet for neste sang. Blar du forbi det (eller trykker på hintet), åpnes pauseskjermen: en stor nedtelling av pausen, deretter hvor mye over tiden dere er, og sangen neste sett åpner med, med toneart. Trykk **Start sett 2** eller bla videre for å fortsette, eller ✕ / **Esc** for å gå tilbake til noten. Nedtellingen gjelder bare din enhet.
+
 ## Bla mellom sider og sanger
 
 Som standard deles lange sanger opp i **sider**, som blas sidelengs som i en bok. Siden du er på og hvor mange det er (2/3), vises øverst til høyre. Du kan:
 
 - trykke på høyre halvdel av arket, eller på **Neste**, for å gå videre;
 - trykke på venstre halvdel av arket, eller på **Forrige**, for å gå tilbake;
-- bruke venstre og høyre piltast på et tastatur, eller trykke **mellomrom** for å gå videre (med autorulling på starter og pauser mellomrom rullingen i stedet).
+- bruke venstre og høyre piltast (eller Page Up og Page Down, som de fleste Bluetooth-sidevenderpedaler sender) på et tastatur, eller trykke **mellomrom** for å gå videre (med autorulling på starter og pauser mellomrom rullingen i stedet).
 
 Går du forbi siste side i en sang, kommer du til starten av neste sang.
 

@@ -189,6 +189,8 @@ export const setlists = pgTable(
     icon: text('icon'),
     songIds: jsonb('song_ids').$type<string[]>().notNull().default([]),
     songNotes: jsonb('song_notes').$type<Record<string, string>>(),
+    /** Breaks between sets, keyed by their `break:<id>` entry in song_ids. */
+    breaks: jsonb('breaks').$type<Record<string, { label?: string; minutes?: number }>>(),
     sortOrder: integer('sort_order'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -206,12 +208,18 @@ export const tours = pgTable('tours', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** A show/rehearsal on the band calendar. */
+/** A show or a rehearsal on the band calendar (see `kind`). */
 export const gigs = pgTable(
   'gigs',
   {
     id: text('id').primaryKey(),
     bandId: text('band_id').notNull().references(() => bands.id, { onDelete: 'cascade' }),
+    /** 'gig' (a show) or 'rehearsal'. Rehearsals are never listed on press kits or other public pages. */
+    kind: text('kind').notNull().default('gig'),
+    /** Band songs to play (a gig) or work on (a rehearsal), in order. Stored loosely (not FKs), like setlist song ids. */
+    songIds: jsonb('song_ids').$type<string[]>(),
+    /** Band song lists attached the same way, on top of the one setlist in setlistId. */
+    songListIds: jsonb('song_list_ids').$type<string[]>(),
     /** Deleting a tour keeps its gigs; they just become ungrouped. */
     tourId: text('tour_id').references(() => tours.id, { onDelete: 'set null' }),
     title: text('title').notNull(),
@@ -238,7 +246,10 @@ export const gigs = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [check('gigs_status_check', sql`${table.status} in ('confirmed', 'tentative', 'cancelled')`)],
+  (table) => [
+    check('gigs_status_check', sql`${table.status} in ('confirmed', 'tentative', 'cancelled')`),
+    check('gigs_kind_check', sql`${table.kind} in ('gig', 'rehearsal')`),
+  ],
 );
 
 /**

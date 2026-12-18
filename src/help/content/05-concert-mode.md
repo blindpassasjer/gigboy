@@ -20,13 +20,17 @@ Concert mode is a clean performance view for the stage. It shows one song at a t
 - **Next song cue** — in a setlist, the end of each song (its last page, or the bottom when scrolling) shows a small cue with the next song, its key and capo, and its setlist note. Tap it to go straight to that song.
 - **Previous / Next** buttons at the bottom, with the **− A / + A** text-size buttons between them. You can hide Previous and Next under Preferences on your profile page.
 
+## Breaks
+
+If the setlist has [breaks between sets](/help/setlists#breaks-between-sets), the last song of a set ends with a **break** cue instead of the next song. Turning the page past it (or tapping the cue) opens the break screen: a big countdown of the break, then how far over time you are, and the song the next set opens with, with its key. Press **Start set 2** or turn the page again to carry on, or ✕ / **Esc** to go back to the chart. The countdown is on your device only.
+
 ## Moving between pages and songs
 
 By default long songs are split into **pages**, which turn sideways like a book. The page you're on and how many there are (2/3) show at the top right. You can:
 
 - tap the right half of the chart, or press **Next**, to go forward;
 - tap the left half of the chart, or press **Previous**, to go back;
-- use the left and right arrow keys on a keyboard, or press **Space** to go forward (with autoscroll on, Space starts and pauses the scrolling instead).
+- use the left and right arrow keys (or Page Up and Page Down, which most Bluetooth page-turner pedals send) on a keyboard, or press **Space** to go forward (with autoscroll on, Space starts and pauses the scrolling instead).
 
 Going past the last page of a song takes you to the start of the next song.
 

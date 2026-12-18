@@ -920,7 +920,22 @@
     "addFromList_one": "Aggiungi {{count}} brano da questa lista",
     "addFromList_other": "Aggiungi {{count}} brani da questa lista",
     "addFromList_many": "Aggiungi {{count}} brani da questa lista",
-    "notePreview": "Nota: {{note}}"
+    "notePreview": "Nota: {{note}}",
+    "breakDefault": "Pausa",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Aggiungi pausa",
+    "addBreakAfter": "Aggiungi una pausa dopo {{title}}",
+    "editBreak": "Modifica {{label}}",
+    "removeBreak": "Rimuovi {{label}} dalla scaletta",
+    "breakName": "Nome",
+    "breakNamePlaceholder": "Pausa, Bis, Discorsi…",
+    "breakLength": "Durata (minuti)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_many": "{{count}} set",
+    "setCount_other": "{{count}} set",
+    "setEnds": "Fine del {{summary}}",
+    "plusBreaks": "+ {{minutes}} min di pausa"
   },
   "concert": {
     "noSongs": "Nessun brano da mostrare.",
@@ -1015,7 +1030,15 @@
       "bothTitle": "Il testo con gli accordi sopra",
       "lyricsTitle": "Solo il testo, senza accordi, intavolature o ritmiche",
       "chordsTitle": "Solo gli accordi di ogni riga, senza testo"
-    }
+    },
+    "breakElapsed": "dall’inizio della pausa",
+    "breakOver": "oltre la pausa prevista",
+    "breakLeft": "rimasti di {{minutes}} min",
+    "breakBackToChart": "Torna allo spartito",
+    "breakNextSet": "Il set {{number}} apre con",
+    "breakStartSet": "Inizia set {{number}}",
+    "startBreakAria": "Inizia {{label}}",
+    "thenSong": "poi {{title}}"
   },
   "bandDetail": {
     "band": "Band",
@@ -1109,7 +1132,7 @@
     "tourName": "Nome del tour",
     "renameTour": "Rinomina tour",
     "tourIntro": "Concerti di questo tour, con orari, contatti e la scaletta, il rider e la cartella stampa di ciascuno.",
-    "allIntro": "Tutti i concerti di tutti i tour, con orari, contatti e la scaletta, il rider e la cartella stampa di ciascuno.",
+    "allIntro": "Tutti i concerti e le prove di tutti i tour, con orari, contatti e la musica, il rider e la cartella stampa di ciascuno.",
     "calendarFeed": "Feed calendario",
     "calendarSubscription": "Abbonamento calendario",
     "subscribeTitle": "Iscriviti nel tuo calendario",
@@ -1176,7 +1199,31 @@
     "more_other": "+{{count}} altri",
     "matchingCount_many": "{{count}} concerti corrispondono. Usa le frecce per scorrere i mesi.",
     "pastCount_many": "{{count}} concerti passati",
-    "more_many": "+{{count}} altri"
+    "more_many": "+{{count}} altri",
+    "rehearsal": "Prova",
+    "kind": {
+      "gig": "Concerto",
+      "rehearsal": "Prova"
+    },
+    "fieldKind": "Tipo",
+    "newRehearsal": "Nuova prova",
+    "editRehearsal": "Modifica prova",
+    "saveRehearsal": "Salva prova",
+    "fieldPlace": "Luogo",
+    "fieldStarts": "Inizio",
+    "startsAt": "Inizio {{time}}",
+    "timeRange": "{{start}}–{{end}}",
+    "songsToWorkOn": "Brani da provare",
+    "addSong": "Aggiungi un brano…",
+    "noBandSongs": "Nessun brano ancora nella libreria della band",
+    "addSetlistSongs_one": "Aggiungi {{count}} brano dalla scaletta",
+    "addSetlistSongs_many": "Aggiungi {{count}} brani dalla scaletta",
+    "addSetlistSongs_other": "Aggiungi {{count}} brani dalla scaletta",
+    "songs": "Brani",
+    "songLists": "Liste di brani",
+    "addSongList": "Aggiungi una lista di brani…",
+    "noSongLists": "La band non ha ancora liste di brani",
+    "removeItem": "Rimuovi {{name}}"
   },
   "bandMembers": {
     "removed": "Membro rimosso.",
