@@ -56,6 +56,10 @@ Aperte o botão redondo na página de Shows para adicionar um show, e agrupe sho
 
 Um ensaio vai no mesmo calendário. Ao adicionar ou editar uma entrada, escolha **Ensaio** no topo do formulário. Um ensaio tem horário, local, setlist, as **músicas para ensaiar**, listas de músicas e notas. Ele aparece em verde no calendário, entra no seu feed de calendário e nunca aparece num kit de imprensa.
 
+### Quem pode ir
+
+Todos os membros, inclusive quem só pode ver, podem dizer se vão a um show ou ensaio. Em **Você pode ir?** no cartão, toque em **Sim**, **Talvez** ou **Não**; toque na sua resposta de novo para retirá-la. As respostas de todos aparecem embaixo, com uma contagem, para você ver de relance quem vai e quem não respondeu. Na visualização em lista, a contagem fica no fim de cada linha. Não dá para mudar a resposta depois que o show ou ensaio começou, e um cancelado não pergunta.
+
 ### Assine no seu calendário
 
 Aperte **Feed de calendário** na página de Shows para obter o seu link de calendário privado. Adicione-o ao Google Agenda, ao Calendário da Apple ou ao Outlook e os shows da banda, com horários e contato, aparecem lá e ficam sempre atualizados. O link é só seu, então não compartilhe.

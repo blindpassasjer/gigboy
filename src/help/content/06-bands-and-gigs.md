@@ -56,6 +56,10 @@ Press the round button on the Gigs page to add a gig, and group gigs into a **to
 
 A rehearsal goes on the same calendar. When you add or edit an entry, pick **Rehearsal** at the top of the form. A rehearsal has a time, a place, a setlist, the **songs to work on** and any song lists, and notes. It shows in green on the calendar, it's in your calendar feed, and it's never listed on a press kit.
 
+### Who can make it
+
+Every member, viewers too, can say whether they can make a gig or rehearsal. Under **Can you make it?** on the card, tap **Yes**, **Maybe** or **No**; tap your answer again to take it back. Everyone's answers show underneath, with a count, so you can see at a glance who's in and who hasn't answered. In the list view, the counts sit at the end of each row. You can't change your answer once the gig or rehearsal has started, and a cancelled one doesn't ask.
+
 ### Subscribe in your calendar
 
 Press **RSS feed** on the Gigs page to get your private calendar link. Add it to Google Calendar, Apple Calendar or Outlook and the band's gigs — with the schedule and the contact — show up there and stay up to date. The link is private to you, so don't share it.

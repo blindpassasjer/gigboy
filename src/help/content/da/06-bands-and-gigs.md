@@ -56,6 +56,10 @@ Tryk på den runde knap på siden Koncerter for at tilføje en koncert, og saml 
 
 En øvning kommer i den samme kalender. Når du tilføjer eller redigerer en post, vælger du **Øvning** øverst i formularen. En øvning har tid, sted, sætliste, **sange at øve**, sanglister og noter. Den vises med grønt i kalenderen, er med i dit kalenderfeed og vises aldrig på et pressekit.
 
+### Hvem kan komme
+
+Alle medlemmer, også dem der kun kan se, kan sige om de kan komme til en koncert eller øvning. Under **Kan du?** på kortet trykker du **Ja**, **Måske** eller **Nej**; tryk på dit svar igen for at fjerne det. Alles svar vises nedenunder med en optælling, så du hurtigt kan se hvem der er med, og hvem der ikke har svaret. I listevisningen står optællingen sidst i hver række. Du kan ikke ændre dit svar, når koncerten eller øvningen er begyndt, og en aflyst en spørger ikke.
+
 ### Abonnér i din kalender
 
 Tryk på **Kalenderfeed** på siden Koncerter for at få dit private kalenderlink. Tilføj det til Google Kalender, Apple Kalender eller Outlook, så dukker bandets koncerter op der, med tidsplan og kontakt, og holdes opdateret. Linket er privat for dig, så del det ikke.

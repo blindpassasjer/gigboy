@@ -169,6 +169,13 @@
       "when": 1797586301577,
       "tag": "0023_gig_kind_and_songs",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797609262705,
+      "tag": "0024_gig_availability",
+      "breakpoints": true
     }
   ]
 }

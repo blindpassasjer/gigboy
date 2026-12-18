@@ -27,6 +27,7 @@ import { bandPressKitImagesRouter } from './routes/bandPressKitImages.js';
 import { bandPressKitSharesRouter } from './routes/bandPressKitShares.js';
 import { publicPressKitsRouter } from './routes/publicPressKits.js';
 import { bandGigsRouter } from './routes/bandGigs.js';
+import { bandGigAvailabilityRouter } from './routes/bandGigAvailability.js';
 import { bandToursRouter } from './routes/bandTours.js';
 import { bandCalendarFeedRouter } from './routes/bandCalendarFeed.js';
 import { publicCalendarRouter } from './routes/publicCalendar.js';
@@ -112,6 +113,7 @@ app.use('/api/bands/:bandId/setlists/:setlistId/session', bandSetlistSessionRout
 app.use('/api/bands/:bandId/setlists', bandSetlistsRouter);
 app.use('/api/bands/:bandId/riders', bandRidersRouter);
 app.use('/api/bands/:bandId/gigs', bandGigsRouter);
+app.use('/api/bands/:bandId/gig-availability', bandGigAvailabilityRouter);
 app.use('/api/bands/:bandId/tours', bandToursRouter);
 app.use('/api/bands/:bandId/calendar-feed', bandCalendarFeedRouter);
 app.use('/api/bands/:bandId/press-kit-images', bandPressKitImagesRouter);

@@ -56,6 +56,10 @@ Premi il pulsante rotondo nella pagina Concerti per aggiungere un concerto, e ra
 
 Una prova va nello stesso calendario. Quando aggiungi o modifichi una voce, scegli **Prova** in cima al modulo. Una prova ha orario, luogo, scaletta, i **brani da provare**, liste di brani e note. Compare in verde nel calendario, è nel tuo feed calendario e non viene mai mostrata in una cartella stampa.
 
+### Chi c’è
+
+Tutti i membri, anche chi può solo vedere, possono dire se ci saranno a un concerto o a una prova. Sotto **Ci sei?** nella scheda, tocca **Sì**, **Forse** o **No**; tocca di nuovo la tua risposta per toglierla. Le risposte di tutti compaiono sotto, con un conteggio, così vedi subito chi c’è e chi non ha risposto. Nella vista elenco, il conteggio è alla fine di ogni riga. Non puoi cambiare la risposta quando il concerto o la prova è iniziato, e uno annullato non chiede nulla.
+
 ### Iscriviti dal tuo calendario
 
 Premi **Feed calendario** nella pagina Concerti per ottenere il tuo link privato al calendario. Aggiungilo a Google Calendar, Calendario di Apple o Outlook e i concerti della band, con orari e contatto, compariranno lì e resteranno aggiornati. Il link è solo tuo, quindi non condividerlo.
