@@ -46,6 +46,8 @@ Tap the chart with **two fingers** to open a menu in the middle of the screen. O
 
 **Edit song** opens the song's edit page. When you save or cancel, you're taken back to concert mode on the same song.
 
+**Tuner** opens the tuner over the chart, without leaving concert mode. It starts listening right away. Close it with the ✕, by tapping outside it, or with **Esc**; the microphone stops when it closes.
+
 The first time you open concert mode, a short introduction shows how to open the menu.
 
 On a computer, press **M** to open the menu, and **M** or **Esc** to close it. With nothing open, **Esc** leaves concert mode.

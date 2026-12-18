@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } fr
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  AudioLines,
   ChevronLeft,
   ChevronRight,
   List,
@@ -31,6 +32,7 @@ import LyricHandNotesOverlay from './LyricHandNotesOverlay';
 import SongTextNotesOverlay from './SongTextNotesOverlay';
 import ConcertMetronomeFlash from './ConcertMetronomeFlash';
 import ConcertAutoscrollButton from './ConcertAutoscrollButton';
+import VisualTuner from './VisualTuner';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
@@ -1424,6 +1426,45 @@ export default function ConcertModeView({
     return () => window.removeEventListener('pointerdown', onPress, true);
   }, [showSongNavigator]);
 
+  // The tuner opens from the quick menu as a panel over the chart, so concert mode stays
+  // where it was. Pressing outside closes it, and that's all the press does (as with the
+  // song list); Escape closes it too. Closing it stops the microphone (VisualTuner unmounts).
+  const [showTuner, setShowTuner] = useState(false);
+  const tunerRef = useRef<HTMLDivElement>(null);
+  const closeTuner = useCallback(() => {
+    setShowTuner(false);
+    // The tuner switched the iOS audio session to recording; give the click its playback
+    // route back (through the silent switch, on the loudspeaker).
+    if (clickAudioRef.current && clickAudioRef.current.state !== 'closed') setAudioSessionType('playback');
+  }, []);
+  useEffect(() => {
+    if (!showTuner) return;
+    const onPress = (e: PointerEvent) => {
+      const target = e.target as Element;
+      if (tunerRef.current?.contains(target) || quickMenuRef.current?.contains(target) || target.closest?.('.topbar')) return;
+      e.stopPropagation();
+      closeTuner();
+      const swallow = (click: MouseEvent) => {
+        click.preventDefault();
+        click.stopPropagation();
+      };
+      window.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallow, true), 1000);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault(); // handled: don't also leave concert mode
+        closeTuner();
+      }
+    };
+    window.addEventListener('pointerdown', onPress, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onPress, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [showTuner, closeTuner]);
+
   const goToSong = useCallback((index: number) => {
     targetPageRef.current = 0;
     setCurrentIndex(Math.min(Math.max(index, 0), songs.length - 1));
@@ -1521,7 +1562,7 @@ export default function ConcertModeView({
       // leaves concert mode. A menu that closed on this Esc marks it handled: its state may
       // already read closed here, since React applies that update before this listener runs.
       if (event.key === 'Escape') {
-        if (event.defaultPrevented || quickMenu || activeChord || showIntro) return;
+        if (event.defaultPrevented || quickMenu || showTuner || activeChord || showIntro) return;
         if (showSongNavigator) setShowSongNavigator(false);
         else navigate(backRoute, { state: backState });
         return;
@@ -1537,7 +1578,7 @@ export default function ConcertModeView({
       // is let go of, so Space doesn't press it again.
       if (event.key === ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         const inMenu = target instanceof Element
-          && quickMenuRef.current?.contains(target);
+          && (quickMenuRef.current?.contains(target) || tunerRef.current?.contains(target));
         if (inMenu) return;
         event.preventDefault();
         if (target instanceof HTMLElement && target !== document.body) target.blur();
@@ -1567,7 +1608,7 @@ export default function ConcertModeView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     goToNextPage, goToPrevPage, toggleScrolling, isMultiSong, autoscroll, continuous,
-    quickMenu, activeChord, showIntro, showSongNavigator, navigate, backRoute, backState,
+    quickMenu, showTuner, activeChord, showIntro, showSongNavigator, navigate, backRoute, backState,
   ]);
 
   const changeFontScale = useCallback((delta: number) => {
@@ -2045,6 +2086,28 @@ export default function ConcertModeView({
         </div>
       )}
 
+      {showTuner && (
+        <div
+          ref={tunerRef}
+          className="concert-tuner-panel"
+          role="dialog"
+          aria-label={t('songView.tuner')}
+        >
+          <div className="concert-tuner-panel-header">
+            <span className="concert-tuner-panel-title"><AudioLines size={14} />{t('songView.tuner')}</span>
+            <button
+              type="button"
+              className="concert-song-nav-close"
+              onClick={closeTuner}
+              aria-label={t('songView.closeTuner')}
+            >
+              <X size={14} />
+            </button>
+          </div>
+          <VisualTuner className="concert-tuner" autoStart />
+        </div>
+      )}
+
       {quickMenu && (
         <div
           ref={quickMenuRef}
@@ -2081,29 +2144,39 @@ export default function ConcertModeView({
               </button>
             </div>
           )}
-          {((autoscroll && continuous) || canEditSongs) && (
-            <div className="concert-quick-menu-row">
-              {autoscroll && continuous && (
-                <button
-                  type="button"
-                  className={`concert-quick-tile${scrolling ? ' is-on' : ''}`}
-                  onClick={() => { setScrolling(!scrolling); setQuickMenu(false); }}
-                >
-                  {scrolling ? <Pause size={20} /> : <Play size={20} style={{ transform: 'rotate(90deg)' }} />}
-                  <span>{scrolling ? t('concert.pause') : t('concert.autoscroll')}</span>
-                </button>
-              )}
-              {canEditSongs && (
-                <button
-                  type="button"
-                  className="concert-quick-tile"
-                  onClick={editCurrentSong}
-                >
-                  <SquarePen size={20} /><span>{t('concert.editSong')}</span>
-                </button>
-              )}
-            </div>
-          )}
+          <div className="concert-quick-menu-row">
+            {autoscroll && continuous && (
+              <button
+                type="button"
+                className={`concert-quick-tile${scrolling ? ' is-on' : ''}`}
+                onClick={() => { setScrolling(!scrolling); setQuickMenu(false); }}
+              >
+                {scrolling ? <Pause size={20} /> : <Play size={20} style={{ transform: 'rotate(90deg)' }} />}
+                <span>{scrolling ? t('concert.pause') : t('concert.autoscroll')}</span>
+              </button>
+            )}
+            {canEditSongs && (
+              <button
+                type="button"
+                className="concert-quick-tile"
+                onClick={editCurrentSong}
+              >
+                <SquarePen size={20} /><span>{t('concert.editSong')}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className={`concert-quick-tile${showTuner ? ' is-on' : ''}`}
+              aria-pressed={showTuner}
+              onClick={() => {
+                if (showTuner) closeTuner();
+                else setShowTuner(true);
+                setQuickMenu(false);
+              }}
+            >
+              <AudioLines size={20} /><span>{t('songView.tuner')}</span>
+            </button>
+          </div>
           {/* Metronome toggles stay open so the new state is visible. */}
           {canUseMetronome && Boolean(currentSong.tempo) && (
             <div className="concert-quick-menu-row" role="group" aria-label={t('concert.metronomeAria', { bpm: Math.round(currentSong.tempo ?? 0) })}>

@@ -46,6 +46,8 @@ Toque na cifra com **dois dedos** para abrir um menu no meio da tela. No computa
 
 **Editar música** abre a página de edição da música. Quando você salva ou cancela, volta ao modo show na mesma música.
 
+**Afinador** abre o afinador sobre a cifra, sem sair do modo show. Ele começa a ouvir na hora. Feche com o ✕, tocando fora dele ou com **Esc**; o microfone para quando ele fecha.
+
 Na primeira vez que você abre o modo show, uma breve introdução mostra como abrir o menu.
 
 No computador, aperte **M** para abrir o menu, e **M** ou **Esc** para fechá-lo. Sem nada aberto, **Esc** sai do modo show.

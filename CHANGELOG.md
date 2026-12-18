@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **The tuner in concert mode.** A **Tuner** button in the concert-mode menu opens the tuner over
+  the chart, without leaving the song. Tap outside it, press ✕ or **Esc** to close it.
+
 ### Changed
 - **A new metronome.** The song metronome now has a big pad for each beat of the bar that
   lights as it plays, a large tempo you can tap to type, and a ruler you slide to change it.

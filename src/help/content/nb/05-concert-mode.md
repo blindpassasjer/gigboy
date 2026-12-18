@@ -46,6 +46,8 @@ Trykk på arket med **to fingre** for å åpne en meny midt på skjermen. På en
 
 **Rediger sang** åpner redigeringssiden for sangen. Når du lagrer eller avbryter, kommer du tilbake til konsertmodus på samme sang.
 
+**Stemmeapparat** åpner stemmeapparatet over arket, uten å forlate konsertmodus. Det begynner å lytte med en gang. Lukk det med ✕, ved å trykke utenfor, eller med **Esc**; mikrofonen stopper når det lukkes.
+
 Første gang du åpner konsertmodus, viser en kort introduksjon hvordan du åpner menyen.
 
 På en datamaskin trykker du **M** for å åpne menyen, og **M** eller **Esc** for å lukke den. Når ingenting er åpent, forlater **Esc** konsertmodus.
