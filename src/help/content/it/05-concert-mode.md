@@ -46,6 +46,8 @@ Tocca lo spartito con **due dita** per aprire un menu al centro dello schermo. S
 
 **Modifica brano** apre la pagina di modifica del brano. Quando salvi o annulli, torni alla modalità concerto sullo stesso brano.
 
+**Accordatore** apre l'accordatore sopra lo spartito, senza uscire dalla modalità concerto. Inizia subito ad ascoltare. Chiudilo con la ✕, toccando fuori o con **Esc**; il microfono si ferma quando lo chiudi.
+
 La prima volta che apri la modalità concerto, una breve introduzione mostra come aprire il menu.
 
 Su un computer, premi **M** per aprire il menu, e **M** o **Esc** per chiuderlo. Quando non c'è niente di aperto, **Esc** esce dalla modalità concerto.

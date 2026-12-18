@@ -46,6 +46,8 @@ Toca la partitura con **dos dedos** para abrir un menú en el centro de la panta
 
 **Editar canción** abre la página de edición de la canción. Al guardar o cancelar, vuelves al modo concierto en la misma canción.
 
+**Afinador** abre el afinador sobre la partitura, sin salir del modo concierto. Empieza a escuchar enseguida. Ciérralo con la ✕, tocando fuera o con **Esc**; el micrófono se detiene al cerrarlo.
+
 La primera vez que abres el modo concierto, una breve introducción muestra cómo abrir el menú.
 
 En un ordenador, pulsa **M** para abrir el menú, y **M** o **Esc** para cerrarlo. Sin nada abierto, **Esc** sale del modo concierto.

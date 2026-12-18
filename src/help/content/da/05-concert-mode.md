@@ -46,6 +46,8 @@ Tryk på arket med **to fingre** for at åbne en menu midt på skærmen. På en 
 
 **Rediger sang** åbner sangens redigeringsside. Når du gemmer eller annullerer, kommer du tilbage til koncerttilstand på samme sang.
 
+**Stemmeapparat** åbner stemmeapparatet over arket, uden at forlade koncerttilstand. Det begynder at lytte med det samme. Luk det med ✕, ved at trykke udenfor eller med **Esc**; mikrofonen stopper, når det lukkes.
+
 Første gang du åbner koncerttilstand, viser en kort introduktion, hvordan du åbner menuen.
 
 På en computer trykker du på **M** for at åbne menuen og på **M** eller **Esc** for at lukke den. Når intet er åbent, forlader **Esc** koncerttilstand.

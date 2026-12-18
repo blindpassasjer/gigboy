@@ -8484,6 +8484,51 @@ input, select, textarea { font: inherit; color: var(--text); }
   overscroll-behavior: contain;
 }
 
+/* The tuner, opened from the quick menu: a panel over the chart, same spot as the menu. */
+.concert-tuner-panel {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  touch-action: manipulation;
+}
+
+.concert-tuner-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The panel is the card: the tuner inside drops its own frame. */
+.concert-tuner-panel .concert-tuner {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.concert-tuner-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
 /* The view settings, at the bottom of the menu: a plain section, not a popover. */
 .concert-quick-menu .concert-quick-menu-settings {
   position: static;
