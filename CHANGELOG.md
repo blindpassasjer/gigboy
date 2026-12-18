@@ -9,6 +9,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Changed
+- **A new metronome.** The song metronome now has a big pad for each beat of the bar that
+  lights as it plays, a large tempo you can tap to type, and a ruler you slide to change it.
+  New: **Tap** tempo, clicks per beat (quarters, eighths, triplets or sixteenths), and per-beat
+  accents: tap a pad to make that beat accented, normal, soft or silent. The click is now timed
+  on the audio clock, so it stays steady when the device is busy.
 - **A clearer beat flash in concert mode.** The flash is now a thin band round the screen edge,
   sized to the screen, so a phone's chart stays readable. Each flash fades before the next beat
   at any tempo, and above 180 BPM only beat one flashes. In the stage theme the default beat-one

@@ -9,7 +9,7 @@ The **Tools** row on every song page puts the things you reach for in rehearsal 
 
 ![The metronome panel.](tool-metronome)
 
-Press play to start the click. It starts at the song's own BPM; change the tempo with **−** and **+** or by tapping it in. The dots show the beat, and the speaker button mutes the click if you only want the visual pulse.
+Press play to start the beat. It starts at the song's own BPM. Slide the ruler to change the tempo, tap the number to type one, or press **Tap** in time with the band. There's a pad for each beat of the bar, and it lights as it plays; tap a pad to make that beat accented, normal, soft or silent. The notes beside **Tap** add clicks between the beats (eighths, triplets or sixteenths), and the speaker button turns the click on or off.
 
 ## Tuner
 
