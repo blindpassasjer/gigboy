@@ -252,9 +252,7 @@
       "tapToTurn": "Trykk for å bla",
       "tapToTurnHint": "Trykk på arket for å bla (venstre halvdel tilbake, høyre halvdel fremover), eller ved rulling for å rulle (øvre halvdel opp, nedre halvdel ned). Slå av hvis feiltrykk kommer i veien; sveip, taster og knappene virker fortsatt.",
       "navButtons": "Knappene Forrige / Neste",
-      "navButtonsHint": "Vis knappene Forrige og Neste nederst på skjermen. Slå av for mer plass hvis du blar ved å trykke, sveipe eller med en pedal.",
-      "on": "På",
-      "off": "Av"
+      "navButtonsHint": "Vis knappene Forrige og Neste nederst på skjermen. Slå av for mer plass hvis du blar ved å trykke, sveipe eller med en pedal."
     }
   },
   "tuner": {

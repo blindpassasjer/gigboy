@@ -252,9 +252,7 @@
       "tapToTurn": "Tocca per girare pagina",
       "tapToTurnHint": "Tocca lo spartito per girare pagina (metà sinistra indietro, metà destra avanti) o, quando scorri, per scorrere (metà superiore su, metà inferiore giù). Disattivalo se i tocchi accidentali ti danno fastidio; scorrimenti, tasti e pulsanti funzionano comunque.",
       "navButtons": "Pulsanti Precedente / Successivo",
-      "navButtonsHint": "Mostra i pulsanti Precedente e Successivo in fondo allo schermo. Disattivali per avere più spazio se giri pagina toccando, scorrendo o con un pedale.",
-      "on": "Attivo",
-      "off": "Disattivo"
+      "navButtonsHint": "Mostra i pulsanti Precedente e Successivo in fondo allo schermo. Disattivali per avere più spazio se giri pagina toccando, scorrendo o con un pedale."
     }
   },
   "tuner": {

@@ -252,9 +252,7 @@
       "tapToTurn": "Tryk for at bladre",
       "tapToTurnHint": "Tryk på arket for at bladre (venstre halvdel tilbage, højre halvdel frem), eller ved rulning for at rulle (øverste halvdel op, nederste halvdel ned). Slå fra, hvis fejltryk kommer i vejen; swipe, taster og knapperne virker stadig.",
       "navButtons": "Knapperne Forrige / Næste",
-      "navButtonsHint": "Vis knapperne Forrige og Næste nederst på skærmen. Slå fra for mere plads, hvis du bladrer ved at trykke, swipe eller med en pedal.",
-      "on": "Til",
-      "off": "Fra"
+      "navButtonsHint": "Vis knapperne Forrige og Næste nederst på skærmen. Slå fra for mere plads, hvis du bladrer ved at trykke, swipe eller med en pedal."
     }
   },
   "tuner": {

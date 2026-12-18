@@ -252,9 +252,7 @@
       "tapToTurn": "Tocar para virar a página",
       "tapToTurnHint": "Toque na cifra para virar a página (metade esquerda volta, metade direita avança) ou, ao rolar, para rolar (metade de cima sobe, metade de baixo desce). Desative se toques acidentais atrapalharem; deslizar, as teclas e os botões continuam funcionando.",
       "navButtons": "Botões Anterior / Próxima",
-      "navButtonsHint": "Mostra os botões Anterior e Próxima na parte de baixo da tela. Desative para ter mais espaço se você vira a página tocando, deslizando ou com um pedal.",
-      "on": "Ligado",
-      "off": "Desligado"
+      "navButtonsHint": "Mostra os botões Anterior e Próxima na parte de baixo da tela. Desative para ter mais espaço se você vira a página tocando, deslizando ou com um pedal."
     }
   },
   "tuner": {

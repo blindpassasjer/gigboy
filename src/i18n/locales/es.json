@@ -252,9 +252,7 @@
       "tapToTurn": "Tocar para pasar página",
       "tapToTurnHint": "Toca la partitura para pasar página (mitad izquierda atrás, mitad derecha adelante) o, al desplazar, para desplazarte (mitad superior arriba, mitad inferior abajo). Desactívalo si los toques accidentales te molestan; los deslizamientos, las teclas y los botones siguen funcionando.",
       "navButtons": "Botones Anterior / Siguiente",
-      "navButtonsHint": "Muestra los botones Anterior y Siguiente en la parte inferior de la pantalla. Desactívalos para ganar espacio si pasas página tocando, deslizando o con un pedal.",
-      "on": "Activado",
-      "off": "Desactivado"
+      "navButtonsHint": "Muestra los botones Anterior y Siguiente en la parte inferior de la pantalla. Desactívalos para ganar espacio si pasas página tocando, deslizando o con un pedal."
     }
   },
   "tuner": {
