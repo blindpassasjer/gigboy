@@ -729,7 +729,10 @@
     "commentCount_one": "{{count}} comentário",
     "commentCount_other": "{{count}} comentários",
     "loadCommentsFailed": "Falha ao carregar os comentários.",
-    "commentCount_many": "{{count}} comentários"
+    "commentCount_many": "{{count}} comentários",
+    "savingTake": "Salvando a gravação…",
+    "savedAs": "Salva como “{{name}}”",
+    "retrySave": "Tentar salvar de novo"
   },
   "notes": {
     "dragToMove": "Arraste para mover",

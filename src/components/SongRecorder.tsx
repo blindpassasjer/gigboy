@@ -1,6 +1,6 @@
 import { formatDateTime as formatLocaleDateTime } from '../i18n/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Play, Pause, Trash2, Save, X, Pencil, Check, Upload, MessageSquare } from 'lucide-react';
+import { Mic, MicOff, Play, Pause, Trash2, RotateCw, X, Pencil, Check, Upload, MessageSquare, Loader2 } from 'lucide-react';
 import { useSongRecordings } from '../hooks/useSongRecordings';
 import { useRecordingComments } from '../hooks/useRecordingComments';
 import { useStorageUsage } from '../hooks/useStorageUsage';
@@ -22,7 +22,17 @@ interface Props {
   bandId: string;
 }
 
-type RecorderState = 'idle' | 'recording' | 'preview';
+// 'saving': a take was just stopped (or a file picked) and is uploading on its
+// own — there is no confirm step. 'failed': the upload failed, so the take is
+// kept in memory with Retry/Discard instead of being lost.
+type RecorderState = 'idle' | 'recording' | 'saving' | 'failed';
+
+interface PendingTake {
+  blob: Blob;
+  name: string;
+  durationMs: number;
+  waveformBars: number[] | null;
+}
 
 function formatTime(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -563,6 +573,10 @@ export default function SongRecorder({ song, user, bandId }: Props) {
   });
   const storageQuotaBytes = user.storageQuotaBytes;
   const { usedBytes } = useStorageUsage(user.id);
+  // The recorder's onstop handler is created when recording starts, so read
+  // values that can change meanwhile through refs.
+  const usedBytesRef = useRef(usedBytes);
+  usedBytesRef.current = usedBytes;
 
   const [recState, setRecState] = useState<RecorderState>('idle');
   const [elapsed, setElapsed] = useState(0);
@@ -575,6 +589,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
   const [previewProgress, setPreviewProgress] = useState(0);
   const [error, setError] = useState<string | null>(uploadError);
+  const [lastSavedName, setLastSavedName] = useState<string | null>(null);
 
   useEffect(() => {
     if (uploadError) {
@@ -678,24 +693,17 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         // back to the negotiated one. Strip codec params for a clean, server-accepted mime.
         const recordedMime = (recorder.mimeType || mime).split(';')[0].trim() || 'audio/webm';
         const blob = new Blob(chunksRef.current, { type: recordedMime });
-        const url = URL.createObjectURL(blob);
-        setPreviewUrl(url);
-        setPreviewBlob(blob);
-        setPreviewDurationMs(durationMs);
-        setPreviewWaveformBars(null);
-        void computeWaveformPeaksFromBlob(blob)
-          .then((bars) => setPreviewWaveformBars(bars))
-          .catch((err) => {
-            console.error('Failed to compute waveform peaks:', err);
-            setPreviewWaveformBars(null);
-          });
-        setPreviewName(`${song.title} - ${formatDateTime(new Date())}`);
-        setPreviewProgress(0);
-        setIsPreviewPlaying(false);
-        setRecState('preview');
+        const name = `${song.title} - ${formatDateTime(new Date())}`;
         stopStream();
         if (elapsedTimerRef.current) clearInterval(elapsedTimerRef.current);
         setElapsed(0);
+        setRecState('saving');
+        void computeWaveformPeaksFromBlob(blob)
+          .catch((err) => {
+            console.error('Failed to compute waveform peaks:', err);
+            return null;
+          })
+          .then((waveformBars) => saveTake({ blob, name, durationMs, waveformBars }));
       };
 
       recorder.start(1000);
@@ -743,15 +751,13 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         void audioContext.close();
       }
 
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-      setPreviewBlob(file);
-      setPreviewDurationMs(audioBuffer.duration * 1000);
-      setPreviewWaveformBars(computeWaveformPeaks(audioBuffer.getChannelData(0)));
-      setPreviewName(file.name.replace(/\.[^./]+$/, ''));
-      setPreviewProgress(0);
-      setIsPreviewPlaying(false);
-      setRecState('preview');
+      setRecState('saving');
+      await saveTake({
+        blob: file,
+        name: file.name.replace(/\.[^./]+$/, ''),
+        durationMs: audioBuffer.duration * 1000,
+        waveformBars: computeWaveformPeaks(audioBuffer.getChannelData(0)),
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setError(t('recorder.readAudioFailed', { error: msg }));
@@ -765,32 +771,73 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     setPreviewWaveformBars(null);
     setIsPreviewPlaying(false);
     setPreviewProgress(0);
+    setError(null);
     setRecState('idle');
   }
 
-  async function saveRecording() {
-    if (!previewBlob) return;
-    // Storage quota check
-    if (usedBytes + previewBlob.size > storageQuotaBytes) {
-      setError(t('serverErrors.storageQuotaExceeded', { used: Math.round(usedBytes / (1024 * 1024)), quota: Math.round(storageQuotaBytes / (1024 * 1024)) }));
+  /** Keep a take that could not be saved, so it can be played, renamed and retried. */
+  function keepFailedTake(take: PendingTake, message: string) {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    setPreviewUrl(URL.createObjectURL(take.blob));
+    setPreviewBlob(take.blob);
+    setPreviewName(take.name);
+    setPreviewDurationMs(take.durationMs);
+    setPreviewWaveformBars(take.waveformBars);
+    setPreviewProgress(0);
+    setIsPreviewPlaying(false);
+    setError(message);
+    setRecState('failed');
+  }
+
+  /** Save a take straight away: stopping a recording (or picking a file) saves it, no confirm step. */
+  async function saveTake(take: PendingTake) {
+    setError(null);
+    setLastSavedName(null);
+    setRecState('saving');
+    if (usedBytesRef.current + take.blob.size > storageQuotaBytes) {
+      keepFailedTake(take, t('serverErrors.storageQuotaExceeded', {
+        used: Math.round(usedBytesRef.current / (1024 * 1024)),
+        quota: Math.round(storageQuotaBytes / (1024 * 1024)),
+      }));
       return;
     }
     const displayName = user.fullName?.trim() || user.username?.trim() || user.email;
-    setError(null);
+    const name = take.name.trim() || `${song.title} - ${formatDateTime(new Date())}`;
     try {
       await uploadRecording(
-        previewBlob,
-        previewName.trim() || `${song.title} - ${formatDateTime(new Date())}`,
-        previewDurationMs,
+        take.blob,
+        name,
+        take.durationMs,
         { userId: user.id, displayName, avatar: user.avatar },
-        previewWaveformBars ?? undefined,
+        take.waveformBars ?? undefined,
       );
-      discardPreview();
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      setPreviewUrl(null);
+      setPreviewBlob(null);
+      setPreviewWaveformBars(null);
+      setLastSavedName(name);
+      setRecState('idle');
     } catch (err) {
-      const message = err instanceof Error ? err.message : t('recorder.saveFailed');
-      setError(message);
+      keepFailedTake(take, err instanceof Error ? err.message : t('recorder.saveFailed'));
     }
   }
+
+  function retrySave() {
+    if (!previewBlob) return;
+    void saveTake({
+      blob: previewBlob,
+      name: previewName,
+      durationMs: previewDurationMs,
+      waveformBars: previewWaveformBars,
+    });
+  }
+
+  // The "Saved" note fades after a few seconds; the take is already at the top of the list.
+  useEffect(() => {
+    if (!lastSavedName) return;
+    const id = setTimeout(() => setLastSavedName(null), 5000);
+    return () => clearTimeout(id);
+  }, [lastSavedName]);
 
   function togglePreviewPlay() {
     if (!previewAudioRef.current) return;
@@ -845,7 +892,20 @@ export default function SongRecorder({ song, user, bandId }: Props) {
           </div>
         )}
 
-        {recState === 'preview' && previewUrl && (
+        {recState === 'saving' && (
+          <div className="recorder-recording-row recorder-saving-row" role="status">
+            <Loader2 size={14} className="recorder-spinner" />
+            <span>{t('recorder.savingTake')}</span>
+          </div>
+        )}
+
+        {recState === 'idle' && lastSavedName && (
+          <p className="recorder-saved-note" role="status">
+            <Check size={14} /> {t('recorder.savedAs', { name: lastSavedName })}
+          </p>
+        )}
+
+        {recState === 'failed' && previewUrl && (
           <div className="recorder-preview-section">
             <audio
               ref={previewAudioRef}
@@ -894,8 +954,8 @@ export default function SongRecorder({ song, user, bandId }: Props) {
                 aria-label={t('recorder.namePlaceholder')}
               />
               <div className="recorder-save-actions">
-                <button className="rec-btn rec-btn--save" onClick={saveRecording} disabled={uploading}>
-                  <Save size={14} /> {uploading ? t('common.saving') : t('common.save')}
+                <button className="rec-btn rec-btn--save" onClick={retrySave} disabled={uploading}>
+                  <RotateCw size={14} /> {uploading ? t('common.saving') : t('recorder.retrySave')}
                 </button>
                 <button className="rec-btn rec-btn--reset" onClick={discardPreview}>
                   <X size={14} /> {t('recorder.discard')}

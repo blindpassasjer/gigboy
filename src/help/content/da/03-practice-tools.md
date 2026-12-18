@@ -25,7 +25,7 @@ Vælg instrument og stemning på listen: standard, drop D, et halvt eller helt t
 
 ![Optagerpanelet.](tool-recorder)
 
-Optag et take direkte fra sangsiden, eller brug **Upload fil** til at tilføje et, du allerede har. Optagelserne gemmes på sangen, så hele bandet kan lytte med.
+Optag et take direkte fra sangsiden, eller brug **Upload fil** til at tilføje et, du allerede har. Optagelserne gemmes på sangen, så hele bandet kan lytte med. Et take gemmes, så snart du trykker **Stop**; omdøb eller slet det i listen.
 
 - Tryk på afspil på et take for at lytte.
 - Skriv en **kommentar til et bestemt tidspunkt i takeet** ("ret overgangen ved 1:12"). Klikker du på kommentaren senere, springer afspilleren til netop det sted.
