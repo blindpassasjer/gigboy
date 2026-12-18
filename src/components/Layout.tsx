@@ -465,8 +465,11 @@ export default function Layout({ children }: Props) {
     <>
       {isDemoMode ? (
         <div className="demo-banner" style={{ height: DEMO_BANNER_HEIGHT }}>
-          <span>
+          <span className="demo-banner-full">
             {t('layout.demoBanner')}
+          </span>
+          <span className="demo-banner-short">
+            {t('layout.demoBannerShort')}
           </span>
           <a
             href="https://github.com/blindpassasjer/gigboy"
