@@ -24,6 +24,14 @@ Both live in the sidebar. Press the **+** next to **Songlists** or **Setlists** 
 
 ![The Add to menu on a song.](add-to-menu)
 
+## Breaks between sets
+
+Playing more than one set? Press the **cup** button at the top of a setlist to add a **break** at the end, or switch on **Reorder songs** and press the cup on a song to put a break right after it. Move a break with its arrows like any song.
+
+- A new break is 15 minutes. Press its pencil to change the length or give it a name, such as **Encore** or **Speeches**. Leave the length empty for a break with no set time.
+- Each break shows the running time of the set it ends, and the top of the setlist shows the number of sets and the total break time.
+- The printed sheet lists each set under its own heading, with the break between them.
+
 ## Name and icon
 
 Press the pencil next to the list name to rename it, or click the little icon to choose an emoji for the sidebar.

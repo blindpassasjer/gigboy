@@ -8,6 +8,7 @@ import { readStoredString, removeStoredString, writeStoredString } from '../lib/
 import { useStorageUsage } from '../hooks/useStorageUsage';
 import toast from '../utils/anchoredToast';
 import { useTranslation } from 'react-i18next';
+import { songIdsOnly } from '../lib/setlistBreaks';
 
 function formatStorageBytes(bytes: number): string {
   if (bytes >= 1024 * 1024 * 1024) {
@@ -924,7 +925,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                         >
                           <SidebarItemIcon icon={setlist.icon} fallback={<ListMusic size={14} />} />
                           <span className="sidebar-list-name">{setlist.name}</span>
-                          {setlist.songIds.length > 0 && <span className="sidebar-list-count">{setlist.songIds.length}</span>}
+                          {songIdsOnly(setlist.songIds).length > 0 && <span className="sidebar-list-count">{songIdsOnly(setlist.songIds).length}</span>}
                         </button>
                       </div>
                     ))}

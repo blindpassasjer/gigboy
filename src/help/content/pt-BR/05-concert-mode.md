@@ -20,6 +20,10 @@ O modo show é uma visualização limpa para tocar no palco. Mostra uma música 
 - **Aviso da próxima música**: em um setlist, o fim de cada música (a última página, ou o final ao rolar) mostra um pequeno aviso com a próxima música, o tom e o capotraste dela, e a nota do setlist. Toque nele para ir direto para essa música.
 - Botões **Anterior / Próxima** embaixo, com os botões de tamanho de texto **− A / + A** entre eles. Você pode esconder Anterior e Próxima em Preferências, na sua página de perfil.
 
+## Intervalos
+
+Se o setlist tiver [intervalos entre sets](/help/setlists), a última música de um set termina com um aviso de **intervalo** em vez da próxima música. Ao virar a página (ou tocar no aviso), abre a tela de intervalo: uma grande contagem regressiva, depois quanto vocês passaram do tempo, e a música que abre o próximo set, com o tom. Toque em **Começar set 2** ou vire a página de novo para continuar, ou ✕ / **Esc** para voltar à cifra. A contagem é só do seu aparelho.
+
 ## Navegando entre páginas e músicas
 
 Por padrão, músicas longas são divididas em **páginas**, que viram para o lado como num livro. A página em que você está e quantas são (2/3) aparecem no canto superior direito. Você pode:

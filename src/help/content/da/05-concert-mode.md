@@ -20,6 +20,10 @@ Koncerttilstand er en ren visning til scenen. Den viser én sang ad gangen med s
 - **Næste sang**: i en sætliste viser slutningen af hver sang (sidste side, eller bunden når du ruller) et lille vink om næste sang med toneart, capo og sætlistenote. Tryk på det for at gå direkte til den sang.
 - Knapperne **Forrige / Næste** nederst med tekststørrelsesknapperne **− A / + A** imellem. Du kan skjule Forrige og Næste under Indstillinger på din profilside.
 
+## Pauser
+
+Har sætlisten [pauser mellem sæt](/help/setlists), slutter sidste sang i et sæt med et **pause**-hint i stedet for næste sang. Bladrer du forbi det (eller trykker på hintet), åbnes pauseskærmen: en stor nedtælling af pausen, derefter hvor meget I er over tiden, og den sang næste sæt åbner med, med toneart. Tryk **Start sæt 2** eller bladr videre for at fortsætte, eller ✕ / **Esc** for at gå tilbage til noden. Nedtællingen gælder kun din enhed.
+
 ## Skift mellem sider og sange
 
 Som standard deles lange sange op i **sider**, der bladres sidelæns som i en bog. Den side, du er på, og hvor mange der er (2/3), vises øverst til højre. Du kan:

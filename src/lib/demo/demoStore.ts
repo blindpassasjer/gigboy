@@ -35,6 +35,7 @@ import {
 } from './demoSeedData';
 import type { BandLogoAsset } from '../bandLogos';
 import type { SongRecording } from '../songRecordings';
+import { BREAK_ID_PREFIX } from '../setlistBreaks';
 
 const STORAGE_KEY = 'gigboy-demo-store';
 /** Bump when the seeded sample data changes, so returning visitors get the new content. */
@@ -556,12 +557,15 @@ function seed(): DemoState {
     })),
   ];
 
+  const DEMO_BREAK_ID = `${BREAK_ID_PREFIX}${genId('break')}`;
   const setlists: Setlist[] = [
     {
       id: genId('setlist'),
       name: 'Saturday Night Gig',
-      songIds: songs.slice(0, 4).map((s) => s.id),
+      // Two sets with a break between them.
+      songIds: [songs[0].id, songs[1].id, DEMO_BREAK_ID, songs[2].id, songs[3].id],
       songNotes: { [songs[0].id]: 'Open acoustic, no drums' },
+      breaks: { [DEMO_BREAK_ID]: { minutes: 15 } },
       createdAt: now(),
       updatedAt: now(),
       sortOrder: 0,

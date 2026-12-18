@@ -910,7 +910,22 @@
     "addFromList_one": "Añadir {{count}} canción de esta lista",
     "addFromList_other": "Añadir {{count}} canciones de esta lista",
     "addFromList_many": "Añadir {{count}} canciones de esta lista",
-    "notePreview": "Nota: {{note}}"
+    "notePreview": "Nota: {{note}}",
+    "breakDefault": "Descanso",
+    "breakMinutes": "{{minutes}} min",
+    "addBreak": "Añadir descanso",
+    "addBreakAfter": "Añadir un descanso después de {{title}}",
+    "editBreak": "Editar {{label}}",
+    "removeBreak": "Quitar {{label}} del setlist",
+    "breakName": "Nombre",
+    "breakNamePlaceholder": "Descanso, Bis, Discursos…",
+    "breakLength": "Duración (minutos)",
+    "setNumber": "Set {{number}}",
+    "setCount_one": "{{count}} set",
+    "setCount_many": "{{count}} sets",
+    "setCount_other": "{{count}} sets",
+    "setEnds": "Fin del {{summary}}",
+    "plusBreaks": "+ {{minutes}} min de descanso"
   },
   "concert": {
     "noSongs": "No hay canciones para mostrar.",
@@ -1005,7 +1020,15 @@
       "bothTitle": "La letra con los acordes encima",
       "lyricsTitle": "Solo la letra, sin acordes, tablaturas ni rasgueos",
       "chordsTitle": "Solo los acordes de cada línea, sin letra"
-    }
+    },
+    "breakElapsed": "desde que empezó el descanso",
+    "breakOver": "más del descanso previsto",
+    "breakLeft": "quedan de {{minutes}} min",
+    "breakBackToChart": "Volver a la partitura",
+    "breakNextSet": "El set {{number}} empieza con",
+    "breakStartSet": "Empezar set {{number}}",
+    "startBreakAria": "Empezar {{label}}",
+    "thenSong": "después {{title}}"
   },
   "bandDetail": {
     "band": "Banda",

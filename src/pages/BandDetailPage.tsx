@@ -20,6 +20,7 @@ import { parseImportedSongListFile, SONGLIST_JSON_IMPORT_ACCEPT } from '../utils
 import { parseImportedSetlistFile, SETLIST_JSON_IMPORT_ACCEPT } from '../utils/setlistImport';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
+import { buildSetlistEntries } from '../lib/setlistBreaks';
 
 export default function BandDetailPage() {
   const { t } = useTranslation();
@@ -55,6 +56,8 @@ export default function BandDetailPage() {
     moveSongInBandSetlist,
     removeSongFromBandSetlist,
     updateSongNoteInBandSetlist,
+    addBreakToBandSetlist,
+    updateBreakInBandSetlist,
     restoreBandTrashItem,
     deleteBandTrashItemPermanently,
     bandPressKitsByBandId,
@@ -567,9 +570,8 @@ export default function BandDetailPage() {
       );
     }
 
-    const setlistSongs = activeBandSetlist.songIds
-      .map((songId) => songsById.get(songId))
-      .filter((song): song is Song => Boolean(song));
+    const setlistEntries = buildSetlistEntries(activeBandSetlist.songIds, songsById, activeBandSetlist.breaks);
+    const setlistSongs = setlistEntries.flatMap((entry) => (entry.kind === 'song' ? [entry.song] : []));
 
     return (
       <section className="bands-page bands-page--library">
@@ -585,6 +587,7 @@ export default function BandDetailPage() {
           setlistId={activeBandSetlist.id}
           setlistName={activeBandSetlist.name}
           songs={setlistSongs}
+          entries={setlistEntries}
           songNotes={activeBandSetlist.songNotes}
           allSongs={bandSongs}
           availableSongLists={bandSongLists}
@@ -644,6 +647,14 @@ export default function BandDetailPage() {
               toast.error(error);
             }
           }}
+          onAddBreak={canEditBand ? async (afterId) => {
+            const error = await addBreakToBandSetlist(band.id, activeBandSetlist.id, afterId, { minutes: 15 });
+            if (error) toast.error(error);
+          } : undefined}
+          onUpdateBreak={canEditBand ? async (breakId, info) => {
+            const error = await updateBreakInBandSetlist(band.id, activeBandSetlist.id, breakId, info);
+            if (error) toast.error(error);
+          } : undefined}
           onRemoveSong={async (songId) => {
             if (!canEditBand) return;
             const error = await removeSongFromBandSetlist(band.id, activeBandSetlist.id, songId);

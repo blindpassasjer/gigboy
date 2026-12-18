@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -15,6 +15,7 @@ import {
   SkipForward,
   SquarePen,
   Square,
+  Coffee,
   Volume2,
   VolumeX,
   X,
@@ -22,7 +23,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
-import type { LyricNoteDocument, Song } from '../types';
+import type { LyricNoteDocument, SetlistBreak, Song } from '../types';
+import ConcertBreakScreen from './ConcertBreakScreen';
 import ChordDisplay from './ChordDisplay';
 import ChordDiagram, { type DiagramInstrument } from './ChordDiagram';
 import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
@@ -298,6 +300,8 @@ interface Props {
   /** Shared "now playing" session (setlist mode only). When leading, local navigation is
    * broadcast; when following, position is driven by the leader. */
   session?: ReturnType<typeof useSetlistSession>;
+  /** Breaks between sets, keyed by the index of the song each one follows (setlist mode). */
+  breaksAfter?: ReadonlyMap<number, SetlistBreak & { id: string }>;
 }
 
 export default function ConcertModeView({
@@ -310,6 +314,7 @@ export default function ConcertModeView({
   canUseMetronome,
   transposeBySongId,
   session,
+  breaksAfter,
 }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -328,6 +333,13 @@ export default function ConcertModeView({
     return index >= 0 ? index : 0;
   });
   const [currentPageInSong, setCurrentPageInSong] = useState(0);
+  // The break screen, open after the song at this index. Moving to any song closes it.
+  const [breakAfterIndex, setBreakAfterIndex] = useState<number | null>(null);
+  const breakOpen = breakAfterIndex !== null && breakAfterIndex === currentIndex && Boolean(breaksAfter?.has(currentIndex));
+  const hasBreakAfterCurrent = Boolean(breaksAfter?.has(currentIndex));
+  useEffect(() => {
+    setBreakAfterIndex((open) => (open === currentIndex ? open : null));
+  }, [currentIndex]);
   const [pageOffsets, setPageOffsets] = useState<number[]>([0]);
   const currentPageCount = pageOffsets.length;
   // For effects that run on the leader's updates, not on this screen's layout.
@@ -1471,24 +1483,32 @@ export default function ConcertModeView({
   }, [songs.length]);
 
   const goToNextPage = useCallback(() => {
+    // Past the last song of a set, the next turn opens the break screen; the one after
+    // that starts the next set.
+    const nextSongOrBreak = () => {
+      if (hasBreakAfterCurrent && !breakOpen) {
+        setBreakAfterIndex(currentIndex);
+        return;
+      }
+      targetPageRef.current = 0;
+      setCurrentIndex((i) => i + 1);
+    };
     if (continuous) {
       const viewport = viewportRef.current;
       const atBottom = !viewport || viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 2;
       if (!atBottom) {
         viewport.scrollBy({ top: viewport.clientHeight * 0.85, behavior: 'smooth' });
       } else if (currentIndex < songs.length - 1) {
-        targetPageRef.current = 0;
-        setCurrentIndex((i) => i + 1);
+        nextSongOrBreak();
       }
       return;
     }
     if (currentPageInSong < currentPageCount - 1) {
       setCurrentPageInSong((p) => p + 1);
     } else if (currentIndex < songs.length - 1) {
-      targetPageRef.current = 0;
-      setCurrentIndex((i) => i + 1);
+      nextSongOrBreak();
     }
-  }, [continuous, currentPageInSong, currentPageCount, currentIndex, songs.length]);
+  }, [continuous, currentPageInSong, currentPageCount, currentIndex, songs.length, hasBreakAfterCurrent, breakOpen]);
 
   const goToPrevPage = useCallback(() => {
     if (continuous) {
@@ -1561,6 +1581,12 @@ export default function ConcertModeView({
       // Esc closes whatever is open (the menus close themselves); with nothing open, it
       // leaves concert mode. A menu that closed on this Esc marks it handled: its state may
       // already read closed here, since React applies that update before this listener runs.
+      if (breakOpen && (event.key === 'Escape' || event.key === 'ArrowLeft' || event.key === 'PageUp')) {
+        event.preventDefault();
+        setBreakAfterIndex(null);
+        return;
+      }
+
       if (event.key === 'Escape') {
         if (event.defaultPrevented || quickMenu || showTuner || activeChord || showIntro) return;
         if (showSongNavigator) setShowSongNavigator(false);
@@ -1609,7 +1635,7 @@ export default function ConcertModeView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     goToNextPage, goToPrevPage, toggleScrolling, isMultiSong, autoscroll, continuous,
-    quickMenu, showTuner, activeChord, showIntro, showSongNavigator, navigate, backRoute, backState,
+    quickMenu, showTuner, activeChord, showIntro, showSongNavigator, navigate, backRoute, backState, breakOpen,
   ]);
 
   const changeFontScale = useCallback((delta: number) => {
@@ -1691,6 +1717,28 @@ export default function ConcertModeView({
     const capo = nextCapo > 0 ? t('concert.capo', { fret: nextCapo }) : thisCapo > 0 ? t('concert.noCapo') : null;
     const hints = [key && t('concert.key', { key }), capo].filter(Boolean).join(' · ');
     const note = songNotes?.[next.id]?.trim();
+    const breakInfo = breaksAfter?.get(index);
+    if (breakInfo) {
+      const breakLabel = breakInfo.label?.trim() || t('setlists.breakDefault');
+      return (
+        <button
+          type="button"
+          className={`concert-next-song concert-next-song--break${overlay ? ' concert-next-song--overlay' : ''}${overlay && showNavButtons ? ' concert-next-song--above-nav' : ''}`}
+          onClick={() => setBreakAfterIndex(index)}
+          aria-label={t('concert.startBreakAria', { label: breakLabel })}
+        >
+          <span className="concert-next-song-line">
+            <Coffee size={16} aria-hidden="true" className="concert-next-song-break-icon" />
+            <strong className="concert-next-song-title">
+              {breakLabel}
+              {breakInfo.minutes ? ` · ${t('setlists.breakMinutes', { minutes: breakInfo.minutes })}` : ''}
+            </strong>
+            <ChevronRight size={16} aria-hidden="true" />
+          </span>
+          <span className="concert-next-song-note">{t('concert.thenSong', { title: next.title })}</span>
+        </button>
+      );
+    }
     return (
       <button
         type="button"
@@ -1989,7 +2037,8 @@ export default function ConcertModeView({
             </div>
             <ol>
               {songs.map((song, index) => (
-                <li key={song.id}>
+                <Fragment key={song.id}>
+                <li>
                   <button
                     type="button"
                     className={`concert-song-jump${index === currentIndex ? ' active' : ''}${index < currentIndex ? ' played' : ''}`}
@@ -2006,6 +2055,19 @@ export default function ConcertModeView({
                     </span>
                   </button>
                 </li>
+                {breaksAfter?.has(index) && (() => {
+                  const info = breaksAfter.get(index)!;
+                  return (
+                    <li className="concert-song-jump-break" aria-label={info.label?.trim() || t('setlists.breakDefault')}>
+                      <Coffee size={12} aria-hidden="true" />
+                      <span>
+                        {info.label?.trim() || t('setlists.breakDefault')}
+                        {info.minutes ? ` · ${t('setlists.breakMinutes', { minutes: info.minutes })}` : ''}
+                      </span>
+                    </li>
+                  );
+                })()}
+                </Fragment>
               ))}
             </ol>
           </aside>
@@ -2086,6 +2148,26 @@ export default function ConcertModeView({
           </div>
         </div>
       )}
+
+      {breakOpen && songs[currentIndex + 1] && (() => {
+        const next = songs[currentIndex + 1];
+        const nextTranspose = transposeBySongId?.[next.id] ?? next.preferredTranspose ?? 0;
+        const key = next.key?.trim() ? transposeChord(next.key.trim(), nextTranspose) : null;
+        const hints = [key && t('concert.key', { key }), (next.capo ?? 0) > 0 && t('concert.capo', { fret: next.capo })]
+          .filter(Boolean).join(' · ');
+        const nextSetNumber = [...(breaksAfter?.keys() ?? [])].filter((i) => i <= currentIndex).length + 1;
+        return (
+          <ConcertBreakScreen
+            key={currentIndex}
+            info={breaksAfter!.get(currentIndex)!}
+            nextSetNumber={nextSetNumber}
+            nextSongTitle={next.title}
+            nextSongHints={hints || undefined}
+            onStartNextSet={() => goToSong(currentIndex + 1)}
+            onClose={() => setBreakAfterIndex(null)}
+          />
+        );
+      })()}
 
       {showTuner && (
         <div

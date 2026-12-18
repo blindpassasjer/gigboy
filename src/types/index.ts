@@ -45,9 +45,19 @@ export interface Setlist {
   songIds: string[];
   /** Optional note keyed by song ID for setlist-specific performance cues. */
   songNotes?: Record<string, string>;
+  /** Breaks between sets, keyed by their `break:` entry in `songIds` (see lib/setlistBreaks). */
+  breaks?: Record<string, SetlistBreak>;
   createdAt?: string;
   updatedAt?: string;
   sortOrder?: number;
+}
+
+/** A break between two sets of a setlist. */
+export interface SetlistBreak {
+  /** Shown instead of "Break", e.g. "Encore" or "Speeches". */
+  label?: string;
+  /** Planned length, for the set times and the concert-mode countdown. */
+  minutes?: number;
 }
 
 /** A named run of gigs (e.g. "Summer 2026"). Gigs can also stand alone with no tour. */

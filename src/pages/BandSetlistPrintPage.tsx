@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
 import type { Song } from '../types';
+import { buildSetlistEntries, splitIntoSets, totalBreakMinutes } from '../lib/setlistBreaks';
 import ChordDisplay from '../components/ChordDisplay';
 import LanguageBadge from '../components/LanguageBadge';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -50,12 +51,12 @@ export default function BandSetlistPrintPage() {
     [bandSetlists, setlistId],
   );
   const songsById = useMemo(() => new Map(bandSongs.map((song) => [song.id, song])), [bandSongs]);
-  const setlistSongs = useMemo(
-    () => (setlist?.songIds ?? [])
-      .map((songId) => songsById.get(songId))
-      .filter((song): song is Song => Boolean(song)),
-    [setlist?.songIds, songsById],
+  const sets = useMemo(
+    () => splitIntoSets(buildSetlistEntries(setlist?.songIds ?? [], songsById, setlist?.breaks)),
+    [setlist?.songIds, setlist?.breaks, songsById],
   );
+  const setlistSongs = useMemo(() => sets.flatMap((set) => set.songs), [sets]);
+  const breakMinutes = totalBreakMinutes(sets);
   const totalDurationSeconds = useMemo(
     () => setlistSongs.reduce((sum, song) => sum + (song.durationSeconds ?? 0), 0),
     [setlistSongs],
@@ -119,27 +120,49 @@ export default function BandSetlistPrintPage() {
           <h1>{setlist.name}</h1>
           <p className="setlist-print-count">
             {t('songList.songCount', { count: setlistSongs.length })}
+            {sets.length > 1 && ` · ${t('setlists.setCount', { count: sets.length })}`}
             {totalDurationSeconds > 0 && ` · ${formatDuration(totalDurationSeconds)}`}
+            {totalDurationSeconds > 0 && breakMinutes > 0 && ` ${t('setlists.plusBreaks', { minutes: breakMinutes })}`}
           </p>
         </header>
 
         {setlistSongs.length === 0 ? (
           <p>{t('setlistPages.noSongs')}</p>
         ) : layout === 'sheet' ? (
-          <ol className="setlist-print-list">
-            {setlistSongs.map((song) => {
-              const meta = songMetaLine(song);
-              const note = setlist.songNotes?.[song.id]?.trim();
-              return (
-                <li key={song.id}>
-                  <span className="setlist-print-song-title">{song.title}</span>
-                  {song.artist && <span className="setlist-print-song-artist"> — {song.artist}</span>}
-                  {meta && <span className="setlist-print-song-meta"> ({meta})</span>}
-                  {note && <span className="setlist-print-song-note">{note}</span>}
-                </li>
-              );
-            })}
-          </ol>
+          sets.map((set, setIndex) => {
+            const firstPosition = sets.slice(0, setIndex).reduce((sum, s) => sum + s.songs.length, 0) + 1;
+            const breakInfo = setIndex < sets.length - 1 ? set.breakAfter?.info : undefined;
+            return (
+              <div key={set.number} className="setlist-print-set">
+                {sets.length > 1 && (
+                  <h2 className="setlist-print-set-heading">
+                    {t('setlists.setNumber', { number: set.number })}
+                    {set.durationSeconds > 0 && <span className="setlist-print-set-time"> · {formatDuration(set.durationSeconds)}</span>}
+                  </h2>
+                )}
+                <ol className="setlist-print-list" start={firstPosition}>
+                  {set.songs.map((song) => {
+                    const meta = songMetaLine(song);
+                    const note = setlist.songNotes?.[song.id]?.trim();
+                    return (
+                      <li key={song.id}>
+                        <span className="setlist-print-song-title">{song.title}</span>
+                        {song.artist && <span className="setlist-print-song-artist"> — {song.artist}</span>}
+                        {meta && <span className="setlist-print-song-meta"> ({meta})</span>}
+                        {note && <span className="setlist-print-song-note">{note}</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+                {breakInfo && (
+                  <p className="setlist-print-break">
+                    {breakInfo.label?.trim() || t('setlists.breakDefault')}
+                    {breakInfo.minutes ? ` · ${t('setlists.breakMinutes', { minutes: breakInfo.minutes })}` : ''}
+                  </p>
+                )}
+              </div>
+            );
+          })
         ) : (
           <div className="setlist-print-charts">
             {setlistSongs.map((song, index) => (
