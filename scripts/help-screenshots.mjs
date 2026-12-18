@@ -48,6 +48,12 @@ async function save({ page, width, height }, name, { full = false, clip } = {}) 
   console.log('saved', name);
 }
 
+/** The tool panel holding `selector`, with a margin round it. */
+async function panelClip(page, selector) {
+  const box = await page.locator(selector).locator('xpath=..').boundingBox();
+  return { x: box.x - 24, y: box.y - 24, width: box.width + 48, height: box.height + 48 };
+}
+
 const click = async (page, selector) => { await page.click(selector); await page.waitForTimeout(500); };
 
 // Library, filters, sidebar on a phone
@@ -72,7 +78,10 @@ const click = async (page, selector) => { await page.click(selector); await page
   await click(page, 'text=Amazing Grace');
   await save(s, 'song-view', { clip: MAIN });
   await click(page, 'button[aria-label="Show metronome"]');
-  await save(s, 'tool-metronome', { clip: TOOLS });
+  // The metronome is taller than the other tools: frame its panel instead of the usual area.
+  await page.locator('.metronome').scrollIntoViewIfNeeded();
+  await save(s, 'tool-metronome', { clip: await panelClip(page, '.metronome') });
+  await page.evaluate(() => window.scrollTo(0, 0));
   await click(page, 'button[aria-label="Hide metronome"]');
   await click(page, 'button[aria-label="Show tuner"]');
   await save(s, 'tool-tuner', { clip: TOOLS });

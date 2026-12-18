@@ -9,7 +9,7 @@ Rækken **Værktøjer** på hver sangside gør det, du griber efter til prøvern
 
 ![Metronompanelet.](tool-metronome)
 
-Tryk på afspil for at starte klikket. Det starter i sangens eget BPM; ændr tempoet med **−** og **+** eller ved at skrive det. Prikkerne viser slaget, og højttalerknappen slår klikket fra, hvis du kun vil have den visuelle puls.
+Tryk på afspil for at starte slaget. Det starter i sangens eget BPM. Træk linealen til siden for at ændre tempoet, tryk på tallet for at skrive et, eller tryk på **Tap** i takt med bandet. Der er en flade for hvert slag i takten, og den lyser, når slaget spiller; tryk på en flade for at gøre slaget betonet, normalt, svagt eller stille. Noderne ved siden af **Tap** tilføjer klik mellem slagene (ottendedele, trioler eller sekstendedele), og højttalerknappen slår klikket til eller fra.
 
 ## Stemmeapparat
 

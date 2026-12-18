@@ -9,7 +9,7 @@ A linha de **Ferramentas** em cada página de música deixa a um toque o que voc
 
 ![O painel do metrônomo.](tool-metronome)
 
-Aperte play para começar o clique. Ele começa no BPM da própria música; mude o andamento com **−** e **+** ou digitando o valor. Os pontos mostram o tempo, e o botão do alto-falante silencia o clique se você quiser só o pulso visual.
+Aperte play para começar a pulsação. Ela começa no BPM da própria música. Deslize a régua para mudar o andamento, toque no número para digitar um, ou aperte **Tap** no ritmo da banda. Há um pad para cada tempo do compasso, e ele acende quando toca; toque em um pad para deixar aquele tempo com acento, normal, fraco ou mudo. As notas ao lado de **Tap** acrescentam cliques entre os tempos (colcheias, tercinas ou semicolcheias), e o botão do alto-falante liga ou desliga o clique.
 
 ## Afinador
 

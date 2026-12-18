@@ -9,7 +9,7 @@ summary: Stemmeapparat, metronom, opptaker, notater, vedlegg og akkordfinneren.
 
 ![Metronompanelet.](tool-metronome)
 
-Trykk på play for å starte klikket. Det starter på sangens egen BPM; endre tempo med **−** og **+** eller ved å skrive det inn. Prikkene viser slaget, og høyttalerknappen demper klikket hvis du bare vil ha den visuelle pulsen.
+Trykk på play for å starte slaget. Det starter på sangens egen BPM. Dra linjalen sidelengs for å endre tempoet, trykk på tallet for å skrive inn et, eller trykk på **Tapp** i takt med bandet. Det er en flate for hvert slag i takten, og den lyser når slaget spilles; trykk på en flate for å gjøre slaget aksentuert, normalt, svakt eller stille. Notene ved siden av **Tapp** legger til klikk mellom slagene (åttendedeler, trioler eller sekstendedeler), og høyttalerknappen slår klikket av eller på.
 
 ## Stemmeapparat
 
