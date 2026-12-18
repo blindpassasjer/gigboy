@@ -52,6 +52,7 @@ vi.mock('../db/client.js', async () => {
 const { bandAttachmentsRouter } = await import('./bandAttachments.js');
 const { bandSongRecordingsRouter } = await import('./songRecordings.js');
 const { bandSongHandNotesRouter } = await import('./songHandNotes.js');
+const { recordingCommentsRouter } = await import('./recordingComments.js');
 
 let base: string;
 let server: ReturnType<express.Express['listen']>;
@@ -89,6 +90,7 @@ beforeAll(async () => {
   });
   app.use('/api/bands/:bandId/songs/:songId/attachments', bandAttachmentsRouter);
   app.use('/api/bands/:bandId/songs/:songId/hand-notes', bandSongHandNotesRouter);
+  app.use('/api/bands/:bandId/songs/:songId/recordings/:recordingId/comments', recordingCommentsRouter);
   app.use('/api/bands/:bandId/songs/:songId/recordings', bandSongRecordingsRouter);
   await new Promise<void>((resolve) => { server = app.listen(0, resolve); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -216,5 +218,33 @@ describe('hand notes', () => {
     expect((await call('DELETE', `${N}/viewer`, 'editor')).status).toBe(200);
     expect((await call('DELETE', `${N}/me`, 'editor')).status).toBe(200);
     expect((await call('GET', N, 'editor')).json.notes).toHaveLength(0);
+  });
+});
+
+describe('download file names', () => {
+  it('serves attachments with non-Latin names, keeping the real name in filename*', async () => {
+    const up = await call('POST', A, 'editor', upload(pdf, 'application/pdf', 'Sång – 歌.pdf'));
+    expect(up.status).toBe(200);
+    const dl = await call('GET', `${A}/${up.json.attachment.id}/download`, 'viewer');
+    expect(dl.status).toBe(200);
+    const header = dl.headers.get('content-disposition')!;
+    expect(header).toMatch(/^attachment; filename="[\x20-\x7e]+"; filename\*=UTF-8''/);
+    expect(decodeURIComponent(header.split("UTF-8''")[1])).toBe('Sång – 歌.pdf');
+  });
+});
+
+describe('recording comments', () => {
+  it('lets only the author reword a comment, and caps its length on edit too', async () => {
+    const up = await call('POST', R, 'editor', upload(Buffer.from('webm-bytes'), 'audio/webm', 'take.webm', { durationMs: '1000' }));
+    const C = `${R}/${up.json.recording.id}/comments`;
+    const comment = await call('POST', C, 'viewer', { body: 'nice take', atMs: 500 });
+    expect(comment.status).toBe(200);
+    const id = comment.json.comment.id as string;
+
+    expect((await call('PATCH', `${C}/${id}`, 'editor', { body: 'rewritten by someone else' })).status).toBe(403);
+    expect((await call('PATCH', `${C}/${id}`, 'viewer', { body: 'x'.repeat(2001) })).status).toBe(400);
+    expect((await call('PATCH', `${C}/${id}`, 'viewer', { body: 'nicer take' })).json.comment.body).toBe('nicer take');
+    // An editor can still remove someone else's comment.
+    expect((await call('DELETE', `${C}/${id}`, 'editor')).status).toBe(200);
   });
 });

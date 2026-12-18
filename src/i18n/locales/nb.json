@@ -1811,7 +1811,10 @@
     "requestFailed": "Forespørselen mislyktes med status {{status}}",
     "someoneElseIsLeadingThisSetlist": "Noen andre leder allerede denne settlisten.",
     "invalidPreferences": "Ugyldige innstillinger.",
-    "scrollSecondsInvalid": "Rulletiden må være et tall."
+    "scrollSecondsInvalid": "Rulletiden må være et tall.",
+    "enterPasswordToChangeEmail": "Skriv inn nåværende passord for å endre e-posten.",
+    "enterPasswordToDeleteAccount": "Skriv inn nåværende passord for å slette kontoen.",
+    "onlyAdminCannotDeleteAccount": "Du er den eneste administratoren. Gjør noen andre til administrator før du sletter kontoen."
   },
   "inviteQr": {
     "scanToJoin": "Skann for å bli med",

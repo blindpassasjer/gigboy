@@ -5,12 +5,13 @@
  * is exercised too. Auth is shimmed to an `x-user-id` header; the feed route is unauthenticated,
  * as in production.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcrypt';
+import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
@@ -54,7 +55,7 @@ vi.mock('../db/client.js', async () => {
 
 const { authRouter } = await import('./auth.js');
 const { attachSession } = await import('../middleware/session.js');
-const { authRateLimit } = await import('../middleware/rateLimit.js');
+const { authRateLimit, authPasswordRateLimit } = await import('../middleware/rateLimit.js');
 
 let base: string;
 let server: ReturnType<express.Express['listen']>;
@@ -89,6 +90,7 @@ beforeAll(async () => {
   app.use('/api/auth', authRouter);
   // A separate mount with the limiter, as in production (index.ts), so it doesn't throttle the main tests.
   app.use('/limited', authRateLimit, authRouter);
+  app.use('/scoped', authPasswordRateLimit, authRouter);
   await new Promise<void>((resolve) => { server = app.listen(0, resolve); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -123,8 +125,19 @@ describe('login and sessions', () => {
     expect((await call('GET', '/api/auth/me', { cookie: `${cookie}x` })).json.user).toBeNull();
     const rawToken = decodeURIComponent(cookie!.split('=')[1]).slice(2).split('.')[0];
     expect((await call('GET', '/api/auth/me', { cookie: `session=${rawToken}` })).json.user).toBeNull();
-    await h.exec(`UPDATE sessions SET expires_at = now() - interval '1 minute' WHERE token = '${rawToken}'`);
+    const stored = createHash('sha256').update(rawToken).digest('hex');
+    await h.exec(`UPDATE sessions SET expires_at = now() - interval '1 minute' WHERE token = '${stored}'`);
     expect((await call('GET', '/api/auth/me', { cookie })).json.user).toBeNull();
+  });
+
+  it('stores only a hash of the session token', async () => {
+    const { cookie } = await login();
+    const rawToken = decodeURIComponent(cookie!.split('=')[1]).slice(2).split('.')[0];
+    const [byRaw] = (await h.exec(`SELECT count(*)::int AS n FROM sessions WHERE token = '${rawToken}'`)) as { rows: { n: number }[] }[];
+    expect(byRaw.rows[0].n).toBe(0);
+    const hashed = createHash('sha256').update(rawToken).digest('hex');
+    const [byHash] = (await h.exec(`SELECT count(*)::int AS n FROM sessions WHERE token = '${hashed}'`)) as { rows: { n: number }[] }[];
+    expect(byHash.rows[0].n).toBe(1);
   });
 
   it('logout deletes the session server-side', async () => {
@@ -150,7 +163,7 @@ describe('profile', () => {
     expect((await patch({ avatar: 'x'.repeat(9) })).json.error).toMatch(/avatar/);
     expect((await patch({ fullName: '   ' })).json.error).toMatch(/required/);
     expect((await patch({ fullName: 'x'.repeat(81) })).json.error).toMatch(/80/);
-    expect((await patch({ email: 'E@x' })).json.error).toMatch(/already exists/);
+    expect((await patch({ email: 'E@x', currentPassword: 'hunter2hunter2' })).json.error).toMatch(/already exists/);
     expect((await patch({ username: 'editor' })).json.error).toMatch(/already exists/);
     const ok = await patch({ fullName: ' Vee ', username: 'vee' });
     expect(ok.json.error).toBeNull();
@@ -167,6 +180,18 @@ describe('profile', () => {
     expect((await patch({ language: 'pt-BR' })).json.user.language).toBe('pt-BR');
     expect((await call('GET', '/api/auth/me', { cookie })).json.user.language).toBe('pt-BR');
     expect((await patch({ language: null })).json.user.language).toBeNull();
+  });
+
+  it('asks for the current password to change the email, but not to keep it', async () => {
+    const { cookie } = await login('o@x');
+    const patch = (body: Record<string, unknown>) => call('PATCH', '/api/auth/me', { cookie, body });
+    expect((await patch({ email: 'new-o@x' })).json.error).toMatch(/current password to change your email/);
+    expect((await patch({ email: 'new-o@x', currentPassword: 'wrong-wrong' })).json.error).toMatch(/current password to change your email/);
+    expect((await patch({ email: 'o@x', fullName: 'Same Email' })).json.error).toBeNull();
+    const ok = await patch({ email: 'new-o@x', currentPassword: 'hunter2hunter2' });
+    expect(ok.json.error).toBeNull();
+    expect(ok.json.user.email).toBe('new-o@x');
+    expect((await patch({ email: 'o@x', currentPassword: 'hunter2hunter2' })).json.user.email).toBe('o@x');
   });
 
   it('ignores attempts to change role or id through the profile endpoint', async () => {
@@ -200,9 +225,41 @@ describe('password change', () => {
 });
 
 describe('account deletion', () => {
+  it('asks for the current password', async () => {
+    const { cookie } = await login('v@x');
+    expect((await call('DELETE', '/api/auth/me', { cookie })).json.error).toMatch(/current password to delete/);
+    expect((await call('DELETE', '/api/auth/me', { cookie, body: { currentPassword: 'wrong-wrong' } })).json.error).toMatch(/current password to delete/);
+    expect((await call('GET', '/api/auth/me', { cookie })).json.user?.id).toBe('viewer');
+  });
+
+  it('refuses to delete the only admin', async () => {
+    await h.exec(`UPDATE users SET role = 'member' WHERE id = 'admin2'`);
+    const { cookie } = await login('a@x');
+    expect((await call('DELETE', '/api/auth/me', { cookie, body: { currentPassword: 'hunter2hunter2' } })).json.error).toMatch(/only admin/);
+    await h.exec(`UPDATE users SET role = 'admin' WHERE id = 'admin2'`);
+  });
+
+  it('removes the files of bands the user owns', async () => {
+    const dir = process.env.ATTACHMENTS_DIR!;
+    mkdirSync(join(dir, 'k'), { recursive: true });
+    writeFileSync(join(dir, 'k/del.jpg'), 'x');
+    writeFileSync(join(dir, 'k/del-t.jpg'), 'x');
+    await h.exec(`
+      INSERT INTO users (id, email, email_lower, username, password_hash) SELECT 'owner3', 'o3@x', 'o3@x', 'owner3', password_hash FROM users WHERE id = 'editor';
+      INSERT INTO bands (id, name, owner_id) VALUES ('b3', 'Gone', 'owner3');
+      INSERT INTO band_members (band_id, user_id, role) VALUES ('b3', 'owner3', 'editor');
+      INSERT INTO press_kit_images (id, band_id, title, storage_key, thumb_storage_key, mime_type, size_bytes, thumb_size_bytes)
+        VALUES ('img3', 'b3', 'Photo', 'k/del.jpg', 'k/del-t.jpg', 'image/jpeg', 1, 1);
+    `);
+    const { cookie } = await login('o3@x');
+    expect((await call('DELETE', '/api/auth/me', { cookie, body: { currentPassword: 'hunter2hunter2' } })).json.error).toBeNull();
+    expect(existsSync(join(dir, 'k/del.jpg'))).toBe(false);
+    expect(existsSync(join(dir, 'k/del-t.jpg'))).toBe(false);
+  });
+
   it('deletes the account and its sessions', async () => {
     const { cookie } = await login('v@x');
-    expect((await call('DELETE', '/api/auth/me', { cookie })).json.error).toBeNull();
+    expect((await call('DELETE', '/api/auth/me', { cookie, body: { currentPassword: 'hunter2hunter2' } })).json.error).toBeNull();
     expect((await call('GET', '/api/auth/me', { cookie })).json.user).toBeNull();
     expect((await login('v@x')).json.user).toBeNull();
   });
@@ -214,5 +271,15 @@ describe('rate limiting', () => {
     for (let i = 0; i < 22; i++) statuses.push((await call('POST', '/limited/login', { body: {} })).status) // no bcrypt work on this path, keeps the test fast;
     expect(statuses.slice(0, 20).every((s) => s === 200)).toBe(true);
     expect(statuses.slice(20)).toEqual([429, 429]);
+  });
+
+  // Runs after the test above, so this address has used up its 20 password checks.
+  it('limits only requests that check a password, not page loads or preference saves', async () => {
+    const { cookie } = await login('e@x');
+    for (let i = 0; i < 25; i++) expect((await call('GET', '/scoped/me', { cookie })).status).toBe(200);
+    expect((await call('PATCH', '/scoped/me', { cookie, body: { fullName: 'Still Fine' } })).status).toBe(200);
+    expect((await call('PATCH', '/scoped/me', { cookie, body: { email: 'x@y', currentPassword: 'guess' } })).status).toBe(429);
+    expect((await call('POST', '/scoped/login', { body: {} })).status).toBe(429);
+    expect((await call('DELETE', '/scoped/me', { cookie, body: { currentPassword: 'guess' } })).status).toBe(429);
   });
 });

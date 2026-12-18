@@ -10,7 +10,7 @@ Abra o **Perfil** pela barra superior.
 ![Seu perfil e as configurações da conta.](profile)
 
 - Mude seu **nome**, **nome de usuário** e **e-mail**.
-- Mude sua **senha** (você precisa da senha atual).
+- Mude sua **senha**. Para mudar a senha ou o e-mail, você precisa da senha atual.
 - **Saia** pelo topo da página.
 - Aceite **convites de banda** pendentes em **Convites**.
 

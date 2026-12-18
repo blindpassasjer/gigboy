@@ -36,3 +36,21 @@ export function authRateLimit(req: Request, res: Response, next: NextFunction): 
   bucket.count += 1;
   next();
 }
+
+/**
+ * The auth routes' limiter: applies `authRateLimit` only to requests that check a password or open a
+ * session (sign-in, password change, account deletion, an email change with the current password),
+ * not to the `GET /me` every page load makes or to saving preferences, so a band on one Wi-Fi
+ * doesn't run into it.
+ */
+export function authPasswordRateLimit(req: Request, res: Response, next: NextFunction): void {
+  const checksPassword =
+    req.method === 'POST' ||
+    req.method === 'DELETE' ||
+    (req.method === 'PATCH' && typeof req.body === 'object' && req.body !== null && 'currentPassword' in req.body);
+  if (checksPassword) {
+    authRateLimit(req, res, next);
+    return;
+  }
+  next();
+}

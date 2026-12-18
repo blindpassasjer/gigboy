@@ -10,7 +10,7 @@ summary: Profil, lagring, bruk uten nett og hvordan du tar med deg sangene dine.
 ![Profilen din og kontoinnstillingene.](profile)
 
 - Endre **navn**, **brukernavn** og **e-post**.
-- Endre **passord** (du trenger det nåværende).
+- Endre **passord**. For å endre passord eller e-post trenger du det nåværende passordet.
 - **Logg ut** øverst på siden.
 - Godta ventende **bandinvitasjoner** under **Invitasjoner**.
 

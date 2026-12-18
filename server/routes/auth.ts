@@ -1,12 +1,11 @@
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
-import { eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { users, sessions } from '../db/schema.js';
+import { bands, users, sessions } from '../db/schema.js';
 import {
-  generateSessionToken,
-  sessionExpiry,
-  setSessionCookie,
+  hashSessionToken,
+  startSession,
   clearSessionCookie,
   getSessionToken,
   requireAuth,
@@ -15,6 +14,19 @@ import {
 import { toPublicUser } from '../lib/user.js';
 import { sanitizeUserPreferences } from '../lib/userPreferences.js';
 import { isUniqueViolation } from '../lib/pgErrors.js';
+import { getBandStorageKeys } from '../lib/storageQuota.js';
+import { localStorageAdapter } from '../storage/localStorageAdapter.js';
+
+/**
+ * Checks `currentPassword` from a request body against the signed-in user's password. Changing the
+ * sign-in email and deleting the account ask for it, so a session someone else got hold of (a
+ * shared computer, a stolen cookie) can't lock the owner out or wipe their data.
+ */
+async function passwordMatches(userId: string, currentPassword: unknown): Promise<boolean> {
+  if (typeof currentPassword !== 'string' || !currentPassword) return false;
+  const [row] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, userId)).limit(1);
+  return row ? bcrypt.compare(currentPassword, row.passwordHash) : false;
+}
 
 /** BCP 47 language tag, e.g. 'en', 'nb' or 'pt-BR'. */
 const UI_LANGUAGE_PATTERN = /^[a-z]{2,3}(-[A-Z]{2})?$/;
@@ -54,10 +66,7 @@ authRouter.post('/login', async (req, res) => {
       return;
     }
 
-    const token = generateSessionToken();
-    const expiresAt = sessionExpiry();
-    await db.insert(sessions).values({ token, userId: row.id, expiresAt });
-    setSessionCookie(res, token, expiresAt);
+    await startSession(res, row.id);
 
     res.json({ user: toPublicUser(row), error: null });
   } catch (err) {
@@ -70,7 +79,7 @@ authRouter.post('/logout', async (req, res) => {
   try {
     const token = getSessionToken(req);
     if (token) {
-      await db.delete(sessions).where(eq(sessions.token, token));
+      await db.delete(sessions).where(eq(sessions.token, hashSessionToken(token)));
     }
     clearSessionCookie(res);
     res.json({});
@@ -97,12 +106,17 @@ authRouter.get('/me', async (req, res) => {
 
 authRouter.patch('/me', requireAuth, async (req, res) => {
   try {
-    const { email, username, avatar, fullName, language, preferences } = (req.body ?? {}) as Record<string, unknown>;
+    const { email, username, avatar, fullName, language, preferences, currentPassword } = (req.body ?? {}) as Record<string, unknown>;
     const updates: Partial<typeof users.$inferInsert> = {};
 
     if (email !== undefined) {
       if (typeof email !== 'string' || !email.includes('@')) {
         res.json({ user: null, error: 'A valid email is required.' });
+        return;
+      }
+      const [current] = await db.select({ email: users.email }).from(users).where(eq(users.id, req.userId!)).limit(1);
+      if (current && current.email !== email.trim() && !(await passwordMatches(req.userId!, currentPassword))) {
+        res.json({ user: null, error: 'Enter your current password to change your email.' });
         return;
       }
       updates.email = email.trim();
@@ -218,6 +232,29 @@ authRouter.post('/password', requireAuth, async (req, res) => {
 
 authRouter.delete('/me', requireAuth, async (req, res) => {
   try {
+    const { currentPassword } = (req.body ?? {}) as Record<string, unknown>;
+    if (!(await passwordMatches(req.userId!, currentPassword))) {
+      res.json({ error: 'Enter your current password to delete your account.' });
+      return;
+    }
+    const [me] = await db.select({ role: users.role }).from(users).where(eq(users.id, req.userId!)).limit(1);
+    if (me?.role === 'admin') {
+      const [otherAdmin] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.role, 'admin'), ne(users.id, req.userId!)))
+        .limit(1);
+      if (!otherAdmin) {
+        res.json({ error: 'You are the only admin. Make someone else an admin before deleting your account.' });
+        return;
+      }
+    }
+    // Bands this user owns are deleted with the account (database cascade), but their files on disk
+    // aren't, so remove those first, as the admin's delete-user does.
+    const owned = await db.select({ id: bands.id }).from(bands).where(eq(bands.ownerId, req.userId!));
+    const keys = (await Promise.all(owned.map((band) => getBandStorageKeys(band.id)))).flat();
+    await Promise.all(keys.map((key) => localStorageAdapter.delete(key)));
+
     await db.delete(users).where(eq(users.id, req.userId!));
     clearSessionCookie(res);
     res.json({ error: null });

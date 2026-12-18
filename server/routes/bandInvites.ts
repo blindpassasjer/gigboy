@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { bandInvites, bandMembers, bands, sessions, users } from '../db/schema.js';
-import { generateSessionToken, sessionExpiry, setSessionCookie } from '../middleware/session.js';
+import { bandInvites, bandMembers, bands, users } from '../db/schema.js';
+import { startSession } from '../middleware/session.js';
 import { toPublicUser } from '../lib/user.js';
 import { DUPLICATE_ACCOUNT_ERROR, isUniqueViolation, validateSignup } from '../lib/accountSignup.js';
 import { canInviteWithSignup, inviterStillInBand } from '../lib/bandSignup.js';
@@ -107,10 +107,7 @@ publicBandInvitesRouter.post('/:id/signup', async (req, res) => {
       throw insertErr;
     }
 
-    const token = generateSessionToken();
-    const expiresAt = sessionExpiry();
-    await db.insert(sessions).values({ token, userId: id, expiresAt });
-    setSessionCookie(res, token, expiresAt);
+    await startSession(res, id);
     res.json({ user: toPublicUser(row), bandId: invite.bandId, error: null });
   } catch (err) {
     console.error('Failed to sign up from band invite:', err);

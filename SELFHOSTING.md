@@ -155,6 +155,10 @@ If you'd rather Postgres's files be owned by your own host user (so you can brow
 without `sudo`), set `PUID`/`PGID` in `.env` to your `id -u`/`id -g` and `chown` accordingly
 before the first `docker compose up`.
 
+The app itself starts as root only long enough to give `/data/attachments` to the built-in
+`node` user (UID/GID `1000`), then runs as that user. Nothing to do for `./data/attachments`:
+files saved by older versions, which ran as root, are handed over on the first start.
+
 ## Backing up
 
 Back up both folders — the database and the attachment files are separate stores. The

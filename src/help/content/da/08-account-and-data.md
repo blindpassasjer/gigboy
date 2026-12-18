@@ -10,7 +10,7 @@ summary: Profil, lagerplads, brug uden net, og hvordan du tager dine sange med d
 ![Din profil og kontoindstillinger.](profile)
 
 - Ændr dit **navn**, **brugernavn** og din **e-mail**.
-- Skift din **adgangskode** (du skal bruge den nuværende).
+- Skift din **adgangskode**. Når du skifter adgangskode eller e-mail, skal du bruge den nuværende adgangskode.
 - **Log ud** øverst på siden.
 - Acceptér afventende **bandinvitationer** under **Invitationer**.
 

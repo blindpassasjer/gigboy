@@ -10,6 +10,7 @@ import {
   ATTACHMENT_ACCEPTED_MIME_TYPE,
   attachmentToApi,
   attachmentUpload,
+  uploadedFileName,
   streamAttachment,
 } from '../lib/attachments.js';
 import { insertTrashItem } from '../lib/trash.js';
@@ -129,7 +130,7 @@ bandAttachmentsRouter.post(
         .values({
           id,
           songId: song.id,
-          name: file.originalname || 'attachment.pdf',
+          name: uploadedFileName(file.originalname) || 'attachment.pdf',
           storageKey,
           sizeBytes: file.size,
           mimeType: file.mimetype,

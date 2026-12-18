@@ -10,7 +10,7 @@ Open **Profile** from the top bar.
 ![Your profile and account settings.](profile)
 
 - Change your **name**, **username** and **email**.
-- Change your **password** (you need your current one).
+- Change your **password**. Changing your password or email asks for your current password.
 - **Log out** from the top of the page.
 - Accept pending **band invites** under **Invites**.
 
