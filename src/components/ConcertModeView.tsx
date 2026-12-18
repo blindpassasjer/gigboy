@@ -371,7 +371,8 @@ export default function ConcertModeView({
   // One finger moving on the chart: autoscroll holds still while the user scrolls by hand.
   // A finger merely resting there (steadying the tablet) doesn't count.
   const touchingRef = useRef(false);
-  const [pulse, setPulse] = useState(() => readStoredFlag(PULSE_KEY, true));
+  // Beat flash: off until turned on in the quick menu, then remembered on this device.
+  const [pulse, setPulse] = useState(() => readStoredFlag(PULSE_KEY, false));
   const [scrolling, setScrolling] = useState(false);
   const [scrollEdge, setScrollEdge] = useState({ top: true, bottom: false });
   const continuous = !pagination;

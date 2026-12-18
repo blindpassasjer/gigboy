@@ -13,6 +13,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   sized to the screen, so a phone's chart stays readable. Each flash fades before the next beat
   at any tempo, and above 180 BPM only beat one flashes. In the stage theme the default beat-one
   colour is red, so it no longer looks like the other (yellow) beats.
+- **The concert-mode beat flash is off by default.** Turn it on with **Flash** in the quick menu;
+  the choice is remembered on that device.
 
 ## [0.5.3] - 2026-12-17
 
