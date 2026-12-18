@@ -34,3 +34,6 @@ config/firebase/*.json
 dist-demo/
 
 *.tsbuildinfo
+
+# Generated codebase knowledge graph (graphify); build it locally, see README
+graphify-out

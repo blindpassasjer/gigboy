@@ -257,7 +257,7 @@ server/
 
 ## Codebase knowledge graph
 
-`graphify-out/graph.json` is a generated knowledge graph of this codebase (symbols/functions/components as nodes, relationships as edges), used by AI coding assistants to navigate the project faster than blind file search. Regenerate it after code changes with:
+`graphify-out/graph.json` is a generated knowledge graph of this codebase (symbols/functions/components as nodes, relationships as edges), used by AI coding assistants to navigate the project faster than blind file search. It isn't committed (it was 49 MB and went stale between refreshes); build it locally when you want one:
 
 ```bash
 graphify update .
