@@ -8,6 +8,18 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- **Nothing hides behind the Previous / Next buttons.** In concert mode's page view, each page now
+  ends above the floating buttons, so the last lines aren't covered. Buttons that can't be used
+  are greyed out but solid, instead of see-through over the lyrics.
+- **No white glare on dark and stage themes.** The concert Stop button and the tab Play button
+  follow the theme; Stop stays round on phones.
+
+### Changed
+- **Tidier Preferences.** Each option is a row with its description on the left and the control
+  on the right, on/off options are switches, and "Same as other beats" looks different from blue.
+- **Text size in the concert menu** is a stepper that shows the size, like chord size.
+
 ## [0.5.6] - 2026-12-18
 
 ### Changed
