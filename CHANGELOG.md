@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-18
+
 ### Security
 - **Removed members can't rejoin with an old invite link.** Removing someone from a band now
   closes all of the band's open invite links (make a new one for the next person), and leaving a
