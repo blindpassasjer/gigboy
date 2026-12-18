@@ -19,6 +19,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Tidier Preferences.** Each option is a row with its description on the left and the control
   on the right, on/off options are switches, and "Same as other beats" looks different from blue.
 - **Text size in the concert menu** is a stepper that shows the size, like chord size.
+- **The concert menu no longer covers the song header.** When the menu opens, the song slides
+  down with the top bar, so the title, page count and Stop stay visible.
+- **Flash and Click say On or Off** in the concert menu, not just by colour.
+- **Wide tabs show they scroll.** A soft shadow appears on a side with more tab to see.
 
 ## [0.5.6] - 2026-12-18
 
