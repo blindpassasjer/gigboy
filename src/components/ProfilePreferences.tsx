@@ -37,7 +37,7 @@ export default function ProfilePreferences() {
   };
 
   return (
-    <section className="profile-settings-card">
+    <section className="profile-settings-card profile-settings-card--wide profile-prefs-card">
       <div className="profile-section-heading">
         <div>
           <h2><SlidersHorizontal size={18} aria-hidden="true" /> {t('profile.prefs.title')}</h2>

@@ -307,7 +307,7 @@ export default function ProfilePage() {
       </header>
 
       <div className="profile-account-grid">
-        <section className="profile-settings-card profile-settings-card--wide">
+        <section className="profile-settings-card profile-settings-card--wide profile-account-info-card">
           <div className="profile-section-heading">
             <div>
               <h2>{t('profile.accountInfoTitle')}</h2>
@@ -345,7 +345,7 @@ export default function ProfilePage() {
               {busyUsername ? t('common.saving') : t('common.save')}
             </button>
           </form>
-          <form className="profile-settings-form profile-settings-form--inline" onSubmit={onEmailSubmit}>
+          <form className="profile-settings-form profile-settings-form--inline profile-settings-form--full" onSubmit={onEmailSubmit}>
             <label className="form-field">
               <span>{t('profile.email')}</span>
               <input
@@ -372,7 +372,7 @@ export default function ProfilePage() {
               {busyEmail ? t('common.saving') : t('common.save')}
             </button>
           </form>
-          <form className="profile-settings-form profile-settings-form--inline" onSubmit={onPasswordSubmit}>
+          <form className="profile-settings-form profile-settings-form--inline profile-settings-form--full" onSubmit={onPasswordSubmit}>
             <label className="form-field">
               <span>{t('profile.currentPassword')}</span>
               <input
@@ -402,7 +402,7 @@ export default function ProfilePage() {
         <ProfilePreferences />
 
         {user?.role === 'admin' && (
-          <section className="profile-settings-card">
+          <section className="profile-settings-card profile-admin-card">
             <div className="profile-section-heading">
               <div>
                 <h2><ShieldCheck size={18} aria-hidden="true" /> {t('profile.adminTitle')}</h2>
@@ -459,8 +459,6 @@ export default function ProfilePage() {
           </div>
 
           <div className="profile-account-danger-zone" aria-label={t('profile.dangerZoneLabel')}>
-            <p className="profile-settings-muted">{t('profile.dangerWarning')}</p>
-
             {!deleteConfirmOpen ? (
               <button
                 type="button"

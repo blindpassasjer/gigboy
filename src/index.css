@@ -10250,6 +10250,26 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--muted);
 }
 
+/* Desktop: name and handle on the left, Log out on the right. */
+@media (min-width: 901px) {
+  .profile-account-hero-main {
+    width: 100%;
+  }
+
+  .profile-account-hero-copy {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-xl);
+  }
+
+  .profile-account-hero-copy .profile-logout-btn {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
+
 .profile-subscription-actions,
 .profile-danger-actions {
   display: flex;
@@ -10259,8 +10279,65 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .profile-account-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  /* Account info and Preferences run full width; the short cards (export, language, danger
+     zone, admin) share a row, each as tall as the tallest. */
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: var(--space-xl);
+}
+
+/* Admins get a fourth short card: two rows of two rather than three and a straggler. */
+@media (min-width: 901px) {
+  .profile-account-grid:has(> .profile-admin-card) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Small print under a short card's controls (e.g. "Missing your language?"). */
+.profile-account-grid > .profile-settings-card > p.profile-settings-muted:last-child {
+  font-size: var(--text-xs);
+}
+
+.profile-settings-card .profile-section-heading p.profile-settings-muted {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.profile-settings-card > .btn,
+.profile-account-danger-zone > .btn {
+  align-self: flex-start;
+}
+
+.profile-account-grid select {
+  max-width: 20rem;
+}
+
+/* Account info: name and username side by side, email and password on full rows. */
+.profile-settings-card.profile-account-info-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--space-2xl);
+}
+
+.profile-account-info-card > .profile-section-heading,
+.profile-settings-form--full {
+  grid-column: 1 / -1;
+}
+
+/* Preferences: one column per group (Songs, Concert mode) when there's room. */
+.profile-settings-card.profile-prefs-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-lg) 3.5rem;
+  align-items: start;
+}
+
+.profile-prefs-card > .profile-section-heading {
+  grid-column: 1 / -1;
+}
+
+.profile-prefs-card > .profile-pref-group + .profile-pref-group {
+  margin-top: 0;
 }
 
 .profile-settings-header {
@@ -10580,10 +10657,10 @@ input, select, textarea { font: inherit; color: var(--text); }
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  padding: var(--space-lg);
-  border: 1px solid color-mix(in srgb, var(--danger-strong) 26%, var(--border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--danger-strong) 7%, var(--surface));
+}
+
+.profile-danger-card h2 {
+  color: color-mix(in srgb, var(--danger-strong) 80%, var(--text));
 }
 
 .profile-account-danger-zone-header {
@@ -10661,8 +10738,11 @@ input, select, textarea { font: inherit; color: var(--text); }
 .profile-settings-save-btn {
   flex-shrink: 0;
   align-self: flex-end;
-  padding: var(--space-xs) var(--space-md);
-  font-size: var(--text-2xs);
+  /* As tall as the input beside it. */
+  min-height: 2.65rem;
+  min-width: 5.5rem;
+  padding: var(--space-xs) var(--space-lg);
+  font-size: var(--text-sm);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -11556,6 +11636,10 @@ input, select, textarea { font: inherit; color: var(--text); }
 
   .profile-settings-card--wide {
     grid-column: span 1;
+  }
+
+  .profile-settings-card.profile-account-info-card {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bands-header,

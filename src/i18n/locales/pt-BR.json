@@ -216,7 +216,6 @@
     "dangerTitle": "Zona de perigo",
     "dangerDescription": "Exclua permanentemente sua conta e todas as bandas que você possui.",
     "dangerZoneLabel": "Zona de perigo da conta",
-    "dangerWarning": "Excluir sua conta remove permanentemente as bandas que você possui e os dados do perfil.",
     "deleteAccount": "Excluir conta",
     "deleteConfirmCheck": "Entendo que esta ação exclui permanentemente minha conta e todas as bandas que possuo.",
     "deleteConfirmPhrase": "Digite <strong>{{phrase}}</strong> para confirmar",

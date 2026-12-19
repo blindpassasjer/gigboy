@@ -216,7 +216,6 @@
     "dangerTitle": "Danger zone",
     "dangerDescription": "Permanently delete your account and all bands you own.",
     "dangerZoneLabel": "Account danger zone",
-    "dangerWarning": "Deleting your account permanently removes owned bands and profile data.",
     "deleteAccount": "Delete account",
     "deleteConfirmCheck": "I understand this action permanently deletes my account and all bands I own.",
     "deleteConfirmPhrase": "Type <strong>{{phrase}}</strong> to confirm",

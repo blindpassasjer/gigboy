@@ -216,7 +216,6 @@
     "dangerTitle": "Zona de peligro",
     "dangerDescription": "Elimina de forma permanente tu cuenta y todas las bandas de las que eres propietario.",
     "dangerZoneLabel": "Zona de peligro de la cuenta",
-    "dangerWarning": "Eliminar tu cuenta borra de forma permanente las bandas de las que eres propietario y los datos de tu perfil.",
     "deleteAccount": "Eliminar cuenta",
     "deleteConfirmCheck": "Entiendo que esta acción elimina de forma permanente mi cuenta y todas las bandas de las que soy propietario.",
     "deleteConfirmPhrase": "Escribe <strong>{{phrase}}</strong> para confirmar",
