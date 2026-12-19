@@ -1,6 +1,7 @@
 import { and, desc, eq, lt } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { songRevisions, songs, users } from '../db/schema.js';
+import { upgradeLegacySongFields } from './legacySongFields.js';
 
 type SongRow = typeof songs.$inferSelect;
 type RevisionRow = typeof songRevisions.$inferSelect;
@@ -9,7 +10,8 @@ type RevisionRow = typeof songRevisions.$inferSelect;
 const SNAPSHOT_FIELDS: Array<{ key: keyof SongRow; label: string }> = [
   { key: 'title', label: 'Title' },
   { key: 'artist', label: 'Artist' },
-  { key: 'author', label: 'Author' },
+  { key: 'composer', label: 'Music by' },
+  { key: 'lyricist', label: 'Lyrics by' },
   { key: 'language', label: 'Language' },
   { key: 'secondaryLanguages', label: 'Languages' },
   { key: 'tags', label: 'Tags' },
@@ -54,14 +56,15 @@ export function summarizeChange(prev: SongSnapshot | null, next: SongSnapshot): 
 }
 
 export function songRevisionToApi(row: RevisionRow, prevSnapshot: SongSnapshot | null) {
+  const snapshot = upgradeLegacySongFields(row.snapshot as SongSnapshot);
   return {
     id: row.id,
     createdAt: row.createdAt?.toISOString(),
     editorUserId: row.editorUserId,
     editorDisplayName: row.editorDisplayName,
     editorAvatar: row.editorAvatar,
-    snapshot: row.snapshot as SongSnapshot,
-    changed: summarizeChange(prevSnapshot, row.snapshot as SongSnapshot),
+    snapshot,
+    changed: summarizeChange(prevSnapshot && upgradeLegacySongFields(prevSnapshot), snapshot),
   };
 }
 
@@ -83,7 +86,7 @@ export async function recordSongRevision(params: {
     .orderBy(desc(songRevisions.createdAt))
     .limit(1);
 
-  if (latest && snapshotsEqual(latest.snapshot as SongSnapshot, snapshot)) return;
+  if (latest && snapshotsEqual(upgradeLegacySongFields(latest.snapshot as SongSnapshot), snapshot)) return;
 
   let editorDisplayName: string | null = null;
   let editorAvatar: string | null = null;

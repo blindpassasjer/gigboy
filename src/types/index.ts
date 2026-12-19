@@ -218,7 +218,8 @@ export interface Song {
   id: string;
   title: string;
   artist?: string;
-  author?: string;
+  composer?: string;
+  lyricist?: string;
   /** Optional playback URL from YouTube or Spotify. */
   playbackUrl?: string;
   language: Language;

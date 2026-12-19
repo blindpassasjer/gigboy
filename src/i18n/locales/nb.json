@@ -493,7 +493,9 @@
     "semitones_other": "{{value}} halvtoner",
     "concert": "Konsert",
     "tuner": "Stemmeapparat",
-    "metronome": "Metronom"
+    "metronome": "Metronom",
+    "musicBy": "Musikk: {{name}}",
+    "lyricsBy": "Tekst: {{name}}"
   },
   "songForm": {
     "discardConfirm": "Forkaste denne sangen?",
@@ -509,8 +511,10 @@
     "titlePlaceholder": "Sangtittel",
     "artist": "Artist",
     "artistPlaceholder": "Artist / band",
-    "author": "Låtskriver",
-    "authorPlaceholder": "Låtskriver",
+    "composer": "Musikk",
+    "composerPlaceholder": "Komponist",
+    "lyricist": "Tekst",
+    "lyricistPlaceholder": "Tekstforfatter",
     "language": "Språk",
     "otherLanguage": "Annet",
     "customLanguagePlaceholder": "Annet språk, f.eks. swahili",
@@ -608,7 +612,8 @@
     "fields": {
       "title": "Tittel",
       "artist": "Artist",
-      "author": "Låtskriver",
+      "composer": "Musikk",
+      "lyricist": "Tekst",
       "language": "Språk",
       "languages": "Språk",
       "tags": "Stikkord",

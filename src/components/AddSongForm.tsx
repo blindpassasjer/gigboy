@@ -58,7 +58,8 @@ const AUTOSAVE_DELAY_MS = 900;
 type SongFormValues = {
   title: string;
   artist: string;
-  author: string;
+  composer: string;
+  lyricist: string;
   playbackUrl: string;
   language: string;
   tags: string;
@@ -89,7 +90,8 @@ export default function AddSongForm({
   const [allowNavigation, setAllowNavigation] = useState(false);
   const [title, setTitle] = useState(initialSong?.title ?? '');
   const [artist, setArtist] = useState(initialSong?.artist ?? '');
-  const [author, setAuthor] = useState(initialSong?.author ?? '');
+  const [composer, setComposer] = useState(initialSong?.composer ?? '');
+  const [lyricist, setLyricist] = useState(initialSong?.lyricist ?? '');
   const [playbackUrl, setPlaybackUrl] = useState(initialSong?.playbackUrl ?? '');
   const [language, setLanguage] = useState(initialSong?.language ?? 'en');
   const [tags, setTags] = useState((initialSong?.tags ?? []).join(', '));
@@ -154,7 +156,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   const initialValues = useMemo<SongFormValues>(() => ({
     title: initialSong?.title ?? '',
     artist: initialSong?.artist ?? '',
-    author: initialSong?.author ?? '',
+    composer: initialSong?.composer ?? '',
+    lyricist: initialSong?.lyricist ?? '',
     playbackUrl: initialSong?.playbackUrl ?? '',
     language: initialSong?.language ?? 'en',
     tags: initialTags,
@@ -169,7 +172,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   }), [
     initialSong?.title,
     initialSong?.artist,
-    initialSong?.author,
+    initialSong?.composer,
+    initialSong?.lyricist,
     initialSong?.playbackUrl,
     initialSong?.language,
     initialTags,
@@ -192,7 +196,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   const formValues = useMemo<SongFormValues>(() => ({
     title,
     artist,
-    author,
+    composer,
+    lyricist,
     playbackUrl,
     language,
     tags,
@@ -207,7 +212,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   }), [
     title,
     artist,
-    author,
+    composer,
+    lyricist,
     playbackUrl,
     language,
     tags,
@@ -236,7 +242,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   const isDirty = useMemo(() => {
     return formValues.title !== lastSavedValues.title
       || formValues.artist !== lastSavedValues.artist
-      || formValues.author !== lastSavedValues.author
+      || formValues.composer !== lastSavedValues.composer
+      || formValues.lyricist !== lastSavedValues.lyricist
       || formValues.playbackUrl !== lastSavedValues.playbackUrl
       || formValues.language !== lastSavedValues.language
       || formValues.tags !== lastSavedValues.tags
@@ -285,7 +292,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       id: initialSong?.id ?? generateId(),
       title: values.title.trim(),
       artist: values.artist.trim() || undefined,
-      author: values.author.trim() || undefined,
+      composer: values.composer.trim() || undefined,
+      lyricist: values.lyricist.trim() || undefined,
       playbackUrl: values.playbackUrl.trim() || undefined,
       language: values.language.trim() || 'other',
       tags: values.tags.split(',').map((t) => t.trim()).filter(Boolean),
@@ -308,7 +316,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     const parsed = parsePastedSong(rawText);
     if (parsed.title) setTitle(parsed.title);
     if (parsed.artist) setArtist(parsed.artist);
-    if (parsed.author) setAuthor(parsed.author);
+    if (parsed.composer) setComposer(parsed.composer);
+    if (parsed.lyricist) setLyricist(parsed.lyricist);
     if (parsed.key) setKey(parsed.key);
     if (typeof parsed.tempo === 'number') setTempo(String(parsed.tempo));
     setChordpro(parsed.chordpro);
@@ -328,9 +337,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       const imported = await parseImportedSongFile(file);
       setTitle(imported.title);
       setArtist(imported.artist ?? '');
-      if (imported.author !== undefined) {
-        setAuthor(imported.author ?? '');
-      }
+      if (imported.composer !== undefined) setComposer(imported.composer);
+      if (imported.lyricist !== undefined) setLyricist(imported.lyricist);
       if (imported.language) {
         setLanguage(imported.language);
       }
@@ -400,7 +408,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     skipHistoryRef.current = true;
     setTitle(values.title);
     setArtist(values.artist);
-    setAuthor(values.author);
+    setComposer(values.composer);
+    setLyricist(values.lyricist);
     setPlaybackUrl(values.playbackUrl);
     setLanguage(values.language);
     setTags(values.tags);
@@ -690,9 +699,16 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
                   <label>{t('songForm.artist')}</label>
                   <input value={artist} onChange={(e) => setArtist(e.target.value)} placeholder={t('songForm.artistPlaceholder')} />
                 </div>
+              </div>
+
+              <div className="form-row">
                 <div className="form-field">
-                  <label>{t('songForm.author')}</label>
-                  <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder={t('songForm.authorPlaceholder')} />
+                  <label>{t('songForm.composer')}</label>
+                  <input value={composer} onChange={(e) => setComposer(e.target.value)} placeholder={t('songForm.composerPlaceholder')} />
+                </div>
+                <div className="form-field">
+                  <label>{t('songForm.lyricist')}</label>
+                  <input value={lyricist} onChange={(e) => setLyricist(e.target.value)} placeholder={t('songForm.lyricistPlaceholder')} />
                 </div>
               </div>
 

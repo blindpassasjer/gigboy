@@ -501,7 +501,9 @@
     "tuner": "Accordatore",
     "metronome": "Metronomo",
     "updatedFromFileWarnings_many": "Aggiornato da {{file}} con {{count}} avvisi.",
-    "semitones_many": "{{value}} semitoni"
+    "semitones_many": "{{value}} semitoni",
+    "musicBy": "Musica: {{name}}",
+    "lyricsBy": "Testo: {{name}}"
   },
   "songForm": {
     "discardConfirm": "Scartare questo brano?",
@@ -517,8 +519,10 @@
     "titlePlaceholder": "Titolo del brano",
     "artist": "Artista",
     "artistPlaceholder": "Artista / band",
-    "author": "Autore",
-    "authorPlaceholder": "Compositore",
+    "composer": "Musica",
+    "composerPlaceholder": "Compositore",
+    "lyricist": "Testo",
+    "lyricistPlaceholder": "Paroliere",
     "language": "Lingua",
     "otherLanguage": "Altro",
     "customLanguagePlaceholder": "Altra lingua, ad es. swahili",
@@ -618,7 +622,8 @@
     "fields": {
       "title": "Titolo",
       "artist": "Artista",
-      "author": "Autore",
+      "composer": "Musica",
+      "lyricist": "Testo",
       "language": "Lingua",
       "languages": "Lingue",
       "tags": "Tag",

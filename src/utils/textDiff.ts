@@ -54,7 +54,8 @@ export interface FieldChange {
 const FIELD_LABELS: Record<string, string> = {
   title: 'Title',
   artist: 'Artist',
-  author: 'Author',
+  composer: 'Music by',
+  lyricist: 'Lyrics by',
   language: 'Language',
   secondaryLanguages: 'Languages',
   tags: 'Tags',

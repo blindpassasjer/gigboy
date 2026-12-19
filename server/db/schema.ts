@@ -104,7 +104,9 @@ export const songs = pgTable(
     bandId: text('band_id').notNull().references(() => bands.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
     artist: text('artist'),
-    author: text('author'),
+    /** Who wrote the music / the lyrics; exported as ChordPro {composer} and {lyricist}. */
+    composer: text('composer'),
+    lyricist: text('lyricist'),
     playbackUrl: text('playback_url'),
     language: text('language').notNull(),
     secondaryLanguages: jsonb('secondary_languages').$type<string[]>(),

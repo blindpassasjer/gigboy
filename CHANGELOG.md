@@ -8,6 +8,17 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
+  A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
+  ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
+  them, `{meta: composer …}`, "Music by:" / "Lyrics by:" lines and old `{author}` files.
+
+### Security
+- **Dev and build tools updated:** Vitest 4.1.12 and Capacitor CLI 8.7.1, which clear the open
+  Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest. None of these ship in
+  the app itself.
+
 ## [0.5.9] - 2026-12-19
 
 ### Changed
