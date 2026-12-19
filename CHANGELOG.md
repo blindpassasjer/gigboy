@@ -8,7 +8,16 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
+  A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
+  ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
+  them, `{meta: composer …}`, "Music by:" / "Lyrics by:" lines and old `{author}` files.
+
 ### Security
+- **Dev and build tools updated:** Vitest 4.1.12 and Capacitor CLI 8.7.1, which clear the open
+  Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest. None of these ship in
+  the app itself.
 - **Tighter checks from a code scan.** Media and presave links only count as YouTube, Spotify and
   so on when the host really is that site (not `evilyoutube.com`), and video ids must look like ids.
   A `?bandId=` in a song link must look like a band id, so it can't steer the page's requests to
