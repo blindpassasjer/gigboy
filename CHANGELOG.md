@@ -8,6 +8,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Security
+- **Tighter checks from a code scan.** Media and presave links only count as YouTube, Spotify and
+  so on when the host really is that site (not `evilyoutube.com`), and video ids must look like ids.
+  A `?bandId=` in a song link must look like a band id, so it can't steer the page's requests to
+  other API paths. Stored file paths are checked against the resolved storage folder, and a bad
+  key no longer ends up in the server log. The Docker workflow pins its third-party actions to commits.
+
 ## [0.5.9] - 2026-12-19
 
 ### Changed

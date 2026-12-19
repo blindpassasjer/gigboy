@@ -26,6 +26,14 @@ function normalizeUrl(rawUrl: string): URL | null {
   return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
 }
 
+/** True when `host` is `domain` itself or one of its subdomains (not merely ending in the same letters). */
+function isHostOrSubdomain(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+/** YouTube video ids are 11 characters of [A-Za-z0-9_-]; allow a little slack, nothing else. */
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,32}$/;
+
 function parseYoutube(url: URL): PressKitMedia | null {
   const host = url.hostname?.toLowerCase();
   if (!host) return null;
@@ -33,7 +41,7 @@ function parseYoutube(url: URL): PressKitMedia | null {
 
   if (host === 'youtu.be' || host === 'www.youtu.be') {
     videoId = url.pathname.split('/').filter(Boolean)[0] ?? '';
-  } else if (host.endsWith('youtube.com') || host === 'youtube-nocookie.com' || host.endsWith('youtube-nocookie.com')) {
+  } else if (isHostOrSubdomain(host, 'youtube.com') || isHostOrSubdomain(host, 'youtube-nocookie.com')) {
     if (url.pathname === '/watch') {
       videoId = url.searchParams.get('v') ?? '';
     } else {
@@ -42,10 +50,10 @@ function parseYoutube(url: URL): PressKitMedia | null {
         videoId = parts[1] ?? '';
       }
     }
-  } else if (host.endsWith('vevo.com')) {
+  } else if (isHostOrSubdomain(host, 'vevo.com')) {
     const path = url.pathname.split('/').filter(Boolean);
     const maybeId = url.searchParams.get('video') ?? path[path.length - 1] ?? '';
-    if (maybeId) {
+    if (YOUTUBE_ID.test(maybeId)) {
       return {
         provider: 'vevo',
         originalUrl: url.toString(),
@@ -55,7 +63,7 @@ function parseYoutube(url: URL): PressKitMedia | null {
   }
 
   const cleanVideoId = videoId.trim();
-  if (!cleanVideoId) return null;
+  if (!YOUTUBE_ID.test(cleanVideoId)) return null;
 
   return {
     provider: 'youtube',
@@ -116,7 +124,7 @@ function parseSpotify(url: URL): PressKitMedia | null {
   if (!supported.has(type)) return null;
 
   const cleanId = id.split('?')[0].trim();
-  if (!cleanId) return null;
+  if (!/^[A-Za-z0-9]+$/.test(cleanId)) return null;
 
   return {
     provider: 'spotify',
@@ -151,19 +159,19 @@ export function parsePressKitMedia(rawUrl: string): PressKitMedia | null {
 }
 
 const PRESAVE_PLATFORM_HOSTS: Array<{ match: (host: string) => boolean; label: string }> = [
-  { match: (h) => h.endsWith('spotify.com'), label: 'Spotify' },
-  { match: (h) => h.endsWith('music.apple.com') || h.endsWith('itunes.apple.com'), label: 'Apple Music' },
-  { match: (h) => h.endsWith('music.youtube.com'), label: 'YouTube Music' },
-  { match: (h) => h.endsWith('youtube.com') || h === 'youtu.be', label: 'YouTube' },
-  { match: (h) => h.endsWith('soundcloud.com'), label: 'SoundCloud' },
-  { match: (h) => h.endsWith('deezer.com'), label: 'Deezer' },
-  { match: (h) => h.endsWith('music.amazon.com') || h.endsWith('amazon.com'), label: 'Amazon Music' },
-  { match: (h) => h.endsWith('tidal.com'), label: 'Tidal' },
-  { match: (h) => h.endsWith('ffm.to') || h.endsWith('feature.fm'), label: 'Feature.fm' },
-  { match: (h) => h.endsWith('found.ee'), label: 'FoundEE' },
-  { match: (h) => h.endsWith('toneden.io'), label: 'ToneDen' },
-  { match: (h) => h.endsWith('distrokid.com'), label: 'DistroKid' },
-  { match: (h) => h.endsWith('lnk.to') || h.endsWith('orcd.co') || h.endsWith('song.link'), label: 'Smart Link' },
+  { match: (h) => isHostOrSubdomain(h, 'spotify.com'), label: 'Spotify' },
+  { match: (h) => isHostOrSubdomain(h, 'music.apple.com') || isHostOrSubdomain(h, 'itunes.apple.com'), label: 'Apple Music' },
+  { match: (h) => isHostOrSubdomain(h, 'music.youtube.com'), label: 'YouTube Music' },
+  { match: (h) => isHostOrSubdomain(h, 'youtube.com') || h === 'youtu.be', label: 'YouTube' },
+  { match: (h) => isHostOrSubdomain(h, 'soundcloud.com'), label: 'SoundCloud' },
+  { match: (h) => isHostOrSubdomain(h, 'deezer.com'), label: 'Deezer' },
+  { match: (h) => isHostOrSubdomain(h, 'music.amazon.com') || isHostOrSubdomain(h, 'amazon.com'), label: 'Amazon Music' },
+  { match: (h) => isHostOrSubdomain(h, 'tidal.com'), label: 'Tidal' },
+  { match: (h) => isHostOrSubdomain(h, 'ffm.to') || isHostOrSubdomain(h, 'feature.fm'), label: 'Feature.fm' },
+  { match: (h) => isHostOrSubdomain(h, 'found.ee'), label: 'FoundEE' },
+  { match: (h) => isHostOrSubdomain(h, 'toneden.io'), label: 'ToneDen' },
+  { match: (h) => isHostOrSubdomain(h, 'distrokid.com'), label: 'DistroKid' },
+  { match: (h) => isHostOrSubdomain(h, 'lnk.to') || isHostOrSubdomain(h, 'orcd.co') || isHostOrSubdomain(h, 'song.link'), label: 'Smart Link' },
 ];
 
 /** Best-effort platform label for a presave/release link, for display purposes only. */
