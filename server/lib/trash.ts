@@ -17,6 +17,7 @@ import { localStorageAdapter } from '../storage/localStorageAdapter.js';
 import { sanitizeSetlistBreaks } from './setlistBreaks.js';
 import { isUniqueViolation } from './pgErrors.js';
 import { httpUrlOrNull } from './safeUrl.js';
+import { upgradeLegacySongFields } from './legacySongFields.js';
 
 /** Matches TrashListItem['itemType'] in src/components/TrashView.tsx, minus the not-built-in-self-host variants. */
 export type TrashItemType =
@@ -147,6 +148,7 @@ export async function restoreTrashRow(row: TrashRow): Promise<RestoreResult> {
 async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, unknown>): Promise<RestoreResult> {
   switch (row.itemType) {
     case 'song': {
+      const song = upgradeLegacySongFields(payload);
       const whereCond = eq(songs.bandId, row.bandId!);
       const sortOrder = await nextSortOrder(songs, whereCond);
       await db.insert(songs).values({
@@ -154,7 +156,8 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         bandId: row.bandId!,
         title: (payload.title as string) ?? '',
         artist: (payload.artist as string | undefined) ?? null,
-        author: (payload.author as string | undefined) ?? null,
+        composer: (song.composer as string | undefined) ?? null,
+        lyricist: (song.lyricist as string | undefined) ?? null,
         playbackUrl: httpUrlOrNull(payload.playbackUrl),
         language: (payload.language as string) ?? 'en',
         secondaryLanguages: (payload.secondaryLanguages as string[] | undefined) ?? null,

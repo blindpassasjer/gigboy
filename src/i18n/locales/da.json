@@ -493,7 +493,9 @@
     "semitones_other": "{{value}} halvtoner",
     "concert": "Koncert",
     "tuner": "Stemmeapparat",
-    "metronome": "Metronom"
+    "metronome": "Metronom",
+    "musicBy": "Musik: {{name}}",
+    "lyricsBy": "Tekst: {{name}}"
   },
   "songForm": {
     "discardConfirm": "Kassér denne sang?",
@@ -509,8 +511,10 @@
     "titlePlaceholder": "Sangtitel",
     "artist": "Kunstner",
     "artistPlaceholder": "Kunstner / band",
-    "author": "Sangskriver",
-    "authorPlaceholder": "Sangskriver",
+    "composer": "Musik",
+    "composerPlaceholder": "Komponist",
+    "lyricist": "Tekst",
+    "lyricistPlaceholder": "Tekstforfatter",
     "language": "Sprog",
     "otherLanguage": "Andet",
     "customLanguagePlaceholder": "Andet sprog, f.eks. swahili",
@@ -608,7 +612,8 @@
     "fields": {
       "title": "Titel",
       "artist": "Kunstner",
-      "author": "Sangskriver",
+      "composer": "Musik",
+      "lyricist": "Tekst",
       "language": "Sprog",
       "languages": "Sprog",
       "tags": "Tags",

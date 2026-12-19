@@ -501,7 +501,9 @@
     "tuner": "Afinador",
     "metronome": "Metrônomo",
     "updatedFromFileWarnings_many": "Atualizada a partir de {{file}} com {{count}} avisos.",
-    "semitones_many": "{{value}} semitons"
+    "semitones_many": "{{value}} semitons",
+    "musicBy": "Música: {{name}}",
+    "lyricsBy": "Letra: {{name}}"
   },
   "songForm": {
     "discardConfirm": "Descartar esta música?",
@@ -517,8 +519,10 @@
     "titlePlaceholder": "Título da música",
     "artist": "Artista",
     "artistPlaceholder": "Artista / banda",
-    "author": "Autor",
-    "authorPlaceholder": "Compositor",
+    "composer": "Música",
+    "composerPlaceholder": "Compositor",
+    "lyricist": "Letra",
+    "lyricistPlaceholder": "Letrista",
     "language": "Idioma",
     "otherLanguage": "Outro",
     "customLanguagePlaceholder": "Outro idioma, ex.: suaíli",
@@ -618,7 +622,8 @@
     "fields": {
       "title": "Título",
       "artist": "Artista",
-      "author": "Autor",
+      "composer": "Música",
+      "lyricist": "Letra",
       "language": "Idioma",
       "languages": "Idiomas",
       "tags": "Tags",

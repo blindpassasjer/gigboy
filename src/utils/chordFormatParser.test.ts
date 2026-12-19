@@ -224,3 +224,43 @@ Todos os dias quando acordo`);
     expect(parsed.chordpro).toContain('{start_of_verse: Primeira Parte}');
   });
 });
+
+describe('songwriter credits (composer / lyricist)', () => {
+  it('reads ChordPro {composer} and {lyricist}', () => {
+    const parsed = parsePastedSong('{title: Song}\n{composer: Jane Doe}\n{lyricist: John Roe}\n[G]Hello');
+    expect(parsed.composer).toBe('Jane Doe');
+    expect(parsed.lyricist).toBe('John Roe');
+  });
+
+  it('reads the generic {meta: composer ...} form', () => {
+    const parsed = parsePastedSong('{meta: composer Jane Doe}\n{meta: lyricist John Roe}\n[G]Hello');
+    expect(parsed.composer).toBe('Jane Doe');
+    expect(parsed.lyricist).toBe('John Roe');
+  });
+
+  it('treats the old {author} export as both music and lyrics', () => {
+    const parsed = parsePastedSong('{title: Song}\n{author: Jane Doe}\n[G]Hello');
+    expect(parsed.composer).toBe('Jane Doe');
+    expect(parsed.lyricist).toBe('Jane Doe');
+  });
+
+  it('lets an explicit {lyricist} win over an old {author}', () => {
+    const parsed = parsePastedSong('{lyricist: John Roe}\n{author: Jane Doe}\n[G]Hello');
+    expect(parsed.composer).toBe('Jane Doe');
+    expect(parsed.lyricist).toBe('John Roe');
+  });
+
+  it('reads labelled credits above a chord sheet', () => {
+    const parsed = parsePastedSong('Music by: Jane Doe\nLyrics by: John Roe\n\nG   C\nHello there');
+    expect(parsed.composer).toBe('Jane Doe');
+    expect(parsed.lyricist).toBe('John Roe');
+    expect(parsed.chordpro).toContain('{composer: Jane Doe}');
+    expect(parsed.chordpro).toContain('{lyricist: John Roe}');
+  });
+
+  it('reads a single songwriter credit as both', () => {
+    const parsed = parsePastedSong('Written by: Jane Doe\n\nG   C\nHello there');
+    expect(parsed.composer).toBe('Jane Doe');
+    expect(parsed.lyricist).toBe('Jane Doe');
+  });
+});

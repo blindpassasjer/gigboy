@@ -670,7 +670,9 @@
     "semitones_other": "{{value}} semitones",
     "concert": "Concert",
     "tuner": "Tuner",
-    "metronome": "Metronome"
+    "metronome": "Metronome",
+    "musicBy": "Music: {{name}}",
+    "lyricsBy": "Lyrics: {{name}}"
   },
   "songForm": {
     "discardConfirm": "Discard this song?",
@@ -686,8 +688,10 @@
     "titlePlaceholder": "Song title",
     "artist": "Artist",
     "artistPlaceholder": "Artist / band",
-    "author": "Author",
-    "authorPlaceholder": "Songwriter",
+    "composer": "Music by",
+    "composerPlaceholder": "Composer",
+    "lyricist": "Lyrics by",
+    "lyricistPlaceholder": "Lyricist",
     "language": "Language",
     "otherLanguage": "Other",
     "customLanguagePlaceholder": "Custom language, e.g. Swahili",
@@ -785,7 +789,8 @@
     "fields": {
       "title": "Title",
       "artist": "Artist",
-      "author": "Author",
+      "composer": "Music by",
+      "lyricist": "Lyrics by",
       "language": "Language",
       "languages": "Languages",
       "tags": "Tags",

@@ -12,6 +12,7 @@ import {
   summarizeChange,
   type SongSnapshot,
 } from '../lib/songRevisions.js';
+import { upgradeLegacySongFields } from '../lib/legacySongFields.js';
 
 export const bandSongRevisionsRouter = Router({ mergeParams: true });
 bandSongRevisionsRouter.use(requireAuth);
@@ -74,7 +75,7 @@ bandSongRevisionsRouter.post('/:id/restore', requireBandEditor, async (req, res)
       return;
     }
 
-    const snapshot = revision.snapshot as SongSnapshot;
+    const snapshot = upgradeLegacySongFields(revision.snapshot as SongSnapshot);
     const [updated] = await db
       .update(songs)
       .set({ ...snapshot, updatedAt: new Date() })

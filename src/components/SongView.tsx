@@ -390,7 +390,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         ...song,
         title: imported.title || song.title,
         artist: imported.artist ?? song.artist,
-        author: imported.author ?? song.author,
+        composer: imported.composer ?? song.composer,
+        lyricist: imported.lyricist ?? song.lyricist,
         language: imported.language ?? song.language,
         secondaryLanguages: imported.secondaryLanguages ?? song.secondaryLanguages,
         tags: imported.tags ?? song.tags,
@@ -429,7 +430,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     const lines: string[] = [];
     if (song.title) lines.push(`{title: ${song.title}}`);
     if (song.artist) lines.push(`{artist: ${song.artist}}`);
-    if (song.author) lines.push(`{author: ${song.author}}`);
+    if (song.composer) lines.push(`{composer: ${song.composer}}`);
+    if (song.lyricist) lines.push(`{lyricist: ${song.lyricist}}`);
     if (song.key) lines.push(`{key: ${song.key}}`);
     if (typeof song.capo === 'number') lines.push(`{capo: ${song.capo}}`);
     if (typeof song.tempo === 'number') lines.push(`{tempo: ${song.tempo}}`);
@@ -465,7 +467,16 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             </button>
           </div>
           {song.artist && <p className="song-view-artist">{song.artist}</p>}
-          {song.author && <p className="song-view-author">{song.author}</p>}
+          {(song.composer || song.lyricist) && (
+            <p className="song-view-author">
+              {song.composer === song.lyricist
+                ? song.composer
+                : [
+                    song.composer && t('songView.musicBy', { name: song.composer }),
+                    song.lyricist && t('songView.lyricsBy', { name: song.lyricist }),
+                  ].filter(Boolean).join(' · ')}
+            </p>
+          )}
           <div className="song-view-badges">
             <LanguageBadge size="sm" code={song.language} />
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
