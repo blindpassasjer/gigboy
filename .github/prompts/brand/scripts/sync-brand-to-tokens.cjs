@@ -210,8 +210,10 @@ function main() {
   // Read existing tokens
   const tokensPath = path.resolve(process.cwd(), DESIGN_TOKENS_JSON);
   let tokens = {};
-  if (fs.existsSync(tokensPath)) {
+  try {
     tokens = JSON.parse(fs.readFileSync(tokensPath, 'utf-8'));
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
   }
 
   // Update tokens

@@ -51,7 +51,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
 // ─── Demo transport (BroadcastChannel across tabs) ────────────────────────────
 
-const DEMO_HOST_ID = `tab-${Math.random().toString(36).slice(2)}`;
+const DEMO_HOST_ID = `tab-${crypto.randomUUID()}`;
 
 function demoStorageKey(setlistId: string): string {
   return `gigboy-demo-setlist-session:${setlistId}`;

@@ -7,14 +7,16 @@ const attachmentsDir = process.env.ATTACHMENTS_DIR;
 if (!attachmentsDir) {
   throw new Error('ATTACHMENTS_DIR environment variable is required.');
 }
-const ROOT = attachmentsDir;
+const ROOT = path.resolve(attachmentsDir);
+const ROOT_WITH_SEP = ROOT.endsWith(path.sep) ? ROOT : ROOT + path.sep;
 
 /** Resolves a storage key to an absolute path, rejecting any attempt to escape ROOT. */
 function resolveKeyPath(key: string): string {
   const resolved = path.resolve(ROOT, key);
-  const rootWithSep = ROOT.endsWith(path.sep) ? ROOT : ROOT + path.sep;
-  if (resolved !== ROOT && !resolved.startsWith(rootWithSep)) {
-    throw new Error(`Invalid storage key: ${key}`);
+  // A key always names a file below ROOT, never ROOT itself. The key is left out of the error so
+  // a crafted one can't write lines into the server log.
+  if (!resolved.startsWith(ROOT_WITH_SEP)) {
+    throw new Error('Invalid storage key');
   }
   return resolved;
 }
