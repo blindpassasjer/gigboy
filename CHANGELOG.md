@@ -8,6 +8,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-12-19
+
+### Changed
+- **Tidier profile page on desktop.** Name and username sit side by side, Preferences uses two
+  columns (Songs, Concert mode), the short cards share a row, Log out moves beside your name and
+  the Save buttons match the fields' height.
+
 ## [0.5.8] - 2026-12-18
 
 ### Security

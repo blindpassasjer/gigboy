@@ -216,7 +216,6 @@
     "dangerTitle": "Farezone",
     "dangerDescription": "Slet din konto og alle bands, du ejer, permanent.",
     "dangerZoneLabel": "Farezone for kontoen",
-    "dangerWarning": "Når du sletter din konto, fjernes de bands, du ejer, og dine profildata permanent.",
     "deleteAccount": "Slet konto",
     "deleteConfirmCheck": "Jeg forstår, at dette permanent sletter min konto og alle bands, jeg ejer.",
     "deleteConfirmPhrase": "Skriv <strong>{{phrase}}</strong> for at bekræfte",

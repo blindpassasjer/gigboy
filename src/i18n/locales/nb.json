@@ -216,7 +216,6 @@
     "dangerTitle": "Faresone",
     "dangerDescription": "Slett kontoen din og alle band du eier for godt.",
     "dangerZoneLabel": "Faresone for kontoen",
-    "dangerWarning": "Når du sletter kontoen, fjernes band du eier og profildataene dine for godt.",
     "deleteAccount": "Slett konto",
     "deleteConfirmCheck": "Jeg forstår at dette sletter kontoen min og alle band jeg eier for godt.",
     "deleteConfirmPhrase": "Skriv <strong>{{phrase}}</strong> for å bekrefte",
