@@ -8,6 +8,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Removed
+- **Old hand-drawn notes no longer show.** Drawings made before typed notes replaced them are hidden
+  on the song page and in concert mode, and the "Clear drawings" button is gone. They stay in the
+  database, so nothing is lost. Song badges and the "Has notes" filter now count typed notes only.
+  Stage plot drawings on riders are not affected.
+- Unused design prompt packs in `.github/prompts`.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added

@@ -36,7 +36,7 @@ Tryk på den røde knap for at optage et take direkte fra sangsiden, eller brug 
 
 ![Notepanelet.](tool-notes)
 
-Dine egne noter vises altid på arket. For at tilføje eller ændre dem åbner du **Noter**, trykker et vilkårligt sted på arket og skriver. Mens panelet Noter er åbent, tilføjer et tryk på en akkord en note i stedet for at vise diagrammet; luk panelet for at få diagrammerne tilbage. Dine noter er dine; det samme panel viser alle, der har skrevet noter på sangen, så du kan vise dine bandkammeraters noter og slå dem til og fra én forfatter ad gangen. Noter, der blev tegnet i hånden i tidligere versioner, vises stadig, og **Ryd tegninger** fjerner dine egne.
+Dine egne noter vises altid på arket. For at tilføje eller ændre dem åbner du **Noter**, trykker et vilkårligt sted på arket og skriver. Mens panelet Noter er åbent, tilføjer et tryk på en akkord en note i stedet for at vise diagrammet; luk panelet for at få diagrammerne tilbage. Dine noter er dine; det samme panel viser alle, der har skrevet noter på sangen, så du kan vise dine bandkammeraters noter og slå dem til og fra én forfatter ad gangen.
 
 ## Vedhæftninger
 
