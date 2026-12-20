@@ -26,7 +26,7 @@ Os dois ficam na barra lateral. Aperte o **+** ao lado de **Listas de músicas**
 
 ## Intervalos entre sets
 
-Vai tocar mais de um set? Toque no botão da **xícara** no topo do setlist para adicionar um **intervalo** no fim, ou ative **Reordenar músicas** e toque na xícara de uma música para pôr um intervalo logo depois dela. Mova um intervalo com as setas, como uma música.
+Vai tocar mais de um set? Toque no botão da **ampulheta** no topo do setlist para adicionar um **intervalo** no fim, ou ative **Reordenar músicas** e toque na ampulheta de uma música para pôr um intervalo logo depois dela. Mova um intervalo com as setas, como uma música.
 
 - Um intervalo novo tem 15 minutos. Toque no lápis para mudar a duração ou dar um nome, como **Bis** ou **Discursos**. Deixe a duração vazia para um intervalo sem tempo fixo.
 - Cada intervalo mostra a duração do set que ele fecha, e o topo do setlist mostra o número de sets e o tempo total de intervalo.

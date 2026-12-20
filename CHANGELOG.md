@@ -8,9 +8,19 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-20
+
 ### Changed
+- **Faster first load.** A first visit now downloads about 213 kB instead of 1,338 kB. Only your
+  own language is loaded (the others come when you switch), the user guide loads only its current
+  language, demo data is left out of normal builds, and an unused Radix stylesheet is gone. Pages
+  look exactly the same.
+- **Self-hosted servers compress and cache files.** The built app is sent gzipped, files under
+  `/assets` and `/fonts` are cached for a year, and `index.html` and the service worker are always
+  checked for updates.
 - **Set breaks use an hourglass icon.** The add-break button, break rows in setlists and the
-  break cues in concert mode showed a coffee cup, which looked like a tip button. They now show an hourglass.
+  break cues in concert mode showed a coffee cup, which looked like a tip button. They now show an
+  hourglass. The user guide says so in all six languages.
 
 ## [0.6.2] - 2026-12-20
 
