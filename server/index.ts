@@ -7,6 +7,7 @@ import { attachSession, startSessionCleanup } from './middleware/session.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { requireSameOriginWrites } from './middleware/sameOrigin.js';
 import { resolveOrigin } from './lib/http.js';
+import { serveBuiltApp } from './lib/staticFiles.js';
 import { getPublicPressKitData } from './routes/publicPressKits.js';
 import { renderPressKitOgHtml } from './lib/pressKitOg.js';
 import { authPasswordRateLimit, authRateLimit } from './middleware/rateLimit.js';
@@ -182,10 +183,7 @@ app.get('/public/press-kit/:token', async (req, res, next) => {
   }
 });
 
-app.use(express.static(DIST_DIR));
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(DIST_DIR, 'index.html'));
-});
+serveBuiltApp(app, DIST_DIR);
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

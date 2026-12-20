@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Markdown from './markdown';
 import { parseBlocks, slugifyHeading } from './markdownParse';
-import { getHelpArticles, helpArticles, parseArticle, resolveHelpImage } from './articles';
+import { getHelpArticles, helpArticles, loadHelpArticles, parseArticle, resolveHelpImage } from './articles';
 
 describe('markdown renderer', () => {
   afterEach(cleanup);
@@ -92,8 +92,10 @@ describe('guide articles', () => {
     }
   });
 
-  it.each(['pt-BR', 'nb', 'da', 'es', 'it'])('has a full %s translation of every guide article', (language) => {
-    const translated = getHelpArticles(language);
+  it.each(['pt-BR', 'nb', 'da', 'es', 'it'])('has a full %s translation of every guide article', async (language) => {
+    expect(getHelpArticles(language)).toBeUndefined();
+    const translated = await loadHelpArticles(language);
+    expect(getHelpArticles(language)).toBe(translated);
     expect(translated.map((a) => a.slug)).toEqual(helpArticles.map((a) => a.slug));
     translated.forEach((article, index) => {
       const english = helpArticles[index];

@@ -1,9 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
-import '@radix-ui/themes/tokens.css'
+import './styles/themeBase.css'
 import './index.css'
-import './i18n'
+import { i18nReady } from './i18n'
 import { migrateLocalStorageKeys } from './lib/migrateLocalStorage.ts'
 import { isDynamicImportFailure, recoverFromDynamicImportFailure } from './lib/chunkRecovery.ts'
 import { initErrorMonitoring } from './lib/errorMonitoring.ts'
@@ -93,8 +93,12 @@ if (!rootElement) {
   throw new Error('Root element (#root) not found in DOM. Cannot initialize application.');
 }
 
-ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+// Wait for the interface language's translations (a separate chunk for anything but English)
+// so the first paint is already in the right language. A failed load still renders, in English.
+void i18nReady.catch(() => undefined).then(() => {
+  ReactDOM.createRoot(rootElement).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  )
+})
