@@ -33,10 +33,19 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
   them, `{meta: composer …}`, "Music by:" / "Lyrics by:" lines and old `{author}` files.
 
+### Fixed
+- **The installed app no longer caches the server clock.** Builds were made from a stale, compiled
+  copy of the Vite config that Vite loads before the real one, so newer settings such as keeping
+  `/api/time` out of the offline cache never took effect. The stale copy is gone.
+
+### Removed
+- **Dead code clean-up.** About 1,800 lines of CSS no page uses, four unused translation strings,
+  an unused server type, and the Capacitor packages and config (there is no Android project).
+
 ### Security
-- **Dev and build tools updated:** Vitest 4.1.12 and Capacitor CLI 8.7.1, which clear the open
-  Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest. None of these ship in
-  the app itself.
+- **Dev and build tools updated:** Vitest 4.1.12, and the Capacitor CLI is gone (see Removed),
+  which clears the open Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest.
+  None of these shipped in the app itself.
 - **Tighter checks from a code scan.** Media and presave links only count as YouTube, Spotify and
   so on when the host really is that site (not `evilyoutube.com`), and video ids must look like ids.
   A `?bandId=` in a song link must look like a band id, so it can't steer the page's requests to
