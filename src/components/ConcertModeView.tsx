@@ -122,12 +122,21 @@ const MAX_COLUMNS = 4;
  * room for two or more columns, the chart flows into as many columns as it needs (rounded up
  * to whole pages), side by side, and a page is a screen's width of them: the offsets are then
  * horizontal and `content` is marked `data-page-axis="x"`. Otherwise (or `columns` false, as
- * when scrolling) the chart is one column and pages break by height, as before.
+ * when scrolling) the chart is one column and pages break by height, as before. With
+ * `columns` false because the player turned them off, `content` is still marked
+ * `data-columns-fit` when they would fit, for the menu to offer the switch only then.
  */
-function layoutChart(content: HTMLElement, width: number, height: number, columns: boolean): number[] {
+function layoutChart(
+  content: HTMLElement,
+  width: number,
+  height: number,
+  columns: boolean,
+  { allowed = true }: { allowed?: boolean } = {},
+): number[] {
   const chart = content.querySelector<HTMLElement>('.chord-display');
   content.style.width = '';
   delete content.dataset.pageAxis;
+  delete content.dataset.columnsFit;
   if (!chart) return computePageOffsets(content, height);
   delete chart.dataset.columns;
   Object.assign(chart.style, { width: '', height: '', paddingInline: '', columnCount: '', columnGap: '', columnFill: '' });
@@ -147,6 +156,8 @@ function layoutChart(content: HTMLElement, width: number, height: number, column
   const column = Math.min(Math.max(longest, COLUMN_MIN_EM * em), COLUMN_MAX_EM * em);
   const perPage = Math.min(MAX_COLUMNS, Math.floor(width / (column + padX)));
   if (perPage < 2) return computePageOffsets(content, height);
+  content.dataset.columnsFit = '';
+  if (!allowed) return computePageOffsets(content, height);
   // The room left over goes between the columns and round them, evenly: the gap between two
   // columns is the margin at a screen's edge twice over. So each page's columns sit centred on
   // the screen, and the gap between the last column of a page and the first of the next is
@@ -298,6 +309,7 @@ const CHORD_SCALE_KEY = 'gigboy.concert.chordScale';
 const CHART_CONTENT_KEY = 'gigboy.concert.chartContent';
 const PAGINATION_KEY = 'gigboy.concert.pagination';
 const PULSE_KEY = 'gigboy.concert.pulse';
+const COLUMNS_KEY = 'gigboy.concert.columns';
 const AUTOSCROLL_KEY = 'gigboy.concert.autoscroll';
 // The px/s speed from before speeds were saved per song: still the starting speed for a song
 // with neither a scroll time nor a play length. No longer written.
@@ -464,6 +476,10 @@ export default function ConcertModeView({
   const touchingRef = useRef(false);
   // Beat flash: off until turned on in the quick menu, then remembered on this device.
   const [pulse, setPulse] = useState(() => readStoredFlag(PULSE_KEY, false));
+  // Columns on a wide screen in page mode (see layoutChart), and whether they fit right now:
+  // the switch is only offered where it would change anything.
+  const [columnsOn, setColumnsOn] = useState(() => readStoredFlag(COLUMNS_KEY, true));
+  const [columnsFit, setColumnsFit] = useState(false);
   const [scrolling, setScrolling] = useState(false);
   const [scrollEdge, setScrollEdge] = useState({ top: true, bottom: false });
   const continuous = !pagination;
@@ -731,8 +747,9 @@ export default function ConcertModeView({
       content.style.transform = 'none';
       content.style.clipPath = '';
 
-      const offsets = layoutChart(content, viewport.clientWidth, vh, !continuous);
+      const offsets = layoutChart(content, viewport.clientWidth, vh, !continuous, { allowed: columnsOn });
       const axis = content.dataset.pageAxis === 'x' ? 'x' : 'y';
+      setColumnsFit(content.dataset.columnsFit !== undefined);
       const geometry = measureScrollGeometry(viewport, content);
       setScrollGeometry((prev) => (sameGeometry(prev, geometry) ? prev : geometry));
 
@@ -777,7 +794,7 @@ export default function ConcertModeView({
     // same commit, rather than waiting for the ResizeObserver: the first render after such a
     // change clips against the old page breaks, which can hide the whole page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, transpose, continuous, chartContent, fontScale, chordScale]);
+  }, [currentIndex, transpose, continuous, chartContent, fontScale, chordScale, columnsOn]);
 
   // Leaving continuous mode: the viewport goes back to overflow:hidden, but would keep
   // its old scrollTop and show the song offset by that amount underneath the page transform.
@@ -1068,6 +1085,11 @@ export default function ConcertModeView({
     storeValue(AUTOSCROLL_KEY, mode === 'autoscroll' ? '1' : '0');
   }, []);
 
+  const changeColumns = useCallback((on: boolean) => {
+    setColumnsOn(on);
+    storeValue(COLUMNS_KEY, on ? '1' : '0');
+  }, []);
+
   const changePulse = useCallback((on: boolean) => {
     setPulse(on);
     storeValue(PULSE_KEY, on ? '1' : '0');
@@ -1343,12 +1365,12 @@ export default function ConcertModeView({
       const headerShrink = lane && title
         ? Math.max(lane.offsetHeight, actionsHeight) - Math.max(title.offsetHeight, actionsHeight)
         : 0;
-      const offsets = layoutChart(content, viewport.clientWidth, viewport.clientHeight + headerShrink, true);
+      const offsets = layoutChart(content, viewport.clientWidth, viewport.clientHeight + headerShrink, true, { allowed: columnsOn });
       neighbourPagesRef.current[dir] = offsets.length;
       const last = offsets[offsets.length - 1];
       if (dir < 0) content.style.transform = content.dataset.pageAxis === 'x' ? `translateX(${-last}px)` : `translateY(${-last}px)`;
     }
-  }, [swiping, continuous, currentIndex]);
+  }, [swiping, continuous, currentIndex, columnsOn]);
 
   // iOS takes over a swipe that isn't dead level as a native pan, and cancels it midway (so
   // it springs back). Claim a one-finger gesture as soon as it heads more sideways than up or
@@ -2386,6 +2408,26 @@ export default function ConcertModeView({
                 </button>
               ))}
             </div>
+            {!continuous && columnsFit && (
+              <>
+                <span className="concert-settings-caption" id="concert-settings-columns">{t('concert.columns')}</span>
+                <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-columns">
+                  {([true, false] as const).map((on) => (
+                    <button
+                      key={String(on)}
+                      type="button"
+                      role="radio"
+                      aria-checked={columnsOn === on}
+                      className={columnsOn === on ? 'is-active' : ''}
+                      onClick={() => changeColumns(on)}
+                      title={t('concert.columnsTitle')}
+                    >
+                      {on ? t('concert.stateOn') : t('concert.stateOff')}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             {autoscroll && continuous && (
               <>
                 <span className="concert-settings-caption" id="concert-settings-scroll-speed">{t('concert.scrollSpeed')}</span>
