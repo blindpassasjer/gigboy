@@ -18,11 +18,20 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     return to.concat(ar || Array.prototype.slice.call(from));
 };
-import { defineConfig } from 'vite';
+var _a;
+var _b;
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { createRequire } from 'node:module';
 var APP_VERSION = createRequire(import.meta.url)('./package.json').version;
+// The dev-server host settings (VITE_DEV_ORIGIN, VITE_DEV_HOST, VITE_DEV_BASE) are read from
+// process.env below. Also pick them up from a gitignored .env.local, so a personal test host
+// lives on your own machine rather than in the repo. A value set in the shell still wins.
+for (var _i = 0, _c = Object.entries(loadEnv('development', process.cwd(), 'VITE_DEV_')); _i < _c.length; _i++) {
+    var _d = _c[_i], key = _d[0], value = _d[1];
+    (_a = (_b = process.env)[key]) !== null && _a !== void 0 ? _a : (_b[key] = value);
+}
 var VENDOR_CHUNK_RULES = [
     {
         chunk: 'vendor-react',
@@ -164,6 +173,8 @@ export default defineConfig(function (_a) {
                                 return url.pathname.startsWith('/api/')
                                     && request.method === 'GET'
                                     && !url.pathname.endsWith('/session/stream')
+                                    // A stale (or service-worker-delayed) clock reading would put the shared beat off.
+                                    && url.pathname !== '/api/time'
                                     && !/\/recordings\/[^/]+\/download$/.test(url.pathname);
                             },
                             handler: 'NetworkFirst',
@@ -208,16 +219,14 @@ export default defineConfig(function (_a) {
             ? (devOrigin ? '/' : ((_d = (_c = process.env.VITE_DEV_BASE) !== null && _c !== void 0 ? _c : resolveDevBaseFromProxyUri()) !== null && _d !== void 0 ? _d : '/'))
             : ((_e = resolveDevBaseFromProxyUri()) !== null && _e !== void 0 ? _e : '/')),
         server: __assign({ host: true, 
-            // 5173 is Vite's default; naming it explicitly lets `dev:demo` claim the one port the
-            // test.manriquez.no proxy forwards to. strictPort only under a devOrigin, so a plain
+            // 5173 is Vite's default; naming it explicitly lets `dev:demo` claim the one port your
+            // VITE_DEV_ORIGIN proxy forwards to. strictPort only under a devOrigin, so a plain
             // `npm run dev` still falls through to the next free port as before -- and starting a
             // second project's `dev:demo` while one holds the port fails loudly instead of drifting
             // to a port the proxy isn't pointed at.
             port: process.env.PORT ? Number(process.env.PORT) : 5173, strictPort: Boolean(devOrigin), allowedHosts: Array.from(new Set(__spreadArray(__spreadArray(__spreadArray([
                 'localhost',
-                '127.0.0.1',
-                'code.manriquez.no',
-                'test.manriquez.no'
+                '127.0.0.1'
             ], (devOrigin ? [devOrigin.hostname] : []), true), (process.env.VITE_DEV_HOST ? [process.env.VITE_DEV_HOST] : []), true), (resolveAllowedHostFromProxyUri() ? [resolveAllowedHostFromProxyUri()] : []), true))) }, (devOrigin
             ? {
                 hmr: {

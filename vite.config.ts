@@ -1,9 +1,16 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { createRequire } from 'node:module'
 
 const { version: APP_VERSION } = createRequire(import.meta.url)('./package.json')
+
+// The dev-server host settings (VITE_DEV_ORIGIN, VITE_DEV_HOST, VITE_DEV_BASE) are read from
+// process.env below. Also pick them up from a gitignored .env.local, so a personal test host
+// lives on your own machine rather than in the repo. A value set in the shell still wins.
+for (const [key, value] of Object.entries(loadEnv('development', process.cwd(), 'VITE_DEV_'))) {
+  process.env[key] ??= value
+}
 
 const VENDOR_CHUNK_RULES: Array<{ chunk: string; packages: string[] }> = [
   {
@@ -190,8 +197,8 @@ export default defineConfig(({ command }) => ({
       : (resolveDevBaseFromProxyUri() ?? '/')),
   server: {
     host: true,
-    // 5173 is Vite's default; naming it explicitly lets `dev:demo` claim the one port the
-    // test.manriquez.no proxy forwards to. strictPort only under a devOrigin, so a plain
+    // 5173 is Vite's default; naming it explicitly lets `dev:demo` claim the one port your
+    // VITE_DEV_ORIGIN proxy forwards to. strictPort only under a devOrigin, so a plain
     // `npm run dev` still falls through to the next free port as before -- and starting a
     // second project's `dev:demo` while one holds the port fails loudly instead of drifting
     // to a port the proxy isn't pointed at.
@@ -201,8 +208,6 @@ export default defineConfig(({ command }) => ({
       new Set([
         'localhost',
         '127.0.0.1',
-        'code.manriquez.no',
-        'test.manriquez.no',
         ...(devOrigin ? [devOrigin.hostname] : []),
         ...(process.env.VITE_DEV_HOST ? [process.env.VITE_DEV_HOST] : []),
         ...(resolveAllowedHostFromProxyUri() ? [resolveAllowedHostFromProxyUri() as string] : []),

@@ -46,11 +46,12 @@ sample data. Deployed automatically from this repo by
 [.github/workflows/deploy-demo.yml](.github/workflows/deploy-demo.yml); the real product is
 self-hosted only (see below).
 
-To serve this demo from your own test host, run `npm run dev:demo` — it starts Vite with the
-mock backend, serves from the domain root, trusts the host set in `VITE_DEV_ORIGIN`, and points
-HMR through that host's TLS. It binds Vite's port with `strictPort`, so only one `dev:demo` can
-hold the port at a time — stop the other one first. Change the host via `VITE_DEV_ORIGIN` in
-[package.json](package.json), or the port with `PORT=… npm run dev:demo`.
+To serve this demo from your own test host, put its address in a gitignored `.env.local`
+(`VITE_DEV_ORIGIN=https://test.example.com`) and run `npm run dev:demo`. It starts Vite with the
+mock backend, serves from the domain root, trusts that host, and points HMR through its TLS.
+With a host set, Vite binds its port with `strictPort`, so only one `dev:demo` can hold the port
+at a time — stop the other one first. Change the port with `PORT=… npm run dev:demo`, and trust
+one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
 
 ## Screenshots
 
