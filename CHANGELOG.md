@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Set breaks use an hourglass icon.** The add-break button, break rows in setlists and the
+  break cues in concert mode showed a coffee cup, which looked like a tip button. They now show an hourglass.
+
 ## [0.6.2] - 2026-12-20
 
 ### Changed
