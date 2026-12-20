@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- **The installed app no longer caches the server clock.** Builds were made from a stale, compiled
+  copy of the Vite config that Vite loads before the real one, so newer settings such as keeping
+  `/api/time` out of the offline cache never took effect. The stale copy is gone.
+
+### Removed
+- **Dead code clean-up.** About 1,800 lines of CSS no page uses, four unused translation strings,
+  an unused server type, and the Capacitor packages and config (there is no Android project).
+
 ### Changed
 - **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
   A song now has separate composer and lyricist fields. Existing songs keep their Author in both.

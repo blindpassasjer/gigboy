@@ -9,12 +9,6 @@ export const ATTACHMENT_ACCEPTED_MIME_TYPE = 'application/pdf';
 
 type AttachmentRow = typeof attachments.$inferSelect;
 
-export interface UploaderIdentitySnapshot {
-  userId: string;
-  displayName: string;
-  avatar: string | null;
-}
-
 /** multer config enforcing the PDF-only + 20MB limit before the handler even runs. */
 export const attachmentUpload = multer({
   storage: multer.memoryStorage(),
