@@ -18,7 +18,7 @@ Koncerttilstand er en ren visning til scenen. Den viser én sang ad gangen med s
 - **Arket**: akkorder over teksten. Tryk på en akkord for at se diagrammet, og tryk igen for at lukke det. Tabs og slagmønstre kan også afspilles lige der.
 - **Dine noter**: de noter, du har skrevet på sangen (se Noter i [Værktøjer til øvning og prøver](/help/practice-tools)), vises på arket. Kun dine egne noter vises, og de kan ikke redigeres her.
 - **Næste sang**: i en sætliste viser slutningen af hver sang (sidste side, eller bunden når du ruller) et lille vink om næste sang med toneart, capo og sætlistenote. Tryk på det for at gå direkte til den sang.
-- Knapperne **Forrige / Næste** nederst med tekststørrelsesknapperne **− A / + A** imellem. Du kan skjule Forrige og Næste under Indstillinger på din profilside.
+- Knapperne **Forrige / Næste** nederst. Du kan skjule dem under Indstillinger på din profilside.
 
 ## Pauser
 
@@ -34,6 +34,8 @@ Som standard deles lange sange op i **sider**, der bladres sidelæns som i en bo
 
 Går du forbi sidste side i en sang, kommer du til starten af næste sang.
 
+På en bred skærm, som en computer eller en tablet på tværs, viser siderne sangen i **kolonner** side om side, som et trykt akkordark, så de fleste sange kan være på én side. Hver kolonne er lige så bred som sangens længste linje, og større tekst giver færre kolonner. Slå det fra med **Kolonner** i menuen (se [Indstillinger](#indstillinger)). Med én kolonne, på en telefon eller når du ruller, står arket midt på skærmen.
+
 Vælger du **Rulning** under tandhjulet, ruller sangen i stedet: tryk på nederste halvdel af arket for at rulle ned og øverste halvdel for at rulle op. Uanset hvad blinker den halvdel, du trykkede på, et øjeblik.
 
 Hvis fejltryk bladrer, når du ikke vil, kan du slå **Tryk for at bladre** fra under Indstillinger på din profilside. Så bladrer tryk ikke længere; de andre måder virker stadig.
@@ -42,7 +44,7 @@ Hvis fejltryk bladrer, når du ikke vil, kan du slå **Tryk for at bladre** fra 
 
 ## Tekststørrelse
 
-I menuen (se nedenfor) gør **− A** og **+ A** hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
+I menuen (se nedenfor) gør knapperne **−** og **+** ved **Tekststørrelse** hele arket mindre eller større: tekst, akkorder og afsnitsnavne sammen. For at gøre akkorderne større eller mindre end teksten bruger du **Akkordstørrelse** under tandhjulet (se [Indstillinger](#indstillinger)). Størrelserne huskes på denne enhed.
 
 ## Hurtige handlinger
 
@@ -68,11 +70,14 @@ De ligger nederst i samme menu: tryk med to fingre, eller tryk på tandhjulet ø
   - **Sider** (standard): delt op i sider, som du bladrer i.
   - **Rulning**: én lang side, som du selv ruller.
   - **Autorulning**: én lang side, der ruller af sig selv, med sin egen knap til hastigheden (se nedenfor).
+- **Kolonner**: med sider på en bred skærm viser **Til** (standard) sangen i kolonner side om side; **Fra** beholder én kolonne. Valget vises kun, hvor kolonner er plads til.
+- **Rullehastighed**: med autorulning får **−** og **+** sangen til at rulle langsommere eller hurtigere, cirka en tiendedel ad gangen, og viser, hvor lang tid sangen tager at rulle igennem.
+- **Tekststørrelse**: **−** og **+** gør hele arket mindre eller større.
 - **Vis**: hvad arket viser:
   - **Begge** (standard): teksten med akkorderne over.
   - **Tekst**: kun teksten, til en sanger, der ikke har brug for akkorderne. Tabs og slagmønstre skjules også.
   - **Akkorder**: kun akkorderne på hver linje, på række, til en musiker, der kan teksten. Linjer uden akkorder udelades.
-- **Akkordstørrelse**: hvor store akkorderne er i forhold til teksten, fra 60 % til 200 %. Den lægges oven i tekststørrelsen, så **− A / + A** stadig gør det hele større eller mindre sammen.
+- **Akkordstørrelse**: hvor store akkorderne er i forhold til teksten, fra 60 % til 200 %. Den lægges oven i tekststørrelsen, så **Tekststørrelse** stadig gør det hele større eller mindre sammen.
 - **Alene / Følg / Led**: se [Spil sammen](#spil-sammen).
 
 Alle indstillinger huskes pr. enhed, så sangerens telefon og guitaristens tablet kan vise sangen hver på sin måde.
@@ -85,9 +90,9 @@ Med autorulning slået til sidder der en rund knap (en dobbelt pil nedad) til h�
 
 **Hastigheden hører til sangen.** Mens du trækker, viser knappen, hvor lang tid hele sangen tager at spille igennem, for eksempel **3:20**. Den tid er den samme på alle skærme og i alle tekststørrelser: en telefon og en tablet holder samme tempo. En sang uden gemt hastighed starter fra sin **Varighed**, hvis den har en.
 
-**Læs forud.** Autorulningen holder den linje, du spiller, cirka en tredjedel nede på skærmen, så resten af skærmen viser, hvad der kommer. I starten af en sang står arket stille, indtil musikken når den linje (knappen tæller sekunderne ned; tryk på den, eller på arket, for at begynde at rulle med det samme), og så ruller det. Mod slutningen stopper det, når sidste linje er på skærmen, og du læser resten uden rulning.
+**Læs forud.** Autorulningen holder den linje, du spiller, cirka en tredjedel nede på skærmen, så resten af skærmen viser, hvad der kommer. Arket begynder at bevæge sig, så snart du starter autorulningen, lidt langsommere i starten, så den linje, du spiller, glider ned til det sted, lige når musikken når dertil. Mod slutningen stopper det, når sidste linje er på skærmen, og du læser resten uden rulning.
 
-Når du ændrer hastigheden, spørger en bjælke nederst **Rulningshastigheden er ændret. Gem ændringerne?** **Gem** beholder den for alle i bandet; går du videre til en anden sang uden at gemme, går den tilbage til den gemte hastighed. Kun medlemmer, der kan redigere sange, kan gemme den, så læsere får ikke bjælken: for dem gælder ændringen, indtil de forlader sangen.
+Du kan også ændre hastigheden med **Rullehastighed** i menuen (se [Indstillinger](#indstillinger)). Når du ændrer hastigheden, spørger en bjælke nederst **Rulningshastigheden er ændret. Gem ændringerne?** **Gem** beholder den for alle i bandet; går du videre til en anden sang uden at gemme, går den tilbage til den gemte hastighed. Kun medlemmer, der kan redigere sange, kan gemme den, så læsere får ikke bjælken: for dem gælder ændringen, indtil de forlader sangen.
 
 **Hold.** Skriv `{hold: 16 bars}` i en sang, hvor rulningen skal stå stille et stykke tid, for eksempel under en solo. Når musikken når holdmarkøren (en tredjedel nede på skærmen), står arket stille så længe, med markøren lyst op og sekunderne talt ned på knappen, og så fortsætter det. Et hold på første skærmbillede, som en intro, holder starten. Et hold i sidste skærmbillede stopper ingenting, da rulningen allerede er færdig. Takter tidsberegnes efter sangens BPM og taktart (4/4, hvis ingen er angivet). Du kan også angive sekunder, `{hold: 20s}`, tilføje et navn efter et komma, `{hold: 16 bars, Guitarsolo}`, eller skrive bare `{hold}` for at vente, til du trykker (knappen viser startpilen). Et hold i takter på en sang uden BPM venter også på et tryk. Trykker du under et hold, slutter det før tid. Sangens rulletid inkluderer holdene.
 

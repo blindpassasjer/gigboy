@@ -16,7 +16,7 @@ Entrambe sono nella barra laterale. Premi il **+** accanto a **Liste di brani** 
 
 - **Aggiungi brani** (il **+** in alto a destra) apre la tua libreria; scegli i brani che vuoi.
 - **Riordina brani** (le frecce su/giù) mostra i pulsanti per spostare su e giù ogni brano. Premi di nuovo il pulsante quando hai finito.
-- Ogni brano mostra tonalità, durata e tempo, e la durata totale compare sotto il nome della scaletta.
+- Ogni brano mostra tonalità, durata e tempo, e la durata totale compare sotto il nome della scaletta. Il punto sull'etichetta del tempo pulsa a tempo, con il primo movimento della battuta un po' più forte, così vedi a colpo d'occhio quanto è veloce un brano.
 - Usa la piccola icona della nota su un brano per lasciare una **nota per il palco** ("Si parte in acustico, senza batteria"). Le note compaiono sul foglio stampato e in cima al brano in modalità concerto.
 - L'icona del cestino su una riga toglie il brano dalla scaletta. Il brano resta nella tua libreria.
 

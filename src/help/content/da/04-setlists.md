@@ -16,7 +16,7 @@ Begge ligger i sidepanelet. Tryk på **+** ved **Sanglister** eller **Sætlister
 
 - **Tilføj sange** (**+** øverst til højre) åbner dit bibliotek; vælg de sange, du vil have.
 - **Skift rækkefølge** (pilene op/ned) viser knapper til at flytte op og ned på hver sang. Tryk på knappen igen, når du er færdig.
-- Hver sang viser toneart, længde og tempo, og den samlede spilletid står under sætlistens navn.
+- Hver sang viser toneart, længde og tempo, og den samlede spilletid står under sætlistens navn. Prikken på tempomærket pulserer i takt, med taktens første slag lidt stærkere, så du med det samme kan se, hvor hurtigt en sang går.
 - Brug det lille noteikon på en sang til at skrive en **note til scenen** ("Start akustisk, ingen trommer"). Noterne vises på det udskrevne ark og øverst i sangen i koncerttilstand.
 - Skraldespandsikonet på en række fjerner sangen fra sætlisten. Sangen bliver i dit bibliotek.
 

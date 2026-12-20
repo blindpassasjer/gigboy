@@ -18,7 +18,7 @@ La modalità concerto è una vista pulita per suonare sul palco. Mostra un brano
 - **Lo spartito**: accordi sopra il testo. Tocca un accordo per vederne il diagramma e tocca di nuovo per chiuderlo. Anche tablature e schemi ritmici si possono riprodurre lì.
 - **Le tue note**: le note che hai scritto sul brano (vedi Note in [Strumenti per lo studio e le prove](/help/practice-tools)) compaiono sullo spartito. Vengono mostrate solo le tue note, e qui non si possono modificare.
 - **Avviso del brano successivo**: in una scaletta, la fine di ogni brano (l'ultima pagina, o il fondo quando scorri) mostra un piccolo avviso con il brano successivo, la sua tonalità e il capotasto, e la sua nota della scaletta. Toccalo per passare subito a quel brano.
-- I pulsanti **Precedente / Successivo** in basso, con i pulsanti della dimensione del testo **− A / + A** in mezzo. Puoi nascondere Precedente e Successivo in Preferenze, nella pagina del profilo.
+- I pulsanti **Precedente / Successivo** in basso. Puoi nasconderli in Preferenze, nella pagina del profilo.
 
 ## Pause
 
@@ -34,6 +34,8 @@ Per impostazione predefinita i brani lunghi sono divisi in **pagine**, che si gi
 
 Andando oltre l'ultima pagina di un brano arrivi all'inizio del brano successivo.
 
+Su uno schermo largo, come un portatile o un tablet in orizzontale, le pagine mostrano il brano in **colonne** affiancate, come uno spartito stampato, così la maggior parte dei brani sta in una pagina. Ogni colonna è larga quanto la riga più lunga del brano, e un testo più grande dà meno colonne. Disattivalo con **Colonne** nel menu (vedi [Impostazioni](#impostazioni)). Con una sola colonna, su un telefono o quando scorri, lo spartito sta al centro dello schermo.
+
 Se scegli **Scorrimento** nell'ingranaggio, il brano scorre invece di essere diviso in pagine: tocca la metà inferiore dello spartito per scendere e la metà superiore per salire. In entrambi i casi, la metà toccata lampeggia per un attimo.
 
 Se i tocchi accidentali girano pagina quando non vuoi, disattiva **Tocca per girare pagina** in Preferenze, nella pagina del profilo. I tocchi non girano più pagina; gli altri modi funzionano comunque.
@@ -42,7 +44,7 @@ Se i tocchi accidentali girano pagina quando non vuoi, disattiva **Tocca per gir
 
 ## Dimensione del testo
 
-Nel menu (vedi sotto), **− A** e **+ A** rimpiccioliscono o ingrandiscono tutto lo spartito: testo, accordi e nomi delle sezioni insieme. Per rendere gli accordi più grandi o più piccoli del testo, usa **Dimensione degli accordi** nell'ingranaggio (vedi [Impostazioni](#impostazioni)). Le dimensioni vengono ricordate su questo dispositivo.
+Nel menu (vedi sotto), i pulsanti **−** e **+** accanto a **Dimensione del testo** rimpiccioliscono o ingrandiscono tutto lo spartito: testo, accordi e nomi delle sezioni insieme. Per rendere gli accordi più grandi o più piccoli del testo, usa **Dimensione degli accordi** nell'ingranaggio (vedi [Impostazioni](#impostazioni)). Le dimensioni vengono ricordate su questo dispositivo.
 
 ## Azioni rapide
 
@@ -68,11 +70,14 @@ Si trovano in fondo allo stesso menu: tocca con due dita o premi l'ingranaggio i
   - **Pagine** (predefinito): diviso in pagine da girare.
   - **Scorrimento**: una lunga pagina che scorri da solo.
   - **Scorrimento automatico**: una lunga pagina che scorre da sola, con un pulsante apposito per la velocità (vedi sotto).
+- **Colonne**: con le pagine su uno schermo largo, **Sì** (predefinito) mostra il brano in colonne affiancate; **No** tiene una sola colonna. Compare solo dove le colonne ci stanno.
+- **Velocità di scorrimento**: con lo scorrimento automatico, **−** e **+** fanno scorrere il brano più piano o più veloce, circa un decimo alla volta, e mostrano quanto dura lo scorrimento del brano.
+- **Dimensione del testo**: **−** e **+** rimpiccioliscono o ingrandiscono tutto lo spartito.
 - **Mostra**: cosa mostra lo spartito:
   - **Entrambi** (predefinito): il testo con gli accordi sopra.
   - **Testo**: solo il testo, per chi canta e non ha bisogno degli accordi. Anche tablature e ritmiche vengono nascoste.
   - **Accordi**: solo gli accordi di ogni riga, in fila, per chi conosce già il testo. Le righe senza accordi vengono omesse.
-- **Dimensione degli accordi**: quanto sono grandi gli accordi rispetto al testo, dal 60% al 200%. Si somma alla dimensione del testo, quindi **− A / + A** continua a ingrandire o rimpicciolire tutto insieme.
+- **Dimensione degli accordi**: quanto sono grandi gli accordi rispetto al testo, dal 60% al 200%. Si somma alla dimensione del testo, quindi **Dimensione del testo** continua a ingrandire o rimpicciolire tutto insieme.
 - **Da solo / Segui / Guida**: vedi [Suonare insieme](#suonare-insieme).
 
 Tutte le impostazioni vengono ricordate per dispositivo, così il telefono della cantante e il tablet del chitarrista possono mostrare il brano ciascuno a modo suo.
@@ -85,9 +90,9 @@ Con lo scorrimento automatico attivo, a destra dello spartito c'è un pulsante r
 
 **La velocità appartiene al brano.** Mentre trascini, il pulsante mostra quanto dura lo scorrimento dell'intero brano, per esempio **3:20**. Quel tempo è lo stesso su ogni schermo e con ogni dimensione del testo: un telefono e un tablet tengono lo stesso passo. Un brano senza velocità salvata parte dalla sua **Durata**, se ce l'ha.
 
-**Leggere in anticipo.** Lo scorrimento automatico tiene la riga che stai suonando a circa un terzo dello schermo, così il resto mostra cosa arriva. All'inizio di un brano lo spartito resta fermo finché la musica non raggiunge quella riga (il pulsante conta i secondi; toccalo, o tocca lo spartito, per iniziare subito a scorrere), poi scorre. Verso la fine si ferma quando l'ultima riga è sullo schermo, e leggi il resto senza scorrere.
+**Leggere in anticipo.** Lo scorrimento automatico tiene la riga che stai suonando a circa un terzo dello schermo, così il resto mostra cosa arriva. Lo spartito inizia a muoversi appena avvii lo scorrimento automatico, un po' più piano all'inizio, così la riga che stai suonando scende fino a quel punto proprio quando ci arriva la musica. Verso la fine si ferma quando l'ultima riga è sullo schermo, e leggi il resto senza scorrere.
 
-Quando cambi la velocità, una barra in basso chiede **Velocità di scorrimento modificata. Salvare le modifiche?** **Salva** la mantiene per tutta la band; se passi a un altro brano senza salvare, torna la velocità salvata. Solo i membri che possono modificare i brani possono salvarla, quindi chi ha solo accesso in lettura non vede la barra: per loro la modifica dura finché non lasciano il brano.
+Puoi cambiare la velocità anche con **Velocità di scorrimento** nel menu (vedi [Impostazioni](#impostazioni)). Quando cambi la velocità, una barra in basso chiede **Velocità di scorrimento modificata. Salvare le modifiche?** **Salva** la mantiene per tutta la band; se passi a un altro brano senza salvare, torna la velocità salvata. Solo i membri che possono modificare i brani possono salvarla, quindi chi ha solo accesso in lettura non vede la barra: per loro la modifica dura finché non lasciano il brano.
 
 **Pause.** Scrivi `{hold: 16 bars}` dove lo scorrimento deve fermarsi per un po', per esempio durante un assolo. Quando la musica raggiunge il segno di pausa (a un terzo dello schermo), lo spartito resta fermo per quel tempo, con il segno illuminato e i secondi che scorrono sul pulsante, poi riprende. Una pausa nella prima schermata, come un'intro, trattiene l'inizio. Una pausa nell'ultima schermata non ferma nulla, perché lo scorrimento è già finito. Le battute sono calcolate in base al BPM e al tempo del brano (4/4 se non è impostato). Puoi anche indicare dei secondi, `{hold: 20s}`, aggiungere un nome dopo una virgola, `{hold: 16 bars, Assolo di chitarra}`, o scrivere solo `{hold}` per aspettare un tocco (il pulsante mostra la freccia di avvio). Anche una pausa in battute su un brano senza BPM aspetta un tocco. Toccare durante una pausa la termina prima. Il tempo di scorrimento del brano include le sue pause.
 
