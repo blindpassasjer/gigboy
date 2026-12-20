@@ -12,6 +12,8 @@ export type ImportedPressKitDraft = {
   presaveReleaseDate?: string;
   presaveUrls: string[];
   selectedPresaveUrls: string[];
+  /** Gigs the kit lists as dates, by title and start (gig ids don't carry across installs). */
+  listedGigs: { title: string; startsAt: string }[];
 };
 
 function fileNameToName(fileName: string): string {
@@ -30,7 +32,11 @@ export function findPressKitJsonFile(files: File[]): File | null {
 }
 
 export async function parseImportedPressKitFile(file: File): Promise<ImportedPressKitDraft> {
-  const raw = await file.text();
+  return parseImportedPressKitJson(await file.text(), file.name);
+}
+
+/** Same as `parseImportedPressKitFile`, for JSON text that's already been read (e.g. from a zip entry). */
+export function parseImportedPressKitJson(raw: string, fileName: string): ImportedPressKitDraft {
   if (!raw.trim()) {
     throw new Error(i18n.t('importErrors.emptyFile'));
   }
@@ -51,7 +57,7 @@ export async function parseImportedPressKitFile(file: File): Promise<ImportedPre
     throw new Error(i18n.t('importErrors.notPressKitExport'));
   }
 
-  const fallbackName = fileNameToName(file.name);
+  const fallbackName = fileNameToName(fileName);
   const name = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : fallbackName;
 
   const rawImages = Array.isArray(record.images) ? record.images : [];
@@ -74,5 +80,9 @@ export async function parseImportedPressKitFile(file: File): Promise<ImportedPre
     presaveReleaseDate: typeof record.presaveReleaseDate === 'string' ? record.presaveReleaseDate : undefined,
     presaveUrls: stringArray(record.presaveUrls),
     selectedPresaveUrls: stringArray(record.selectedPresaveUrls),
+    listedGigs: (Array.isArray(record.listedGigs) ? record.listedGigs : [])
+      .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+      .filter((entry) => typeof entry.title === 'string' && typeof entry.startsAt === 'string')
+      .map((entry) => ({ title: entry.title as string, startsAt: entry.startsAt as string })),
   };
 }

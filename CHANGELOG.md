@@ -8,6 +8,24 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Import data on the profile page.** Next to Export as ZIP, Import data reads a Gigboy export
+  back in. Each band in the file goes into a new band or one you already have, with its songs,
+  song lists, setlists (breaks and notes too), technical riders, press kits and their images,
+  tours, gigs, rehearsals and recordings, linked to each other again. Items the band already has
+  (same name, or same title and artist for songs) are skipped, so importing twice is safe.
+  Exports now also hold a `band.json` per band with every song field (composer, tags, language,
+  length…), and `gigs.json` records each gig's kind, songs and song lists.
+
+### Changed
+- **Tempo badges pulse like the Concert Mode beat.** The dot and ring on a BPM badge now light
+  right on the beat and fade quickly, beat one of the bar stronger and in its own colour (amber, red
+  on stage), and above 180 BPM only beat one pulses. Badges with the same tempo beat together.
+- **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
+  A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
+  ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
+  them, `{meta: composer …}`, "Music by:" / "Lyrics by:" lines and old `{author}` files.
+
 ### Fixed
 - **The installed app no longer caches the server clock.** Builds were made from a stale, compiled
   copy of the Vite config that Vite loads before the real one, so newer settings such as keeping
@@ -16,12 +34,6 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ### Removed
 - **Dead code clean-up.** About 1,800 lines of CSS no page uses, four unused translation strings,
   an unused server type, and the Capacitor packages and config (there is no Android project).
-
-### Changed
-- **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
-  A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
-  ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
-  them, `{meta: composer …}`, "Music by:" / "Lyrics by:" lines and old `{author}` files.
 
 ### Security
 - **Dev and build tools updated:** Vitest 4.1.12 and Capacitor CLI 8.7.1, which clear the open

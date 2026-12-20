@@ -23,7 +23,11 @@ export async function parseImportedSongListFile(file: File): Promise<ImportedSon
     throw new Error(i18n.t('importErrors.onlyJsonSonglistExportsAreSupported'));
   }
 
-  const raw = await file.text();
+  return parseImportedSongListJson(await file.text(), file.name);
+}
+
+/** Same as `parseImportedSongListFile`, for JSON text that's already been read (e.g. from a zip entry). */
+export function parseImportedSongListJson(raw: string, fileName: string): ImportedSongListDraft {
   if (!raw.trim()) {
     throw new Error(i18n.t('importErrors.emptyFile'));
   }
@@ -44,7 +48,7 @@ export async function parseImportedSongListFile(file: File): Promise<ImportedSon
     throw new Error(i18n.t('importErrors.notSonglistExport'));
   }
 
-  const fallbackName = fileNameToName(file.name);
+  const fallbackName = fileNameToName(fileName);
   const name = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : fallbackName;
   const icon = typeof record.icon === 'string' ? record.icon : undefined;
 

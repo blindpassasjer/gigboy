@@ -910,16 +910,40 @@ input, select, textarea { font: inherit; color: var(--text); }
   padding: var(--space-3xs) var(--space-sm);
 }
 
+/* The beating dot and ring on a tempo badge; TempoPulse animates them on the song's beat,
+   like the Concert Mode edge flash. Shown here at rest. */
 .tempo-pulse-dot {
+  position: relative;
   display: inline-block;
   width: 6px;
   height: 6px;
+}
+
+.tempo-pulse-dot-beat,
+.tempo-pulse-dot-downbeat {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  background: #3b82f6;
+}
+
+.tempo-pulse-dot-beat {
+  background: currentColor;
   opacity: .25;
-  animation-name: tempo-pulse;
-  animation-timing-function: ease-out;
-  animation-iteration-count: infinite;
+}
+
+/* Beat one of the bar, in the flash's beat-one colour, over the dot. */
+.tempo-pulse-dot-downbeat {
+  background: var(--tempo-pulse-downbeat);
+  opacity: 0;
+}
+
+:root {
+  --tempo-pulse-downbeat: #f5a524;
+}
+
+/* Amber is all but stage mode's own accent: use red there, as the stage flash does. */
+[data-theme="stage"] {
+  --tempo-pulse-downbeat: #ff3b30;
 }
 
 .song-meta-badge--pulse {
@@ -931,36 +955,13 @@ input, select, textarea { font: inherit; color: var(--text); }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* Only opacity animates (the ring itself is static), so the browser can run it on the
-     GPU without repainting: a setlist shows one of these per song, all the time. */
   box-shadow: inset 0 0 0 2px currentColor;
   opacity: .15;
-  animation-name: tempo-ring-pulse;
-  animation-timing-function: ease-out;
-  animation-iteration-count: infinite;
   pointer-events: none;
 }
 
-@keyframes tempo-pulse {
-  0%, 100% {
-    opacity: .25;
-    transform: scale(1);
-  }
-  12% {
-    opacity: 1;
-    transform: scale(1.4);
-  }
-}
-
-@keyframes tempo-ring-pulse {
-  0%, 100% { opacity: .15; }
-  12% { opacity: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .tempo-pulse-dot,
-  .tempo-pulse-ring {
-    animation: none;
+  .tempo-pulse-dot-beat {
     opacity: 1;
   }
 }
@@ -12820,3 +12821,44 @@ input.stageplot-legend-number:focus {
   align-items: center;
   gap: var(--space-2xs);
 }
+
+/* ─── Profile: export / import data ───────────────────────────────────────── */
+.profile-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.data-import-modal { width: min(96vw, 520px); }
+.data-import-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.data-import-body p { margin: 0; }
+.data-import-bands {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.data-import-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.data-import-target { margin-top: var(--space-xs); }
+.data-import-error { color: var(--danger, #c0392b); font-size: var(--text-sm); }
+.data-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+.data-import-actions [role="status"] { margin-right: auto; }

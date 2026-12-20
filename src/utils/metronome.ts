@@ -79,3 +79,32 @@ export function flashFor(n: number, bpm: number, beatsPerBar: number): { isDownb
   const longest = isDownbeat ? DOWNBEAT_FLASH_MS : FLASH_MS;
   return { isDownbeat, durationMs: Math.round(Math.min(longest, gapMs * FLASH_SHARE_OF_BEAT)) };
 }
+
+/** One step of a tempo badge's pulse: how far into the bar (0–1) and how strong (0 = at rest). */
+export interface PulseStep {
+  offset: number;
+  level: number;
+  isDownbeat: boolean;
+}
+
+/**
+ * One bar of the pulse on a tempo badge, laid out like the Concert Mode edge flash: each beat
+ * lights at once on the beat (beat one strongest) and fades over the same time the flash takes
+ * (see flashFor), then rests until the next. Above MAX_FLASH_EVERY_BEAT_BPM only beat one
+ * lights. Steps come in order, from offset 0 to 1, ready to turn into keyframes.
+ */
+export function pulseBar(bpm: number, beatsPerBar: number): PulseStep[] {
+  const barMs = (60000 / bpm) * beatsPerBar;
+  const steps: PulseStep[] = [];
+  for (let n = 0; n < beatsPerBar; n += 1) {
+    const beat = flashFor(n, bpm, beatsPerBar);
+    if (!beat) continue;
+    const start = n / beatsPerBar;
+    // Held at rest right up to the beat, then lit at once (two steps at the same offset).
+    if (start > 0) steps.push({ offset: start, level: 0, isDownbeat: false });
+    steps.push({ offset: start, level: beat.isDownbeat ? 1 : 0.6, isDownbeat: beat.isDownbeat });
+    steps.push({ offset: Math.min(1, start + beat.durationMs / barMs), level: 0, isDownbeat: beat.isDownbeat });
+  }
+  if (steps[steps.length - 1].offset < 1) steps.push({ offset: 1, level: 0, isDownbeat: false });
+  return steps;
+}

@@ -5,6 +5,7 @@ import type { SongBadgeCounts } from '../hooks/useSongListBadges';
 import { formatDuration } from '../utils/duration';
 import { extractTabBlocks } from '../utils/tabParser';
 import { useTranslation } from 'react-i18next';
+import TempoPulse from './TempoPulse';
 
 interface Props {
   song: Song;
@@ -52,20 +53,7 @@ export default function SongMetaBadges({ song, counts, pulseTempo = false }: Pro
           title={t('songMeta.tempo', { tempo: song.tempo })}
         >
           <Gauge size={11} /> {song.tempo}
-          {pulseTempo && (
-            <>
-              <span
-                className="tempo-pulse-ring"
-                style={{ animationDuration: `${60000 / song.tempo}ms` }}
-                aria-hidden="true"
-              />
-              <span
-                className="tempo-pulse-dot"
-                style={{ animationDuration: `${60000 / song.tempo}ms` }}
-                aria-hidden="true"
-              />
-            </>
-          )}
+          {pulseTempo && <TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} ring />}
         </span>
       ) : null}
       {counts && counts.notes > 0 && (

@@ -57,6 +57,7 @@ import ChordFinder from './ChordFinder';
 import { parseSongMedia } from '../utils/songMedia';
 import { parseImportedSongFile, SONG_TEXT_IMPORT_ACCEPT } from '../utils/songImport';
 import { useTranslation } from 'react-i18next';
+import TempoPulse from './TempoPulse';
 
 interface Props {
   song: Song;
@@ -597,13 +598,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
               >
                 <Metronome size={14} />
                 {t('songView.metronome')}
-                {song.tempo ? (
-                  <span
-                    className="tempo-pulse-dot"
-                    style={{ animationDuration: `${60000 / song.tempo}ms` }}
-                    aria-hidden="true"
-                  />
-                ) : null}
+                {song.tempo ? <TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} /> : null}
               </button>
 
               {user && (
