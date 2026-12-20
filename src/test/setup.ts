@@ -3,6 +3,8 @@ import '../i18n';
 
 // jsdom doesn't implement IntersectionObserver
 global.IntersectionObserver = class IntersectionObserver {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  constructor(_callback?: IntersectionObserverCallback, _options?: IntersectionObserverInit) {}
   observe() {}
   unobserve() {}
   disconnect() {}
@@ -10,6 +12,8 @@ global.IntersectionObserver = class IntersectionObserver {
 
 // jsdom doesn't implement ResizeObserver
 global.ResizeObserver = class ResizeObserver {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  constructor(_callback?: ResizeObserverCallback) {}
   observe() {}
   unobserve() {}
   disconnect() {}

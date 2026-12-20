@@ -18,7 +18,7 @@ Concert mode is a clean performance view for the stage. It shows one song at a t
 - **The chart** — chords above the lyrics. Tap a chord to see its diagram, and tap again to dismiss it. Tabs and strumming patterns can be played right there too.
 - **Your notes** — the notes you've typed on the song (see Notes in Practice tools) are shown on the chart. Only your own notes are shown, and they can't be edited here.
 - **Next song cue** — in a setlist, the end of each song (its last page, or the bottom when scrolling) shows a small cue with the next song, its key and capo, and its setlist note. Tap it to go straight to that song.
-- **Previous / Next** buttons at the bottom, with the **− A / + A** text-size buttons between them. You can hide Previous and Next under Preferences on your profile page.
+- **Previous / Next** buttons at the bottom. You can hide them under Preferences on your profile page.
 
 ## Breaks
 
@@ -34,6 +34,8 @@ By default long songs are split into **pages**, which turn sideways like a book.
 
 Going past the last page of a song takes you to the start of the next song.
 
+On a wide screen, such as a laptop or a tablet held sideways, pages show the song in **columns** side by side, like a printed chord sheet, so most songs fit on one page. Each column is as wide as the song's longest line, and a bigger text size gives fewer columns. Turn this off with **Columns** in the menu (see [Settings](#settings)). With one column, on a phone or when scrolling, the chart sits in the middle of the screen.
+
 With **Scroll** chosen under the cog, the song scrolls instead: tap the lower half of the chart to scroll down and the upper half to scroll up. Either way, the half you tapped flashes briefly.
 
 If stray taps turn pages when you don't want them to, switch off **Tap to turn pages** under Preferences on your profile page. Tapping then doesn't turn pages; the other ways still work.
@@ -42,7 +44,7 @@ If stray taps turn pages when you don't want them to, switch off **Tap to turn p
 
 ## Text size
 
-In the menu (see below), **− A** and **+ A** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
+In the menu (see below), the **−** and **+** buttons beside **Text size** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
 
 ## Quick actions
 
@@ -68,11 +70,14 @@ They sit at the bottom of the same menu: tap with two fingers, or press the cog 
   - **Pages** (the default) — split into pages that you turn.
   - **Scroll** — one long page that you scroll yourself.
   - **Autoscroll** — one long page that scrolls by itself, with its own button to set the speed (see [Autoscroll](#autoscroll)).
+- **Columns** — with pages on a wide screen, **On** (the default) shows the song in columns side by side; **Off** keeps one column. It only shows where columns fit.
+- **Scroll speed** — with autoscroll, **−** and **+** make the song scroll slower or faster, about a tenth at a time, and show how long the song takes to scroll through.
+- **Text size** — **−** and **+** make the whole chart smaller or larger.
 - **Show** — what the chart shows:
   - **Both** (the default) — the lyrics with the chords above them.
   - **Lyrics** — just the lyrics, for a singer who doesn't need the chords. Tabs and strumming patterns are hidden too.
   - **Chords** — just the chords of each line, in a row, for a player who knows the words. Lines without chords are left out.
-- **Chord size** — how big the chords are next to the lyrics, from 60% to 200%. It adds to the text size, so **− A / + A** still makes everything bigger or smaller together.
+- **Chord size** — how big the chords are next to the lyrics, from 60% to 200%. It adds to the text size, so **Text size** still makes everything bigger or smaller together.
 - **Solo / Follow / Lead** — see [Playing together](#playing-together).
 
 All settings are remembered per device, so the singer's phone and the guitarist's tablet can each show the song their own way.
@@ -85,9 +90,9 @@ With autoscroll on, a round button (a double down arrow) sits at the right of th
 
 **The speed belongs to the song.** While you drag, the button shows how long the whole song takes to play through, like **3:20**. That time is the same on every screen and at every text size: a phone and a tablet keep the same pace. A song without a saved speed starts from its **Duration**, if it has one.
 
-**Reading ahead.** Autoscroll keeps the line you're playing about a third of the way down the screen, so the rest of the screen shows what's coming. At the start of a song the chart stays put until the music reaches that line (the button counts down the seconds; tap it, or the chart, to start scrolling right away), then scrolls. Near the end it stops once the last line is on screen, and you read the rest without scrolling.
+**Reading ahead.** Autoscroll keeps the line you're playing about a third of the way down the screen, so the rest of the screen shows what's coming. The chart starts moving the moment you start autoscroll, a little slower at first, so the line you're playing drifts down to that spot by the time the music gets there. Near the end it stops once the last line is on screen, and you read the rest without scrolling.
 
-When you change the speed, a bar at the bottom asks **Scroll speed adjusted. Save changes?** **Save** keeps it for everyone in the band; moving on to another song without saving goes back to the saved speed. Only members who can edit songs can save it, so viewers don't get the bar: for them the change lasts until they leave the song.
+You can also change the speed with **Scroll speed** in the menu (see [Settings](#settings)). When you change the speed, a bar at the bottom asks **Scroll speed adjusted. Save changes?** **Save** keeps it for everyone in the band; moving on to another song without saving goes back to the saved speed. Only members who can edit songs can save it, so viewers don't get the bar: for them the change lasts until they leave the song.
 
 **Holds.** Put `{hold: 16 bars}` in a song where the scrolling should stand still for a while, say during a solo. When the music reaches the hold marker (a third of the way down the screen), the chart holds still for that long, with the marker lit up and the seconds counting down on the button, then carries on. A hold on the first screen, like an intro, holds the start. A hold in the last screenful doesn't stop anything, since the scrolling has already finished by then. Bars are timed by the song's BPM and time signature (4/4 if none is set). You can also give seconds, `{hold: 20s}`, add a name after a comma, `{hold: 16 bars, Guitar solo}`, or write just `{hold}` to wait until you tap (the button shows the start arrow). A hold in bars on a song with no BPM waits for a tap too. Tapping during a hold ends it early. The song's scroll time includes its holds.
 

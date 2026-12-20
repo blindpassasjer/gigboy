@@ -8,6 +8,91 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-20
+
+### Changed
+- **Faster first load.** A first visit now downloads about 213 kB instead of 1,338 kB. Only your
+  own language is loaded (the others come when you switch), the user guide loads only its current
+  language, demo data is left out of normal builds, and an unused Radix stylesheet is gone. Pages
+  look exactly the same.
+- **Self-hosted servers compress and cache files.** The built app is sent gzipped, files under
+  `/assets` and `/fonts` are cached for a year, and `index.html` and the service worker are always
+  checked for updates.
+- **Set breaks use an hourglass icon.** The add-break button, break rows in setlists and the
+  break cues in concert mode showed a coffee cup, which looked like a tip button. They now show an
+  hourglass. The user guide says so in all six languages.
+
+## [0.6.2] - 2026-12-20
+
+### Changed
+- **More room between lines in concert mode.** Each chord + lyric pair now has a gap above it
+  that grows with the text size, so a row of chords clearly belongs to the lyric under it.
+
+## [0.6.1] - 2026-12-20
+
+### Removed
+- **Old hand-drawn notes no longer show.** Drawings made before typed notes replaced them are hidden
+  on the song page and in concert mode, and the "Clear drawings" button is gone. They stay in the
+  database, so nothing is lost. Song badges and the "Has notes" filter now count typed notes only.
+  Stage plot drawings on riders are not affected.
+- Unused design prompt packs in `.github/prompts`.
+
+## [0.6.0] - 2026-12-20
+
+### Added
+- **Import data on the profile page.** Next to Export as ZIP, Import data reads a Gigboy export
+  back in. Each band in the file goes into a new band or one you already have, with its songs,
+  song lists, setlists (breaks and notes too), technical riders, press kits and their images,
+  tours, gigs, rehearsals and recordings, linked to each other again. Items the band already has
+  (same name, or same title and artist for songs) are skipped, so importing twice is safe.
+  Exports now also hold a `band.json` per band with every song field (composer, tags, language,
+  length…), and `gigs.json` records each gig's kind, songs and song lists.
+
+### Changed
+- **Help pages brought up to date.** The user guide covers columns, the Scroll speed and
+  Text size steppers in the concert menu, autoscroll starting at once, Music by / Lyrics by and
+  the pulsing tempo badge, in all six languages, with fresh screenshots.
+- **Tempo badges pulse like the Concert Mode beat.** The dot and ring on a BPM badge now light
+  right on the beat and fade quickly, beat one of the bar stronger and in its own colour (amber, red
+  on stage), and above 180 BPM only beat one pulses. Badges with the same tempo beat together.
+- **Concert mode uses the whole screen on desktop.** In page mode on a wide screen, the chart
+  now flows into columns, like a printed chord sheet, so most songs fit on one page with no page
+  turns. Each column is as wide as the song's longest line, and the columns sit evenly spread
+  across the screen; a bigger text size gives fewer columns. With one column (phones, scrolling,
+  a narrow window) the chart is centred instead of hugging the left edge. Lines stay
+  left-aligned throughout, so chords keep sitting over their syllables. Columns can be turned off
+  under Columns in the concert menu, which shows that switch only where columns fit.
+- **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
+  A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
+  ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
+  them, `{meta: composer …}`, "Music by:" / "Lyrics by:" lines and old `{author}` files.
+
+### Fixed
+- **The installed app no longer caches the server clock.** Builds were made from a stale, compiled
+  copy of the Vite config that Vite loads before the real one, so newer settings such as keeping
+  `/api/time` out of the offline cache never took effect. The stale copy is gone.
+
+### Removed
+- **Dead code clean-up.** About 1,800 lines of CSS no page uses, four unused translation strings,
+  an unused server type, and the Capacitor packages and config (there is no Android project).
+
+### Security
+- **Dev and build tools updated:** Vitest 4.1.12, and the Capacitor CLI is gone (see Removed),
+  which clears the open Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest.
+  None of these shipped in the app itself.
+- **Tighter checks from a code scan.** Media and presave links only count as YouTube, Spotify and
+  so on when the host really is that site (not `evilyoutube.com`), and video ids must look like ids.
+  A `?bandId=` in a song link must look like a band id, so it can't steer the page's requests to
+  other API paths. Stored file paths are checked against the resolved storage folder, and a bad
+  key no longer ends up in the server log. The Docker workflow pins its third-party actions to commits.
+
+## [0.5.9] - 2026-12-19
+
+### Changed
+- **Tidier profile page on desktop.** Name and username sit side by side, Preferences uses two
+  columns (Songs, Concert mode), the short cards share a row, Log out moves beside your name and
+  the Save buttons match the fields' height.
+
 ## [0.5.8] - 2026-12-18
 
 ### Security

@@ -52,7 +52,7 @@ Pulsa el lápiz junto al título, o **Editar** en la página de la canción.
 
 ![El formulario de la canción.](song-edit)
 
-Rellena título, artista, idioma, tonalidad, BPM, compás, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción.
+Rellena título, artista, quién escribió la música y la letra (**Música**, **Letra**), idioma, tonalidad, BPM, compás, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción.
 
 Los botones **− / +** junto a la tonalidad fijan el transporte de la banda para la canción: todos la ven en esa tonalidad, salvo que hayan fijado su propio transporte en la página de la canción. La partitura en sí no cambia.
 

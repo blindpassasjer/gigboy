@@ -1,6 +1,6 @@
 import { Fragment, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpDown, ChevronUp, ChevronDown, Coffee, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
+import { ArrowUpDown, ChevronUp, ChevronDown, Hourglass, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { SetlistBreak, Song, SongList } from '../types';
 import { useBands } from '../context/BandsContext';
@@ -540,7 +540,7 @@ export default function SetlistsView({
                 title={t('setlists.addBreak')}
                 aria-label={t('setlists.addBreak')}
               >
-                <Coffee size={14} />
+                <Hourglass size={14} />
               </button>
             )}
             <button
@@ -613,7 +613,7 @@ export default function SetlistsView({
                         </button>
                       </div>
                     )}
-                    <div className="setlist-song-position setlist-break-icon" aria-hidden="true"><Coffee size={14} /></div>
+                    <div className="setlist-song-position setlist-break-icon" aria-hidden="true"><Hourglass size={14} /></div>
                     <div className="setlist-break-info">
                       <span className="setlist-break-label">
                         {label}
@@ -767,7 +767,7 @@ export default function SetlistsView({
                       title={t('setlists.addBreakAfter', { title: song.title })}
                       aria-label={t('setlists.addBreakAfter', { title: song.title })}
                     >
-                      <Coffee size={14} />
+                      <Hourglass size={14} />
                     </button>
                   )}
 

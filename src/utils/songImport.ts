@@ -10,7 +10,8 @@ const SONG_TEXT_EXTENSIONS = ['.txt', '.md', '.chordpro', '.pro', '.cho', '.crd'
 export type ImportedSongDraft = {
   title: string;
   artist?: string;
-  author?: string;
+  composer?: string;
+  lyricist?: string;
   language?: Song['language'];
   secondaryLanguages?: Song['secondaryLanguages'];
   tags?: Song['tags'];
@@ -105,7 +106,8 @@ export function parseImportedSongText(fileName: string, raw: string): ImportedSo
   return {
     title: parsed.title || fallbackTitle,
     artist: parsed.artist,
-    author: parsed.author,
+    composer: parsed.composer,
+    lyricist: parsed.lyricist,
     key: parsed.key,
     capo: parsed.capo,
     tempo: parsed.tempo,

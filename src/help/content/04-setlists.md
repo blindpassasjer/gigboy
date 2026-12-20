@@ -16,7 +16,7 @@ Both live in the sidebar. Press the **+** next to **Songlists** or **Setlists** 
 
 - **Add songs** (the **+** at the top right) opens your library; pick the songs you want.
 - **Reorder songs** (the up/down arrows) shows move-up and move-down buttons on every song. Press the button again when you are done.
-- Each song shows its key, length and tempo, and the total running time is under the setlist name.
+- Each song shows its key, length and tempo, and the total running time is under the setlist name. The dot on the tempo badge pulses in time, beat one of the bar a little stronger, so you can feel how fast a song goes at a glance.
 - Use the small note icon on a song to leave a **note for the stage** ("Open acoustic, no drums"). Notes appear on the printed sheet and at the top of the song in concert mode.
 - The bin icon on a row removes the song from the setlist. The song stays in your library.
 
@@ -26,7 +26,7 @@ Both live in the sidebar. Press the **+** next to **Songlists** or **Setlists** 
 
 ## Breaks between sets
 
-Playing more than one set? Press the **cup** button at the top of a setlist to add a **break** at the end, or switch on **Reorder songs** and press the cup on a song to put a break right after it. Move a break with its arrows like any song.
+Playing more than one set? Press the **hourglass** button at the top of a setlist to add a **break** at the end, or switch on **Reorder songs** and press the hourglass on a song to put a break right after it. Move a break with its arrows like any song.
 
 - A new break is 15 minutes. Press its pencil to change the length or give it a name, such as **Encore** or **Speeches**. Leave the length empty for a break with no set time.
 - Each break shows the running time of the set it ends, and the top of the setlist shows the number of sets and the total break time.

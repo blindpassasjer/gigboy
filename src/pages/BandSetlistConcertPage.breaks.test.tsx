@@ -55,9 +55,8 @@ vi.mock('../context/BandsContext', () => ({
 
 vi.mock('../hooks/useSongHandNotes', () => ({
   useSongHandNotes: () => ({
-    myStrokes: [], visibleNotes: [], saveMyNotes: vi.fn(), clearMyNotes: vi.fn(), saveState: 'idle',
+    visibleNotes: [], saveState: 'idle',
     authors: [], visibleAuthorIds: [], showAll: vi.fn(), toggleVisibleAuthor: vi.fn(),
-    undoStroke: vi.fn(), redoStroke: vi.fn(), canUndo: false, canRedo: false,
   }),
 }));
 vi.mock('../utils/songMedia', () => ({ parseSongMedia: () => null }));

@@ -9,7 +9,10 @@ import { CHORD_SOURCE, CHORD_TOKEN_RE, CHORD_SCAN_RE, normalizeChordSymbols } fr
 export interface ParsedSong {
   title?: string;
   artist?: string;
-  author?: string;
+  /** Who wrote the music (ChordPro {composer}). */
+  composer?: string;
+  /** Who wrote the lyrics (ChordPro {lyricist}). */
+  lyricist?: string;
   key?: string;
   capo?: number;
   tempo?: number;
@@ -276,9 +279,21 @@ function parseMetadataLine(line: string): Partial<ParsedSong> | null {
     return { artist: artistMatch[1].trim() };
   }
 
-  const authorMatch = trimmed.match(/^(?:author|writer|writers|songwriter|composer)\s*:\s*(.+)$/i);
-  if (authorMatch) {
-    return { author: authorMatch[1].trim() };
+  // A songwriter credit with no split means the same people wrote music and lyrics.
+  const writerMatch = trimmed.match(/^(?:author|authors|writer|writers|songwriter|songwriters|written\s+by|words\s+(?:and|&)\s+music(?:\s+by)?)\s*:\s*(.+)$/i);
+  if (writerMatch) {
+    const name = writerMatch[1].trim();
+    return { composer: name, lyricist: name };
+  }
+
+  const composerMatch = trimmed.match(/^(?:composer|composers|music(?:\s+by)?)\s*:\s*(.+)$/i);
+  if (composerMatch) {
+    return { composer: composerMatch[1].trim() };
+  }
+
+  const lyricistMatch = trimmed.match(/^(?:lyricist|lyricists|lyrics\s+by|words(?:\s+by)?)\s*:\s*(.+)$/i);
+  if (lyricistMatch) {
+    return { lyricist: lyricistMatch[1].trim() };
   }
 
   const keyMatch = trimmed.match(/^(?:key|original\s+key|tonality|tone)\s*:?\s*(.+)$/i);
@@ -332,14 +347,16 @@ function lineStartsContent(line: string): boolean {
 // stay in the body, since guessing from unlabeled text is wrong too often.
 function parseLeadingMetadata(lines: string[]): {
   artist?: string;
-  author?: string;
+  composer?: string;
+  lyricist?: string;
   key?: string;
   capo?: number;
   tempo?: number;
   content: string[];
 } {
   let artist: string | undefined;
-  let author: string | undefined;
+  let composer: string | undefined;
+  let lyricist: string | undefined;
   let key: string | undefined;
   let capo: number | undefined;
   let tempo: number | undefined;
@@ -357,7 +374,8 @@ function parseLeadingMetadata(lines: string[]): {
     const parsedMetadata = parseMetadataLine(current);
     if (parsedMetadata) {
       artist = parsedMetadata.artist ?? artist;
-      author = parsedMetadata.author ?? author;
+      composer = parsedMetadata.composer ?? composer;
+      lyricist = parsedMetadata.lyricist ?? lyricist;
       key = parsedMetadata.key ?? key;
       capo = parsedMetadata.capo ?? capo;
       tempo = parsedMetadata.tempo ?? tempo;
@@ -366,7 +384,7 @@ function parseLeadingMetadata(lines: string[]): {
     kept.push(lines[i]);
   }
 
-  return { artist, author, key, capo, tempo, content: [...kept, ...lines.slice(i)] };
+  return { artist, composer, lyricist, key, capo, tempo, content: [...kept, ...lines.slice(i)] };
 }
 
 /**
@@ -405,7 +423,8 @@ export function parsePastedSong(text: string): ParsedImportResult {
     return {
       ...parsed,
       artist: parsed.artist ?? meta.artist,
-      author: parsed.author ?? meta.author,
+      composer: parsed.composer ?? meta.composer,
+      lyricist: parsed.lyricist ?? meta.lyricist,
       key: parsed.key ?? meta.key,
       capo: parsed.capo ?? meta.capo,
       tempo: parsed.tempo ?? meta.tempo,
@@ -504,7 +523,8 @@ export function parsePastedSong(text: string): ParsedImportResult {
 
   const withDirectives = [
     meta.artist ? `{artist: ${meta.artist}}` : '',
-    meta.author ? `{author: ${meta.author}}` : '',
+    meta.composer ? `{composer: ${meta.composer}}` : '',
+    meta.lyricist ? `{lyricist: ${meta.lyricist}}` : '',
     meta.key ? `{key: ${meta.key}}` : '',
     typeof meta.capo === 'number' ? `{capo: ${meta.capo}}` : '',
     typeof meta.tempo === 'number' ? `{tempo: ${meta.tempo}}` : '',
@@ -515,7 +535,8 @@ export function parsePastedSong(text: string): ParsedImportResult {
 
   return {
     artist: meta.artist,
-    author: meta.author,
+    composer: meta.composer,
+    lyricist: meta.lyricist,
     key: meta.key,
     capo: meta.capo,
     tempo: meta.tempo,
@@ -533,7 +554,8 @@ function parseChordPro(text: string): ParsedSong {
   const lines = text.split('\n');
   let title = '';
   let artist = '';
-  let author = '';
+  let composer = '';
+  let lyricist = '';
   let key = '';
   let capo = 0;
   let tempo = 0;
@@ -543,7 +565,10 @@ function parseChordPro(text: string): ParsedSong {
     // Check for directives
     const directiveMatch = line.match(/^\{\s*(\w+)\s*:\s*([^}]+)\s*\}$/);
     if (directiveMatch) {
-      const [, directive, value] = directiveMatch;
+      let [, directive, value] = directiveMatch;
+      // ChordPro also allows the generic form {meta: composer Jane Doe}.
+      const metaMatch = directive.toLowerCase() === 'meta' ? value.trim().match(/^(\w+)\s+(.+)$/) : null;
+      if (metaMatch) [, directive, value] = metaMatch;
       const val = value.trim();
       switch (directive.toLowerCase()) {
         case 'title':
@@ -552,8 +577,16 @@ function parseChordPro(text: string): ParsedSong {
         case 'artist':
           artist = val;
           break;
+        case 'composer':
+          composer = val;
+          break;
+        case 'lyricist':
+          lyricist = val;
+          break;
+        // Not a ChordPro directive, but older gigboy exports wrote the songwriter this way.
         case 'author':
-          author = val;
+          composer ||= val;
+          lyricist ||= val;
           break;
         case 'key':
           key = val;
@@ -572,7 +605,8 @@ function parseChordPro(text: string): ParsedSong {
   return {
     title: title || undefined,
     artist: artist || undefined,
-    author: author || undefined,
+    composer: composer || undefined,
+    lyricist: lyricist || undefined,
     key: key || undefined,
     capo: capo || undefined,
     tempo: tempo || undefined,

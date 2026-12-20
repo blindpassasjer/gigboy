@@ -16,7 +16,7 @@ Begge ligger i sidepanelet. Tryk på **+** ved **Sanglister** eller **Sætlister
 
 - **Tilføj sange** (**+** øverst til højre) åbner dit bibliotek; vælg de sange, du vil have.
 - **Skift rækkefølge** (pilene op/ned) viser knapper til at flytte op og ned på hver sang. Tryk på knappen igen, når du er færdig.
-- Hver sang viser toneart, længde og tempo, og den samlede spilletid står under sætlistens navn.
+- Hver sang viser toneart, længde og tempo, og den samlede spilletid står under sætlistens navn. Prikken på tempomærket pulserer i takt, med taktens første slag lidt stærkere, så du med det samme kan se, hvor hurtigt en sang går.
 - Brug det lille noteikon på en sang til at skrive en **note til scenen** ("Start akustisk, ingen trommer"). Noterne vises på det udskrevne ark og øverst i sangen i koncerttilstand.
 - Skraldespandsikonet på en række fjerner sangen fra sætlisten. Sangen bliver i dit bibliotek.
 
@@ -26,7 +26,7 @@ Begge ligger i sidepanelet. Tryk på **+** ved **Sanglister** eller **Sætlister
 
 ## Pauser mellem sæt
 
-Spiller I mere end ét sæt? Tryk på **kop**-knappen øverst i sætlisten for at tilføje en **pause** til sidst, eller slå **Skift rækkefølge** til og tryk på koppen ved en sang for at lægge en pause lige efter den. Flyt en pause med pilene, ligesom en sang.
+Spiller I mere end ét sæt? Tryk på **timeglas**-knappen øverst i sætlisten for at tilføje en **pause** til sidst, eller slå **Skift rækkefølge** til og tryk på timeglasset ved en sang for at lægge en pause lige efter den. Flyt en pause med pilene, ligesom en sang.
 
 - En ny pause er 15 minutter. Tryk på blyanten for at ændre længden eller give den et navn, fx **Ekstranummer** eller **Taler**. Lad længden stå tom for en pause uden fast tid.
 - Hver pause viser spilletiden for det sæt, den afslutter, og toppen af sætlisten viser antal sæt og samlet pausetid.

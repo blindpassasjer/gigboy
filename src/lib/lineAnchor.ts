@@ -48,14 +48,6 @@ function lineElementAtClientY(stage: HTMLElement, clientY: number): HTMLElement 
   return best;
 }
 
-/** Line id (if any) at `clientY`. Used to pin a line to single-row layout before it's touched. */
-export function lineIdAtClientY(stage: HTMLElement, clientY: number): number | null {
-  const el = lineElementAtClientY(stage, clientY);
-  if (!el) return null;
-  const id = Number(el.dataset.lineId);
-  return Number.isFinite(id) ? id : null;
-}
-
 /**
  * Resolves a viewport point to a line-relative anchor by finding the positionable line whose
  * vertical range contains the point (falling back to the nearest line by vertical distance).
@@ -63,9 +55,8 @@ export function lineIdAtClientY(stage: HTMLElement, clientY: number): number | n
  * box (above/below/beside its text) and still be reproduced exactly on reflow, since the
  * line→page mapping is a simple linear scale from the line's rect.
  *
- * Callers should pin the target line (see `lineIdAtClientY` + the `pinnedLineIds` prop on
- * `ChordDisplay`) to single-row layout *before* calling this, so the rect measured here
- * matches the rect the note will be replayed against later — otherwise a line that only
+ * Callers should pin the target line (the `pinnedLineIds` prop on `ChordDisplay`) to
+ * single-row layout *before* calling this, so the rect measured here matches the rect the note will be replayed against later — otherwise a line that only
  * wraps into multiple rows while unpinned (mobile-narrow screens) captures fx/fy relative to
  * a box shape that no longer exists once the note is saved and the line becomes pinned.
  */
@@ -120,11 +111,6 @@ export function pointFromAnchor(
 export function extractPinnedLineIds(notes: LyricNoteDocument[]): Set<number> {
   const ids = new Set<number>();
   for (const note of notes) {
-    for (const stroke of note.strokes) {
-      for (const point of stroke.points) {
-        ids.add(point.lineId);
-      }
-    }
     for (const textNote of note.textNotes ?? []) {
       ids.add(textNote.lineId);
     }

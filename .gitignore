@@ -10,9 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-dist-apk
 dist-server
-.android-toolchain
 *.local
 .env
 .env.local

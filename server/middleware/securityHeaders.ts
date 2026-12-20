@@ -8,7 +8,7 @@ import type { Request, Response, NextFunction } from 'express';
  */
 export function inlineScriptHashes(html: string): string[] {
   const hashes: string[] = [];
-  const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
   for (const [, attrs, body] of html.matchAll(scriptTag)) {
     if (/\bsrc\s*=/i.test(attrs)) continue;
     const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs)?.[1]?.toLowerCase();

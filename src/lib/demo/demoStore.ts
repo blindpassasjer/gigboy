@@ -775,6 +775,15 @@ function load(): DemoState {
     // The demo's sample content grows over time; a store saved by an older version is re-seeded.
     if (parsed.seedVersion !== SEED_VERSION) return seed();
     parsed.pressKitShares ??= [];
+    // Songs used to have one `author` field; it's now split into composer and lyricist.
+    for (const song of parsed.songs ?? []) {
+      const legacy = song as Song & { author?: string };
+      if (legacy.author !== undefined) {
+        legacy.composer ??= legacy.author;
+        legacy.lyricist ??= legacy.author;
+        delete legacy.author;
+      }
+    }
     return parsed;
   } catch {
     return seed();
@@ -1437,7 +1446,7 @@ export function deleteChordVoicing(
 // ---- Song revisions (edit history) ----
 
 const REVISION_FIELDS: Array<[keyof Song, string]> = [
-  ['title', 'Title'], ['artist', 'Artist'], ['author', 'Author'], ['language', 'Language'],
+  ['title', 'Title'], ['artist', 'Artist'], ['composer', 'Music by'], ['lyricist', 'Lyrics by'], ['language', 'Language'],
   ['secondaryLanguages', 'Languages'], ['tags', 'Tags'], ['chordpro', 'Lyrics & chords'],
   ['capo', 'Capo'], ['key', 'Key'], ['tempo', 'Tempo'], ['timeSignature', 'Time signature'],
   ['date', 'Date'], ['durationSeconds', 'Duration'],

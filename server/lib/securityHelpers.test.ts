@@ -49,6 +49,12 @@ describe('CSP inline script hashes', () => {
     const expected = `'sha256-${createHash('sha256').update(inline).digest('base64')}'`;
     expect(inlineScriptHashes(html)).toEqual([expected]);
   });
+
+  it('reads an end tag written with a space, as browsers do', () => {
+    const inline = 'console.log(2);';
+    const expected = `'sha256-${createHash('sha256').update(inline).digest('base64')}'`;
+    expect(inlineScriptHashes(`<script>${inline}</script ><p>after</p>`)).toEqual([expected]);
+  });
 });
 
 describe('same-origin writes', () => {

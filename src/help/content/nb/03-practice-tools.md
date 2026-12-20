@@ -36,7 +36,7 @@ Trykk på den røde knappen for å ta opp et take rett fra sangsiden, eller bruk
 
 ![Notatpanelet.](tool-notes)
 
-Dine egne notater vises alltid på arket. For å legge til eller endre dem åpner du **Notater**, trykker hvor som helst på arket og skriver. Mens Notater-panelet er åpent, legger et trykk på en akkord til et notat i stedet for å vise diagrammet; lukk panelet for å få diagrammene tilbake. Notatene dine er dine; det samme panelet viser alle som har lagt igjen notater på sangen, så du kan vise bandkameratenes notater og slå dem av og på én forfatter om gangen. Notater som ble tegnet for hånd i tidligere versjoner, vises fortsatt, og **Fjern tegninger** fjerner dine egne.
+Dine egne notater vises alltid på arket. For å legge til eller endre dem åpner du **Notater**, trykker hvor som helst på arket og skriver. Mens Notater-panelet er åpent, legger et trykk på en akkord til et notat i stedet for å vise diagrammet; lukk panelet for å få diagrammene tilbake. Notatene dine er dine; det samme panelet viser alle som har lagt igjen notater på sangen, så du kan vise bandkameratenes notater og slå dem av og på én forfatter om gangen.
 
 ## Vedlegg
 

@@ -48,7 +48,6 @@ import { showConfirmToast, showPromptToast } from '../utils/toastDialogs';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { saveBlob } from '../lib/download';
-import LyricHandNotesOverlay from './LyricHandNotesOverlay';
 import SongTextNotesOverlay from './SongTextNotesOverlay';
 import SongMediaPlayer from './SongMediaPlayer';
 import SongRecorder from './SongRecorder';
@@ -57,6 +56,7 @@ import ChordFinder from './ChordFinder';
 import { parseSongMedia } from '../utils/songMedia';
 import { parseImportedSongFile, SONG_TEXT_IMPORT_ACCEPT } from '../utils/songImport';
 import { useTranslation } from 'react-i18next';
+import TempoPulse from './TempoPulse';
 
 interface Props {
   song: Song;
@@ -79,9 +79,6 @@ type SongPageState = {
   /** Set when the song was opened from a setlist: Concert starts that setlist from this song. */
   setlistConcertRoute?: string;
 };
-
-// Drawing is gone; existing strokes render read-only, so nothing ever changes them.
-const NOOP = () => {};
 
 export default function SongView({ song, accentColor, bandId }: Props) {
   const { t } = useTranslation();
@@ -166,7 +163,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
   const pinnedLineIds = useMemo(() => extractPinnedLineIds(displayedNotes), [displayedNotes]);
 
-  const hasNotes = handNotes.notes.some((note) => note.strokes.length > 0 || (note.textNotes?.length ?? 0) > 0);
+  const hasNotes = handNotes.notes.some((note) => (note.textNotes?.length ?? 0) > 0);
 
   const { recordings } = useSongRecordings({
     bandId,
@@ -180,14 +177,10 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const hasAttachments = attachments.length > 0;
 
   const badgeCounts = useMemo(() => ({
-    notes: handNotes.notes.filter((note) => note.strokes.length > 0 || (note.textNotes?.length ?? 0) > 0).length,
+    notes: handNotes.notes.filter((note) => (note.textNotes?.length ?? 0) > 0).length,
     attachments: attachments.length,
     recordings: recordings.length,
   }), [handNotes.notes, attachments.length, recordings.length]);
-
-  const handleClearNotes = useCallback(async () => {
-    await handNotes.clearMyNotes();
-  }, [handNotes]);
 
   const handleDeleteNotesForAuthor = useCallback(async (authorUid: string, authorName: string) => {
     const confirmed = await showConfirmToast(i18n.t('songView.deleteAuthorNotesConfirm', { name: authorName }), {
@@ -390,7 +383,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         ...song,
         title: imported.title || song.title,
         artist: imported.artist ?? song.artist,
-        author: imported.author ?? song.author,
+        composer: imported.composer ?? song.composer,
+        lyricist: imported.lyricist ?? song.lyricist,
         language: imported.language ?? song.language,
         secondaryLanguages: imported.secondaryLanguages ?? song.secondaryLanguages,
         tags: imported.tags ?? song.tags,
@@ -429,7 +423,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     const lines: string[] = [];
     if (song.title) lines.push(`{title: ${song.title}}`);
     if (song.artist) lines.push(`{artist: ${song.artist}}`);
-    if (song.author) lines.push(`{author: ${song.author}}`);
+    if (song.composer) lines.push(`{composer: ${song.composer}}`);
+    if (song.lyricist) lines.push(`{lyricist: ${song.lyricist}}`);
     if (song.key) lines.push(`{key: ${song.key}}`);
     if (typeof song.capo === 'number') lines.push(`{capo: ${song.capo}}`);
     if (typeof song.tempo === 'number') lines.push(`{tempo: ${song.tempo}}`);
@@ -465,7 +460,16 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             </button>
           </div>
           {song.artist && <p className="song-view-artist">{song.artist}</p>}
-          {song.author && <p className="song-view-author">{song.author}</p>}
+          {(song.composer || song.lyricist) && (
+            <p className="song-view-author">
+              {song.composer === song.lyricist
+                ? song.composer
+                : [
+                    song.composer && t('songView.musicBy', { name: song.composer }),
+                    song.lyricist && t('songView.lyricsBy', { name: song.lyricist }),
+                  ].filter(Boolean).join(' · ')}
+            </p>
+          )}
           <div className="song-view-badges">
             <LanguageBadge size="sm" code={song.language} />
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
@@ -586,13 +590,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
               >
                 <Metronome size={14} />
                 {t('songView.metronome')}
-                {song.tempo ? (
-                  <span
-                    className="tempo-pulse-dot"
-                    style={{ animationDuration: `${60000 / song.tempo}ms` }}
-                    aria-hidden="true"
-                  />
-                ) : null}
+                {song.tempo ? <TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} /> : null}
               </button>
 
               {user && (
@@ -708,16 +706,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     </div>
                     <div className="song-notes-panel">
                       <span className="song-notes-hint">{t('songView.notesHint')}</span>
-
-                      {handNotes.myStrokes.length > 0 && (
-                        <button
-                          className="notes-toolbar-btn notes-toolbar-btn--danger"
-                          onClick={handleClearNotes}
-                          title={t('songView.clearDrawingsTitle')}
-                        >
-                          {t('songView.clearDrawings')}
-                        </button>
-                      )}
 
                       {handNotes.authors.length > 0 && (
                         <div className="notes-author-filters">
@@ -946,13 +934,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             instrument={chordInstrument ?? undefined}
             onChordClick={!showNotes && chordInstrument ? handleChordClick : undefined}
             pinnedLineIds={pinnedLineIds}
-          />
-          <LyricHandNotesOverlay
-            visible
-            drawEnabled={false}
-            notes={displayedNotes}
-            myStrokes={handNotes.myStrokes}
-            onMyStrokesChange={NOOP}
           />
           {user && (
             <SongTextNotesOverlay

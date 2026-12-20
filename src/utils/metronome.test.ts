@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addTap,
   clampBpm,
+  pulseBar,
   defaultAccents,
   flashFor,
   MAX_FLASH_EVERY_BEAT_BPM,
@@ -95,5 +96,31 @@ describe('flashFor', () => {
     const downbeat = flashFor(4, 200, 4)!;
     expect(downbeat.isDownbeat).toBe(true);
     expect(downbeat.durationMs).toBeLessThan((60000 / 200) * 4);
+  });
+});
+
+describe('pulseBar', () => {
+  it('lights each beat at once, beat one strongest, and fades within the flash time', () => {
+    const steps = pulseBar(120, 4); // 500 ms beats, 2 s bar
+    expect(steps[0]).toEqual({ offset: 0, level: 1, isDownbeat: true });
+    // Beat one fades over 300 ms (60% of the beat), as the edge flash does.
+    expect(steps[1]).toEqual({ offset: 0.15, level: 0, isDownbeat: true });
+    // Beat two: held at rest up to the beat, then lit at once.
+    expect(steps[2]).toEqual({ offset: 0.25, level: 0, isDownbeat: false });
+    expect(steps[3]).toEqual({ offset: 0.25, level: 0.6, isDownbeat: false });
+    expect(steps.filter((s) => s.level > 0)).toHaveLength(4);
+    expect(steps[steps.length - 1].offset).toBe(1);
+  });
+
+  it('keeps offsets in order', () => {
+    for (const [bpm, beats] of [[40, 3], [100, 4], [180, 7], [240, 4]]) {
+      const offsets = pulseBar(bpm, beats).map((s) => s.offset);
+      expect([...offsets].sort((a, b) => a - b)).toEqual(offsets);
+    }
+  });
+
+  it('lights beat one only above 180 BPM', () => {
+    const lit = pulseBar(200, 4).filter((s) => s.level > 0);
+    expect(lit).toEqual([{ offset: 0, level: 1, isDownbeat: true }]);
   });
 });

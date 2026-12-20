@@ -16,7 +16,7 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 
 - **Añadir canciones** (el **+** arriba a la derecha) abre tu biblioteca; elige las canciones que quieras.
 - **Reordenar canciones** (las flechas arriba/abajo) muestra botones para subir y bajar cada canción. Pulsa el botón otra vez cuando termines.
-- Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist.
+- Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist. El punto de la etiqueta de tempo late al compás, con el primer tiempo un poco más fuerte, para que veas de un vistazo lo rápida que es una canción.
 - Usa el pequeño icono de nota de una canción para dejar una **nota para el escenario** ("Empieza en acústico, sin batería"). Las notas aparecen en la hoja impresa y al principio de la canción en modo concierto.
 - El icono de papelera de una fila quita la canción del setlist. La canción sigue en tu biblioteca.
 
@@ -26,7 +26,7 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 
 ## Descansos entre sets
 
-¿Tocáis más de un set? Pulsa el botón de la **taza** arriba del setlist para añadir un **descanso** al final, o activa **Reordenar canciones** y pulsa la taza de una canción para poner un descanso justo después. Mueve un descanso con sus flechas, como una canción.
+¿Tocáis más de un set? Pulsa el botón del **reloj de arena** arriba del setlist para añadir un **descanso** al final, o activa **Reordenar canciones** y pulsa el reloj de arena de una canción para poner un descanso justo después. Mueve un descanso con sus flechas, como una canción.
 
 - Un descanso nuevo dura 15 minutos. Pulsa su lápiz para cambiar la duración o darle un nombre, como **Bis** o **Discursos**. Deja la duración vacía para un descanso sin tiempo fijo.
 - Cada descanso muestra la duración del set que cierra, y la parte de arriba del setlist muestra el número de sets y el tiempo total de descanso.

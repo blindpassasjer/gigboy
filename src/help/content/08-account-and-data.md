@@ -34,7 +34,9 @@ Gigboy is an installable app (see [Getting started](/help/getting-started)) and 
 
 ## Your data is yours
 
-Under **Export your data** on your profile, press **Export as ZIP** to download everything: every song as a plain ChordPro file, plus recordings, press kit images, riders and gigs from all your bands. You can do this at any time, and the files open in any ChordPro-compatible app.
+Under **Export and import your data** on your profile, press **Export as ZIP** to download everything: every song as a plain ChordPro file, plus recordings, press kit images, riders and gigs from all your bands. You can do this at any time, and the files open in any ChordPro-compatible app.
+
+To bring an export back, press **Import data** next to it and pick the ZIP. For each band in the file you choose a new band or one you already have. Songs, song lists, setlists, technical riders, press kits with their images, tours, gigs, rehearsals and recordings all come back, still linked to each other. Anything the band already has with the same name is left alone, so importing the same file twice adds nothing new.
 
 ## Deleting things
 

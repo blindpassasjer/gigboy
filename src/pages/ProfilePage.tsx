@@ -1,6 +1,6 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, LogOut, Mail, ShieldCheck, Sparkles, Trash2, Users } from 'lucide-react';
+import { Download, LogOut, Upload, Mail, ShieldCheck, Sparkles, Trash2, Users } from 'lucide-react';
 import toast from '../utils/anchoredToast';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -8,7 +8,10 @@ import UserAvatar from '../components/UserAvatar';
 import ProfilePreferences from '../components/ProfilePreferences';
 import { normalizeUsername, validateUsername } from '../lib/userProfiles';
 import { dataClient } from '../lib/dataClient';
-import { loadSongRecordings, type SongRecording } from '../lib/songRecordings';
+import { loadSongRecordings, uploadSongRecording, type SongRecording } from '../lib/songRecordings';
+import { importBandIntoBand, readSongbookExport, SongbookImportError, type SongbookImportApi, type SongbookImportPlan } from '../lib/songbookImport';
+import DataImportModal, { NEW_BAND, SKIP_BAND, type DataImportOutcome, type DataImportRun } from '../components/DataImportModal';
+import { createWebpThumbnail } from '../utils/imageThumbnail';
 import { buildSongbookExportZip, triggerSongbookExportDownload, type PressKitImageAsset } from '../lib/songbookExport';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { Gig, Tour } from '../types';
@@ -32,11 +35,25 @@ export default function ProfilePage() {
     bandSetlistsByBandId,
     bandInputListsByBandId,
     bandPressKitsByBandId,
+    refreshBands,
+    refreshBandSongs,
+    refreshBandSongLists,
+    refreshBandSetlists,
+    refreshBandInputLists,
+    refreshBandPressKits,
+    refreshBandTours,
+    refreshBandGigs,
   } = useBands();
   const navigate = useNavigate();
   const [newBandName, setNewBandName] = useState('');
   const [busyCreateBand, setBusyCreateBand] = useState(false);
   const [busyExport, setBusyExport] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [busyReadImport, setBusyReadImport] = useState(false);
+  const [importPlan, setImportPlan] = useState<SongbookImportPlan | null>(null);
+  const [busyImport, setBusyImport] = useState(false);
+  const [importProgress, setImportProgress] = useState<string | null>(null);
+  const [importOutcomes, setImportOutcomes] = useState<DataImportOutcome[] | null>(null);
   const [email, setEmail] = useState(user?.email ?? '');
   const [username, setUsername] = useState(user?.username ?? '');
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -56,6 +73,11 @@ export default function ProfilePage() {
 
   const displayName = useMemo(() => user?.fullName || user?.username || user?.email || t('profile.fallbackName'), [t, user?.email, user?.fullName, user?.username]);
   const deletePhraseMatches = deleteStepTwoPhrase.trim().toUpperCase() === DELETE_CONFIRM_PHRASE;
+
+  const editableBands = useMemo(
+    () => bands.filter((band) => band.ownerId === user?.id || band.memberRoles[user?.id ?? ''] === 'editor'),
+    [bands, user?.id],
+  );
 
   if (!user) {
     return <p className="profile-settings-status">{t('profile.signInRequired')}</p>;
@@ -180,6 +202,95 @@ export default function ProfilePage() {
     }
 
     toast.success(t('profile.accountDeleted'));
+  };
+
+  const handlePickImportFile = async (files: FileList | null) => {
+    const file = files?.[0];
+    if (importInputRef.current) importInputRef.current.value = '';
+    if (!file) return;
+    setBusyReadImport(true);
+    try {
+      const plan = await readSongbookExport(await file.arrayBuffer());
+      setImportOutcomes(null);
+      setImportProgress(null);
+      setImportPlan(plan);
+    } catch (error) {
+      toast.error(error instanceof SongbookImportError ? error.message : t('dataImport.readFailed'), { duration: 8000 });
+    } finally {
+      setBusyReadImport(false);
+    }
+  };
+
+  const importApi: SongbookImportApi = {
+    songs: dataClient.bandSongs,
+    songLists: dataClient.bandSongLists,
+    setlists: dataClient.bandSetlists,
+    riders: dataClient.bandRiders,
+    pressKits: dataClient.bandPressKits,
+    tours: dataClient.bandTours,
+    gigs: dataClient.bandGigs,
+    uploadPressKitImage: async (bandId, file) => {
+      const thumbnail = await createWebpThumbnail(file);
+      if (!thumbnail) return null;
+      return dataClient.bandPressKitImages.upload(bandId, file, thumbnail);
+    },
+    uploadRecording: async (bandId, songId, recording) => {
+      await uploadSongRecording(bandId, songId, recording.blob, recording.name, await audioDurationMs(recording.blob), {
+        userId: user.id,
+        displayName,
+        avatar: null,
+      });
+    },
+  };
+
+  const handleRunImport = async ({ targets }: DataImportRun) => {
+    if (!importPlan) return;
+    setBusyImport(true);
+    const outcomes: DataImportOutcome[] = [];
+    const touchedBandIds: string[] = [];
+    try {
+      for (const planBand of importPlan.bands) {
+        const target = targets[planBand.folder];
+        if (!target || target === SKIP_BAND) continue;
+        let bandId = target;
+        let bandName = editableBands.find((band) => band.id === target)?.name ?? planBand.name;
+        try {
+          if (target === NEW_BAND) {
+            setImportProgress(t('dataImport.creatingBand', { name: planBand.name }));
+            const created = await dataClient.bands.create({ name: planBand.name, description: planBand.description, icon: planBand.icon });
+            bandId = created.id;
+            bandName = created.name;
+          }
+          touchedBandIds.push(bandId);
+          const result = await importBandIntoBand(importApi, bandId, bandName, planBand, (done, total) => {
+            setImportProgress(t('dataImport.progress', { name: bandName, done, total }));
+          });
+          outcomes.push({ bandName, result });
+        } catch (error) {
+          outcomes.push({ bandName, result: null, error: error instanceof Error ? error.message : t('dataImport.bandFailed') });
+        }
+      }
+    } finally {
+      await refreshBands();
+      await Promise.all(touchedBandIds.map((bandId) => Promise.allSettled([
+        refreshBandSongs(bandId),
+        refreshBandSongLists(bandId),
+        refreshBandSetlists(bandId),
+        refreshBandInputLists(bandId),
+        refreshBandPressKits(bandId),
+        refreshBandTours(bandId),
+        refreshBandGigs(bandId),
+      ])));
+      setImportProgress(null);
+      setImportOutcomes(outcomes);
+      setBusyImport(false);
+    }
+  };
+
+  const closeImport = () => {
+    if (busyImport) return;
+    setImportPlan(null);
+    setImportOutcomes(null);
   };
 
   const handleExportData = async () => {
@@ -307,7 +418,7 @@ export default function ProfilePage() {
       </header>
 
       <div className="profile-account-grid">
-        <section className="profile-settings-card profile-settings-card--wide">
+        <section className="profile-settings-card profile-settings-card--wide profile-account-info-card">
           <div className="profile-section-heading">
             <div>
               <h2>{t('profile.accountInfoTitle')}</h2>
@@ -345,7 +456,7 @@ export default function ProfilePage() {
               {busyUsername ? t('common.saving') : t('common.save')}
             </button>
           </form>
-          <form className="profile-settings-form profile-settings-form--inline" onSubmit={onEmailSubmit}>
+          <form className="profile-settings-form profile-settings-form--inline profile-settings-form--full" onSubmit={onEmailSubmit}>
             <label className="form-field">
               <span>{t('profile.email')}</span>
               <input
@@ -372,7 +483,7 @@ export default function ProfilePage() {
               {busyEmail ? t('common.saving') : t('common.save')}
             </button>
           </form>
-          <form className="profile-settings-form profile-settings-form--inline" onSubmit={onPasswordSubmit}>
+          <form className="profile-settings-form profile-settings-form--inline profile-settings-form--full" onSubmit={onPasswordSubmit}>
             <label className="form-field">
               <span>{t('profile.currentPassword')}</span>
               <input
@@ -402,7 +513,7 @@ export default function ProfilePage() {
         <ProfilePreferences />
 
         {user?.role === 'admin' && (
-          <section className="profile-settings-card">
+          <section className="profile-settings-card profile-admin-card">
             <div className="profile-section-heading">
               <div>
                 <h2><ShieldCheck size={18} aria-hidden="true" /> {t('profile.adminTitle')}</h2>
@@ -423,15 +534,43 @@ export default function ProfilePage() {
               <p className="profile-settings-muted">{t('profile.exportDescription')}</p>
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={busyExport}
-            onClick={() => { void handleExportData(); }}
-          >
-            <Download size={16} /> {busyExport ? t('profile.preparingExport') : t('profile.exportZip')}
-          </button>
+          <div className="profile-data-actions">
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={busyExport}
+              onClick={() => { void handleExportData(); }}
+            >
+              <Download size={16} /> {busyExport ? t('profile.preparingExport') : t('profile.exportZip')}
+            </button>
+            <button
+              type="button"
+              className="btn btn--secondary"
+              disabled={busyReadImport || busyImport}
+              onClick={() => importInputRef.current?.click()}
+            >
+              <Upload size={16} /> {busyReadImport ? t('dataImport.reading') : t('dataImport.button')}
+            </button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".zip,application/zip"
+              style={{ display: 'none' }}
+              onChange={(event) => { void handlePickImportFile(event.target.files); }}
+            />
+          </div>
         </section>
+        {importPlan && (
+          <DataImportModal
+            plan={importPlan}
+            editableBands={editableBands}
+            busy={busyImport}
+            progress={importProgress}
+            outcomes={importOutcomes}
+            onImport={(run) => { void handleRunImport(run); }}
+            onClose={closeImport}
+          />
+        )}
 
         <section className="profile-settings-card">
           <div className="profile-section-heading">
@@ -459,8 +598,6 @@ export default function ProfilePage() {
           </div>
 
           <div className="profile-account-danger-zone" aria-label={t('profile.dangerZoneLabel')}>
-            <p className="profile-settings-muted">{t('profile.dangerWarning')}</p>
-
             {!deleteConfirmOpen ? (
               <button
                 type="button"
@@ -529,4 +666,20 @@ export default function ProfilePage() {
       </div>
     </section>
   );
+}
+
+/** Recordings need a length for the waveform list; read it from the audio, or 0 if it won't decode. */
+async function audioDurationMs(blob: Blob): Promise<number> {
+  const AudioContextClass = window.AudioContext
+    ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextClass) return 0;
+  const context = new AudioContextClass();
+  try {
+    const buffer = await context.decodeAudioData(await blob.arrayBuffer());
+    return Math.round(buffer.duration * 1000);
+  } catch {
+    return 0;
+  } finally {
+    void context.close();
+  }
 }
