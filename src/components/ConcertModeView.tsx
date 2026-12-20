@@ -31,7 +31,6 @@ import ChordDiagram, { type DiagramInstrument } from './ChordDiagram';
 import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
 import type { useSetlistSession } from '../hooks/useSetlistSession';
 import { useServerClockOffset } from '../hooks/useServerClockOffset';
-import LyricHandNotesOverlay from './LyricHandNotesOverlay';
 import SongTextNotesOverlay from './SongTextNotesOverlay';
 import ConcertMetronomeFlash from './ConcertMetronomeFlash';
 import ConcertAutoscrollButton from './ConcertAutoscrollButton';
@@ -2002,14 +2001,6 @@ export default function ConcertModeView({
                       }
                       : undefined}
                     pinnedLineIds={pinnedLineIds}
-                  />
-                  <LyricHandNotesOverlay
-                    visible
-                    drawEnabled={false}
-                    notes={handNotes.visibleNotes}
-                    myStrokes={handNotes.myStrokes}
-                    strokeColor={getUserNoteColor(user?.id ?? null)}
-                    onMyStrokesChange={noop}
                   />
                   {/* Typed notes, read-only on stage. handNotes defaults to the current
                       user's own notes only. */}

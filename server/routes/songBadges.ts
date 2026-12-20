@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { attachments, bandMembers, handNotes, songRecordings, songs } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
@@ -50,7 +50,11 @@ songBadgesRouter.get('/', async (req, res) => {
     }
 
     const [noteRows, attachmentRows, recordingRows] = await Promise.all([
-      db.select({ songId: handNotes.songId }).from(handNotes).where(inArray(handNotes.songId, songIds)),
+      // Only typed notes count: hand-drawn strokes from older versions are no longer shown.
+      db.select({ songId: handNotes.songId }).from(handNotes).where(and(
+        inArray(handNotes.songId, songIds),
+        sql`(case when jsonb_typeof(${handNotes.textNotes}) = 'array' then jsonb_array_length(${handNotes.textNotes}) else 0 end) > 0`,
+      )),
       db.select({ songId: attachments.songId }).from(attachments).where(inArray(attachments.songId, songIds)),
       db.select({ songId: songRecordings.songId }).from(songRecordings).where(inArray(songRecordings.songId, songIds)),
     ]);

@@ -46,6 +46,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ### Removed
 - **Dead code clean-up.** About 1,800 lines of CSS no page uses, four unused translation strings,
   an unused server type, and the Capacitor packages and config (there is no Android project).
+- **Old hand-drawn notes no longer show.** Drawings made before typed notes replaced them are hidden
+  on the song page and in concert mode, and the "Clear drawings" button is gone. They stay in the
+  database, so nothing is lost. Song badges and the "Has notes" filter now count typed notes only.
+  Stage plot drawings on riders are not affected.
+- Unused design prompt packs in `.github/prompts`.
 
 ### Security
 - **Dev and build tools updated:** Vitest 4.1.12, and the Capacitor CLI is gone (see Removed),

@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   updateBandSong: vi.fn(),
   overlayProps: null as null | {
     visible: boolean;
-    drawEnabled: boolean;
-    notes: Array<{ authorUid: string; strokes: number[] }>;
+    typeEnabled: boolean;
+    notes: Array<{ authorUid: string; textNotes?: Array<{ text: string }> }>;
   },
 }));
 
@@ -69,32 +69,26 @@ vi.mock('../context/BandsContext', () => ({
 
 vi.mock('../hooks/useSongHandNotes', () => ({
   useSongHandNotes: () => ({
-    myStrokes: [],
     visibleNotes: [{
       authorUid: 'collab-1',
       authorName: 'Collaborator',
       authorAvatar: null,
       updatedAt: '2026-01-01T00:00:00.000Z',
-      viewport: { width: 1000, height: 500 },
-      strokes: [{
-        id: 'stroke-1',
-        color: '#ef4444',
-        width: 2,
-        points: [0.1, 0.1, 0.25, 0.25],
+      strokes: [],
+      textNotes: [{
+        id: 'text-1',
+        lineId: 0,
+        fx: 0.1,
+        fy: 0.5,
+        text: 'Watch the bridge',
         createdAt: '2026-01-01T00:00:00.000Z',
       }],
     }],
-    saveMyNotes: vi.fn(),
-    clearMyNotes: vi.fn(),
     saveState: 'idle',
     authors: [{ uid: 'collab-1', name: 'Collaborator', avatar: null }],
     visibleAuthorIds: ['collab-1'],
     showAll: vi.fn(),
     toggleVisibleAuthor: vi.fn(),
-    undoStroke: vi.fn(),
-    redoStroke: vi.fn(),
-    canUndo: false,
-    canRedo: false,
   }),
 }));
 
@@ -112,11 +106,11 @@ vi.mock('../components/SongMediaPlayer', () => ({ default: () => <div /> }));
 vi.mock('../components/VisualMetronome', () => ({ default: () => <div /> }));
 vi.mock('../components/VisualTuner', () => ({ default: () => <div /> }));
 
-vi.mock('../components/LyricHandNotesOverlay', () => ({
+vi.mock('../components/SongTextNotesOverlay', () => ({
   default: (props: {
     visible: boolean;
-    drawEnabled: boolean;
-    notes: Array<{ authorUid: string; strokes: number[] }>;
+    typeEnabled: boolean;
+    notes: Array<{ authorUid: string; textNotes?: Array<{ text: string }> }>;
   }) => {
     mocks.overlayProps = props;
     return <div data-testid="notes-overlay" data-note-count={props.notes.length} />;
@@ -136,15 +130,16 @@ describe('BandSetlistConcertPage notes visibility', () => {
     mocks.overlayProps = null;
   });
 
-  it('shows collaborator notes without requiring local drawing', async () => {
+  it('shows collaborator notes read-only on stage', async () => {
     render(<BandSetlistConcertPage />);
 
     await waitFor(() => {
       expect(mocks.overlayProps).not.toBeNull();
       expect(mocks.overlayProps?.visible).toBe(true);
-      expect(mocks.overlayProps?.drawEnabled).toBe(false);
+      expect(mocks.overlayProps?.typeEnabled).toBe(false);
       expect(mocks.overlayProps?.notes).toHaveLength(1);
       expect(mocks.overlayProps?.notes[0]?.authorUid).toBe('collab-1');
+      expect(mocks.overlayProps?.notes[0]?.textNotes?.[0]?.text).toBe('Watch the bridge');
     });
 
     expect(screen.getByTestId('notes-overlay')).toHaveAttribute('data-note-count', '1');

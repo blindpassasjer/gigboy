@@ -47,20 +47,13 @@ vi.mock('../context/AuthContext', () => ({
 vi.mock('../hooks/useSongHandNotes', () => ({
   useSongHandNotes: () => ({
     notes: [],
-    myStrokes: [],
     visibleNotes: [],
-    saveMyNotes: vi.fn(),
-    clearMyNotes: vi.fn(),
     saveState: 'idle',
     authors: [],
     visibleAuthorIds: [],
     showAll: vi.fn(),
     showMineOnly: vi.fn(),
     toggleVisibleAuthor: vi.fn(),
-    undoStroke: vi.fn(),
-    redoStroke: vi.fn(),
-    canUndo: false,
-    canRedo: false,
   }),
 }));
 
