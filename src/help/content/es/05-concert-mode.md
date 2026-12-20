@@ -18,7 +18,7 @@ El modo concierto es una vista limpia para tocar en el escenario. Muestra una ca
 - **La partitura**: acordes sobre la letra. Toca un acorde para ver su diagrama y vuelve a tocar para cerrarlo. Las tablaturas y los patrones de rasgueo también se pueden reproducir ahí mismo.
 - **Tus notas**: las notas que has escrito en la canción (consulta Notas en [Herramientas de práctica y ensayo](/help/practice-tools)) se muestran sobre la partitura. Solo se muestran tus propias notas y aquí no se pueden editar.
 - **Aviso de la siguiente canción**: en un setlist, el final de cada canción (su última página, o el final al desplazar) muestra un pequeño aviso con la siguiente canción, su tonalidad y cejilla, y su nota del setlist. Tócalo para ir directamente a esa canción.
-- Los botones **Anterior / Siguiente** abajo, con los botones de tamaño de texto **− A / + A** entre ellos. Puedes ocultar Anterior y Siguiente en Preferencias, en tu página de perfil.
+- Los botones **Anterior / Siguiente** abajo. Puedes ocultarlos en Preferencias, en tu página de perfil.
 
 ## Descansos
 
@@ -34,6 +34,8 @@ Por defecto, las canciones largas se dividen en **páginas**, que pasan de lado 
 
 Al pasar de la última página de una canción llegas al inicio de la siguiente.
 
+En una pantalla ancha, como un portátil o una tableta en horizontal, las páginas muestran la canción en **columnas** una junto a otra, como una hoja de acordes impresa, así que la mayoría de las canciones caben en una página. Cada columna es tan ancha como la línea más larga de la canción, y un texto más grande da menos columnas. Desactívalo con **Columnas** en el menú (consulta [Ajustes](#ajustes)). Con una sola columna, en un móvil o al desplazar, la partitura queda centrada en la pantalla.
+
 Si eliges **Desplazar** en el engranaje, la canción se desplaza en su lugar: toca la mitad inferior de la partitura para bajar y la mitad superior para subir. En ambos casos, la mitad que tocaste destella un instante.
 
 Si los toques accidentales pasan página cuando no quieres, desactiva **Tocar para pasar página** en Preferencias, en tu página de perfil. Los toques dejan de pasar página; las demás formas siguen funcionando.
@@ -42,7 +44,7 @@ Si los toques accidentales pasan página cuando no quieres, desactiva **Tocar pa
 
 ## Tamaño del texto
 
-En el menú (ver abajo), **− A** y **+ A** hacen más pequeña o más grande toda la partitura: letra, acordes y nombres de sección a la vez. Para que los acordes sean más grandes o más pequeños que la letra, usa **Tamaño de los acordes** en el engranaje (consulta [Ajustes](#ajustes)). Tus tamaños se recuerdan en este dispositivo.
+En el menú (ver abajo), los botones **−** y **+** junto a **Tamaño del texto** hacen más pequeña o más grande toda la partitura: letra, acordes y nombres de sección a la vez. Para que los acordes sean más grandes o más pequeños que la letra, usa **Tamaño de los acordes** en el engranaje (consulta [Ajustes](#ajustes)). Tus tamaños se recuerdan en este dispositivo.
 
 ## Acciones rápidas
 
@@ -68,11 +70,14 @@ Están al final del mismo menú: toca con dos dedos o pulsa el engranaje arriba 
   - **Páginas** (por defecto): dividida en páginas que vas pasando.
   - **Desplazar**: una página larga que desplazas tú.
   - **Desplazamiento automático**: una página larga que se desplaza sola, con su propio botón para la velocidad (ver más abajo).
+- **Columnas**: con páginas en una pantalla ancha, **Sí** (por defecto) muestra la canción en columnas una junto a otra; **No** deja una sola columna. Solo aparece donde caben columnas.
+- **Velocidad de desplazamiento**: con el desplazamiento automático, **−** y **+** hacen que la canción se desplace más despacio o más rápido, más o menos una décima cada vez, y muestran cuánto tarda en recorrerse.
+- **Tamaño del texto**: **−** y **+** hacen más pequeña o más grande toda la partitura.
 - **Mostrar**: qué muestra la partitura:
   - **Ambos** (por defecto): la letra con los acordes encima.
   - **Letra**: solo la letra, para quien canta y no necesita los acordes. Las tablaturas y los rasgueos también se ocultan.
   - **Acordes**: solo los acordes de cada línea, en fila, para quien ya se sabe la letra. Las líneas sin acordes se omiten.
-- **Tamaño de los acordes**: lo grandes que son los acordes respecto a la letra, del 60 % al 200 %. Se suma al tamaño del texto, así que **− A / + A** sigue agrandando o reduciendo todo a la vez.
+- **Tamaño de los acordes**: lo grandes que son los acordes respecto a la letra, del 60 % al 200 %. Se suma al tamaño del texto, así que **Tamaño del texto** sigue agrandando o reduciendo todo a la vez.
 - **Solo / Seguir / Dirigir**: consulta [Tocar juntos](#tocar-juntos).
 
 Todos los ajustes se recuerdan por dispositivo, así que el móvil de la cantante y la tableta del guitarrista pueden mostrar la canción cada uno a su manera.
@@ -85,9 +90,9 @@ Con el desplazamiento automático activado, hay un botón redondo (una doble fle
 
 **La velocidad es de la canción.** Mientras arrastras, el botón muestra cuánto tarda la canción entera en recorrerse, por ejemplo **3:20**. Ese tiempo es el mismo en cualquier pantalla y con cualquier tamaño de texto: un móvil y una tableta llevan el mismo ritmo. Una canción sin velocidad guardada empieza desde su **Duración**, si la tiene.
 
-**Leer por adelantado.** El desplazamiento automático mantiene la línea que estás tocando a un tercio de la pantalla, para que el resto muestre lo que viene. Al principio de una canción, la partitura no se mueve hasta que la música llega a esa línea (el botón cuenta los segundos; tócalo, o toca la partitura, para empezar a desplazarse ya) y luego se desplaza. Cerca del final se detiene en cuanto la última línea está en pantalla, y lees el resto sin desplazar.
+**Leer por adelantado.** El desplazamiento automático mantiene la línea que estás tocando a un tercio de la pantalla, para que el resto muestre lo que viene. La partitura empieza a moverse en cuanto inicias el desplazamiento automático, un poco más despacio al principio, para que la línea que tocas baje hasta ese punto justo cuando llega la música. Cerca del final se detiene en cuanto la última línea está en pantalla, y lees el resto sin desplazar.
 
-Cuando cambias la velocidad, una barra abajo pregunta **Velocidad de desplazamiento ajustada. ¿Guardar los cambios?** **Guardar** la conserva para toda la banda; si pasas a otra canción sin guardar, se vuelve a la velocidad guardada. Solo los miembros que pueden editar canciones pueden guardarla, así que quienes solo ven no reciben la barra: para ellos el cambio dura hasta que salen de la canción.
+También puedes cambiar la velocidad con **Velocidad de desplazamiento** en el menú (consulta [Ajustes](#ajustes)). Cuando cambias la velocidad, una barra abajo pregunta **Velocidad de desplazamiento ajustada. ¿Guardar los cambios?** **Guardar** la conserva para toda la banda; si pasas a otra canción sin guardar, se vuelve a la velocidad guardada. Solo los miembros que pueden editar canciones pueden guardarla, así que quienes solo ven no reciben la barra: para ellos el cambio dura hasta que salen de la canción.
 
 **Pausas.** Escribe `{hold: 16 bars}` donde el desplazamiento deba quedarse quieto un rato, por ejemplo durante un solo. Cuando la música llega a la marca de pausa (a un tercio de la pantalla), la partitura se queda quieta ese tiempo, con la marca iluminada y los segundos contando en el botón, y luego continúa. Una pausa en la primera pantalla, como una intro, retiene el inicio. Una pausa en la última pantalla no detiene nada, porque el desplazamiento ya ha terminado. Los compases se calculan con el BPM y el compás de la canción (4/4 si no hay ninguno). También puedes indicar segundos, `{hold: 20s}`, añadir un nombre tras una coma, `{hold: 16 bars, Solo de guitarra}`, o escribir solo `{hold}` para esperar a que toques (el botón muestra la flecha de inicio). Una pausa en compases en una canción sin BPM también espera un toque. Tocar durante una pausa la termina antes. El tiempo de desplazamiento de la canción incluye sus pausas.
 

@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
 ### Added
 - **Import data on the profile page.** Next to Export as ZIP, Import data reads a Gigboy export
   back in. Each band in the file goes into a new band or one you already have, with its songs,
@@ -18,6 +20,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   length…), and `gigs.json` records each gig's kind, songs and song lists.
 
 ### Changed
+- **Help pages brought up to date.** The user guide covers columns, the Scroll speed and
+  Text size steppers in the concert menu, autoscroll starting at once, Music by / Lyrics by and
+  the pulsing tempo badge, in all six languages, with fresh screenshots.
 - **Tempo badges pulse like the Concert Mode beat.** The dot and ring on a BPM badge now light
   right on the beat and fade quickly, beat one of the bar stronger and in its own colour (amber, red
   on stage), and above 180 BPM only beat one pulses. Badges with the same tempo beat together.

@@ -16,7 +16,7 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 
 - **Añadir canciones** (el **+** arriba a la derecha) abre tu biblioteca; elige las canciones que quieras.
 - **Reordenar canciones** (las flechas arriba/abajo) muestra botones para subir y bajar cada canción. Pulsa el botón otra vez cuando termines.
-- Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist.
+- Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist. El punto de la etiqueta de tempo late al compás, con el primer tiempo un poco más fuerte, para que veas de un vistazo lo rápida que es una canción.
 - Usa el pequeño icono de nota de una canción para dejar una **nota para el escenario** ("Empieza en acústico, sin batería"). Las notas aparecen en la hoja impresa y al principio de la canción en modo concierto.
 - El icono de papelera de una fila quita la canción del setlist. La canción sigue en tu biblioteca.
 

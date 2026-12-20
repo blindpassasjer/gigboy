@@ -16,7 +16,7 @@ Os dois ficam na barra lateral. Aperte o **+** ao lado de **Listas de músicas**
 
 - **Adicionar músicas** (o **+** no canto superior direito) abre a sua biblioteca; escolha as músicas que quiser.
 - **Reordenar músicas** (as setas para cima/para baixo) mostra botões de subir e descer em cada música. Aperte o botão de novo quando terminar.
-- Cada música mostra tom, duração e andamento, e a duração total aparece abaixo do nome do setlist.
+- Cada música mostra tom, duração e andamento, e a duração total aparece abaixo do nome do setlist. O ponto na etiqueta de andamento pulsa no tempo, com o primeiro tempo do compasso um pouco mais forte, para você ver de relance o quão rápida é uma música.
 - Use o pequeno ícone de nota em uma música para deixar uma **nota para o palco** ("Começa no violão, sem bateria"). As notas aparecem na folha impressa e no topo da música no modo show.
 - O ícone de lixeira em uma linha remove a música do setlist. A música continua na sua biblioteca.
 

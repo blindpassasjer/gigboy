@@ -52,7 +52,7 @@ Press the pencil next to the title, or **Edit** on the song page.
 
 ![The song form.](song-edit)
 
-Fill in the title, artist, language, key, BPM, time signature, duration and tags. Add a YouTube or Spotify link to get a small player in the song's toolbar.
+Fill in the title, artist, who wrote the music and the lyrics (**Music by**, **Lyrics by**), language, key, BPM, time signature, duration and tags. Add a YouTube or Spotify link to get a small player in the song's toolbar.
 
 The **− / +** buttons next to the key set the band's transpose for the song: everyone sees it in that key unless they've set their own transpose on the song page. The chart itself isn't changed.
 

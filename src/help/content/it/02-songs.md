@@ -52,7 +52,7 @@ Premi la matita accanto al titolo, oppure **Modifica** nella pagina del brano.
 
 ![Il modulo del brano.](song-edit)
 
-Compila titolo, artista, lingua, tonalità, BPM, tempo (metro), durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano.
+Compila titolo, artista, chi ha scritto musica e testo (**Musica**, **Testo**), lingua, tonalità, BPM, tempo (metro), durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano.
 
 I pulsanti **− / +** accanto alla tonalità impostano la trasposizione della band per il brano: tutti lo vedono in quella tonalità, a meno che non abbiano impostato una propria trasposizione nella pagina del brano. Lo spartito in sé non cambia.
 
