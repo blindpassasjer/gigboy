@@ -52,7 +52,7 @@ Aperte o lápis ao lado do título, ou **Editar** na página da música.
 
 ![O formulário da música.](song-edit)
 
-Preencha título, artista, idioma, tom, BPM, fórmula de compasso, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música.
+Preencha título, artista, quem fez a música e a letra (**Música**, **Letra**), idioma, tom, BPM, fórmula de compasso, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música.
 
 Os botões **− / +** ao lado do tom definem a transposição da banda para a música: todos a veem nesse tom, a menos que tenham definido a própria transposição na página da música. A cifra em si não é alterada.
 

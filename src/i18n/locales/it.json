@@ -999,6 +999,8 @@
     "click": "Clic",
     "stateOn": "Sì",
     "stateOff": "No",
+    "columns": "Colonne",
+    "columnsTitle": "Schermi larghi: mostra il brano in colonne affiancate, così una pagina ne contiene di più",
     "flash": "Lampeggio",
     "couldNotSave": "Impossibile salvare: {{error}}",
     "speedAdjusted": "Velocità di scorrimento modificata. Salvare le modifiche?",

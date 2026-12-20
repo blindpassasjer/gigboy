@@ -977,6 +977,8 @@
     "click": "Klikk",
     "stateOn": "På",
     "stateOff": "Av",
+    "columns": "Kolonner",
+    "columnsTitle": "Brede skjermer: vis sangen i kolonner side om side, så mer får plass på en side",
     "flash": "Blink",
     "couldNotSave": "Kunne ikke lagre: {{error}}",
     "speedAdjusted": "Rullehastigheten er endret. Lagre endringene?",

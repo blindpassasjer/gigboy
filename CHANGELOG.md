@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
 ### Added
 - **Import data on the profile page.** Next to Export as ZIP, Import data reads a Gigboy export
   back in. Each band in the file goes into a new band or one you already have, with its songs,
@@ -18,9 +20,19 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   length…), and `gigs.json` records each gig's kind, songs and song lists.
 
 ### Changed
+- **Help pages brought up to date.** The user guide covers columns, the Scroll speed and
+  Text size steppers in the concert menu, autoscroll starting at once, Music by / Lyrics by and
+  the pulsing tempo badge, in all six languages, with fresh screenshots.
 - **Tempo badges pulse like the Concert Mode beat.** The dot and ring on a BPM badge now light
   right on the beat and fade quickly, beat one of the bar stronger and in its own colour (amber, red
   on stage), and above 180 BPM only beat one pulses. Badges with the same tempo beat together.
+- **Concert mode uses the whole screen on desktop.** In page mode on a wide screen, the chart
+  now flows into columns, like a printed chord sheet, so most songs fit on one page with no page
+  turns. Each column is as wide as the song's longest line, and the columns sit evenly spread
+  across the screen; a bigger text size gives fewer columns. With one column (phones, scrolling,
+  a narrow window) the chart is centred instead of hugging the left edge. Lines stay
+  left-aligned throughout, so chords keep sitting over their syllables. Columns can be turned off
+  under Columns in the concert menu, which shows that switch only where columns fit.
 - **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
   A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
   ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
@@ -36,9 +48,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   an unused server type, and the Capacitor packages and config (there is no Android project).
 
 ### Security
-- **Dev and build tools updated:** Vitest 4.1.12 and Capacitor CLI 8.7.1, which clear the open
-  Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest. None of these ship in
-  the app itself.
+- **Dev and build tools updated:** Vitest 4.1.12, and the Capacitor CLI is gone (see Removed),
+  which clears the open Dependabot alerts for `tar`, `tinypool`, `glob`, `minimatch` and Vitest.
+  None of these shipped in the app itself.
 - **Tighter checks from a code scan.** Media and presave links only count as YouTube, Spotify and
   so on when the host really is that site (not `evilyoutube.com`), and video ids must look like ids.
   A `?bandId=` in a song link must look like a band id, so it can't steer the page's requests to

@@ -998,6 +998,8 @@
     "click": "Clique",
     "stateOn": "Ligado",
     "stateOff": "Desligado",
+    "columns": "Colunas",
+    "columnsTitle": "Telas largas: mostra a música em colunas lado a lado, para caber mais em uma página",
     "flash": "Piscar",
     "couldNotSave": "Não foi possível salvar: {{error}}",
     "speedAdjusted": "Velocidade de rolagem ajustada. Salvar as alterações?",

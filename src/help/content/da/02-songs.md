@@ -52,7 +52,7 @@ Tryk på blyanten ved titlen, eller **Rediger** på sangsiden.
 
 ![Sangformularen.](song-edit)
 
-Udfyld titel, kunstner, sprog, toneart, BPM, taktart, varighed og tags. Tilføj et YouTube- eller Spotify-link for at få en lille afspiller i sangens værktøjslinje.
+Udfyld titel, kunstner, hvem der skrev musikken og teksten (**Musik**, **Tekst**), sprog, toneart, BPM, taktart, varighed og tags. Tilføj et YouTube- eller Spotify-link for at få en lille afspiller i sangens værktøjslinje.
 
 Knapperne **− / +** ved tonearten sætter bandets transponering for sangen: alle ser den i den toneart, medmindre de har valgt deres egen transponering på sangsiden. Selve arket ændres ikke.
 

@@ -18,7 +18,7 @@ O modo show é uma visualização limpa para tocar no palco. Mostra uma música 
 - **A cifra**: acordes acima da letra. Toque em um acorde para ver o diagrama e toque de novo para fechá-lo. Tablaturas e padrões de batida também podem ser tocados ali mesmo.
 - **Suas notas**: as notas que você escreveu na música (veja Notas em [Ferramentas de estudo e ensaio](/help/practice-tools)) aparecem na cifra. Só as suas próprias notas aparecem, e elas não podem ser editadas aqui.
 - **Aviso da próxima música**: em um setlist, o fim de cada música (a última página, ou o final ao rolar) mostra um pequeno aviso com a próxima música, o tom e o capotraste dela, e a nota do setlist. Toque nele para ir direto para essa música.
-- Botões **Anterior / Próxima** embaixo, com os botões de tamanho de texto **− A / + A** entre eles. Você pode esconder Anterior e Próxima em Preferências, na sua página de perfil.
+- Botões **Anterior / Próxima** embaixo. Você pode escondê-los em Preferências, na sua página de perfil.
 
 ## Intervalos
 
@@ -34,6 +34,8 @@ Por padrão, músicas longas são divididas em **páginas**, que viram para o la
 
 Passando da última página de uma música, você vai para o início da próxima.
 
+Numa tela larga, como um notebook ou um tablet deitado, as páginas mostram a música em **colunas** lado a lado, como uma cifra impressa, então a maioria das músicas cabe numa página só. Cada coluna é tão larga quanto a linha mais longa da música, e um texto maior dá menos colunas. Desligue isso em **Colunas** no menu (veja [Configurações](#configuracoes)). Com uma coluna só, no celular ou ao rolar, a cifra fica no meio da tela.
+
 Se você escolher **Rolagem** na engrenagem, a música rola em vez disso: toque na metade de baixo da cifra para descer e na metade de cima para subir. Nos dois casos, a metade tocada pisca por um instante.
 
 Se toques acidentais viram a página quando você não quer, desligue **Tocar para virar a página** em Preferências, na sua página de perfil. Os toques deixam de virar a página; as outras formas continuam funcionando.
@@ -42,7 +44,7 @@ Se toques acidentais viram a página quando você não quer, desligue **Tocar pa
 
 ## Tamanho do texto
 
-No menu (veja abaixo), **− A** e **+ A** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
+No menu (veja abaixo), os botões **−** e **+** ao lado de **Tamanho do texto** diminuem ou aumentam a cifra inteira: letra, acordes e nomes das partes juntos. Para deixar os acordes maiores ou menores que a letra, use **Tamanho dos acordes** na engrenagem (veja [Configurações](#configuracoes)). Os tamanhos ficam salvos neste dispositivo.
 
 ## Ações rápidas
 
@@ -68,11 +70,14 @@ Elas ficam no fim do mesmo menu: toque com dois dedos ou aperte a engrenagem no 
   - **Páginas** (o padrão): dividida em páginas que você vira.
   - **Rolagem**: uma página longa que você mesmo rola.
   - **Rolagem automática**: uma página longa que rola sozinha, com um botão próprio para a velocidade (veja abaixo).
+- **Colunas**: com páginas numa tela larga, **Ligado** (o padrão) mostra a música em colunas lado a lado; **Desligado** mantém uma coluna só. Só aparece onde as colunas cabem.
+- **Velocidade de rolagem**: com a rolagem automática, **−** e **+** fazem a música rolar mais devagar ou mais rápido, cerca de um décimo por vez, e mostram quanto tempo a música leva para rolar.
+- **Tamanho do texto**: **−** e **+** diminuem ou aumentam a cifra inteira.
 - **Mostrar**: o que a cifra mostra:
   - **Ambos** (o padrão): a letra com os acordes em cima.
   - **Letra**: só a letra, para quem canta e não precisa dos acordes. Tablaturas e batidas também ficam escondidas.
   - **Acordes**: só os acordes de cada linha, em sequência, para quem já sabe a letra. Linhas sem acordes ficam de fora.
-- **Tamanho dos acordes**: o tamanho dos acordes em relação à letra, de 60% a 200%. Ele se soma ao tamanho do texto, então **− A / + A** continua aumentando ou diminuindo tudo junto.
+- **Tamanho dos acordes**: o tamanho dos acordes em relação à letra, de 60% a 200%. Ele se soma ao tamanho do texto, então **Tamanho do texto** continua aumentando ou diminuindo tudo junto.
 - **Sozinho / Seguir / Liderar**: veja [Tocando juntos](#tocando-juntos).
 
 Todas as configurações ficam salvas por dispositivo, então o celular da vocalista e o tablet do guitarrista podem mostrar a música cada um do seu jeito.
@@ -85,9 +90,9 @@ Com a rolagem automática ligada, há um botão redondo (uma seta dupla para bai
 
 **A velocidade é da música.** Enquanto você arrasta, o botão mostra quanto tempo a música inteira leva para rolar, por exemplo **3:20**. Esse tempo é o mesmo em qualquer tela e em qualquer tamanho de texto: um celular e um tablet mantêm o mesmo ritmo. Uma música sem velocidade salva começa pela sua **Duração**, se tiver uma.
 
-**Lendo adiante.** A rolagem automática mantém a linha que você está tocando a cerca de um terço da tela, para o resto da tela mostrar o que vem. No início de uma música, a cifra fica parada até a música chegar nessa linha (o botão faz a contagem regressiva dos segundos; toque nele, ou na cifra, para começar a rolar na hora) e então rola. Perto do fim ela para assim que a última linha aparece na tela, e você lê o resto sem rolar.
+**Lendo adiante.** A rolagem automática mantém a linha que você está tocando a cerca de um terço da tela, para o resto da tela mostrar o que vem. A cifra começa a se mover assim que você inicia a rolagem automática, um pouco mais devagar no começo, para a linha que você está tocando descer até esse ponto bem quando a música chega lá. Perto do fim ela para assim que a última linha aparece na tela, e você lê o resto sem rolar.
 
-Quando você muda a velocidade, uma barra embaixo pergunta **Velocidade de rolagem ajustada. Salvar as alterações?** **Salvar** mantém a velocidade para toda a banda; se você passar para outra música sem salvar, volta a velocidade salva. Só membros que podem editar músicas conseguem salvar, então quem só visualiza não recebe a barra: para essas pessoas a mudança vale até saírem da música.
+Você também pode mudar a velocidade em **Velocidade de rolagem** no menu (veja [Configurações](#configuracoes)). Quando você muda a velocidade, uma barra embaixo pergunta **Velocidade de rolagem ajustada. Salvar as alterações?** **Salvar** mantém a velocidade para toda a banda; se você passar para outra música sem salvar, volta a velocidade salva. Só membros que podem editar músicas conseguem salvar, então quem só visualiza não recebe a barra: para essas pessoas a mudança vale até saírem da música.
 
 **Pausas.** Escreva `{hold: 16 bars}` onde a rolagem deve ficar parada um tempo, por exemplo durante um solo. Quando a música chega na marca de pausa (a um terço da tela), a cifra fica parada por esse tempo, com a marca acesa e os segundos contando no botão, e depois continua. Uma pausa na primeira tela, como uma introdução, segura o início. Uma pausa na última tela não para nada, porque a rolagem já terminou. Os compassos são calculados pelo BPM e pela fórmula de compasso da música (4/4 se não houver). Você também pode indicar segundos, `{hold: 20s}`, acrescentar um nome depois de uma vírgula, `{hold: 16 bars, Solo de guitarra}`, ou escrever só `{hold}` para esperar um toque (o botão mostra a seta de início). Uma pausa em compassos numa música sem BPM também espera um toque. Tocar durante uma pausa a encerra antes. O tempo de rolagem da música inclui as pausas.
 

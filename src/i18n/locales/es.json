@@ -998,6 +998,8 @@
     "click": "Clic",
     "stateOn": "Sí",
     "stateOff": "No",
+    "columns": "Columnas",
+    "columnsTitle": "Pantallas anchas: muestra la canción en columnas una al lado de otra, para que quepa más en una página",
     "flash": "Destello",
     "couldNotSave": "No se pudo guardar: {{error}}",
     "speedAdjusted": "Velocidad de desplazamiento ajustada. ¿Guardar los cambios?",

@@ -1154,6 +1154,8 @@
     "click": "Click",
     "stateOn": "On",
     "stateOff": "Off",
+    "columns": "Columns",
+    "columnsTitle": "Wide screens: show the song in columns side by side, so more fits on a page",
     "flash": "Flash",
     "couldNotSave": "Couldn't save: {{error}}",
     "speedAdjusted": "Scroll speed adjusted. Save changes?",
