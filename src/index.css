@@ -7929,6 +7929,12 @@ input, select, textarea { font: inherit; color: var(--text); }
   row-gap: var(--space-2xs);
 }
 
+/* Room above each chord + lyric pair, so a row of chords reads as belonging to the lyric under
+   it, not the one above. In em, so it grows with the text size (a fixed gap got lost at 160%). */
+.concert-song-surface .chord-line--has-chords {
+  margin-top: .6em;
+}
+
 .concert-song-surface .chord-segment {
   white-space: pre-wrap;
   min-width: 0;
