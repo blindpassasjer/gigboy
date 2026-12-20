@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Import data on the profile page.** Next to Export as ZIP, Import data reads a Gigboy export
+  back in. Each band in the file goes into a new band or one you already have, with its songs,
+  song lists, setlists (breaks and notes too), technical riders, press kits and their images,
+  tours, gigs, rehearsals and recordings, linked to each other again. Items the band already has
+  (same name, or same title and artist for songs) are skipped, so importing twice is safe.
+  Exports now also hold a `band.json` per band with every song field (composer, tags, language,
+  length…), and `gigs.json` records each gig's kind, songs and song lists.
+
 ### Changed
 - **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
   A song now has separate composer and lyricist fields. Existing songs keep their Author in both.

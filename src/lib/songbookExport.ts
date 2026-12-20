@@ -163,16 +163,27 @@ function pressKitToJson(
 
 /**
  * Gigs and tours: `gigs.json` is the full record (tours by name, attachments by name — ids are local to this
- * install) and `gigs.txt` is the same thing for reading by eye. There is no gig re-import yet.
+ * install) and `gigs.txt` is the same thing for reading by eye. The profile page's import reads `gigs.json` back.
  */
-function gigsToJson(gigs: Gig[], tours: Tour[], setlists: Setlist[], riders: InputList[], kits: PressKit[], generatedAt: string): string {
+function gigsToJson(
+  gigs: Gig[],
+  tours: Tour[],
+  setlists: Setlist[],
+  riders: InputList[],
+  kits: PressKit[],
+  songs: Song[],
+  songLists: SongList[],
+  generatedAt: string,
+): string {
   const name = (list: Array<{ id: string; name: string }>, id: string | undefined) => (id ? (list.find((x) => x.id === id)?.name ?? null) : null);
+  const songById = new Map(songs.map((song) => [song.id, song]));
   return JSON.stringify({
     type: 'gigboy.gigs',
     version: 1,
     exportedAt: generatedAt,
     tours: tours.map((tour) => ({ name: tour.name, icon: tour.icon ?? null })),
     gigs: gigs.map((gig) => ({
+      kind: gig.kind ?? 'gig',
       title: gig.title,
       tour: name(tours, gig.tourId),
       status: gig.status,
@@ -190,6 +201,13 @@ function gigsToJson(gigs: Gig[], tours: Tour[], setlists: Setlist[], riders: Inp
       setlist: name(setlists, gig.setlistId),
       technicalRider: name(riders, gig.riderId),
       pressKit: name(kits, gig.pressKitId),
+      songs: (gig.songIds ?? [])
+        .map((id) => songById.get(id))
+        .filter((song): song is Song => Boolean(song))
+        .map((song) => songRef(song)),
+      songLists: (gig.songListIds ?? [])
+        .map((id) => name(songLists, id))
+        .filter((listName): listName is string => Boolean(listName)),
     })),
   }, null, 2);
 }
@@ -220,16 +238,20 @@ function addGigsFolder(
   setlists: Setlist[],
   riders: InputList[],
   kits: PressKit[],
+  songs: Song[],
+  songLists: SongList[],
   generatedAt: string,
 ) {
   if (gigs.length === 0 && tours.length === 0) return;
   const folder = zip.folder('gigs');
   folder?.file('gigs.txt', gigsToText(gigs, tours));
-  folder?.file('gigs.json', gigsToJson(gigs, tours, setlists, riders, kits, generatedAt));
+  folder?.file('gigs.json', gigsToJson(gigs, tours, setlists, riders, kits, songs, songLists, generatedAt));
 }
 
-function addSongsFolder(zip: JSZip, songs: Song[]) {
-  if (songs.length === 0) return;
+/** Writes one .cho per song and returns each song's file name, so band.json can point at it. */
+function addSongsFolder(zip: JSZip, songs: Song[]): Map<string, string> {
+  const fileNameBySongId = new Map<string, string>();
+  if (songs.length === 0) return fileNameBySongId;
   const folder = zip.folder('songs');
   const usedNames = new Set<string>();
   songs.forEach((song) => {
@@ -240,8 +262,47 @@ function addSongsFolder(zip: JSZip, songs: Song[]) {
       counter += 1;
     }
     usedNames.add(fileName);
+    fileNameBySongId.set(song.id, fileName);
     folder?.file(fileName, songToChordPro(song));
   });
+  return fileNameBySongId;
+}
+
+/**
+ * `band.json` carries what the .cho files can't: the band's own details and every song field
+ * (composer, tags, language, duration…), keyed to its file in songs/. The profile page's
+ * "Import" reads it to restore songs as they were; without it the .cho files still import.
+ */
+function bandToJson(band: Band, songs: Song[], fileNameBySongId: Map<string, string>, generatedAt: string): string {
+  return JSON.stringify({
+    type: 'gigboy.band',
+    version: 1,
+    exportedAt: generatedAt,
+    name: band.name,
+    description: band.description ?? null,
+    icon: band.icon ?? null,
+    color: band.color ?? null,
+    songs: songs.map((song) => ({
+      file: fileNameBySongId.get(song.id) ?? null,
+      recordingsFolder: sanitizeFileName(song.title),
+      title: song.title,
+      artist: song.artist ?? null,
+      composer: song.composer ?? null,
+      lyricist: song.lyricist ?? null,
+      language: song.language,
+      secondaryLanguages: song.secondaryLanguages ?? [],
+      tags: song.tags ?? [],
+      key: song.key ?? null,
+      capo: song.capo ?? null,
+      preferredTranspose: song.preferredTranspose ?? null,
+      tempo: song.tempo ?? null,
+      timeSignature: song.timeSignature ?? null,
+      date: song.date ?? null,
+      durationSeconds: song.durationSeconds ?? null,
+      scrollSeconds: song.scrollSeconds ?? null,
+      playbackUrl: song.playbackUrl ?? null,
+    })),
+  }, null, 2);
 }
 
 function addSongListsFolder(zip: JSZip, songLists: SongList[], songs: Song[], generatedAt: string) {
@@ -432,13 +493,14 @@ export async function buildSongbookExportZip(input: SongbookExportInput): Promis
 
     const bandFolder = zip.folder(`bands/${sanitizeFileName(band.name)}`);
     if (!bandFolder) return;
-    addSongsFolder(bandFolder, bandSongs);
+    const fileNameBySongId = addSongsFolder(bandFolder, bandSongs);
+    bandFolder.file('band.json', bandToJson(band, bandSongs, fileNameBySongId, generatedAt));
     addSongListsFolder(bandFolder, bandSongLists, bandSongs, generatedAt);
     addSetlistsFolder(bandFolder, bandSetlists, bandSongs, generatedAt);
     addInputListsFolder(bandFolder, bandRiders, generatedAt);
     const imagesById = new Map(bandImages.map((img) => [img.id, img]));
     addPressKitsFolder(bandFolder, bandPressKits, imagesById, bandGigs, generatedAt);
-    addGigsFolder(bandFolder, bandGigs, bandTours, bandSetlists, bandRiders, bandPressKits, generatedAt);
+    addGigsFolder(bandFolder, bandGigs, bandTours, bandSetlists, bandRiders, bandPressKits, bandSongs, bandSongLists, generatedAt);
     await addPressKitImagesFolder(bandFolder, bandImages);
     await addRecordingsFolder(bandFolder, bandSongs, bandRecordings);
   }));
@@ -451,10 +513,13 @@ export async function buildSongbookExportZip(input: SongbookExportInput): Promis
       '',
       'Each song is a plain ChordPro (.cho) file — chords in [brackets] above the lyrics they belong to.',
       'Songlists, setlists, technical riders, and press kits each ship as a human-readable .txt/.html',
-      'file AND a matching .json file — the .json can be re-imported into gigboy from that item\'s',
-      'page (Songlists, Setlists, Riders, Press Kits); the .txt/.html is just for reading by eye.',
+      'file AND a matching .json file; the .txt/.html is just for reading by eye.',
       'Gigs and tours are in each band\'s gigs/ folder (gigs.txt to read, gigs.json for the full record).',
-      'Gigs can\'t be re-imported into gigboy yet.',
+      'Each band\'s band.json holds the band\'s details and every song\'s full details.',
+      '',
+      'To restore this whole archive, open Profile → "Import data" in gigboy and pick this ZIP.',
+      'Single .json files can also be imported from that item\'s page (Songlists, Setlists, Riders, Press Kits).',
+      '',
       'Recordings are exported as their original audio files, grouped by song.',
       'Press kit images live in each band\'s images/ folder.',
       'This archive is portable: the .cho files can be opened by any ChordPro-compatible app.',

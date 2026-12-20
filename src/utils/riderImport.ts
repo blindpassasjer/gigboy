@@ -28,7 +28,11 @@ export async function parseImportedRiderFile(file: File): Promise<ImportedRiderD
     throw new Error(i18n.t('importErrors.onlyJsonTechnicalRiderExportsAre'));
   }
 
-  const raw = await file.text();
+  return parseImportedRiderJson(await file.text(), file.name);
+}
+
+/** Same as `parseImportedRiderFile`, for JSON text that's already been read (e.g. from a zip entry). */
+export function parseImportedRiderJson(raw: string, fileName: string): ImportedRiderDraft {
   if (!raw.trim()) {
     throw new Error(i18n.t('importErrors.emptyFile'));
   }
@@ -49,7 +53,7 @@ export async function parseImportedRiderFile(file: File): Promise<ImportedRiderD
     throw new Error(i18n.t('importErrors.notRiderExport'));
   }
 
-  const fallbackName = fileNameToName(file.name);
+  const fallbackName = fileNameToName(fileName);
   const name = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : fallbackName;
 
   return {

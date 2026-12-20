@@ -3,6 +3,8 @@ export type ImportedSetlistDraft = {
   name: string;
   icon?: string;
   songs: { title: string; artist?: string | null; note?: string }[];
+  /** Breaks between sets; `afterSongs` counts the songs that come before each one. */
+  breaks?: { afterSongs: number; label?: string; minutes?: number }[];
 };
 
 function fileNameToName(fileName: string): string {
@@ -23,7 +25,11 @@ export async function parseImportedSetlistFile(file: File): Promise<ImportedSetl
     throw new Error(i18n.t('importErrors.onlyJsonSetlistExportsAreSupported'));
   }
 
-  const raw = await file.text();
+  return parseImportedSetlistJson(await file.text(), file.name);
+}
+
+/** Same as `parseImportedSetlistFile`, for JSON text that's already been read (e.g. from a zip entry). */
+export function parseImportedSetlistJson(raw: string, fileName: string): ImportedSetlistDraft {
   if (!raw.trim()) {
     throw new Error(i18n.t('importErrors.emptyFile'));
   }
@@ -44,7 +50,7 @@ export async function parseImportedSetlistFile(file: File): Promise<ImportedSetl
     throw new Error(i18n.t('importErrors.notSetlistExport'));
   }
 
-  const fallbackName = fileNameToName(file.name);
+  const fallbackName = fileNameToName(fileName);
   const name = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : fallbackName;
   const icon = typeof record.icon === 'string' ? record.icon : undefined;
 
@@ -62,5 +68,14 @@ export async function parseImportedSetlistFile(file: File): Promise<ImportedSetl
     throw new Error(i18n.t('importErrors.thisSetlistExportHasNoSongs'));
   }
 
-  return { name, icon, songs };
+  const breaks = (Array.isArray(record.breaks) ? record.breaks : [])
+    .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+    .filter((entry) => typeof entry.afterSongs === 'number' && Number.isFinite(entry.afterSongs))
+    .map((entry) => ({
+      afterSongs: Math.max(0, Math.floor(entry.afterSongs as number)),
+      ...(typeof entry.label === 'string' && entry.label.trim() ? { label: entry.label } : {}),
+      ...(typeof entry.minutes === 'number' && Number.isFinite(entry.minutes) ? { minutes: entry.minutes } : {}),
+    }));
+
+  return { name, icon, songs, ...(breaks.length > 0 ? { breaks } : {}) };
 }
