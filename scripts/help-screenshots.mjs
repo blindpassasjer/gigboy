@@ -37,7 +37,7 @@ async function session({ width = 1280, height = 760, dark = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height: height + BANNER }, deviceScaleFactor: 1 });
   // Skip concert mode's one-time "two-finger tap" intro, which would cover the concert shots.
   await context.addInitScript(() => localStorage.setItem('gigboy.concert.quickMenuIntroSeen', '1'));
-  if (dark) await context.addInitScript(() => localStorage.setItem('gigboy-theme', 'dark'));
+  if (dark) await context.addInitScript(() => localStorage.setItem('gigboy-dark-mode', 'dark'));
   const page = await context.newPage();
   await page.goto(BASE);
   await page.waitForSelector('text=Amazing Grace');
