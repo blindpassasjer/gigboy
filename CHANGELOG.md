@@ -8,6 +8,19 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-20
+
+### Changed
+- **New README screenshots.** The library, song page (light and dark) and press kit shots are
+  retaken from the demo band, so they show the current interface with a full sample library.
+- **Dev test host comes from `.env.local`.** `npm run dev:demo` and the Vite config no longer
+  name a specific host. Set `VITE_DEV_ORIGIN` (and `VITE_DEV_HOST` for an editor proxy) in a
+  gitignored `.env.local` instead; a value set in the shell still wins.
+
+### Fixed
+- **Dark-mode shot in the user guide.** The screenshot script used the wrong theme setting, so
+  the guide's dark song page came out light. It is now dark.
+
 ## [0.6.3] - 2026-12-20
 
 ### Changed
