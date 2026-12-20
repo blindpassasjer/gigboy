@@ -8766,6 +8766,35 @@ input, select, textarea { font: inherit; color: var(--text); }
   overflow-x: hidden;
 }
 
+/* One column (phones, scrolling, a narrow window): lines stay left-aligned, as chords sit over
+   their syllables, but the chart as a whole is centred, as wide as its longest line. */
+.concert-song-surface .chord-display:not([data-columns]) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* Page mode on a wide screen: the chart flows into columns (laid out in layoutChart, in
+   ConcertModeView), a screen's width of them to a page. A section stays in one column when it
+   fits, and lines and tabs never split. */
+.concert-song-surface .chord-display[data-columns] {
+  column-rule: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  overflow: visible;
+}
+
+.chord-display[data-columns] :is(.chord-section, .chord-line, .tab-block) {
+  break-inside: avoid;
+}
+
+.chord-display[data-columns] .section-label {
+  break-after: avoid;
+}
+
+/* A column's first section starts at its top, not a section's gap below. */
+.chord-display[data-columns] .chord-section {
+  margin-top: 0;
+}
+
 .concert-song-surface .chord-line {
   flex-wrap: wrap;
   white-space: normal;

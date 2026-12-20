@@ -110,16 +110,98 @@ function computePageOffsets(contentEl: HTMLElement, viewportHeight: number): num
   return offsets;
 }
 
+// A wide screen in page mode shows the chart in columns, like a printed chord sheet, so more of
+// the song fits on one page. A column is as wide as the song's longest line (within these
+// bounds, in ems of the chart's text, so a bigger text size gives fewer columns).
+const COLUMN_MIN_EM = 18;
+const COLUMN_MAX_EM = 40;
+const MAX_COLUMNS = 4;
+
+/**
+ * Lays the chart out for pages `width` × `height` and returns where each page starts. With
+ * room for two or more columns, the chart flows into as many columns as it needs (rounded up
+ * to whole pages), side by side, and a page is a screen's width of them: the offsets are then
+ * horizontal and `content` is marked `data-page-axis="x"`. Otherwise (or `columns` false, as
+ * when scrolling) the chart is one column and pages break by height, as before.
+ */
+function layoutChart(content: HTMLElement, width: number, height: number, columns: boolean): number[] {
+  const chart = content.querySelector<HTMLElement>('.chord-display');
+  content.style.width = '';
+  delete content.dataset.pageAxis;
+  if (!chart) return computePageOffsets(content, height);
+  delete chart.dataset.columns;
+  Object.assign(chart.style, { width: '', height: '', paddingInline: '', columnCount: '', columnGap: '', columnFill: '' });
+  if (!columns || width <= 0) return computePageOffsets(content, height);
+
+  const style = getComputedStyle(chart);
+  const padLeft = parseFloat(style.paddingLeft) || 0;
+  const padX = padLeft + (parseFloat(style.paddingRight) || 0);
+  const em = parseFloat(style.fontSize) || 16;
+  // The longest line, unwrapped (tabs included).
+  chart.style.width = 'max-content';
+  // (+2px: a line exactly as wide as its column can still wrap on rounding.)
+  const longest = Math.ceil(chart.getBoundingClientRect().width - padX) + 2;
+  chart.style.width = '';
+  // Columns are at least the chart's side padding twice over apart, so a column's text never
+  // comes closer to the next one than to the edge of the screen.
+  const column = Math.min(Math.max(longest, COLUMN_MIN_EM * em), COLUMN_MAX_EM * em);
+  const perPage = Math.min(MAX_COLUMNS, Math.floor(width / (column + padX)));
+  if (perPage < 2) return computePageOffsets(content, height);
+  // The room left over goes between the columns and round them, evenly: the gap between two
+  // columns is the margin at a screen's edge twice over. So each page's columns sit centred on
+  // the screen, and the gap between the last column of a page and the first of the next is
+  // the same as any other (which CSS columns need).
+  const gap = width / perPage - column;
+
+  // First pass: one page wide, the rest of the song running on into overflow columns, to count
+  // the columns it fills.
+  chart.dataset.columns = '';
+  Object.assign(chart.style, {
+    width: `${width}px`,
+    height: `${height}px`,
+    paddingInline: `${gap / 2}px`,
+    columnCount: String(perPage),
+    columnGap: `${gap}px`,
+    columnFill: 'auto',
+  });
+  const pitch = column + gap; // one column and its gap
+  const chartLeft = chart.getBoundingClientRect().left + gap / 2;
+  let lastColumn = 0;
+  for (const child of Array.from(chart.children)) {
+    const atoms = child.classList.contains('chord-section') ? Array.from(child.children) : [child];
+    for (const atom of atoms) {
+      const left = atom.getBoundingClientRect().left - chartLeft;
+      lastColumn = Math.max(lastColumn, Math.round(left / pitch));
+    }
+  }
+  const pages = Math.ceil((lastColumn + 1) / perPage);
+  if (pages === 1) {
+    // All on one screen: shared out evenly over the columns, not the first one filled up.
+    chart.style.columnFill = 'balance';
+    content.dataset.pageAxis = 'x';
+    return [0];
+  }
+  // A page is a screen's width of columns (perPage × pitch = width).
+  Object.assign(chart.style, { width: `${pages * width}px`, columnCount: String(pages * perPage) });
+  content.style.width = `${pages * width}px`;
+  content.dataset.pageAxis = 'x';
+  return Array.from({ length: pages }, (_, i) => i * width);
+}
+
 // Page breaks depend on each screen's size and text size, so a shared session names a page
 // by the chart line at its top (data-line-id, the same on every screen showing the song).
 
 /** Tops of the chart's lines, relative to the content's own top, in chart order. */
 function chartLineTops(contentEl: HTMLElement): { id: number; top: number }[] {
-  const contentTop = contentEl.getBoundingClientRect().top;
+  // Columns turn pages sideways: there a line's "top" is how far it sits from the left, which
+  // orders lines and pages the same way (see layoutChart).
+  const sideways = contentEl.dataset.pageAxis === 'x';
+  const contentRect = contentEl.getBoundingClientRect();
   const lines: { id: number; top: number }[] = [];
   contentEl.querySelectorAll<HTMLElement>('.chord-display [data-line-id]').forEach((el) => {
     const id = Number(el.dataset.lineId);
-    if (Number.isFinite(id)) lines.push({ id, top: el.getBoundingClientRect().top - contentTop });
+    const rect = el.getBoundingClientRect();
+    if (Number.isFinite(id)) lines.push({ id, top: sideways ? rect.left - contentRect.left : rect.top - contentRect.top });
   });
   return lines;
 }
@@ -345,6 +427,8 @@ export default function ConcertModeView({
     setBreakAfterIndex((open) => (open === currentIndex ? open : null));
   }, [currentIndex]);
   const [pageOffsets, setPageOffsets] = useState<number[]>([0]);
+  // Which way the pages run: down the chart, or across its columns on a wide screen.
+  const [pageAxis, setPageAxis] = useState<'x' | 'y'>('y');
   const currentPageCount = pageOffsets.length;
   // For effects that run on the leader's updates, not on this screen's layout.
   const currentIndexRef = useRef(currentIndex);
@@ -644,10 +728,11 @@ export default function ConcertModeView({
       const prevTransform = content.style.transform;
       const prevClipPath = content.style.clipPath;
       content.style.transition = 'none';
-      content.style.transform = 'translateY(0px)';
+      content.style.transform = 'none';
       content.style.clipPath = '';
 
-      const offsets = computePageOffsets(content, vh);
+      const offsets = layoutChart(content, viewport.clientWidth, vh, !continuous);
+      const axis = content.dataset.pageAxis === 'x' ? 'x' : 'y';
       const geometry = measureScrollGeometry(viewport, content);
       setScrollGeometry((prev) => (sameGeometry(prev, geometry) ? prev : geometry));
 
@@ -656,6 +741,7 @@ export default function ConcertModeView({
       content.style.clipPath = prevClipPath;
 
       setPageOffsets(offsets);
+      setPageAxis(axis);
       updateScrollEdge();
       // Following: land on this screen's page holding the leader's line, unless a page has
       // been turned here since.
@@ -704,6 +790,14 @@ export default function ConcertModeView({
   const pageStyle = useCallback((page: number) => {
     const offsetY = pageOffsets[page] ?? 0;
     const nextOffsetY = pageOffsets[page + 1];
+    if (pageAxis === 'x') {
+      // Columns: shifted left to the page, and clipped to it on both sides, so the columns
+      // either side don't slide in with it when a page turns.
+      const right = nextOffsetY !== undefined && nextOffsetY > offsetY
+        ? `max(0px, calc(100% - ${nextOffsetY}px))`
+        : '0px';
+      return { transform: `translateX(${-offsetY}px)`, clipPath: `inset(0 ${right} 0 ${offsetY}px)` };
+    }
     // Clip below the next page's top, measured against the content's own height (100%) by
     // the browser. Reading that height here instead (scrollHeight, during render) can see
     // the DOM before the change being rendered: switching the chart to lyrics only then
@@ -714,7 +808,7 @@ export default function ConcertModeView({
       ? `inset(0 0 max(0px, calc(100% - ${nextOffsetY}px)) 0)`
       : 'inset(0 0 0 0)';
     return { transform: `translateY(${-offsetY}px)`, clipPath };
-  }, [pageOffsets]);
+  }, [pageOffsets, pageAxis]);
 
   // A static copy of the content showing `page`, placed exactly over the real content.
   const clonePage = useCallback((page: number) => {
@@ -756,11 +850,13 @@ export default function ConcertModeView({
     const old = clonePage(prev.page);
     viewport.appendChild(old);
     const timing = { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' };
+    // A screen's width (not 100%: in columns the content is all the pages wide).
+    const shift = viewport.clientWidth;
     old.animate(
-      [{ transform: from.transform }, { transform: `translateX(${-dir * 100}%) ${from.transform}` }],
+      [{ transform: from.transform }, { transform: `translateX(${-dir * shift}px) ${from.transform}` }],
       timing,
     ).onfinish = () => old.remove();
-    content.animate([{ transform: `translateX(${dir * 100}%) ${to.transform}` }, { transform: to.transform }], timing);
+    content.animate([{ transform: `translateX(${dir * shift}px) ${to.transform}` }, { transform: to.transform }], timing);
   }, [currentPageInSong, currentIndex, pageOffsets, continuous, pageStyle, clonePage]);
 
   // Your typed notes on the neighbouring songs, for the swipe peek. Loaded once per song (no
@@ -1247,9 +1343,10 @@ export default function ConcertModeView({
       const headerShrink = lane && title
         ? Math.max(lane.offsetHeight, actionsHeight) - Math.max(title.offsetHeight, actionsHeight)
         : 0;
-      const offsets = computePageOffsets(content, viewport.clientHeight + headerShrink);
+      const offsets = layoutChart(content, viewport.clientWidth, viewport.clientHeight + headerShrink, true);
       neighbourPagesRef.current[dir] = offsets.length;
-      if (dir < 0) content.style.transform = `translateY(${-offsets[offsets.length - 1]}px)`;
+      const last = offsets[offsets.length - 1];
+      if (dir < 0) content.style.transform = content.dataset.pageAxis === 'x' ? `translateX(${-last}px)` : `translateY(${-last}px)`;
     }
   }, [swiping, continuous, currentIndex]);
 
