@@ -9,6 +9,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Changed
+- **Tempo badges pulse like the Concert Mode beat.** The dot and ring on a BPM badge now light
+  right on the beat and fade quickly, beat one of the bar stronger and in its own colour (amber, red
+  on stage), and above 180 BPM only beat one pulses. Badges with the same tempo beat together.
 - **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
   A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
   ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
