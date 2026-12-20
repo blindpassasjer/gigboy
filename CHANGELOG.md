@@ -21,6 +21,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Tempo badges pulse like the Concert Mode beat.** The dot and ring on a BPM badge now light
   right on the beat and fade quickly, beat one of the bar stronger and in its own colour (amber, red
   on stage), and above 180 BPM only beat one pulses. Badges with the same tempo beat together.
+- **Concert mode uses the whole screen on desktop.** In page mode on a wide screen, the chart
+  now flows into columns, like a printed chord sheet, so most songs fit on one page with no page
+  turns. Each column is as wide as the song's longest line, and the columns sit evenly spread
+  across the screen; a bigger text size gives fewer columns. With one column (phones, scrolling,
+  a narrow window) the chart is centred instead of hugging the left edge. Lines stay
+  left-aligned throughout, so chords keep sitting over their syllables. Columns can be turned off
+  under Columns in the concert menu, which shows that switch only where columns fit.
 - **Music by and Lyrics by instead of Author** ([#61](https://github.com/blindpassasjer/gigboy/issues/61)).
   A song now has separate composer and lyricist fields. Existing songs keep their Author in both.
   ChordPro export writes the standard `{composer}` and `{lyricist}` directives, and import reads
