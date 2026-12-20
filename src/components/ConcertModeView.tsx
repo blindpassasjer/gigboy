@@ -15,7 +15,7 @@ import {
   SkipForward,
   SquarePen,
   Square,
-  Coffee,
+  Hourglass,
   Volume2,
   VolumeX,
   X,
@@ -1830,7 +1830,7 @@ export default function ConcertModeView({
           aria-label={t('concert.startBreakAria', { label: breakLabel })}
         >
           <span className="concert-next-song-line">
-            <Coffee size={16} aria-hidden="true" className="concert-next-song-break-icon" />
+            <Hourglass size={16} aria-hidden="true" className="concert-next-song-break-icon" />
             <strong className="concert-next-song-title">
               {breakLabel}
               {breakInfo.minutes ? ` · ${t('setlists.breakMinutes', { minutes: breakInfo.minutes })}` : ''}
@@ -2153,7 +2153,7 @@ export default function ConcertModeView({
                   const info = breaksAfter.get(index)!;
                   return (
                     <li className="concert-song-jump-break" aria-label={info.label?.trim() || t('setlists.breakDefault')}>
-                      <Coffee size={12} aria-hidden="true" />
+                      <Hourglass size={12} aria-hidden="true" />
                       <span>
                         {info.label?.trim() || t('setlists.breakDefault')}
                         {info.minutes ? ` · ${t('setlists.breakMinutes', { minutes: info.minutes })}` : ''}

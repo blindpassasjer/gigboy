@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Coffee, X } from 'lucide-react';
+import { ChevronRight, Hourglass, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SetlistBreak } from '../types';
 import { formatDuration } from '../utils/duration';
@@ -55,7 +55,7 @@ export default function ConcertBreakScreen({ info, nextSetNumber, nextSongTitle,
         <X size={16} />
       </button>
       <div className="concert-break-card">
-        <h2 id="concert-break-title" className="concert-break-title"><Coffee size={20} aria-hidden="true" /> {label}</h2>
+        <h2 id="concert-break-title" className="concert-break-title"><Hourglass size={20} aria-hidden="true" /> {label}</h2>
         <p className={`concert-break-clock${overtime ? ' is-overtime' : ''}`} role="timer" aria-live="off">{clock}</p>
         <p className="concert-break-caption">{caption}</p>
         <div className="concert-break-next">
