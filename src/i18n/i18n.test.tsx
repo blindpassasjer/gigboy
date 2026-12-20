@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n, { LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES, normalizeDetectedLanguage } from '.';
 import en from './locales/en.json';
@@ -16,6 +16,11 @@ function placeholders(text: string): string[] {
 }
 
 describe('i18n', () => {
+  beforeAll(async () => {
+    // Non-English locales are lazy chunks; load them all up front for the key checks.
+    await i18n.loadLanguages(SUPPORTED_LANGUAGES.map((language) => language.code));
+  });
+
   afterEach(async () => {
     await i18n.changeLanguage('en');
     window.localStorage.removeItem(LANGUAGE_STORAGE_KEY);

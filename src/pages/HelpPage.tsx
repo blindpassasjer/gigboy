@@ -1,16 +1,37 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
-import { getHelpArticles, resolveHelpImage } from '../help/articles';
+import { useEffect, useState } from 'react';
+import { getHelpArticles, loadHelpArticles, resolveHelpImage, type HelpArticle } from '../help/articles';
 import Markdown from '../help/markdown';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import NotFoundPage from './NotFoundPage';
 import { useTranslation } from 'react-i18next';
 
+/** The guide in the interface language; `undefined` for the moment its translation is loading. */
+function useHelpArticles(): HelpArticle[] | undefined {
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage;
+  const articles = getHelpArticles(language);
+  const [, setLoaded] = useState(0);
+  useEffect(() => {
+    if (articles) return;
+    let active = true;
+    void loadHelpArticles(language).then(() => {
+      if (active) setLoaded((count) => count + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [articles, language]);
+  return articles;
+}
+
 function HelpIndex() {
-  const { t, i18n } = useTranslation();
-  const helpArticles = getHelpArticles(i18n.resolvedLanguage);
+  const { t } = useTranslation();
+  const helpArticles = useHelpArticles();
   useDocumentTitle(t('layout.userGuide'));
+  if (!helpArticles) return <div className="help-page" />;
   return (
     <div className="help-page">
       <header className="help-hero">
@@ -34,11 +55,13 @@ function HelpIndex() {
 }
 
 function HelpArticleView({ slug }: { slug: string }) {
-  const { t, i18n } = useTranslation();
-  const helpArticles = getHelpArticles(i18n.resolvedLanguage);
+  const { t } = useTranslation();
+  const loadedArticles = useHelpArticles();
+  const helpArticles = loadedArticles ?? [];
   const index = helpArticles.findIndex((article) => article.slug === slug);
   const article = helpArticles[index];
   useDocumentTitle(article ? t('help.articleDocTitle', { title: article.title }) : null);
+  if (!loadedArticles) return <div className="help-page help-page--article" />;
   if (!article) return <NotFoundPage />;
   const previous = helpArticles[index - 1];
   const next = helpArticles[index + 1];

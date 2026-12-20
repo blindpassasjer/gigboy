@@ -227,6 +227,13 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     rollupOptions: {
+      // The demo store and its seed data only run in the static demo build (VITE_DEMO=true).
+      // Their top-level setup (reading localStorage, building sample data) is not a real side
+      // effect, so declaring them side-effect free lets a normal build drop them entirely
+      // once the `isDemoMode` branches are compiled away.
+      treeshake: {
+        moduleSideEffects: (id) => !/\/src\/lib\/demo\/demo(Store|SeedData)\.ts$/.test(id),
+      },
       output: {
         manualChunks: resolveManualChunk,
       },
