@@ -14587,3 +14587,44 @@ input.stageplot-legend-number:focus {
   align-items: center;
   gap: var(--space-2xs);
 }
+
+/* ─── Profile: export / import data ───────────────────────────────────────── */
+.profile-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.data-import-modal { width: min(96vw, 520px); }
+.data-import-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.data-import-body p { margin: 0; }
+.data-import-bands {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.data-import-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.data-import-target { margin-top: var(--space-xs); }
+.data-import-error { color: var(--danger, #c0392b); font-size: var(--text-sm); }
+.data-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+.data-import-actions [role="status"] { margin-right: auto; }
