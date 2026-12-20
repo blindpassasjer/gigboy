@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-20
+
 ### Changed
 - **More room between lines in concert mode.** Each chord + lyric pair now has a gap above it
   that grows with the text size, so a row of chords clearly belongs to the lyric under it.
