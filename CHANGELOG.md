@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-21
+
 ### Fixed
 - **Concert mode: the next-song cue sits at the foot of the screen.** Scrolling through a song
   shorter than the screen, "next 4/10" now stays at the bottom instead of right under the last line.
