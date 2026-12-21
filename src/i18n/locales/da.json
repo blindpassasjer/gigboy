@@ -1874,5 +1874,18 @@
       "images_one": "{{count}} billede",
       "images_other": "{{count}} billeder"
     }
+  },
+  "pageHeader": {
+    "moreActions": "Flere handlinger",
+    "addSong": "Tilføj sang",
+    "import": "Importér",
+    "print": "Udskriv",
+    "deleteSonglist": "Slet sangliste",
+    "deleteSetlist": "Slet sætliste",
+    "deleteRider": "Slet rider",
+    "deleteSong": "Slet sang",
+    "gigs": "Koncerter",
+    "calendarFeed": "Kalenderfeed",
+    "members": "Medlemmer"
   }
 }

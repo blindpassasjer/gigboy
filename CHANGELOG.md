@@ -8,9 +8,34 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-21
+
+### Changed
+- **One page header everywhere.** Song lists, setlists, gigs, the song page, add/edit song, tech
+  rider, press kit, band settings, members and profile now share the same header: an icon tile,
+  the title in plain text colour, a short grey subtitle and the page's buttons on the right (under
+  the title on a phone, where secondary buttons shrink to icons). Less-used actions such as Import,
+  Download, Reorder and Delete moved into a **⋯** menu.
+- **Four kinds of buttons.** Main actions are a flat blue button (no gradient), the rest are
+  outlined grey buttons, quiet text buttons or red Delete; band pages no longer tint titles and
+  secondary buttons blue. The instrument switch on the song page uses the same rounded switch as
+  the other toggles, and the song tools row has the same corners and borders as the other buttons.
+- **The round add button is gone.** Add song, Add gig and the other main actions are now the blue
+  button in each page's header; new lists are still made from the + in the sidebar.
+- **Concert is the same teal button everywhere.** The song page's Concert button now looks like
+  the one on setlists (white with a teal border and a filled play icon), and the setlist header
+  keeps it as its main button.
+- The song page's coloured Edit / Update from file / Download / Delete row is replaced by Edit and
+  a ⋯ menu in the header. The gigs page is titled "Gigs" (or the tour's name), and the members
+  page "Members".
+- **User guide and README screenshots** retaken for the new headers and buttons.
+
 ### Fixed
-- The Concert button on the song page now looks like the one on setlists: white with a teal
-  border and a filled play icon.
+- **Readable filled buttons in dark and stage mode.** Save, Create invite link, Export and other
+  filled blue buttons had dark text on dark blue in dark mode; they now have white text.
+- **Song page actions in dark mode.** "Update from file" and "Edit" were close to invisible on the
+  dark background; they now use brighter colours there.
+- **Gig calendar on phones** no longer breaks the weekday names in half ("MO / N").
 
 ## [0.6.5] - 2026-12-21
 

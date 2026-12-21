@@ -5,7 +5,8 @@
  * colour, spacing and typography token set, but Gigboy styles itself with its own
  * variables in index.css. All that reached the screen was the `.radix-themes` wrapper
  * (rendered by <Theme> in App.tsx): its font stack, size, line height and text colour
- * (Radix "sand" 12), the selection highlight, the accent contrast colour and colour-scheme.
+ * (Radix "sand" 12), the selection highlight and colour-scheme. (Its white accent contrast colour
+ * was dropped: it hid the dark and stage themes' own --accent-contrast, leaving white on light blue.)
  * They are copied here with their resolved values so nothing changes visually.
  */
 
@@ -176,8 +177,6 @@
   text-size-adjust: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Radix's blue accent contrast; overrides the :root value from index.css as before. */
-  --accent-contrast: white;
 }
 
 .radix-themes:where(.light, .light-theme),

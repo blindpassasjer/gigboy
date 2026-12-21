@@ -19,8 +19,10 @@ import {
   Metronome,
   Search,
   History,
+  Music,
   X,
 } from 'lucide-react';
+import MoreMenu from './ui/MoreMenu';
 import toast from '../utils/anchoredToast';
 import type { Song, LyricTextNote } from '../types';
 import ChordDisplay, { type ChordOccurrence } from './ChordDisplay';
@@ -445,11 +447,14 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   return (
     <div className="song-view">
       <div className="song-view-header" style={headerStyle}>
+        <div className="song-view-heading">
         <div className="song-view-title-block">
           <div className="song-view-title-row">
+            <span className="page-header-icon" aria-hidden="true"><Music size={20} /></span>
             <h1 className="song-view-title">{song.title}</h1>
             <button
-              className="song-action-btn song-action-btn--rename"
+              type="button"
+              className="page-header-rename"
               onClick={handleRename}
               title={t('songView.renameTitle', { title: song.title })}
               aria-label={t('songView.renameTitle', { title: song.title })}
@@ -473,6 +478,79 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
             {song.tags?.map((t) => <span key={t} className="tag">{t}</span>)}
             <SongMetaBadges song={song} counts={badgeCounts} />
+          </div>
+        </div>
+
+          <div className="page-header-actions song-view-heading-actions">
+              <AddToMenu
+                label={t('songView.addTo')}
+                title={t('songView.addToTitle')}
+                icon={<ListPlus size={15} aria-hidden="true" />}
+                buttonClassName="btn btn--secondary"
+                songId={song.id}
+                sections={[
+                  {
+                    title: t('songView.songlists'),
+                    emptyText: t('songView.noSonglists'),
+                    lists: bandSongLists,
+                    onAdd: (listId, songId) => addSongToBandSongList(bandId, listId, songId),
+                    onRemove: (listId, songId) => removeSongFromBandSongList(bandId, listId, songId),
+                  },
+                  {
+                    title: t('songView.setlists'),
+                    emptyText: t('songView.noSetlists'),
+                    lists: bandSetlists,
+                    onAdd: (listId, songId) => addSongToBandSetlist(bandId, listId, songId),
+                    onRemove: (listId, songId) => removeSongFromBandSetlist(bandId, listId, songId),
+                  },
+                ]}
+              />
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => navigate(`/songs/${song.id}/edit`, songPageState ? { state: songPageState } : undefined)}
+                title={t('songList.editSong', { title: song.title })}
+                aria-label={t('songList.editSong', { title: song.title })}
+              >
+                <SquarePen size={15} aria-hidden="true" />
+                <span className="btn-label">{t('common.edit')}</span>
+              </button>
+              <MoreMenu
+                label={t('pageHeader.moreActions')}
+                items={[
+                  {
+                    label: updatingFromFile ? t('songView.updating') : t('songView.updateFromFile'),
+                    icon: <FileUp size={15} aria-hidden="true" />,
+                    onSelect: () => updateFromFileInputRef.current?.click(),
+                    disabled: updatingFromFile,
+                  },
+                  {
+                    label: t('songView.download'),
+                    icon: <FileDown size={15} aria-hidden="true" />,
+                    onSelect: handleExport,
+                  },
+                  Boolean(user) && {
+                    label: showHistory ? t('songView.hideEditHistory') : t('songView.history'),
+                    icon: <History size={15} aria-hidden="true" />,
+                    onSelect: () => setShowHistory((prev) => !prev),
+                  },
+                  canDeleteSong && {
+                    label: t('pageHeader.deleteSong'),
+                    icon: <Trash2 size={15} aria-hidden="true" />,
+                    danger: true,
+                    onSelect: handleDelete,
+                  },
+                ]}
+              />
+              <input
+                ref={updateFromFileInputRef}
+                type="file"
+                accept={SONG_TEXT_IMPORT_ACCEPT}
+                onChange={(event) => {
+                  void handleUpdateFromFile(event.target.files);
+                }}
+                style={{ display: 'none' }}
+              />
           </div>
         </div>
 
@@ -832,97 +910,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
               </div>
             )}
           </section>
-
-          <div className="song-toolbar-row song-toolbar-row--actions">
-            <div className="song-actions">
-              <AddToMenu
-                label={t('songView.addTo')}
-                title={t('songView.addToTitle')}
-                icon={<ListPlus size={15} />}
-                songId={song.id}
-                sections={[
-                  {
-                    title: t('songView.songlists'),
-                    emptyText: t('songView.noSonglists'),
-                    lists: bandSongLists,
-                    onAdd: (listId, songId) => addSongToBandSongList(bandId, listId, songId),
-                    onRemove: (listId, songId) => removeSongFromBandSongList(bandId, listId, songId),
-                  },
-                  {
-                    title: t('songView.setlists'),
-                    emptyText: t('songView.noSetlists'),
-                    lists: bandSetlists,
-                    onAdd: (listId, songId) => addSongToBandSetlist(bandId, listId, songId),
-                    onRemove: (listId, songId) => removeSongFromBandSetlist(bandId, listId, songId),
-                  },
-                ]}
-              />
-
-              <button
-                className="song-action-btn song-action-btn--import song-action-btn--labeled"
-                onClick={() => updateFromFileInputRef.current?.click()}
-                title={t('songView.updateFromFileTitle', { title: song.title })}
-                aria-label={t('songView.updateFromFileTitle', { title: song.title })}
-                disabled={updatingFromFile}
-              >
-                <FileUp size={14} />
-                <span className="song-action-label">{updatingFromFile ? t('songView.updating') : t('songView.updateFromFile')}</span>
-              </button>
-
-              <button
-                className="song-action-btn song-action-btn--labeled song-action-btn--download"
-                onClick={handleExport}
-                title={t('songView.downloadTitle', { title: song.title })}
-                aria-label={t('songView.downloadTitle', { title: song.title })}
-              >
-                <FileDown size={14} />
-                <span className="song-action-label">{t('songView.download')}</span>
-              </button>
-              <input
-                ref={updateFromFileInputRef}
-                type="file"
-                accept={SONG_TEXT_IMPORT_ACCEPT}
-                onChange={(event) => {
-                  void handleUpdateFromFile(event.target.files);
-                }}
-                style={{ display: 'none' }}
-              />
-
-              {user && (
-                <button
-                  className={`song-action-btn song-action-btn--labeled song-action-btn--history${showHistory ? ' song-action-btn--active' : ''}`}
-                  onClick={() => setShowHistory((prev) => !prev)}
-                  title={showHistory ? t('songView.hideEditHistory') : t('songView.showEditHistory')}
-                  aria-label={showHistory ? t('songView.hideEditHistory') : t('songView.showEditHistory')}
-                  aria-pressed={showHistory}
-                >
-                  <History size={14} />
-                  <span className="song-action-label">{t('songView.history')}</span>
-                </button>
-              )}
-
-              <button
-                className="song-action-btn song-action-btn--edit song-action-btn--labeled"
-                onClick={() => navigate(`/songs/${song.id}/edit`, songPageState ? { state: songPageState } : undefined)}
-                title={t('songList.editSong', { title: song.title })}
-                aria-label={t('songList.editSong', { title: song.title })}
-              >
-                <SquarePen size={14} />
-                <span className="song-action-label">{t('common.edit')}</span>
-              </button>
-              {canDeleteSong ? (
-                <button
-                  className="song-action-btn song-action-btn--delete song-action-btn--labeled"
-                  onClick={handleDelete}
-                  title={t('songList.deleteSong', { title: song.title })}
-                  aria-label={t('songList.deleteSong', { title: song.title })}
-                >
-                  <Trash2 size={14} />
-                  <span className="song-action-label">{t('common.delete')}</span>
-                </button>
-              ) : null}
-            </div>
-          </div>
 
         </div>
       </div>

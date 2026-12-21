@@ -23,7 +23,7 @@ Se você foi convidado quando já tinha conta, o convite também aparece em **Pe
 
 - **Barra lateral**: tudo da banda atual: a **Biblioteca** (todas as músicas), a **Lixeira**, suas **Listas de músicas** e **Setlists**, os **Riders técnicos**, os **Kits de imprensa** e as **Turnês**. O pequeno **+** ao lado de cada título cria um novo item. A barra abaixo do nome da banda mostra quanto armazenamento a banda já usou.
 - **Barra superior**: o botão da barra lateral, a troca entre claro/escuro/palco, tela cheia, o [guia do usuário](/help) (esta página) e o seu perfil.
-- **Botão redondo no canto**: a ação principal de "adicionar" da página em que você está: adicionar uma música na Biblioteca, adicionar músicas em um setlist, adicionar um show na página de Shows.
+- **Botão principal no topo de cada página**: o botão preenchido no cabeçalho é a ação principal da página em que você está: **Adicionar música** na Biblioteca, **Show** em um setlist, **Adicionar show** na página de Shows. Ações menos usadas, como importar e excluir, ficam no menu **⋯** ao lado.
 
 ### No celular
 

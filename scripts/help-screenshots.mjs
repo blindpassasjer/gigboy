@@ -100,7 +100,7 @@ const click = async (page, selector) => { await page.click(selector); await page
   await save(s, 'tool-recorder', { clip: TOOLS });
   await click(page, 'button[aria-label="Hide recorder"]');
   await click(page, 'button[title="Add to a songlist or setlist"]');
-  await save(s, 'add-to-menu', { clip: { x: 220, y: BANNER + 60, width: 700, height: 540 } });
+  await save(s, 'add-to-menu', { clip: { x: 580, y: BANNER + 40, width: 700, height: 540 } });
   await page.keyboard.press('Escape');
   await page.mouse.click(1000, 700);
   await click(page, 'button[aria-label="Show notes"]');

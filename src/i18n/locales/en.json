@@ -1874,5 +1874,18 @@
       "images_one": "{{count}} image",
       "images_other": "{{count}} images"
     }
+  },
+  "pageHeader": {
+    "moreActions": "More actions",
+    "addSong": "Add song",
+    "import": "Import",
+    "print": "Print",
+    "deleteSonglist": "Delete songlist",
+    "deleteSetlist": "Delete setlist",
+    "deleteRider": "Delete rider",
+    "deleteSong": "Delete song",
+    "gigs": "Gigs",
+    "calendarFeed": "Calendar feed",
+    "members": "Members"
   }
 }

@@ -23,7 +23,7 @@ Hvis du blev inviteret, mens du allerede havde en konto, dukker invitationen ogs
 
 - **Sidepanelet**: alt i det aktuelle band: **Biblioteket** (alle sange), **Papirkurv**, dine **Sanglister** og **Sætlister**, **Tekniske ridere**, **Pressekits** og **Turnéer**. Det lille **+** ved hver overskrift opretter en ny. Bjælken under bandnavnet viser, hvor meget lagerplads bandet har brugt.
 - **Topbjælken**: knappen til sidepanelet, skift mellem lys/mørk/scene, fuld skærm, [brugervejledningen](/help) (denne side) og din profil.
-- **Den runde knap i hjørnet**: den vigtigste "tilføj"-handling på den side, du er på: tilføj en sang i Biblioteket, tilføj sange til en sætliste, tilføj en koncert på siden Koncerter.
+- **Hovedknappen øverst på hver side**: den udfyldte knap i sidehovedet er den vigtigste handling på den side, du er på: **Tilføj sang** i Biblioteket, **Koncert** i en sætliste, **Tilføj koncert** på siden Koncerter. Sjældnere handlinger som import og sletning ligger i **⋯**-menuen ved siden af.
 
 ### På telefonen
 

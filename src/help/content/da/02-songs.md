@@ -23,8 +23,8 @@ Hver sang i Gigboy gemmes som ren **ChordPro**-tekst, så dine sange er aldrig l
 
 Der er tre måder at få en sang ind på:
 
-- **Skriv den**: tryk på den runde **+**-knap i Biblioteket, og udfyld formularen (se [Skriv en sang](#skriv-en-sang)).
-- **Importér filer**: brug uploadknappen øverst i Biblioteket ("Importér sangfiler eller en zip-sikkerhedskopi"). Slip ChordPro- eller OnSong-filer ind, eller en hel `.zip`-sikkerhedskopi eller en SongbookPro-sikkerhedskopi (`.sbpbackup`), så konverterer Gigboy dem.
+- **Skriv den**: tryk på **Tilføj sang** øverst i Biblioteket, og udfyld formularen (se [Skriv en sang](#skriv-en-sang)).
+- **Importér filer**: tryk på **Importér** øverst i Biblioteket ("Importér sangfiler eller en zip-sikkerhedskopi"). Slip ChordPro- eller OnSong-filer ind, eller en hel `.zip`-sikkerhedskopi eller en SongbookPro-sikkerhedskopi (`.sbpbackup`), så konverterer Gigboy dem.
 - **Indsæt et ark**: indsæt et akkordark fra Ultimate Guitar, Chordify eller CifraClub i tekstfeltet, så konverterer Gigboy det til ChordPro. Akkorder skrevet i solfège (Do Re Mi) genkendes også.
 
 > **Tip:** Vælg en liste under **Gem i sangliste** i formularen, eller tilføj sangen, mens du ser en sangliste, så ligger den det rigtige sted med det samme.

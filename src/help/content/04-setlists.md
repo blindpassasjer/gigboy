@@ -15,7 +15,7 @@ Both live in the sidebar. Press the **+** next to **Songlists** or **Setlists** 
 ![A setlist.](setlist)
 
 - **Add songs** (the **+** at the top right) opens your library; pick the songs you want.
-- **Reorder songs** (the up/down arrows) shows move-up and move-down buttons on every song. Press the button again when you are done.
+- **Reorder songs** (in the **⋯** menu at the top) shows move-up and move-down buttons on every song. Press **Done reordering** when you are done.
 - Each song shows its key, length and tempo, and the total running time is under the setlist name. The dot on the tempo badge pulses in time, beat one of the bar a little stronger, so you can feel how fast a song goes at a glance.
 - Use the small note icon on a song to leave a **note for the stage** ("Open acoustic, no drums"). Notes appear on the printed sheet and at the top of the song in concert mode.
 - The bin icon on a row removes the song from the setlist. The song stays in your library.
@@ -26,7 +26,7 @@ Both live in the sidebar. Press the **+** next to **Songlists** or **Setlists** 
 
 ## Breaks between sets
 
-Playing more than one set? Press the **hourglass** button at the top of a setlist to add a **break** at the end, or switch on **Reorder songs** and press the hourglass on a song to put a break right after it. Move a break with its arrows like any song.
+Playing more than one set? Press **Add break** at the top of a setlist to add a **break** at the end, or switch on **Reorder songs** and press the hourglass on a song to put a break right after it. Move a break with its arrows like any song.
 
 - A new break is 15 minutes. Press its pencil to change the length or give it a name, such as **Encore** or **Speeches**. Leave the length empty for a break with no set time.
 - Each break shows the running time of the set it ends, and the top of the setlist shows the number of sets and the total break time.
@@ -40,7 +40,7 @@ Press the pencil next to the list name to rename it, or click the little icon to
 
 ![The print view.](setlist-print)
 
-The printer button opens a print view with two layouts:
+The **Print** button opens a print view with two layouts:
 
 - **Setlist sheet** — one large-type page to tape to the floor: song order, key, BPM and your notes.
 - **Full charts** — every song's full chart, one song per page.
@@ -49,8 +49,8 @@ Press **Print / Save as PDF** to print it or save a PDF.
 
 ## Import
 
-The upload button on a list imports a list from a file, which is handy for moving a list between bands or restoring a backup.
+The **⋯** menu on a list has an import option that brings in a list from a file, which is handy for moving a list between bands or restoring a backup.
 
 ## Playing it live
 
-The green **play** button at the top of a setlist starts [concert mode](/help/concert-mode) on it.
+The **Concert** button at the top of a setlist starts [concert mode](/help/concert-mode) on it.

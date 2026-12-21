@@ -190,7 +190,7 @@ export default function InputListEditor({
     <>
       {showHeader ? (
         <div className="list-sticky-header list-sticky-header--scroll-away">
-          <div className="page-section-header resource-header">
+          <div className="page-section-header resource-header page-header">
             <div className="setlist-title-block">
               {isRenaming ? (
                 <input

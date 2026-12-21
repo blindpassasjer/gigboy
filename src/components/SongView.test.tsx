@@ -161,7 +161,8 @@ describe('SongView actions', () => {
 
     render(<SongView song={{ ...baseSong }} bandId="band-1" />);
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete My Song' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete song' }));
 
     await waitFor(() => {
       expect(mocks.removeSongFromBandLibrary).toHaveBeenCalledWith('band-1', 'song-1');

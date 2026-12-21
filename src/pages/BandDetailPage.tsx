@@ -511,18 +511,12 @@ export default function BandDetailPage() {
           headerVariant="bands"
           allSongs={bandSongs}
           pickerSourceNote={t('bandDetail.pickerSourceNote')}
-          headerActions={canEditBand ? (
-            <button
-              type="button"
-              className="btn btn--secondary"
-              onClick={() => songListImportInputRef.current?.click()}
-              title={isImportingSongList ? t('bandDetail.importingSonglist') : t('bandDetail.importSonglist')}
-              aria-label={t('bandDetail.importSonglist')}
-              disabled={isImportingSongList}
-            >
-              <Upload size={14} />
-            </button>
-          ) : undefined}
+          moreItems={canEditBand ? [{
+            label: isImportingSongList ? t('bandDetail.importingSonglist') : t('bandDetail.importSonglist'),
+            icon: <Upload size={15} aria-hidden="true" />,
+            onSelect: () => songListImportInputRef.current?.click(),
+            disabled: isImportingSongList,
+          }] : undefined}
           onAddSong={async (songId) => {
             const error = await addSongToBandSongList(band.id, activeBandSongList.id, songId);
             if (error) {
@@ -543,7 +537,6 @@ export default function BandDetailPage() {
             }
           } : undefined}
           onDeleteList={canEditBand ? () => void handleDeleteBandSongList() : undefined}
-          deleteListLabel={t('bandDetail.deleteSonglist', { name: activeBandSongList.name })}
           onRemoveSong={canEditBand ? async (song) => {
             const error = await removeSongFromBandSongList(band.id, activeBandSongList.id, song.id);
             if (error) {
@@ -597,18 +590,12 @@ export default function BandDetailPage() {
           canDeleteOverride={canEditBand}
           canEdit={canEditBand}
           concertRoute={`/bands/${band.id}/setlists/${activeBandSetlist.id}/concert`}
-          extraActions={canEditBand ? (
-            <button
-              type="button"
-              className="btn btn--secondary"
-              onClick={() => setlistImportInputRef.current?.click()}
-              title={isImportingSetlist ? t('bandDetail.importingSetlist') : t('bandDetail.importSetlist')}
-              aria-label={t('bandDetail.importSetlist')}
-              disabled={isImportingSetlist}
-            >
-              <Upload size={14} />
-            </button>
-          ) : undefined}
+          moreItems={canEditBand ? [{
+            label: isImportingSetlist ? t('bandDetail.importingSetlist') : t('bandDetail.importSetlist'),
+            icon: <Upload size={15} aria-hidden="true" />,
+            onSelect: () => setlistImportInputRef.current?.click(),
+            disabled: isImportingSetlist,
+          }] : undefined}
           onRenameOverride={canEditBand ? async (name) => {
             const error = await renameBandSetlist(band.id, activeBandSetlist.id, name);
             if (error) {
@@ -762,19 +749,19 @@ export default function BandDetailPage() {
         headerMeta={t('bandDetail.memberCount', { count: band.memberIds.length })}
         headerVariant="bands"
         onRenameList={canEditBand ? (name) => void handleRenameBand(name) : undefined}
+        primaryAction={(
+          <Link
+            to="/songs/new"
+            state={{ addSongScope: { kind: 'band', bandId: band.id } }}
+            className="btn btn--primary"
+            title={t('layout.createSong')}
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span className="btn-label">{t('pageHeader.addSong')}</span>
+          </Link>
+        )}
         headerActions={(
           <>
-            {canEditBand && allBandsSongs.length > 0 && (
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => setShowBandPicker(true)}
-                title={t('bandDetail.addFromOtherBand')}
-                aria-label={t('bandDetail.addFromOtherBand')}
-              >
-                <FolderInput size={14} />
-              </button>
-            )}
             {canEditBand && (
               <button
                 type="button"
@@ -784,19 +771,26 @@ export default function BandDetailPage() {
                 aria-label={isImportingSongs ? t('bandDetail.importingSongs') : t('bandDetail.importSongsAria')}
                 disabled={isImportingSongs}
               >
-                <Upload size={14} />
+                <Upload size={15} aria-hidden="true" />
+                <span className="btn-label">{t('pageHeader.import')}</span>
               </button>
             )}
             <button
               type="button"
-              className="btn btn--secondary"
+              className="btn btn--secondary btn--icon"
               onClick={() => navigate(isOwner ? `/bands/${band.id}/settings` : `/bands/${band.id}/members`)}
               title={t('bandDetail.settings')}
+              aria-label={t('bandDetail.settings')}
             >
-              <Settings size={14} />
+              <Settings size={15} aria-hidden="true" />
             </button>
           </>
         )}
+        moreItems={canEditBand && allBandsSongs.length > 0 ? [{
+          label: t('bandDetail.addFromOtherBand'),
+          icon: <FolderInput size={15} aria-hidden="true" />,
+          onSelect: () => setShowBandPicker(true),
+        }] : undefined}
         onDeleteSong={handleDeleteSong}
         bandId={band.id}
       />

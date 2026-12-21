@@ -1928,5 +1928,18 @@
       "images_other": "{{count}} immagini",
       "images_many": "{{count}} immagini"
     }
+  },
+  "pageHeader": {
+    "moreActions": "Altre azioni",
+    "addSong": "Aggiungi brano",
+    "import": "Importa",
+    "print": "Stampa",
+    "deleteSonglist": "Elimina lista brani",
+    "deleteSetlist": "Elimina scaletta",
+    "deleteRider": "Elimina rider",
+    "deleteSong": "Elimina brano",
+    "gigs": "Concerti",
+    "calendarFeed": "Feed calendario",
+    "members": "Membri"
   }
 }

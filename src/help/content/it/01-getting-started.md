@@ -23,7 +23,7 @@ Se sei stato invitato quando avevi già un account, l'invito compare anche in **
 
 - **Barra laterale**: tutto ciò che riguarda la band attuale: la **Libreria** (tutti i brani), il **Cestino**, le tue **Liste di brani** e **Scalette**, i **Rider tecnici**, le **Cartelle stampa** e i **Tour**. Il piccolo **+** accanto a ogni titolo ne crea uno nuovo. La barra sotto il nome della band mostra quanto spazio ha usato la band.
 - **Barra superiore**: il pulsante della barra laterale, il cambio chiaro/scuro/palco, lo schermo intero, la [guida utente](/help) (questa pagina) e il tuo profilo.
-- **Pulsante rotondo nell'angolo**: l'azione principale "aggiungi" della pagina in cui ti trovi: aggiungere un brano nella Libreria, aggiungere brani a una scaletta, aggiungere un concerto nella pagina Concerti.
+- **Pulsante principale in cima a ogni pagina**: il pulsante pieno nell'intestazione è l'azione principale della pagina in cui ti trovi: **Aggiungi brano** nella Libreria, **Concerto** in una scaletta, **Aggiungi concerto** nella pagina Concerti. Le azioni meno frequenti, come importare o eliminare, sono nel menu **⋯** accanto.
 
 ### Sul telefono
 

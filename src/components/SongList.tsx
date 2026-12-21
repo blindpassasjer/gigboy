@@ -41,6 +41,8 @@ import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { readStoredString, removeStoredString, writeStoredString } from '../lib/safeStorage';
 import { useTranslation } from 'react-i18next';
+import MoreMenu from './ui/MoreMenu';
+import type { MoreMenuItem } from './ui/MoreMenu';
 
 type SortBy =
   | 'name-asc'
@@ -89,6 +91,10 @@ interface Props {
   headerMeta?: string;
   headerVariant?: 'songlist' | 'bands';
   headerActions?: ReactNode;
+  /** The page's main action (e.g. Add song), shown first as the filled button. */
+  primaryAction?: ReactNode;
+  /** Rarer actions for the header's "⋯" menu (delete is added last automatically). */
+  moreItems?: MoreMenuItem[];
   onDeleteList?: () => void | Promise<void>;
   deleteListLabel?: string;
   listIcon?: string;
@@ -113,6 +119,8 @@ export default function SongList({
   headerMeta,
   headerVariant = 'songlist',
   headerActions,
+  primaryAction,
+  moreItems,
   onDeleteList,
   deleteListLabel,
   listIcon,
@@ -402,7 +410,7 @@ export default function SongList({
   return (
     <div className="song-list-page">
       <div className="list-sticky-header list-sticky-header--scroll-title">
-      <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header`}>
+      <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header page-header`}>
         <div className="setlist-title-block">
           {listName && (
             isRenaming ? (
@@ -495,7 +503,7 @@ export default function SongList({
                       )}
                     </div>
                   ) : (
-                    listIcon && <span className="resource-title-icon" aria-hidden="true">{listIcon}</span>
+                    <span className="resource-title-icon" aria-hidden="true">{listIcon ?? <Music size={20} />}</span>
                   )}
                   <span>{listName}</span>
                 </h2>
@@ -513,50 +521,37 @@ export default function SongList({
               </div>
             )
           )}
-          <p className="song-list-summary setlist-song-count">{t('songList.songCount', { count: filtered.length })}</p>
-          {headerMeta ? <p className="song-list-summary setlist-song-count">{headerMeta}</p> : null}
+          <p className="song-list-summary setlist-song-count">
+            {t('songList.songCount', { count: filtered.length })}
+            {headerMeta ? ` · ${headerMeta}` : null}
+          </p>
         </div>
         <div className="resource-header-actions">
+          {primaryAction}
           {canTriggerAddSongs && (
             <button
               type="button"
-              className="btn btn--secondary btn--accent"
+              className="btn btn--primary"
               onClick={canAddSongsToList ? openSongPicker : onAddSongsClick}
               title={t('songList.addSongs')}
             >
-              <Plus size={14} />
+              <Plus size={15} aria-hidden="true" />
+              <span className="btn-label">{t('songList.addSongs')}</span>
             </button>
           )}
           {headerActions}
-          {onDeleteList && (
-            <button
-              type="button"
-              className="btn btn--secondary btn--ghost"
-              onClick={() => void onDeleteList()}
-              title={deleteListLabel ?? t('songList.delete', { context: listEntityLabel })}
-              aria-label={deleteListLabel ?? t('songList.delete', { context: listEntityLabel })}
-            >
-              <Trash2 size={14} />
-            </button>
-          )}
-          <div className="view-toggle" role="tablist" aria-label={t('songList.viewMode')}>
-            <button
-              type="button"
-              className={`view-toggle-btn${viewMode === 'list' ? ' active' : ''}`}
-              onClick={() => handleSetViewMode('list')}
-              aria-pressed={viewMode === 'list'}
-            >
-              <Rows3 size={15} />
-            </button>
-            <button
-              type="button"
-              className={`view-toggle-btn${viewMode === 'cards' ? ' active' : ''}`}
-              onClick={() => handleSetViewMode('cards')}
-              aria-pressed={viewMode === 'cards'}
-            >
-              <LayoutGrid size={15} />
-            </button>
-          </div>
+          <MoreMenu
+            label={t('pageHeader.moreActions')}
+            items={[
+              ...(moreItems ?? []),
+              onDeleteList && {
+                label: deleteListLabel ?? t('pageHeader.deleteSonglist'),
+                icon: <Trash2 size={15} aria-hidden="true" />,
+                danger: true,
+                onSelect: () => void onDeleteList(),
+              },
+            ]}
+          />
         </div>
       </div>
       <div className="song-list-controls">
@@ -602,6 +597,24 @@ export default function SongList({
             {activeFilterCount > 0 && activeFilterCount}
           </button>
         )}
+        <div className="view-toggle" role="tablist" aria-label={t('songList.viewMode')}>
+          <button
+            type="button"
+            className={`view-toggle-btn${viewMode === 'list' ? ' active' : ''}`}
+            onClick={() => handleSetViewMode('list')}
+            aria-pressed={viewMode === 'list'}
+          >
+            <Rows3 size={15} />
+          </button>
+          <button
+            type="button"
+            className={`view-toggle-btn${viewMode === 'cards' ? ' active' : ''}`}
+            onClick={() => handleSetViewMode('cards')}
+            aria-pressed={viewMode === 'cards'}
+          >
+            <LayoutGrid size={15} />
+          </button>
+        </div>
       </div>
       <SongFilterBar
         filters={filters}
