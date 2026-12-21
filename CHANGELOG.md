@@ -8,6 +8,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Tidier key and capo controls on the song page.** Both now use the same − / + stepper with a
+  small KEY or CAPO caption above the value, so it's clear which is which and the value no longer
+  looks like a button. A changed key shows its offset (for example "A +2"), and an "Original (G)"
+  link appears next to the steppers only after you change the key. Capo − is greyed out at no capo.
+
 ## [0.6.4] - 2026-12-20
 
 ### Changed

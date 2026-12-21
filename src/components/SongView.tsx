@@ -3,8 +3,6 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  ChevronUp,
-  ChevronDown,
   RotateCcw,
   ListPlus,
   Wrench,
@@ -485,61 +483,77 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             </div>
 
             <div className="song-toolbar-row song-toolbar-row--controls">
-              <div className="transpose-control song-toolbar-controls-group">
+              <div className={`key-stepper${transpose !== 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.keyCaption')}>
                 <button
+                  type="button"
                   onClick={() => adjustTranspose((t) => t - 1)}
                   aria-label={t('songView.transposeDown')}
-                  className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
-                >
-                  <ChevronDown size={16} />
-                </button>
-                <span className="transpose-label song-toolbar-tool-btn song-toolbar-setting-label">
-                  {song.key
-                    ? transpose === 0
-                      ? t('songView.keyOf', { key: song.key })
-                      : t('songView.keyOf', { key: transposeChord(song.key.replace(/^H/i, 'B'), transpose) })
-                    : transpose === 0
-                      ? t('songView.originalKey')
-                      : t('songView.semitones', { count: Math.abs(transpose), value: `${transpose > 0 ? '+' : ''}${transpose}` })}
-                </span>
-                <button
-                  onClick={() => adjustTranspose((t) => t + 1)}
-                  aria-label={t('songView.transposeUp')}
-                  className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
-                >
-                  <ChevronUp size={16} />
-                </button>
-                {canResetTranspose && (
-                  <button
-                    onClick={() => { void handleResetTranspose(); }}
-                    aria-label={t('songView.resetToOriginalKey')}
-                    className="transpose-btn transpose-btn--reset song-toolbar-tool-btn song-toolbar-setting-btn"
-                    title={t('songView.resetToOriginalKey')}
-                  >
-                    <RotateCcw size={13} />
-                  </button>
-                )}
-              </div>
-
-              <div className="transpose-control song-toolbar-controls-group">
-                <button
-                  className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
-                  onClick={() => { void handleUpdateCapo(Math.max(0, (song.capo ?? 0) - 1)); }}
-                  aria-label={t('songView.decreaseCapo')}
+                  title={t('songView.transposeDown')}
+                  className="key-stepper-btn"
                 >
                   −
                 </button>
-                <span className="transpose-label song-toolbar-tool-btn song-toolbar-setting-label">
-                  {(song.capo ?? 0) === 0 ? t('songView.noCapo') : t('songView.capo', { capo: song.capo })}
+                <span className="key-stepper-value" aria-live="polite">
+                  <small>{t('songView.keyCaption')}</small>
+                  <b>
+                    {song.key
+                      ? transposeChord(song.key.replace(/^H/i, 'B'), transpose)
+                      : transpose === 0 ? '0' : `${transpose > 0 ? '+' : '−'}${Math.abs(transpose)}`}
+                    {song.key && transpose !== 0 && (
+                      <i>{`${transpose > 0 ? '+' : '−'}${Math.abs(transpose)}`}</i>
+                    )}
+                  </b>
                 </span>
                 <button
-                  className="transpose-btn song-toolbar-tool-btn song-toolbar-setting-btn"
-                  onClick={() => { void handleUpdateCapo(Math.min(12, (song.capo ?? 0) + 1)); }}
-                  aria-label={t('songView.increaseCapo')}
+                  type="button"
+                  onClick={() => adjustTranspose((t) => t + 1)}
+                  aria-label={t('songView.transposeUp')}
+                  title={t('songView.transposeUp')}
+                  className="key-stepper-btn"
                 >
                   +
                 </button>
               </div>
+
+              <div className={`key-stepper${(song.capo ?? 0) > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.capoCaption')}>
+                <button
+                  type="button"
+                  className="key-stepper-btn"
+                  onClick={() => { void handleUpdateCapo(Math.max(0, (song.capo ?? 0) - 1)); }}
+                  disabled={(song.capo ?? 0) <= 0}
+                  aria-label={t('songView.decreaseCapo')}
+                  title={t('songView.decreaseCapo')}
+                >
+                  −
+                </button>
+                <span className="key-stepper-value" aria-live="polite">
+                  <small>{t('songView.capoCaption')}</small>
+                  <b>{(song.capo ?? 0) === 0 ? t('songView.capoOff') : song.capo}</b>
+                </span>
+                <button
+                  type="button"
+                  className="key-stepper-btn"
+                  onClick={() => { void handleUpdateCapo(Math.min(12, (song.capo ?? 0) + 1)); }}
+                  disabled={(song.capo ?? 0) >= 12}
+                  aria-label={t('songView.increaseCapo')}
+                  title={t('songView.increaseCapo')}
+                >
+                  +
+                </button>
+              </div>
+
+              {canResetTranspose && (
+                <button
+                  type="button"
+                  onClick={() => { void handleResetTranspose(); }}
+                  aria-label={t('songView.resetToOriginalKey')}
+                  title={t('songView.resetToOriginalKey')}
+                  className="key-stepper-reset"
+                >
+                  <RotateCcw size={13} />
+                  {song.key ? t('songView.originalShortKey', { key: song.key }) : t('songView.originalShort')}
+                </button>
+              )}
             </div>
 
 
