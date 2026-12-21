@@ -426,7 +426,8 @@ export default function Layout({ children }: Props) {
       return;
     }
 
-    const contrast = dark ? '#1b1512' : '#ffffff';
+    // The band blue is the same dark-enough blue in every theme, so its text stays white.
+    const contrast = '#ffffff';
     const bandColor = '#1565c0';
 
     rootStyle.setProperty('--bands-hue', bandColor);

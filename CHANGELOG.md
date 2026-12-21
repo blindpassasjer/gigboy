@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- **Readable filled buttons in dark and stage mode.** Save, Create invite link, Export and other
+  filled blue buttons had dark text on dark blue in dark mode; they now have white text. Filled
+  buttons in the main colour (the round add button, Concert) now use the theme's own text colour
+  instead of always white, so dark mode shows a dark icon on light blue and stage mode black on yellow.
+- **Song page actions in dark mode.** "Update from file" and "Edit" were close to invisible on the
+  dark background; they now use brighter colours there.
+- **Gig calendar on phones** no longer breaks the weekday names in half ("MO / N").
+
 ## [0.6.5] - 2026-12-21
 
 ### Changed
