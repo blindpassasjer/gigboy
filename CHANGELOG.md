@@ -8,6 +8,16 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-21
+
+### Fixed
+- **Concert mode: the next-song cue sits at the foot of the screen.** Scrolling through a song
+  shorter than the screen, "next 4/10" now stays at the bottom instead of right under the last line.
+- **Concert mode columns fill one at a time.** On a wide screen, a song that fits on one page now
+  fills the first column before starting the next, like a printed sheet, instead of being shared
+  out evenly (which split verses at odd places). It uses only as many columns as it needs,
+  centred, and a song that fits in one column is shown as one.
+
 ## [0.6.6] - 2026-12-21
 
 ### Changed

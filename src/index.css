@@ -7903,6 +7903,21 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .concert-page-viewport--scroll .concert-page-content {
   padding-bottom: 5rem;
+  /* At least a screen tall, so the next-song cue (pushed down by its auto margin) sits at the
+     foot of the screen when the song is shorter than that, not straight under the last line. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.concert-page-viewport--scroll .concert-page-content > .song-notes-stage {
+  margin-bottom: var(--space-xl);
+}
+
+.concert-page-viewport--scroll .concert-page-content > .concert-next-song {
+  margin-top: auto;
+  margin-right: var(--space-md);
 }
 
 /* Page mode with the floating Previous / Next buttons: pages end above them, so no line
