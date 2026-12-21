@@ -29,7 +29,7 @@ interface Props {
 /**
  * The one page header every page uses: optional back link above, then a card with an icon tile,
  * the title, a muted subtitle and the page's actions. Lists (songlists, setlists, riders, press kits)
- * build the same markup themselves because their title has rename and icon-picker controls; both
+ * build the same markup themselves because their title has a rename control; both
  * share the `.page-header*` classes in index.css.
  */
 export default function PageHeader({

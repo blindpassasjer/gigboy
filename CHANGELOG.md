@@ -8,6 +8,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **New press kit and New rider buttons** in the press kit and technical rider page headers (they
+  were only reachable from the + in the sidebar after the round add button went away).
+
+### Removed
+- **Choosing an icon** for songlists, setlists, technical riders and press kits. Lists keep the
+  icon they already have; new ones get the standard icon.
+
 ## [0.6.7] - 2026-12-21
 
 ### Fixed

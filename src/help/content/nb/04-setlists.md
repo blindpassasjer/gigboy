@@ -32,9 +32,9 @@ Spiller dere mer enn ett sett? Trykk på **Legg til pause** øverst i settlisten
 - Hver pause viser spilletiden for settet den avslutter, og toppen av settlisten viser antall sett og samlet pausetid.
 - Utskriften viser hvert sett under sin egen overskrift, med pausen mellom.
 
-## Navn og ikon
+## Navn
 
-Trykk på blyanten ved listenavnet for å gi den nytt navn, eller klikk på det lille ikonet for å velge en emoji til sidepanelet.
+Trykk på blyanten ved listenavnet for å gi den nytt navn.
 
 ## Utskrift og PDF
 

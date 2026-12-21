@@ -1,7 +1,7 @@
 import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link2, PenLine, Plus, Trash2, Map, RotateCw, Maximize2 } from 'lucide-react';
+import { Link2, PenLine, Plus, Trash2, RotateCw, Maximize2 } from 'lucide-react';
 import type { SongHandNoteDocument, Stageplot, StageplotItem } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { generateId } from '../lib/uuid';
@@ -18,7 +18,6 @@ import {
   STAGEPLOT_ITEM_SCALE_MIN,
   STAGEPLOT_ITEM_SCALE_MAX,
 } from '../lib/stageplotIcons';
-import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
 import { clamp01 } from '../lib/lineAnchor';
 import { useTranslation } from 'react-i18next';
 
@@ -28,7 +27,6 @@ interface StageplotEditorProps {
   showHeader?: boolean;
   toolbarPortalTarget?: HTMLElement | null;
   onRename: (name: string) => void;
-  onUpdateIcon: (icon?: string) => void;
   onDelete: () => Promise<void>;
   onSaveContent: (items: StageplotItem[], drawingLayers: SongHandNoteDocument[]) => Promise<void>;
   onCopyPublicLink: () => Promise<void>;
@@ -110,11 +108,6 @@ const PALETTE_CATEGORIES: PaletteCategory[] = [
   },
 ];
 
-function normalizeEmojiIcon(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return [...trimmed].slice(0, 2).join('');
-}
 
 function normalizeRotation(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
@@ -302,7 +295,6 @@ export default function StageplotEditor({
   showHeader = true,
   toolbarPortalTarget = null,
   onRename,
-  onUpdateIcon,
   onDelete,
   onSaveContent,
   onCopyPublicLink,
@@ -313,19 +305,14 @@ export default function StageplotEditor({
   const [drawingLayers, setDrawingLayers] = useState<SongHandNoteDocument[]>(stageplot.drawingLayers ?? []);
   const [renameValue, setRenameValue] = useState(stageplot.name);
   const [renaming, setRenaming] = useState(false);
-  const [iconDraft, setIconDraft] = useState(stageplot.icon ?? '🎤');
-  const [showIconEditor, setShowIconEditor] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const saveStateResetTimerRef = useRef<number | null>(null);
-  const iconPickerRef = useRef<HTMLDivElement | null>(null);
-  const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setItems(stageplot.items);
     setDrawingLayers(stageplot.drawingLayers ?? []);
     setRenameValue(stageplot.name);
-    setIconDraft(stageplot.icon ?? '🎤');
   }, [stageplot]);
 
   useEffect(() => {
@@ -335,30 +322,6 @@ export default function StageplotEditor({
       }
     };
   }, []);
-
-  useEffect(() => {
-    if (!showIconEditor) return;
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (iconPickerRef.current?.contains(target)) return;
-      if (iconTriggerRef.current?.contains(target)) return;
-      setShowIconEditor(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowIconEditor(false);
-      iconTriggerRef.current?.focus();
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showIconEditor]);
 
   // Split for the legend: most items feed a numbered input channel, but a
   // few (monitors, PA, subs, IEM) are outputs from the desk and belong on
@@ -796,59 +759,7 @@ export default function StageplotEditor({
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist" onDoubleClick={() => canEdit && setRenaming(true)}>
-                    {canEdit ? (
-                      <div className="icon-picker-wrapper" ref={iconPickerRef}>
-                        <button
-                          ref={iconTriggerRef}
-                          type="button"
-                          className={`icon-picker-trigger${showIconEditor ? ' is-open' : ''}`}
-                          aria-haspopup="dialog"
-                          aria-expanded={showIconEditor}
-                          onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title={t('stageplot.changeIcon')}
-                          aria-label={t('stageplot.changeIcon')}
-                        >
-                          <span className="resource-title-icon" aria-hidden="true">{stageplot.icon ?? '🗺️'}</span>
-                        </button>
-                        {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label={t('stageplot.chooseIcon')}>
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('stageplot.iconOptions')}>
-                              <button
-                                type="button"
-                                className={`emoji-choice-btn${!stageplot.icon ? ' active' : ''}`}
-                                onClick={() => { onUpdateIcon(undefined); setIconDraft('🗺️'); setShowIconEditor(false); }}
-                                aria-pressed={!stageplot.icon}
-                              >
-                                <Map size={16} />
-                              </button>
-                              {TECH_RIDER_ICON_OPTIONS.map((emoji) => {
-                                const selected = iconDraft === emoji;
-                                return (
-                                  <button
-                                    key={emoji}
-                                    type="button"
-                                    className={`emoji-choice-btn${selected ? ' active' : ''}`}
-                                    onClick={() => { onUpdateIcon(normalizeEmojiIcon(emoji)); setIconDraft(emoji); setShowIconEditor(false); }}
-                                    aria-pressed={selected}
-                                  >
-                                    {emoji}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            <button
-                              type="button"
-                              className="icon-picker-reset-btn"
-                              onClick={() => { onUpdateIcon(undefined); setIconDraft('🗺️'); setShowIconEditor(false); }}
-                            >
-                              {t('songList.resetToDefault')}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ) : stageplot.icon ? (
-                      <span className="resource-title-icon" aria-hidden="true">{stageplot.icon}</span>
-                    ) : null}
+                    <span className="resource-title-icon" aria-hidden="true">{stageplot.icon ?? '🗺️'}</span>
                     <span>{stageplot.name}</span>
                   </h1>
                   {canEdit ? (

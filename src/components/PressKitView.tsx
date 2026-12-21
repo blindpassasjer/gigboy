@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { Bold, Italic, List, ListOrdered, Heading2, Heading3, Minus, Undo, Redo, Link2, Link2Off, Download, Upload, Trash2, PenLine, Newspaper, X, ArrowDownToLine, GripVertical, Copy, ChevronDown, ChevronRight } from 'lucide-react';
+import { Bold, Italic, List, ListOrdered, Heading2, Heading3, Minus, Undo, Redo, Link2, Link2Off, Download, Upload, Trash2, PenLine, Newspaper, X, ArrowDownToLine, GripVertical, Copy, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { parseImportedPressKitFile, findPressKitJsonFile } from '../utils/pressKitImport';
 import toast from '../utils/anchoredToast';
 import { showConfirmToast } from '../utils/toastDialogs';
@@ -12,7 +12,6 @@ import { dataClient } from '../lib/dataClient';
 import type { PressKitImage, PressKitShare } from '../lib/dataClient/types';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { saveBlob } from '../lib/download';
-import { PRESSKIT_ICON_OPTIONS } from '../lib/iconOptions';
 import { createWebpThumbnail, toUploadableImage } from '../utils/imageThumbnail';
 import { copyText } from '../utils/copyText';
 import type { Gig, PressKit } from '../types';
@@ -45,6 +44,8 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
 }
 
 interface Props {
+  /** Creates a new one and opens it; shown as a header button when set. */
+  onCreateNew?: () => void;
   bandId: string;
   bandName: string;
   kit: PressKit;
@@ -56,49 +57,15 @@ interface Props {
   onUpdateIcon?: (icon?: string) => Promise<void> | void;
 }
 
-function normalizeEmojiIcon(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return [...trimmed].slice(0, 2).join('');
-}
 
-export default function PressKitView({ bandId, bandName, kit, canEdit, userId, userEmail, onDelete, onRename, onUpdateIcon }: Props) {
+export default function PressKitView({ bandId, bandName, kit, canEdit, userId, userEmail, onDelete, onRename, onUpdateIcon, onCreateNew }: Props) {
   const { t } = useTranslation();
   const { deleteBandPressKit, refreshBandPressKits, refreshBandTrash, updateBandLogo, bandToursByBandId, refreshBandTours } = useBands();
 
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(kit.name);
-  const [showIconEditor, setShowIconEditor] = useState(false);
-  const [iconDraft, setIconDraft] = useState(kit.icon ?? '');
-  const iconPickerRef = useRef<HTMLDivElement | null>(null);
-  const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => { if (!isRenaming) setRenameValue(kit.name); }, [isRenaming, kit.name]);
-  useEffect(() => { setIconDraft(kit.icon ?? ''); }, [kit.icon]);
-
-  useEffect(() => {
-    if (!showIconEditor) return;
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (iconPickerRef.current?.contains(target)) return;
-      if (iconTriggerRef.current?.contains(target)) return;
-      setShowIconEditor(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowIconEditor(false);
-      iconTriggerRef.current?.focus();
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showIconEditor]);
 
   const handleRenameCommit = async () => {
     const trimmed = renameValue.trim();
@@ -855,61 +822,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist">
-                    {canEdit && onUpdateIcon ? (
-                      <div className="icon-picker-wrapper" ref={iconPickerRef}>
-                        <button
-                          ref={iconTriggerRef}
-                          type="button"
-                          className={`icon-picker-trigger${showIconEditor ? ' is-open' : ''}`}
-                          aria-haspopup="dialog"
-                          aria-expanded={showIconEditor}
-                          onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title={t('pressKit.changeIcon')}
-                          aria-label={t('pressKit.changeIcon')}
-                        >
-                          <span className="resource-title-icon" aria-hidden="true">
-                            {kit.icon ? kit.icon : <Newspaper size={20} />}
-                          </span>
-                        </button>
-                        {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label={t('pressKit.chooseIcon')}>
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('pressKit.iconOptions')}>
-                              <button
-                                type="button"
-                                className={`emoji-choice-btn${!kit.icon ? ' active' : ''}`}
-                                onClick={() => { void onUpdateIcon(undefined); setIconDraft(''); setShowIconEditor(false); }}
-                                aria-pressed={!kit.icon}
-                              >
-                                <Newspaper size={16} />
-                              </button>
-                              {PRESSKIT_ICON_OPTIONS.map((emoji) => {
-                                const selected = iconDraft === emoji;
-                                return (
-                                  <button
-                                    key={emoji}
-                                    type="button"
-                                    className={`emoji-choice-btn${selected ? ' active' : ''}`}
-                                    onClick={() => { void onUpdateIcon(normalizeEmojiIcon(emoji)); setIconDraft(emoji); setShowIconEditor(false); }}
-                                    aria-pressed={selected}
-                                  >
-                                    {emoji}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            <button
-                              type="button"
-                              className="icon-picker-reset-btn"
-                              onClick={() => { void onUpdateIcon(undefined); setIconDraft(''); setShowIconEditor(false); }}
-                            >
-                              {t('songList.resetToDefault')}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ) : kit.icon ? (
-                      <span className="resource-title-icon" aria-hidden="true">{kit.icon}</span>
-                    ) : null}
+                    <span className="resource-title-icon" aria-hidden="true">{kit.icon ?? <Newspaper size={20} />}</span>
                     {kit.name}
                   </h1>
                   {canEdit && onRename ? (
@@ -966,6 +879,17 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 <Download size={15} aria-hidden="true" />
                 <span className="btn-label">{t('songView.download')}</span>
               </button>
+              {onCreateNew ? (
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={onCreateNew}
+                  title={t('layout.newPressKit')}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  <span className="btn-label">{t('layout.newPressKit')}</span>
+                </button>
+              ) : null}
               <MoreMenu
                 label={t('pageHeader.moreActions')}
                 items={[

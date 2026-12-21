@@ -32,9 +32,9 @@ Playing more than one set? Press **Add break** at the top of a setlist to add a 
 - Each break shows the running time of the set it ends, and the top of the setlist shows the number of sets and the total break time.
 - The printed sheet lists each set under its own heading, with the break between them.
 
-## Name and icon
+## Name
 
-Press the pencil next to the list name to rename it, or click the little icon to choose an emoji for the sidebar.
+Press the pencil next to the list name to rename it.
 
 ## Printing and PDF
 

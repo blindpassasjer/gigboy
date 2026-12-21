@@ -32,9 +32,9 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 - Cada descanso muestra la duración del set que cierra, y la parte de arriba del setlist muestra el número de sets y el tiempo total de descanso.
 - La hoja impresa muestra cada set bajo su propio título, con el descanso entre ellos.
 
-## Nombre e icono
+## Nombre
 
-Pulsa el lápiz junto al nombre de la lista para renombrarla, o haz clic en el pequeño icono para elegir un emoji para la barra lateral.
+Pulsa el lápiz junto al nombre de la lista para renombrarla.
 
 ## Impresión y PDF
 

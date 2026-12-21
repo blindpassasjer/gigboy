@@ -8,7 +8,6 @@ import SongMetaBadges from './SongMetaBadges';
 import SearchClearButton from './SearchClearButton';
 import toast from '../utils/anchoredToast';
 import { showConfirmToast } from '../utils/toastDialogs';
-import { SETLIST_ICON_OPTIONS } from '../lib/iconOptions';
 import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { formatDuration } from '../utils/duration';
@@ -51,7 +50,6 @@ interface Props {
   /** Override the delete handler (skips the default band-scoped delete) */
   onDeleteOverride?: () => void | Promise<void>;
   /** Override the update-icon handler (skips the default band-scoped icon update) */
-  onUpdateIconOverride?: (icon: string | undefined) => void;
   /** Band that owns this setlist — song links carry it as navigation state so SongPage can find band songs */
   bandId: string;
   autoStartRenameToken?: string | number | null;
@@ -59,11 +57,6 @@ interface Props {
   headerVariant?: 'default' | 'bands';
 }
 
-function normalizeEmojiIcon(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return [...trimmed].slice(0, 2).join('');
-}
 
 export default function SetlistsView({
   setlistId,
@@ -87,13 +80,12 @@ export default function SetlistsView({
   canEdit = true,
   onRenameOverride,
   onDeleteOverride,
-  onUpdateIconOverride,
   bandId,
   autoStartRenameToken = null,
   headerVariant = 'default',
 }: Props) {
   const { t } = useTranslation();
-  const { bandSetlistsByBandId, renameBandSetlist, updateBandSetlistIcon, deleteBandSetlist } = useBands();
+  const { bandSetlistsByBandId, renameBandSetlist, deleteBandSetlist } = useBands();
   const { pathname } = useLocation();
   const { user } = useAuth();
   const songBadgeCounts = useSongListBadges(songs, bandId, user?.id);
@@ -108,25 +100,17 @@ export default function SetlistsView({
   const [showSongPicker, setShowSongPicker] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [addingSongListId, setAddingSongListId] = useState<string | null>(null);
-  const [showIconEditor, setShowIconEditor] = useState(false);
-  const [iconDraft, setIconDraft] = useState(effectiveIcon ?? '');
   const [editingSongNoteId, setEditingSongNoteId] = useState<string | null>(null);
   const [songNoteDraft, setSongNoteDraft] = useState('');
   const [editingBreakId, setEditingBreakId] = useState<string | null>(null);
   const [breakLabelDraft, setBreakLabelDraft] = useState('');
   const [breakMinutesDraft, setBreakMinutesDraft] = useState('');
   const renameInputRef = useRef<HTMLInputElement>(null);
-  const iconPickerRef = useRef<HTMLDivElement | null>(null);
-  const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const startRenaming = useCallback(() => {
     setRenameValue(setlistName);
     setIsRenaming(true);
   }, [setlistName]);
-
-  useEffect(() => {
-    setIconDraft(effectiveIcon ?? '');
-  }, [effectiveIcon]);
 
   useEffect(() => {
     setEditingSongNoteId(null);
@@ -215,33 +199,6 @@ export default function SetlistsView({
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
   }, [showSongPicker]);
-
-  useEffect(() => {
-    if (!showIconEditor) return;
-
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (iconPickerRef.current?.contains(target)) return;
-      if (iconTriggerRef.current?.contains(target)) return;
-      setShowIconEditor(false);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowIconEditor(false);
-      iconTriggerRef.current?.focus();
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showIconEditor]);
 
   const openSongPicker = () => {
     setPickerQuery('');
@@ -398,90 +355,7 @@ export default function SetlistsView({
             ) : (
               <div className="song-list-title-row">
                 <h1 className="resource-title setlist-title resource-title--setlist" onDoubleClick={canEdit ? startRenaming : undefined}>
-                  <div className="icon-picker-wrapper" ref={iconPickerRef}>
-                    {canEdit ? (
-                    <button
-                      ref={iconTriggerRef}
-                      type="button"
-                      className={`icon-picker-trigger${showIconEditor ? ' is-open' : ''}`}
-                      aria-haspopup="dialog"
-                      aria-expanded={showIconEditor}
-                      onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                      title={t('setlists.changeIcon')}
-                      aria-label={t('setlists.changeIcon')}
-                    >
-                      {effectiveIcon
-                        ? <span className="resource-title-icon" aria-hidden="true">{effectiveIcon}</span>
-                        : <ListMusic size={16} aria-hidden="true" />}
-                    </button>
-                    ) : (
-                      effectiveIcon
-                        ? <span className="resource-title-icon" aria-hidden="true">{effectiveIcon}</span>
-                        : <ListMusic size={16} aria-hidden="true" />
-                    )}
-                    {canEdit && showIconEditor && (
-                      <div className="icon-picker-popover" role="dialog" aria-label={t('setlists.chooseIcon')}>
-                        <div className="emoji-choice-grid" role="radiogroup" aria-label={t('setlists.iconOptions')}>
-                          <button
-                            type="button"
-                            className={`emoji-choice-btn${!effectiveIcon ? ' active' : ''}`}
-                            onClick={() => {
-                              if (onUpdateIconOverride) {
-                                onUpdateIconOverride(undefined);
-                              } else {
-                                void updateBandSetlistIcon(bandId, setlistId, undefined);
-                              }
-                              setIconDraft('');
-                              setShowIconEditor(false);
-                            }}
-                            aria-label={t('songList.chooseDefaultIcon')}
-                            aria-pressed={!effectiveIcon}
-                          >
-                            <ListMusic size={16} />
-                          </button>
-                          {SETLIST_ICON_OPTIONS.map((emoji) => {
-                            const selected = iconDraft === emoji;
-                            return (
-                              <button
-                                key={emoji}
-                                type="button"
-                                className={`emoji-choice-btn${selected ? ' active' : ''}`}
-                                onClick={() => {
-                                  const icon = normalizeEmojiIcon(emoji);
-                                  if (onUpdateIconOverride) {
-                                    onUpdateIconOverride(icon);
-                                  } else {
-                                    void updateBandSetlistIcon(bandId, setlistId, icon);
-                                  }
-                                  setIconDraft(emoji);
-                                  setShowIconEditor(false);
-                                }}
-                                aria-label={t('songList.chooseIconEmoji', { emoji })}
-                                aria-pressed={selected}
-                              >
-                                {emoji}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <button
-                          type="button"
-                          className="icon-picker-reset-btn"
-                          onClick={() => {
-                            if (onUpdateIconOverride) {
-                              onUpdateIconOverride(undefined);
-                            } else {
-                              void updateBandSetlistIcon(bandId, setlistId, undefined);
-                            }
-                            setIconDraft('');
-                            setShowIconEditor(false);
-                          }}
-                        >
-                          {t('songList.resetToDefault')}
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  <span className="resource-title-icon" aria-hidden="true">{effectiveIcon ?? <ListMusic size={20} />}</span>
                   {setlistName}
                 </h1>
                 {canEdit && (

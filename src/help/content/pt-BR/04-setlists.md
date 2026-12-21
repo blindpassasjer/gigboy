@@ -32,9 +32,9 @@ Vai tocar mais de um set? Toque em **Adicionar intervalo** no topo do setlist pa
 - Cada intervalo mostra a duração do set que ele fecha, e o topo do setlist mostra o número de sets e o tempo total de intervalo.
 - A folha impressa mostra cada set com seu próprio título, com o intervalo entre eles.
 
-## Nome e ícone
+## Nome
 
-Aperte o lápis ao lado do nome da lista para renomeá-la, ou clique no pequeno ícone para escolher um emoji para a barra lateral.
+Aperte o lápis ao lado do nome da lista para renomeá-la.
 
 ## Impressão e PDF
 
