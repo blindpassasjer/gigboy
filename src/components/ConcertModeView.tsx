@@ -137,8 +137,11 @@ function layoutChart(
   delete content.dataset.pageAxis;
   delete content.dataset.columnsFit;
   if (!chart) return computePageOffsets(content, height);
-  delete chart.dataset.columns;
-  Object.assign(chart.style, { width: '', height: '', paddingInline: '', columnCount: '', columnGap: '', columnFill: '' });
+  const resetChart = () => {
+    delete chart.dataset.columns;
+    Object.assign(chart.style, { width: '', height: '', paddingInline: '', marginInline: '', columnCount: '', columnGap: '', columnFill: '' });
+  };
+  resetChart();
   if (!columns || width <= 0) return computePageOffsets(content, height);
 
   const style = getComputedStyle(chart);
@@ -186,8 +189,15 @@ function layoutChart(
   }
   const pages = Math.ceil((lastColumn + 1) / perPage);
   if (pages === 1) {
-    // All on one screen: shared out evenly over the columns, not the first one filled up.
-    chart.style.columnFill = 'balance';
+    // All on one screen. Columns fill one at a time, top to bottom, like a printed sheet (not
+    // shared out evenly, which split verses at odd places), and only as many as the song needs,
+    // centred. A song that fits in one column is laid out as one, as on a narrow screen.
+    const used = lastColumn + 1;
+    if (used < 2) {
+      resetChart();
+      return computePageOffsets(content, height);
+    }
+    Object.assign(chart.style, { width: `${used * pitch}px`, marginInline: 'auto', columnCount: String(used) });
     content.dataset.pageAxis = 'x';
     return [0];
   }
