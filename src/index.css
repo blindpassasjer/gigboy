@@ -208,7 +208,8 @@ textarea {
     .concert-nav-btn,
     .fab-add-song,
     .view-toggle-btn,
-    .transpose-btn,
+    .key-stepper-btn,
+    .key-stepper-reset,
     .song-toolbar-tool-btn,
     .song-notes-draw-toggle,
     .instrument-toggle-btn,
@@ -2062,12 +2063,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   flex-wrap: wrap;
 }
 
-.song-toolbar-controls-group {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
 .song-toolbar-tools-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -2142,17 +2137,11 @@ input, select, textarea { font: inherit; color: var(--text); }
   justify-content: flex-start;
 }
 
-.song-view-header .transpose-control,
 .song-view-header .instrument-toggle {
   background: var(--song-toolbar-elevated-bg);
   border-color: var(--song-item-border);
 }
 
-.song-view-header .transpose-btn {
-  color: color-mix(in srgb, var(--song-header-accent) 86%, var(--song-item-text));
-}
-
-.song-view-header .transpose-label,
 .song-view-header .toggle-label,
 .song-view-header .instrument-toggle-btn {
   color: var(--song-item-muted);
@@ -2178,27 +2167,75 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--song-item-chip-text);
 }
 
-.transpose-control {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  background: var(--bg);
+/* Key (transpose) and capo steppers in the song view's Settings row: − value +, with a
+   small caption above the value so it's clear which is which. */
+.key-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 2.75rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  overflow: hidden;
 }
-.transpose-btn {
-  display: flex;
-  align-items: center;
-  padding: var(--space-2xs) var(--space-xs);
-  border-radius: var(--radius-xs);
+.key-stepper-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  font-size: 1.25rem;
+  line-height: 1;
   color: var(--accent);
-  transition: background .15s;
+  transition: background .15s, color .15s;
 }
-.transpose-btn:hover { background: var(--chord-bg); }
-.transpose-btn--reset { color: var(--muted); opacity: .7; }
-.transpose-btn--reset:hover { color: var(--danger); background: #fde8e8; opacity: 1; }
-.transpose-label { font-size: var(--text-xs); color: var(--muted); min-width: 72px; text-align: center; }
+.key-stepper-btn:hover:not(:disabled) { background: var(--chord-bg); }
+.key-stepper-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.key-stepper-btn:disabled { color: var(--border); cursor: default; }
+.key-stepper-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.25rem;
+  padding: 0 var(--space-xs);
+  border-inline: 1px solid var(--border);
+  user-select: none;
+}
+.key-stepper-value small {
+  font-size: .625rem;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.key-stepper-value b {
+  font-size: var(--text-base);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.key-stepper-value i {
+  margin-inline-start: .2em;
+  font-style: normal;
+  font-size: .6875rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.key-stepper--changed { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.key-stepper--changed .key-stepper-value { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.key-stepper-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 2.25rem;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.key-stepper-reset:hover { color: var(--text); background: var(--chord-bg); }
 
 .toggle-label {
   display: flex;
@@ -2638,19 +2675,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   row-gap: var(--space-sm);
 }
 
-.song-view-header .song-toolbar-row--controls .transpose-control {
-  border: 1px solid color-mix(in srgb, var(--song-header-accent) 28%, var(--song-item-border));
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--song-header-accent) 14%, var(--song-item-bg));
-  padding: var(--space-3xs);
-  overflow: hidden;
-  gap: var(--space-3xs);
-}
-.song-view-header .song-toolbar-row--controls .transpose-btn {
-  border-radius: var(--radius-pill);
-  background: transparent;
-  border-color: transparent;
-}
 .song-view-header .song-toolbar-row--controls .instrument-toggle {
   border: 1px solid color-mix(in srgb, var(--song-header-accent) 28%, var(--song-item-border));
   border-radius: var(--radius-pill);
@@ -2660,7 +2684,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   gap: var(--space-3xs);
 }
 
-.song-view-header .song-toolbar-row--controls .transpose-btn,
 .song-view-header .song-toolbar-row--controls .instrument-toggle-btn {
   padding: var(--space-xs) var(--space-lg);
   min-height: 2.5rem;
@@ -2689,21 +2712,22 @@ input, select, textarea { font: inherit; color: var(--text); }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 16%, transparent);
 }
 
-.song-view-header .song-toolbar-row--controls .song-toolbar-setting-label {
-  cursor: default;
-  min-width: 5rem;
-  justify-content: center;
-  pointer-events: none;
+/* Steppers take the song's accent colour inside the song header. */
+.song-view-header .key-stepper {
+  border-color: color-mix(in srgb, var(--song-header-accent) 26%, var(--song-item-border));
+  background: var(--song-toolbar-elevated-bg);
 }
-
-.song-view-header .song-toolbar-row--controls .transpose-btn--reset,
-.song-view-header .song-toolbar-row--controls .transpose-btn--reset:hover {
-  color: rgb(249,237,237);
-  color: color-mix(in srgb, #fff 92%, var(--danger-strong));
-  border-color: color-mix(in srgb, var(--danger-strong) 45%, var(--song-item-border));
-  background: rgb(135,25,25);
-  background: color-mix(in srgb, var(--danger-strong) 70%, #111);
-}
+.song-view-header .key-stepper-value { border-color: color-mix(in srgb, var(--song-header-accent) 18%, var(--song-item-border)); }
+.song-view-header .key-stepper-value small { color: var(--song-item-muted); }
+.song-view-header .key-stepper-value b { color: var(--song-item-text); }
+.song-view-header .key-stepper-value i,
+.song-view-header .key-stepper-btn { color: var(--song-item-chip-text); }
+.song-view-header .key-stepper-btn:hover:not(:disabled) { background: var(--song-item-chip-bg); }
+.song-view-header .key-stepper-btn:disabled { color: var(--song-item-border); }
+.song-view-header .key-stepper--changed { border-color: color-mix(in srgb, var(--song-header-accent) 60%, var(--song-item-border)); }
+.song-view-header .key-stepper--changed .key-stepper-value { border-color: color-mix(in srgb, var(--song-header-accent) 38%, var(--song-item-border)); }
+.song-view-header .key-stepper-reset { color: var(--song-item-muted); }
+.song-view-header .key-stepper-reset:hover { color: var(--song-item-text); background: var(--song-item-chip-bg); }
 
 .song-media-player {
   width: 100%;
