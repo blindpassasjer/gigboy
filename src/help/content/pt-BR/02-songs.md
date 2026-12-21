@@ -35,7 +35,7 @@ Há três formas de incluir uma música:
 
 Acima da cifra, a página da música tem duas partes:
 
-- **Ajustes e ferramentas**: uma linha com **Tom** e **Capotraste**, um botão para cada [ferramenta](/help/practice-tools) (afinador, metrônomo, notas, gravador e mais) e **Show** no fim. O nome de cada botão fica embaixo dele, e um ponto em Notas, Gravador ou Anexos indica que a música já tem algum. O tom é só seu: cada colega de banda tem o dele, então o naipe de metais pode ler em Mi♭ sem mexer na cifra de mais ninguém.
+- **Ajustes e ferramentas**: uma linha com **Tom** e **Capotraste**, um botão para cada [ferramenta](/help/practice-tools) (afinador, metrônomo, notas, gravador e mais) e **Show** no fim. O nome de cada botão fica embaixo dele, e um ponto em Notas, Gravador ou Arquivos indica que a música já tem algum. O tom é só seu: cada colega de banda tem o dele, então o naipe de metais pode ler em Mi♭ sem mexer na cifra de mais ninguém.
 - **Ações**: adicionar a uma lista, atualizar a partir de um arquivo, baixar, histórico, editar e excluir.
 
 ### Transposição, capotraste e nomes dos acordes

@@ -19,6 +19,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   wide button under the tools on a phone), a dot marks tools that already have notes, takes or
   files, Playback has a headphones icon instead of the same play icon as Concert, and "Original"
   under the key appears once you've changed it. The user guide is updated in every language.
+- **Attachments is now called Files, and Chord finder is now Chords**, on the song page, in the
+  library filters and song badges, in the trash, in the storage breakdown and in the user guide.
 
 ## [0.6.4] - 2026-12-20
 

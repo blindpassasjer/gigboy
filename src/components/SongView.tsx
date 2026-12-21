@@ -628,7 +628,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   <ToolButton
                     icon={<Paperclip size={20} />}
                     label={t('songView.attachments')}
-                    shortLabel={t('songView.attachmentsShort')}
                     active={showAttachments}
                     hasContent={hasAttachments}
                     onClick={() => setShowAttachments((prev) => !prev)}
@@ -639,7 +638,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 <ToolButton
                   icon={<Search size={20} />}
                   label={t('songView.chordFinder')}
-                  shortLabel={t('songView.chordFinderShort')}
                   active={showChordFinder}
                   onClick={() => setShowChordFinder((prev) => !prev)}
                   ariaLabel={showChordFinder ? t('songView.hideChordFinder') : t('songView.showChordFinder')}
@@ -988,11 +986,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
 /** A square icon button in the song page's tools row, with its name in a caption underneath.
  *  A dot in the corner means the tool already has something for this song (notes, takes, files). */
-function ToolButton({ icon, label, shortLabel, active, hasContent = false, onClick, ariaLabel, extra }: {
+function ToolButton({ icon, label, active, hasContent = false, onClick, ariaLabel, extra }: {
   icon: ReactNode;
   label: string;
-  /** Shown instead of label on phones, where the captions share a narrow row. */
-  shortLabel?: string;
   active: boolean;
   hasContent?: boolean;
   onClick: () => void;
@@ -1013,14 +1009,7 @@ function ToolButton({ icon, label, shortLabel, active, hasContent = false, onCli
         {hasContent && <span className="song-tool-dot" aria-hidden="true" />}
         {extra}
       </button>
-      <span className="song-tool-caption" aria-hidden="true">
-        {shortLabel ? (
-          <>
-            <span className="song-tool-caption-long">{label}</span>
-            <span className="song-tool-caption-short">{shortLabel}</span>
-          </>
-        ) : label}
-      </span>
+      <span className="song-tool-caption" aria-hidden="true">{label}</span>
     </div>
   );
 }

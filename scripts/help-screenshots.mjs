@@ -106,9 +106,9 @@ const click = async (page, selector) => { await page.click(selector); await page
   await click(page, 'button[aria-label="Show notes"]');
   await save(s, 'tool-notes', { clip: TOOLS });
   await click(page, 'button[aria-label="Hide notes"]');
-  await click(page, 'button[aria-label="Show chord finder"]');
+  await click(page, 'button[aria-label="Show chords"]');
   await save(s, 'tool-chord-finder', { clip: TOOLS });
-  await click(page, 'button[aria-label="Hide chord finder"]');
+  await click(page, 'button[aria-label="Hide chords"]');
   await click(page, 'button[aria-label^="Edit Amazing Grace"]');
   await save(s, 'song-edit', { clip: MAIN });
   await page.locator('text=ChordPro Lyrics').first().scrollIntoViewIfNeeded();

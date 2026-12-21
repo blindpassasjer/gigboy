@@ -1,6 +1,6 @@
 ---
 title: Ferramentas de estudo e ensaio
-summary: Afinador, metrônomo, gravador, notas, anexos e o localizador de acordes.
+summary: Afinador, metrônomo, gravador, notas, arquivos e acordes.
 ---
 
 As ferramentas da linha **Ajustes e ferramentas** em cada página de música deixa a um toque o que você mais usa no ensaio. Cada ferramenta abre em um painel na própria música; aperte o **×** para fechá-la.
@@ -38,13 +38,13 @@ Toque no botão vermelho para gravar um take direto da página da música, ou us
 
 Suas próprias notas sempre aparecem na cifra. Para acrescentar ou mudar notas, abra **Notas**, toque em qualquer lugar da cifra e digite. Com o painel de Notas aberto, tocar em um acorde adiciona uma nota em vez de mostrar o diagrama; feche o painel para ver os diagramas de novo. Suas notas são suas; o mesmo painel lista todos que deixaram notas na música, então você pode mostrar as notas dos colegas e ligá-las ou desligá-las autor por autor.
 
-## Anexos
+## Arquivos
 
-Anexe PDFs a uma música: partitura escaneada, folha de letra, arranjo de metais. Cada arquivo pode ter até 20 MB. Abra **Anexos** para ver ou baixar.
+Anexe PDFs a uma música: partitura escaneada, folha de letra, arranjo de metais. Cada arquivo pode ter até 20 MB. Abra **Arquivos** para ver ou baixar.
 
-## Localizador de acordes
+## Acordes
 
-![O localizador de acordes.](tool-chord-finder)
+![A ferramenta Acordes.](tool-chord-finder)
 
 Procure o desenho de um acorde para violão, ukulele ou piano. Se a sua banda toca um acorde de um jeito diferente do diagrama embutido, fixe a sua digitação: ela substitui o diagrama embutido em todo lugar, inclusive no [modo show](/help/concert-mode).
 

@@ -2243,7 +2243,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--muted);
 }
 .song-tool--active .song-tool-caption { color: var(--accent); }
-.song-tool-caption-short { display: none; }
 .song-tool-btn {
   position: relative;
   display: grid;
@@ -2343,8 +2342,6 @@ input, select, textarea { font: inherit; color: var(--text); }
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .song-tool-caption-long { display: none; }
-  .song-tool-caption-short { display: inline; }
 }
 
 .toggle-label {

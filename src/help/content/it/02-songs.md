@@ -35,7 +35,7 @@ Hai tre modi per aggiungere un brano:
 
 Sopra lo spartito, la pagina del brano ha due parti:
 
-- **Impostazioni e strumenti**: una riga con **Tonalità** e **Capotasto**, un pulsante per ogni [strumento](/help/practice-tools) (accordatore, metronomo, note, registratore e altro) e **Concerto** in fondo. Il nome di ogni pulsante è scritto sotto, e un puntino su Note, Registratore o Allegati indica che il brano ne ha già. La tonalità è solo tua: ogni compagno ha la sua, così il fiatista può leggere in Mi♭ senza toccare lo spartito di nessun altro.
+- **Impostazioni e strumenti**: una riga con **Tonalità** e **Capotasto**, un pulsante per ogni [strumento](/help/practice-tools) (accordatore, metronomo, note, registratore e altro) e **Concerto** in fondo. Il nome di ogni pulsante è scritto sotto, e un puntino su Note, Registratore o File indica che il brano ne ha già. La tonalità è solo tua: ogni compagno ha la sua, così il fiatista può leggere in Mi♭ senza toccare lo spartito di nessun altro.
 - **Azioni**: aggiungere a una lista, aggiornare da file, scaricare, cronologia, modificare ed eliminare.
 
 ### Trasposizione, capotasto e nomi degli accordi

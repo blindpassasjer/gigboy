@@ -35,7 +35,7 @@ Der er tre måder at få en sang ind på:
 
 Over akkordarket har sangsiden to dele:
 
-- **Indstillinger og værktøjer**: én række med **Toneart** og **Capo**, en knap for hvert [værktøj](/help/practice-tools) (stemmeapparat, metronom, noter, optager og mere) og **Koncert** til sidst. Hver knaps navn står under den, og en prik på Noter, Optager eller Vedhæftede filer betyder, at sangen allerede har nogle. Tonearten er din egen: hver bandkammerat har sin, så blæseren kan læse i E♭ uden at røre ved nogen andres ark.
+- **Indstillinger og værktøjer**: én række med **Toneart** og **Capo**, en knap for hvert [værktøj](/help/practice-tools) (stemmeapparat, metronom, noter, optager og mere) og **Koncert** til sidst. Hver knaps navn står under den, og en prik på Noter, Optager eller Filer betyder, at sangen allerede har nogle. Tonearten er din egen: hver bandkammerat har sin, så blæseren kan læse i E♭ uden at røre ved nogen andres ark.
 - **Handlinger**: tilføj til en liste, opdatér fra fil, download, historik, redigér og slet.
 
 ### Transponering, capo og akkordnavne
