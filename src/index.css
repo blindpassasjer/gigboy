@@ -12746,7 +12746,7 @@ input.stageplot-legend-number:focus {
   box-shadow: var(--shadow);
 }
 .page-header-main,
-.page-header.page-header .setlist-title-block { min-width: 0; flex: 1 1 16rem; }
+.page-header.page-header .setlist-title-block { min-width: 0; flex: 1 1 26rem; }
 .page-header-title-row,
 .page-header.page-header .song-list-title-row {
   display: flex;

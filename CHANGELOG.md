@@ -28,6 +28,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - The song page's coloured Edit / Update from file / Download / Delete row is replaced by Edit and
   a ⋯ menu in the header. The gigs page is titled "Gigs" (or the tour's name), and the members
   page "Members".
+- **User guide and README screenshots** retaken for the new headers and buttons.
 
 ### Fixed
 - **Readable filled buttons in dark and stage mode.** Save, Create invite link, Export and other
