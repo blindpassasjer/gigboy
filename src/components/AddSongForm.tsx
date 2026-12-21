@@ -2,11 +2,12 @@ import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBeforeUnload, useLocation, useNavigate, useBlocker } from 'react-router-dom';
 import { flushSync } from 'react-dom';
-import { ChevronDown, FileUp, Minus, Plus, Redo2, Save, Undo2, Wand2, X } from 'lucide-react';
+import { ChevronDown, FileUp, Minus, Music, Pencil, Plus, Redo2, Save, Undo2, Wand2, X } from 'lucide-react';
 import toast from '../utils/anchoredToast';
 import { generateId } from '../lib/uuid';
 import type { Song } from '../types';
 import { Button } from './ui/Button';
+import PageHeader from './ui/PageHeader';
 import ChordDisplay from './ChordDisplay';
 import ChordProToolbar from './ChordProToolbar';
 import TabDisplay from './TabDisplay';
@@ -662,8 +663,25 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       />
     )}
     <div className="add-song-page">
-      <h1>{mode === 'edit' ? t('songPages.editSong') : t('songPages.addSong')}</h1>
-      <form onSubmit={mode === 'edit' ? (e) => e.preventDefault() : handleSubmit} className="add-song-form">
+      <PageHeader
+        title={mode === 'edit' ? t('songPages.editSong') : t('songPages.addSong')}
+        subtitle={mode === 'edit' && initialSong
+          ? [initialSong.title, initialSong.artist].filter(Boolean).join(' · ')
+          : undefined}
+        icon={mode === 'edit' ? <Pencil size={20} /> : <Music size={20} />}
+        actions={mode === 'add' ? (
+          <>
+            <button type="button" className="btn btn--quiet" onClick={handleCancel}>
+              <span className="btn-label">{t('common.cancel')}</span>
+            </button>
+            <button type="submit" form="add-song-form" className="btn btn--primary">
+              <Save size={15} aria-hidden="true" />
+              <span className="btn-label">{t('songForm.saveSong')}</span>
+            </button>
+          </>
+        ) : undefined}
+      />
+      <form id="add-song-form" onSubmit={mode === 'edit' ? (e) => e.preventDefault() : handleSubmit} className="add-song-form">
         {errors.length > 0 && (
           <ul className="form-errors">
             {errors.map((e) => <li key={e}>{e}</li>)}

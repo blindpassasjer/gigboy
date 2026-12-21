@@ -20,10 +20,12 @@ interface Props {
   icon: ReactNode;
   songId: string;
   sections: AddToSection[];
+  /** Classes for the trigger button; defaults to the compact recorder-style toggle. */
+  buttonClassName?: string;
 }
 
 /** One "Add to" button whose menu groups several kinds of list (songlists, setlists…), ticking those the song is in. */
-export default function AddToMenu({ label, title, icon, songId, sections }: Props) {
+export default function AddToMenu({ label, title, icon, songId, sections, buttonClassName = 'rec-btn rec-btn--toggle' }: Props) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   // Where the menu opens: below the button by default, above it when that side has clearly more room, and always
@@ -52,7 +54,8 @@ export default function AddToMenu({ label, title, icon, songId, sections }: Prop
   return (
     <div className="add-to-list-wrap" ref={wrapRef}>
       <button
-        className="rec-btn rec-btn--toggle"
+        type="button"
+        className={buttonClassName}
         onClick={() => setOpen((v) => !v)}
         title={title}
         aria-label={title}
@@ -60,7 +63,7 @@ export default function AddToMenu({ label, title, icon, songId, sections }: Prop
         aria-haspopup="menu"
       >
         {icon}
-        <span className="song-action-label">{label}</span>
+        <span className="song-action-label btn-label">{label}</span>
       </button>
       {open && (
         <div

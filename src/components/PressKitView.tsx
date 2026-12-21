@@ -19,6 +19,7 @@ import type { Gig, PressKit } from '../types';
 import { useBands } from '../context/BandsContext';
 import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
 import { useTranslation } from 'react-i18next';
+import MoreMenu from './ui/MoreMenu';
 
 type PressKitImageAsset = PressKitImage;
 
@@ -836,7 +837,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       />
       <div className="setlist-shell">
         <div className="list-sticky-header list-sticky-header--scroll-away">
-          <header className="page-section-header bands-header resource-header">
+          <header className="page-section-header bands-header resource-header page-header">
             <div className="setlist-title-block">
               {isRenaming ? (
                 <input
@@ -925,11 +926,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 <>
                   <button
                     type="button"
-                    className="btn btn--accent"
+                    className="btn btn--primary"
                     onClick={() => { void handleCopyUrl(activeShare.publicUrl); }}
                     title={t('rider.copyPublicLink')}
                   >
-                    <Link2 size={14} /> {t('gigs.copyLink')}
+                    <Link2 size={15} aria-hidden="true" />
+                    <span className="btn-label">{t('gigs.copyLink')}</span>
                   </button>
                   <button
                     type="button"
@@ -938,18 +940,20 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     disabled={busyDisable}
                     title={t('rider.disablePublicLink')}
                   >
-                    <Link2Off size={14} /> {busyDisable ? t('pressKit.disabling') : t('rider.disableLink')}
+                    <Link2Off size={15} aria-hidden="true" />
+                    <span className="btn-label">{busyDisable ? t('pressKit.disabling') : t('rider.disableLink')}</span>
                   </button>
                 </>
               ) : (
                 <button
                   type="button"
-                  className="btn btn--accent"
+                  className="btn btn--primary"
                   onClick={() => void handleShare()}
                   disabled={busyShare}
                   title={t('pressKit.createShare')}
                 >
-                  <Link2 size={14} /> {busyShare ? t('pressKit.creating') : t('rider.share')}
+                  <Link2 size={15} aria-hidden="true" />
+                  <span className="btn-label">{busyShare ? t('pressKit.creating') : t('rider.share')}</span>
                 </button>
               )}
               <button
@@ -959,30 +963,26 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 disabled={busyDownload}
                 title={t('rider.downloadZip')}
               >
-                <Download size={14} />
+                <Download size={15} aria-hidden="true" />
+                <span className="btn-label">{t('songView.download')}</span>
               </button>
-              {canEdit && (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => pressKitImportInputRef.current?.click()}
-                  disabled={isImportingPressKit}
-                  title={isImportingPressKit ? t('pressKit.importing') : t('pressKit.importFromFile')}
-                  aria-label={t('pressKit.importFromFile')}
-                >
-                  <Upload size={14} />
-                </button>
-              )}
-              {canEdit && (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => void handleDelete()}
-                  title={t('pressKit.deletePressKit')}
-                >
-                  <Trash2 size={14} />
-                </button>
-              )}
+              <MoreMenu
+                label={t('pageHeader.moreActions')}
+                items={[
+                  canEdit && {
+                    label: isImportingPressKit ? t('pressKit.importing') : t('pressKit.importFromFile'),
+                    icon: <Upload size={15} aria-hidden="true" />,
+                    onSelect: () => pressKitImportInputRef.current?.click(),
+                    disabled: isImportingPressKit,
+                  },
+                  canEdit && {
+                    label: t('pressKit.deletePressKit'),
+                    icon: <Trash2 size={15} aria-hidden="true" />,
+                    danger: true,
+                    onSelect: () => void handleDelete(),
+                  },
+                ]}
+              />
             </div>
           </header>
 

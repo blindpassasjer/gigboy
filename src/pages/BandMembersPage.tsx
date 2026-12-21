@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Users } from 'lucide-react';
+import PageHeader from '../components/ui/PageHeader';
 import toast from '../utils/anchoredToast';
 import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
@@ -60,16 +62,14 @@ export default function BandMembersPage() {
 
   return (
     <section className="bands-page">
-      <header className="bands-header">
-        <div>
-          <h1>{band.name}</h1>
-          <p>{t('bandSettings.membersIntro')}</p>
-        </div>
-      </header>
-
-      <Link to={`/bands/${band.id}/library`} className="btn btn--secondary">
-        {t('bandDetail.backToLibrary')}
-      </Link>
+      <div className="page-header-stack">
+        <PageHeader
+          back={{ to: `/bands/${band.id}/library`, label: t('bandDetail.backToLibrary') }}
+          icon={<Users size={20} />}
+          title={t('pageHeader.members')}
+          subtitle={`${band.name} · ${t('bandSettings.membersIntro')}`}
+        />
+      </div>
 
       <div className="modal-content">
         <BandManagementPanel

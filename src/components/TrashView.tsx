@@ -122,7 +122,7 @@ export default function TrashView({
 
   return (
     <section className="bands-page bands-page--library trash-page">
-      <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header`}>
+      <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header page-header`}>
         <div className="setlist-title-block">
           <h1 className="resource-title">{title}</h1>
           <p className="song-list-summary">{t('trash.autoRemoveNote')}</p>

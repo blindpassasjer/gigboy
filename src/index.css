@@ -206,7 +206,6 @@ textarea {
     .song-picker-close,
     .btn,
     .concert-nav-btn,
-    .fab-add-song,
     .view-toggle-btn,
     .key-stepper-btn,
     .key-stepper-reset,
@@ -768,34 +767,6 @@ input, select, textarea { font: inherit; color: var(--text); }
 [data-theme="dark"] .main-content--band,
 [data-theme="stage"] .main-content--band {
   --accent-h: color-mix(in srgb, var(--bands-hue) 90%, #fff);
-}
-
-/* ─── Floating Add Song Button ───────────────────────────────────────────────── */
-.fab-add-song {
-  position: fixed;
-  bottom: calc(1rem + var(--safe-bottom));
-  right: calc(1.75rem + var(--safe-right));
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border: 0;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0,0,0,.25);
-  transition: background .15s, transform .15s, box-shadow .15s;
-  text-decoration: none;
-}
-.fab-add-song:hover {
-  background: var(--accent-hover, color-mix(in srgb, var(--accent) 85%, #000));
-  transform: scale(1.07);
-  box-shadow: 0 6px 20px rgba(0,0,0,.3);
-  color: var(--accent-contrast);
-  text-decoration: none;
 }
 
 .sidebar-backdrop {
@@ -8863,11 +8834,6 @@ input, select, textarea { font: inherit; color: var(--text); }
     min-width: 100%;
   }
 
-  .fab-add-song {
-    width: 3.5rem;
-    height: 3.5rem;
-    right: calc(1rem + var(--safe-right));
-  }
   .chord-display { padding: var(--space-lg); font-size: var(--text-sm); }
   .song-view-title { font-size: var(--text-lg); }
 }
@@ -12967,3 +12933,313 @@ input.stageplot-legend-number:focus {
   gap: var(--space-sm);
 }
 .data-import-actions [role="status"] { margin-right: auto; }
+
+/* ═══ Shared page header and button set (Dec 2026) ═══════════════════════════════════════════
+   Every page header is the same card: optional back link above it, an icon tile and the title,
+   one muted line under it, actions on the right (under the title on narrow screens, where
+   secondary buttons drop their labels). Used by <PageHeader> and by the list pages, which add
+   `page-header` to their own `.resource-header` markup. Titles are plain text colour everywhere;
+   blue is kept for things you can press. Doubled classes beat the older per-page header rules. */
+.page-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  align-self: flex-start;
+  margin: 0 0 var(--space-sm) var(--space-3xs);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.page-back-link:hover { color: var(--text); text-decoration: none; }
+
+.page-header.page-header {
+  container-type: inline-size;
+  container-name: page-header;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-lg) var(--space-2xl);
+  min-width: 0;
+  padding: var(--space-xl) var(--space-2xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.page-header-main,
+.page-header.page-header .setlist-title-block { min-width: 0; flex: 1 1 16rem; }
+.page-header-title-row,
+.page-header.page-header .song-list-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.page-header.page-header .page-header-title,
+.page-header.page-header .resource-title,
+.page-header.page-header .resource-title.resource-title--setlist,
+.page-header.page-header > .page-header-main h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  font-size: var(--page-title-size);
+  font-weight: var(--fw-heading);
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.page-header.page-header .page-header-subtitle,
+.page-header.page-header .setlist-song-count,
+.page-header.page-header .song-list-summary,
+.page-header.page-header .setlist-subtitle {
+  margin: var(--space-2xs) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* Icon tile: a lucide icon, a list's emoji, the icon picker or an avatar. */
+.page-header-icon,
+.page-header.page-header .icon-picker-trigger,
+.page-header.page-header .resource-title > .resource-title-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: var(--fw-heading);
+  line-height: 1;
+}
+.page-header.page-header .icon-picker-trigger:hover,
+.page-header.page-header .icon-picker-trigger.is-open {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+}
+.page-header-icon svg,
+.page-header.page-header .icon-picker-trigger svg { width: 20px; height: 20px; }
+.page-header.page-header .icon-picker-trigger .resource-title-icon { font-size: 1.25rem; }
+
+.page-header.page-header .title-rename-btn,
+.page-header-rename {
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.page-header.page-header .title-rename-btn:hover,
+.page-header-rename:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-color: transparent;
+}
+
+.page-header-actions,
+.page-header.page-header .resource-header-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-left: auto;
+}
+.page-header.page-header .btn { min-height: 0; height: 2.25rem; font-size: var(--text-sm); }
+
+@container page-header (max-width: 600px) {
+  .page-header-actions,
+  .page-header.page-header .resource-header-actions { justify-content: flex-start; width: 100%; margin-left: 0; }
+  .page-header.page-header .btn:not(.btn--primary, .btn--quiet):has(svg) .btn-label { display: none; }
+  .page-header.page-header .btn:not(.btn--primary, .btn--quiet):has(svg):has(.btn-label) { width: 2.25rem; padding: 0; }
+  .page-header.page-header .btn--primary { flex: 1 1 auto; }
+  .page-header-icon,
+  .page-header.page-header .icon-picker-trigger,
+  .page-header.page-header .resource-title > .resource-title-icon { width: 2.25rem; height: 2.25rem; }
+}
+@media (max-width: 640px) {
+  .page-header.page-header { padding: var(--space-lg) var(--space-xl); }
+  .page-header.page-header .page-header-title,
+  .page-header.page-header .resource-title,
+  .page-header.page-header .resource-title.resource-title--setlist,
+  .page-header.page-header > .page-header-main h1 { font-size: clamp(1.25rem, 1.05rem + 1.2vw, 1.5rem); }
+}
+
+/* "⋯" menu for a page's rarer actions. */
+.more-menu { position: relative; display: inline-flex; }
+.more-menu-list {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  z-index: 300;
+  min-width: 13rem;
+  padding: var(--space-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+@container page-header (max-width: 600px) {
+  .more-menu-list { right: auto; left: 0; }
+}
+.more-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.more-menu-item svg { flex: none; color: var(--muted); }
+.more-menu-item:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.more-menu-item:disabled { opacity: .5; cursor: not-allowed; }
+.more-menu-item--danger,
+.more-menu-item--danger svg { color: var(--danger); }
+
+/* Buttons: four kinds. Primary is flat in the accent colour (no gradient), secondary is neutral
+   on band pages too, quiet has no frame, danger is outlined red. */
+.btn.btn--primary,
+.bands-page .btn.btn--primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+  box-shadow: none;
+}
+.btn.btn--primary:hover:not(:disabled),
+.bands-page .btn.btn--primary:hover:not(:disabled) {
+  background: var(--accent-h);
+  border-color: transparent;
+  box-shadow: none;
+}
+.bands-page .btn.btn--secondary {
+  color: var(--text);
+  border-color: var(--border);
+}
+.bands-page .btn.btn--secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.btn.btn--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+.btn.btn--quiet:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.btn.btn--danger-outline {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+}
+.btn.btn--danger-outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+.btn.btn--icon { width: 2.25rem; padding: 0; }
+
+.page-header-icon:has(.user-avatar) { background: transparent; }
+.page-header-rename {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+/* Back link and header grouped, so a page's own gap doesn't push them apart. */
+.page-header-stack { display: flex; flex-direction: column; }
+.add-song-page > .page-header { margin-bottom: var(--space-xl); }
+.page-header.page-header .btn { gap: var(--space-xs); }
+
+/* Song page: the title row is the shared header (icon, title, actions), inside the song card
+   that also holds the settings and tools. */
+.song-view-heading {
+  container: song-heading / inline-size;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg) var(--space-2xl);
+  width: 100%;
+}
+.song-view-heading .song-view-title-block { min-width: 0; flex: 1 1 16rem; }
+.song-view-heading { flex-wrap: wrap; }
+.song-view-heading-actions { margin-left: auto; }
+.song-view-heading .song-view-title-row { display: flex; align-items: center; gap: var(--space-sm); }
+.song-view-heading .page-header-icon { margin-right: var(--space-2xs); }
+.song-view-heading .song-view-title {
+  color: var(--text);
+  font-size: var(--page-title-size);
+  font-weight: var(--fw-heading);
+  line-height: 1.2;
+}
+.song-view-heading-actions .btn { height: 2.25rem; }
+.song-view-heading-actions .add-to-list-wrap { display: inline-flex; }
+@container song-heading (max-width: 560px) {
+  .song-view-heading-actions { justify-content: flex-start; width: 100%; margin-left: 0; }
+  .song-view-heading-actions .btn:not(.btn--primary) .btn-label { display: none; }
+  .song-view-heading-actions .btn:not(.btn--primary):has(.btn-label) { width: 2.25rem; padding: 0; }
+  .song-view-heading .song-view-title { font-size: clamp(1.25rem, 1.05rem + 1.2vw, 1.5rem); }
+}
+
+/* Song tools row: same frame, corners and colours as the secondary buttons; Concert and an open
+   tool are the primary kind. Layout unchanged. */
+.key-stepper,
+.song-tool-btn {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: var(--radius);
+}
+.key-stepper-btn,
+.song-tool-btn { color: var(--text); }
+.key-stepper-btn:hover:not(:disabled),
+.song-tool-btn:hover { background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
+.song-tool--active .song-tool-btn,
+.song-tool-btn--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.song-tool--active .song-tool-btn:hover,
+.song-tool-btn--primary:hover { background: var(--accent-h); }
+
+/* One toggle style: the rounded segmented control (list/cards, gig/rehearsal) for the
+   preference choices too. */
+.instrument-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  overflow: visible;
+}
+.instrument-toggle-btn {
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.instrument-toggle-btn:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.instrument-toggle-btn.instrument-toggle-btn--active,
+.instrument-toggle-btn.instrument-toggle-btn--active:hover {
+  background: var(--chord-bg);
+  color: var(--accent);
+}
+.view-toggle { box-shadow: none; gap: 2px; padding: 3px; }

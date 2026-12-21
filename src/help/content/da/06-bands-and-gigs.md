@@ -50,7 +50,7 @@ For hver koncert kan du gemme:
 - **sætlisten**, den **tekniske rider** og **pressekittet** til den koncert;
 - **sange** og **sanglister**, I skal spille, ud over sætlisten.
 
-Tryk på den runde knap på siden Koncerter for at tilføje en koncert, og saml koncerter i en **turné** med **+** ved **Turnéer** i sidepanelet. Gamle koncerter flyttes af sig selv til et arkiv.
+Tryk på **Tilføj koncert** øverst på siden Koncerter for at tilføje en koncert, og saml koncerter i en **turné** med **+** ved **Turnéer** i sidepanelet. Gamle koncerter flyttes af sig selv til et arkiv.
 
 ### Øvninger
 

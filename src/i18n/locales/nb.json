@@ -1874,5 +1874,18 @@
       "images_one": "{{count}} bilde",
       "images_other": "{{count}} bilder"
     }
+  },
+  "pageHeader": {
+    "moreActions": "Flere valg",
+    "addSong": "Legg til sang",
+    "import": "Importer",
+    "print": "Skriv ut",
+    "deleteSonglist": "Slett sangliste",
+    "deleteSetlist": "Slett settliste",
+    "deleteRider": "Slett rider",
+    "deleteSong": "Slett sang",
+    "gigs": "Konserter",
+    "calendarFeed": "Kalenderfeed",
+    "members": "Medlemmer"
   }
 }

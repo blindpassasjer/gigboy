@@ -15,7 +15,7 @@ Begge ligger i sidepanelet. Trykk på **+** ved **Sanglister** eller **Settliste
 ![En settliste.](setlist)
 
 - **Legg til sanger** (**+** øverst til høyre) åpner biblioteket ditt; velg sangene du vil ha.
-- **Endre rekkefølge** (pilene opp/ned) viser knapper for å flytte opp og ned på hver sang. Trykk på knappen igjen når du er ferdig.
+- **Endre rekkefølge** (i **⋯**-menyen øverst) viser knapper for å flytte opp og ned på hver sang. Trykk på **Ferdig med å sortere** når du er ferdig.
 - Hver sang viser toneart, lengde og tempo, og total spilletid står under navnet på settlisten. Prikken på tempomerket pulserer i takt, med slag én i takten litt sterkere, så du ser med en gang hvor raskt en sang går.
 - Bruk det lille notatikonet på en sang for å legge igjen et **notat til scenen** («Start akustisk, uten trommer»). Notatene vises på det utskrevne arket og øverst i sangen i konsertmodus.
 - Søppelbøtteikonet på en rad fjerner sangen fra settlisten. Sangen blir liggende i biblioteket.
@@ -26,7 +26,7 @@ Begge ligger i sidepanelet. Trykk på **+** ved **Sanglister** eller **Settliste
 
 ## Pauser mellom sett
 
-Spiller dere mer enn ett sett? Trykk på **timeglass**-knappen øverst i settlisten for å legge til en **pause** på slutten, eller slå på **Endre rekkefølge** og trykk på timeglasset på en sang for å legge en pause rett etter den. Flytt en pause med pilene, som en sang.
+Spiller dere mer enn ett sett? Trykk på **Legg til pause** øverst i settlisten for å legge til en **pause** på slutten, eller slå på **Endre rekkefølge** og trykk på timeglasset på en sang for å legge en pause rett etter den. Flytt en pause med pilene, som en sang.
 
 - En ny pause er 15 minutter. Trykk på blyanten for å endre lengden eller gi den et navn, for eksempel **Ekstranummer** eller **Taler**. La lengden stå tom for en pause uten fast tid.
 - Hver pause viser spilletiden for settet den avslutter, og toppen av settlisten viser antall sett og samlet pausetid.
@@ -40,7 +40,7 @@ Trykk på blyanten ved listenavnet for å gi den nytt navn, eller klikk på det 
 
 ![Utskriftsvisningen.](setlist-print)
 
-Skriverknappen åpner en utskriftsvisning med to oppsett:
+**Skriv ut**-knappen åpner en utskriftsvisning med to oppsett:
 
 - **Settlisteark**: én side med stor skrift som kan tapes til gulvet: rekkefølge, toneart, BPM og notatene dine.
 - **Fullstendige noter**: hele arket for hver sang, én sang per side.
@@ -49,8 +49,8 @@ Trykk på **Skriv ut / Lagre som PDF** for å skrive ut eller lagre en PDF.
 
 ## Importere
 
-Opplastingsknappen på en liste importerer en liste fra en fil, noe som er nyttig for å flytte en liste mellom band eller gjenopprette en sikkerhetskopi.
+**⋯**-menyen på en liste har et importvalg som henter inn en liste fra en fil, noe som er nyttig for å flytte en liste mellom band eller gjenopprette en sikkerhetskopi.
 
 ## Spille den live
 
-Den grønne **play**-knappen øverst i en settliste starter [konsertmodus](/help/concert-mode) med den.
+**Konsert**-knappen øverst i en settliste starter [konsertmodus](/help/concert-mode) med den.

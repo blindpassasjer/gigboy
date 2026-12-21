@@ -1,6 +1,7 @@
 import i18n from '../i18n';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Trash2, X, ArrowDownToLine } from 'lucide-react';
+import { ArrowLeft, Settings, Trash2, Users, X, ArrowDownToLine } from 'lucide-react';
+import PageHeader from '../components/ui/PageHeader';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from '../utils/anchoredToast';
 import { showConfirmToast } from '../utils/toastDialogs';
@@ -374,16 +375,20 @@ export default function BandSettingsPage() {
 
   return (
     <section className="bands-page">
-      <header className="bands-header">
-        <div>
-          <h1>{t('bandSettings.title')}</h1>
-          <p>{band.name}</p>
-        </div>
-      </header>
-
-      <Link to={`/bands/${band.id}/library`} className="back-link">
-        <ArrowLeft size={16} /> {t('bandDetail.backToLibrary')}
-      </Link>
+      <div className="page-header-stack">
+        <PageHeader
+          back={{ to: `/bands/${band.id}/library`, label: t('bandDetail.backToLibrary') }}
+          icon={<Settings size={20} />}
+          title={t('bandSettings.title')}
+          subtitle={band.name}
+          actions={(
+            <Link to={`/bands/${band.id}/members`} className="btn btn--secondary">
+              <Users size={15} aria-hidden="true" />
+              <span className="btn-label">{t('pageHeader.members')}</span>
+            </Link>
+          )}
+        />
+      </div>
 
       <div className="bands-settings-layout">
         <div className="bands-settings-left">

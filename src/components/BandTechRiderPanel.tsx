@@ -13,6 +13,7 @@ import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
 import { saveBlob } from '../lib/download';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { useTranslation } from 'react-i18next';
+import MoreMenu from './ui/MoreMenu';
 
 interface Props {
   bandId: string;
@@ -290,7 +291,7 @@ export default function BandTechRiderPanel({
       <div className="setlist-shell">
 
         <div className="list-sticky-header list-sticky-header--scroll-away">
-          <header className="page-section-header bands-header resource-header">
+          <header className="page-section-header bands-header resource-header page-header">
             <div className="setlist-title-block">
               {isRenaming && canEdit && activeRider ? (
                 <input
@@ -386,11 +387,12 @@ export default function BandTechRiderPanel({
                   <>
                     <button
                       type="button"
-                      className="btn btn--accent"
+                      className="btn btn--primary"
                       onClick={() => void handleCopyRiderPublicLink(activeRider.id, true)}
                       title={t('rider.copyPublicLink')}
                     >
-                      <Link2 size={14} /> {t('gigs.copyLink')}
+                      <Link2 size={15} aria-hidden="true" />
+                      <span className="btn-label">{t('gigs.copyLink')}</span>
                     </button>
                     <button
                       type="button"
@@ -398,31 +400,21 @@ export default function BandTechRiderPanel({
                       onClick={() => void handleDisableRiderPublicLink(activeRider.id)}
                       title={t('rider.disablePublicLink')}
                     >
-                      <Link2Off size={14} /> {t('rider.disableLink')}
+                      <Link2Off size={15} aria-hidden="true" />
+                      <span className="btn-label">{t('rider.disableLink')}</span>
                     </button>
                   </>
                 ) : (
                   <button
                     type="button"
-                    className="btn btn--accent"
+                    className="btn btn--primary"
                     onClick={() => void handleCopyRiderPublicLink(activeRider.id, false)}
                     title={t('rider.createPublicLink')}
                   >
-                    <Link2 size={14} /> {t('rider.share')}
+                    <Link2 size={15} aria-hidden="true" />
+                    <span className="btn-label">{t('rider.share')}</span>
                   </button>
                 )
-              ) : null}
-              {canEdit && activeRider ? (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => riderImportInputRef.current?.click()}
-                  disabled={isImportingRider}
-                  title={isImportingRider ? t('rider.importing') : t('rider.importFromFile')}
-                  aria-label={t('rider.importFromFile')}
-                >
-                  <Upload size={14} />
-                </button>
               ) : null}
               {activeRider ? (
                 <button
@@ -432,19 +424,27 @@ export default function BandTechRiderPanel({
                   disabled={busyDownload}
                   title={t('rider.downloadZip')}
                 >
-                  <Download size={14} />
+                  <Download size={15} aria-hidden="true" />
+                  <span className="btn-label">{t('songView.download')}</span>
                 </button>
               ) : null}
-              {canEdit && activeRider ? (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => void handleDeleteActiveRider()}
-                  title={t('rider.deleteRider', { name: activeRider.name })}
-                >
-                  <Trash2 size={14} />
-                </button>
-              ) : null}
+              <MoreMenu
+                label={t('pageHeader.moreActions')}
+                items={[
+                  canEdit && activeRider && {
+                    label: isImportingRider ? t('rider.importing') : t('rider.importFromFile'),
+                    icon: <Upload size={15} aria-hidden="true" />,
+                    onSelect: () => riderImportInputRef.current?.click(),
+                    disabled: isImportingRider,
+                  },
+                  canEdit && activeRider && {
+                    label: t('pageHeader.deleteRider'),
+                    icon: <Trash2 size={15} aria-hidden="true" />,
+                    danger: true,
+                    onSelect: () => void handleDeleteActiveRider(),
+                  },
+                ]}
+              />
             </div>
           </header>
         </div>

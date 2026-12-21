@@ -1,7 +1,6 @@
 import { Fragment, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpDown, ChevronUp, ChevronDown, Hourglass, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ArrowUpDown, Check, ChevronUp, ChevronDown, Hourglass, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
 import type { SetlistBreak, Song, SongList } from '../types';
 import { useBands } from '../context/BandsContext';
 import LanguageBadge from './LanguageBadge';
@@ -14,6 +13,8 @@ import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { formatDuration } from '../utils/duration';
 import { useTranslation } from 'react-i18next';
+import MoreMenu from './ui/MoreMenu';
+import type { MoreMenuItem } from './ui/MoreMenu';
 import { MAX_BREAK_LABEL_LENGTH, MAX_BREAK_MINUTES, splitIntoSets, totalBreakMinutes, type SetlistEntry } from '../lib/setlistBreaks';
 
 interface Props {
@@ -35,7 +36,8 @@ interface Props {
    * removed through onMoveSong/onRemoveSong with their own ids. */
   onAddBreak?: (afterId: string | null) => void | Promise<void>;
   onUpdateBreak?: (breakId: string, info: SetlistBreak) => void | Promise<void>;
-  extraActions?: ReactNode;
+  /** Rarer actions for the header's "⋯" menu (reorder and delete are added automatically). */
+  moreItems?: MoreMenuItem[];
   /** Override the concert mode URL (defaults to /bands/:bandId/setlists/:id/concert when bandId is present) */
   concertRoute?: string;
   /** Override the icon displayed for this setlist */
@@ -78,7 +80,7 @@ export default function SetlistsView({
   onUpdateSongNote,
   onAddBreak,
   onUpdateBreak,
-  extraActions,
+  moreItems,
   concertRoute,
   setlistIconOverride,
   canDeleteOverride,
@@ -375,7 +377,7 @@ export default function SetlistsView({
   return (
     <div className="setlist-view">
       <div className="list-sticky-header list-sticky-header--scroll-away">
-        <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header`}>
+        <div className={`${headerVariant === 'bands' ? 'bands-header' : 'page-section-header'} resource-header page-header`}>
           <div className="setlist-title-block">
             {isRenaming ? (
               <input
@@ -505,20 +507,53 @@ export default function SetlistsView({
           <div className="resource-header-actions">
             {songs.length > 0 ? (
               <Link
-                className="btn btn--concert"
+                className="btn btn--primary"
                 to={effectiveConcertRoute}
                 title={t('setlists.startConcert', { name: setlistName })}
               >
-                <Play size={14} fill="currentColor" />
+                <Play size={15} aria-hidden="true" />
+                <span className="btn-label">{t('songView.concert')}</span>
               </Link>
             ) : (
               <button
-                className="btn btn--concert"
+                className="btn btn--primary"
                 type="button"
                 disabled
                 title={t('setlists.addSongsForConcert')}
               >
-                <Play size={14} fill="currentColor" />
+                <Play size={15} aria-hidden="true" />
+                <span className="btn-label">{t('songView.concert')}</span>
+              </button>
+            )}
+            {reorderMode ? (
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setReorderMode(false)}
+                aria-pressed
+              >
+                <Check size={15} aria-hidden="true" />
+                <span className="btn-label">{t('setlists.doneReordering')}</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={openSongPicker}
+              title={t('songList.addSongs')}
+            >
+              <Plus size={15} aria-hidden="true" />
+              <span className="btn-label">{t('songList.addSongs')}</span>
+            </button>
+            {onAddBreak && songs.length > 0 && (
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => void onAddBreak(null)}
+                title={t('setlists.addBreak')}
+              >
+                <Hourglass size={15} aria-hidden="true" />
+                <span className="btn-label">{t('setlists.addBreak')}</span>
               </button>
             )}
             {songs.length > 0 && (
@@ -528,49 +563,27 @@ export default function SetlistsView({
                 title={t('setlists.printTitle', { name: setlistName })}
                 aria-label={t('setlists.printAria', { name: setlistName })}
               >
-                <Printer size={14} />
+                <Printer size={15} aria-hidden="true" />
+                <span className="btn-label">{t('pageHeader.print')}</span>
               </Link>
             )}
-            {extraActions}
-            {onAddBreak && songs.length > 0 && (
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => void onAddBreak(null)}
-                title={t('setlists.addBreak')}
-                aria-label={t('setlists.addBreak')}
-              >
-                <Hourglass size={14} />
-              </button>
-            )}
-            <button
-              className="btn btn--secondary"
-              onClick={openSongPicker}
-              title={t('songList.addSongs')}
-            >
-              <Plus size={14} />
-            </button>
-            {entries.length > 1 && (
-              <button
-                className={`btn${reorderMode ? ' btn--accent' : ' btn--secondary'}`}
-                onClick={() => setReorderMode((v) => !v)}
-                title={reorderMode ? t('setlists.doneReordering') : t('setlists.reorder')}
-                aria-label={reorderMode ? t('setlists.doneReordering') : t('setlists.reorder')}
-                aria-pressed={reorderMode}
-              >
-                <ArrowUpDown size={14} />
-              </button>
-            )}
-            {canDeleteSetlist ? (
-              <button
-                className="btn btn--secondary"
-                onClick={() => void handleDeleteSetlist()}
-                title={t('setlists.deleteSetlist', { name: setlistName })}
-                aria-label={t('setlists.deleteSetlist', { name: setlistName })}
-              >
-                <Trash2 size={14} />
-              </button>
-            ) : null}
+            <MoreMenu
+              label={t('pageHeader.moreActions')}
+              items={[
+                ...(moreItems ?? []),
+                entries.length > 1 && !reorderMode && {
+                  label: t('setlists.reorder'),
+                  icon: <ArrowUpDown size={15} aria-hidden="true" />,
+                  onSelect: () => setReorderMode(true),
+                },
+                canDeleteSetlist && {
+                  label: t('pageHeader.deleteSetlist'),
+                  icon: <Trash2 size={15} aria-hidden="true" />,
+                  danger: true,
+                  onSelect: () => void handleDeleteSetlist(),
+                },
+              ]}
+            />
           </div>
         </div>
 

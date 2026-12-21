@@ -15,7 +15,7 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 ![Un setlist.](setlist)
 
 - **Añadir canciones** (el **+** arriba a la derecha) abre tu biblioteca; elige las canciones que quieras.
-- **Reordenar canciones** (las flechas arriba/abajo) muestra botones para subir y bajar cada canción. Pulsa el botón otra vez cuando termines.
+- **Reordenar canciones** (en el menú **⋯** de arriba) muestra botones para subir y bajar cada canción. Pulsa **Terminar de reordenar** cuando acabes.
 - Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist. El punto de la etiqueta de tempo late al compás, con el primer tiempo un poco más fuerte, para que veas de un vistazo lo rápida que es una canción.
 - Usa el pequeño icono de nota de una canción para dejar una **nota para el escenario** ("Empieza en acústico, sin batería"). Las notas aparecen en la hoja impresa y al principio de la canción en modo concierto.
 - El icono de papelera de una fila quita la canción del setlist. La canción sigue en tu biblioteca.
@@ -26,7 +26,7 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 
 ## Descansos entre sets
 
-¿Tocáis más de un set? Pulsa el botón del **reloj de arena** arriba del setlist para añadir un **descanso** al final, o activa **Reordenar canciones** y pulsa el reloj de arena de una canción para poner un descanso justo después. Mueve un descanso con sus flechas, como una canción.
+¿Tocáis más de un set? Pulsa **Añadir descanso** arriba del setlist para añadir un **descanso** al final, o activa **Reordenar canciones** y pulsa el reloj de arena de una canción para poner un descanso justo después. Mueve un descanso con sus flechas, como una canción.
 
 - Un descanso nuevo dura 15 minutos. Pulsa su lápiz para cambiar la duración o darle un nombre, como **Bis** o **Discursos**. Deja la duración vacía para un descanso sin tiempo fijo.
 - Cada descanso muestra la duración del set que cierra, y la parte de arriba del setlist muestra el número de sets y el tiempo total de descanso.
@@ -40,7 +40,7 @@ Pulsa el lápiz junto al nombre de la lista para renombrarla, o haz clic en el p
 
 ![La vista de impresión.](setlist-print)
 
-El botón de la impresora abre una vista de impresión con dos diseños:
+El botón **Imprimir** abre una vista de impresión con dos diseños:
 
 - **Hoja de setlist**: una página con letra grande para pegar en el suelo: orden, tonalidad, BPM y tus notas.
 - **Partituras completas**: la partitura completa de cada canción, una canción por página.
@@ -49,8 +49,8 @@ Pulsa **Imprimir / Guardar como PDF** para imprimirlo o guardar un PDF.
 
 ## Importar
 
-El botón de subida de una lista importa una lista desde un archivo, algo útil para pasar una lista de una banda a otra o restaurar una copia de seguridad.
+El menú **⋯** de una lista tiene una opción para importar una lista desde un archivo, algo útil para pasar una lista de una banda a otra o restaurar una copia de seguridad.
 
 ## Tocarlo en directo
 
-El botón verde de **reproducir** en la parte superior de un setlist inicia el [modo concierto](/help/concert-mode) con él.
+El botón **Concierto** en la parte superior de un setlist inicia el [modo concierto](/help/concert-mode) con él.

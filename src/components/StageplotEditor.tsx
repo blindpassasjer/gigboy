@@ -776,7 +776,7 @@ export default function StageplotEditor({
     <>
       {showHeader ? (
         <div className="list-sticky-header list-sticky-header--scroll-away">
-          <div className="page-section-header resource-header">
+          <div className="page-section-header resource-header page-header">
             <div className="setlist-title-block">
               {renaming ? (
                 <input

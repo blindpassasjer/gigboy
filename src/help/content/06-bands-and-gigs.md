@@ -50,7 +50,7 @@ For each gig you can keep:
 - the **setlist**, **technical rider** and **press kit** for that gig;
 - any **songs** and **song lists** you'll play, on top of the setlist.
 
-Press the round button on the Gigs page to add a gig, and group gigs into a **tour** with the **+** next to **Tours** in the sidebar. Old gigs move into an archive on their own.
+Press **Add gig** at the top of the Gigs page to add a gig, and group gigs into a **tour** with the **+** next to **Tours** in the sidebar. Old gigs move into an archive on their own.
 
 ### Rehearsals
 

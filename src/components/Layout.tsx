@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Sun, Moon, Lightbulb, Maximize2, Minimize2, Coffee, Music, Folder, ListMusic, ClipboardList, Newspaper, ArrowUpRight, CircleHelp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, Sun, Moon, Lightbulb, Maximize2, Minimize2, Coffee, ArrowUpRight, CircleHelp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -22,15 +22,8 @@ interface Props {
 
 export default function Layout({ children }: Props) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { pathname, state } = useLocation();
-  const {
-    bands,
-    addBandSongList,
-    addBandSetlist,
-    addBandInputList,
-    addBandPressKit,
-  } = useBands();
+  const { bands } = useBands();
   const { user } = useAuth();
   const isConcertRoute = pathname.endsWith('/concert')
     && (pathname.startsWith('/bands/') || pathname.startsWith('/songs/'));
@@ -54,31 +47,6 @@ export default function Layout({ children }: Props) {
     ? persistedBandId
     : null;
   const themedBandId = routeBandId ?? stateBandId ?? fallbackBandId;
-  const bandSection = routeBandId ? (routeSegments[2] ?? 'library') : null;
-  const bandSongListId = routeBandId && bandSection === 'songlists' ? (routeSegments[3] ?? null) : null;
-  const activeBand = routeBandId ? bands.find((entry) => entry.id === routeBandId) ?? null : null;
-  const canEditActiveBand = Boolean(
-    activeBand
-      && user
-      && (activeBand.ownerId === user.id || activeBand.memberRoles[user.id] === 'editor')
-  );
-  const addSongFabState = routeBandId
-    ? {
-      addSongScope: {
-        kind: 'band' as const,
-        bandId: routeBandId,
-      },
-      ...(bandSongListId ? { initialSongListId: bandSongListId } : {}),
-    }
-    : undefined;
-  const canShowContextFab = Boolean(routeBandId)
-    && !isConcertRoute
-    && canEditActiveBand
-    && (bandSection === 'library'
-      || bandSection === 'songlists'
-      || bandSection === 'setlists'
-      || bandSection === 'riders'
-      || bandSection === 'press-kit');
   const wasConcertRouteRef = useRef(isConcertRoute);
   const [isNarrowViewport, setIsNarrowViewport] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -116,165 +84,6 @@ export default function Layout({ children }: Props) {
     toast.dismiss();
   }, [pathname]);
 
-  const createBandResource = useCallback(async (kind: 'songlist' | 'setlist' | 'rider' | 'pressKit') => {
-    if (!routeBandId) return;
-
-    const defaults = {
-      songlist: t('layout.newSonglist'),
-      setlist: t('layout.newSetlist'),
-      rider: t('layout.newRider'),
-      pressKit: t('layout.newPressKit'),
-    } as const;
-
-    if (kind === 'songlist') {
-      const result = await addBandSongList(routeBandId, defaults.songlist);
-      if (result.error) {
-        toast.error(result.error);
-        return;
-      }
-      if (result.songListId) {
-        navigate(`/bands/${routeBandId}/songlists/${result.songListId}`, {
-          state: {
-            autoRename: {
-              kind: 'songlist',
-              resourceId: result.songListId,
-              token: Date.now(),
-            },
-          },
-        });
-      }
-      return;
-    }
-
-    if (kind === 'setlist') {
-      const result = await addBandSetlist(routeBandId, defaults.setlist);
-      if (result.error) {
-        toast.error(result.error, { duration: 8000 });
-        return;
-      }
-      if (result.setlistId) {
-        navigate(`/bands/${routeBandId}/setlists/${result.setlistId}`, {
-          state: {
-            autoRename: {
-              kind: 'setlist',
-              resourceId: result.setlistId,
-              token: Date.now(),
-            },
-          },
-        });
-      }
-      return;
-    }
-
-    if (kind === 'pressKit') {
-      const result = await addBandPressKit(routeBandId, defaults.pressKit);
-      if (result.error) {
-        toast.error(result.error, { duration: 8000 });
-        return;
-      }
-      if (result.kitId) {
-        navigate(`/bands/${routeBandId}/press-kit/${result.kitId}`);
-      }
-      return;
-    }
-
-    const result = await addBandInputList(routeBandId, defaults.rider);
-    if (result.error) {
-      toast.error(result.error, { duration: 8000 });
-      return;
-    }
-    if (result.riderId) {
-      navigate(`/bands/${routeBandId}/riders/${result.riderId}`, {
-        state: {
-          autoRename: {
-            kind: 'rider',
-            resourceId: result.riderId,
-            token: Date.now(),
-          },
-        },
-      });
-    }
-  }, [
-    addBandPressKit,
-    addBandSetlist,
-    addBandSongList,
-    addBandInputList,
-    navigate,
-    routeBandId,
-    t,
-  ]);
-
-  const renderContextFab = () => {
-    if (!canShowContextFab || !bandSection) return null;
-
-    if (bandSection === 'library') {
-      return (
-        <Link
-          to="/songs/new"
-          state={addSongFabState}
-          className="fab-add-song"
-          title={t('layout.createSong')}
-          aria-label={t('layout.createSong')}
-        >
-          <Music size={20} />
-        </Link>
-      );
-    }
-
-    if (bandSection === 'songlists') {
-      return (
-        <button
-          type="button"
-          className="fab-add-song"
-          title={t('layout.createSonglist')}
-          aria-label={t('layout.createSonglist')}
-          onClick={() => void createBandResource('songlist')}
-        >
-          <Folder size={20} />
-        </button>
-      );
-    }
-
-    if (bandSection === 'setlists') {
-      return (
-        <button
-          type="button"
-          className="fab-add-song"
-          title={t('layout.createSetlist')}
-          aria-label={t('layout.createSetlist')}
-          onClick={() => void createBandResource('setlist')}
-        >
-          <ListMusic size={20} />
-        </button>
-      );
-    }
-
-    if (bandSection === 'press-kit') {
-      return (
-        <button
-          type="button"
-          className="fab-add-song"
-          title={t('layout.createPressKit')}
-          aria-label={t('layout.createPressKit')}
-          onClick={() => void createBandResource('pressKit')}
-        >
-          <Newspaper size={20} />
-        </button>
-      );
-    }
-
-    return (
-      <button
-        type="button"
-        className="fab-add-song"
-        title={t('layout.createInputList')}
-        aria-label={t('layout.createInputList')}
-        onClick={() => void createBandResource('rider')}
-      >
-        <ClipboardList size={20} />
-      </button>
-    );
-  };
 
   // iOS Safari implements the Fullscreen API for <video> only, so requestFullscreen is
   // absent on the document element there — the button would be a dead no-op. Only show it
@@ -676,7 +485,6 @@ export default function Layout({ children }: Props) {
             </a>
           </footer>
         </main>
-        {renderContextFab()}
       </div>
       </div>
     </>

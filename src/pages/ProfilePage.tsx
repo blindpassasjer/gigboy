@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Download, LogOut, Upload, Mail, ShieldCheck, Sparkles, Trash2, Users } from 'lucide-react';
+import PageHeader from '../components/ui/PageHeader';
 import toast from '../utils/anchoredToast';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -399,23 +400,23 @@ export default function ProfilePage() {
           </form>
         </div>
       )}
-      <header className="profile-account-hero">
-        <div className="profile-account-hero-main">
-          <UserAvatar label={displayName} size="lg" />
-          <div className="profile-account-hero-copy">
-            <h1>{displayName}</h1>
-            <p>@{user.username ?? 'setup'} · {user.email}</p>
-            <button
-              type="button"
-              className="btn btn--ghost profile-logout-btn"
-              disabled={busyLogout}
-              onClick={() => { void onLogout(); }}
-            >
-              <LogOut size={16} /> {busyLogout ? t('profile.signingOut') : t('profile.logOut')}
-            </button>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        className="profile-account-hero"
+        icon={<UserAvatar label={displayName} size="md" />}
+        title={displayName}
+        subtitle={`@${user.username ?? 'setup'} · ${user.email}`}
+        actions={(
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={busyLogout}
+            onClick={() => { void onLogout(); }}
+          >
+            <LogOut size={15} aria-hidden="true" />
+            <span className="btn-label">{busyLogout ? t('profile.signingOut') : t('profile.logOut')}</span>
+          </button>
+        )}
+      />
 
       <div className="profile-account-grid">
         <section className="profile-settings-card profile-settings-card--wide profile-account-info-card">

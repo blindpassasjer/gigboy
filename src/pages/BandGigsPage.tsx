@@ -3,6 +3,7 @@ import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
+  Calendar,
   CalendarDays,
   ChevronDown,
   ChevronRight,
@@ -14,6 +15,7 @@ import {
   Music,
   Pencil,
   PenLine,
+  Plus,
   RefreshCw,
   Rss,
   Search,
@@ -36,6 +38,7 @@ import GigAvailabilityPanel, { AvailabilitySummary } from '../components/GigAvai
 import SearchClearButton from '../components/SearchClearButton';
 import type { AvailabilityStatus, Gig, GigAvailability, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
 import { useTranslation } from 'react-i18next';
+import MoreMenu from '../components/ui/MoreMenu';
 
 type ViewMode = 'calendar' | 'cards' | 'list';
 
@@ -774,12 +777,12 @@ export default function BandGigsPage() {
   const setlistSongsToAdd = (draftSetlist?.songIds ?? []).filter((songId) => songById.has(songId) && !draftSongIds.has(songId));
 
   const webcalUrl = feed ? feed.feedUrl.replace(/^https?:/, 'webcal:') : null;
-  const heading = tour ? tour.name : `${band.name} gigs`;
+  const heading = tour ? tour.name : t('pageHeader.gigs');
 
   return (
     <section className="bands-page">
-      <header className="bands-header">
-        <div>
+      <header className="bands-header page-header">
+        <div className="page-header-main">
           {tour && renamingTour !== null ? (
             <input
               className="gigs-rename-input"
@@ -795,6 +798,7 @@ export default function BandGigsPage() {
             />
           ) : (
             <div className="song-list-title-row">
+              <span className="page-header-icon" aria-hidden="true">{tour?.icon ?? <Calendar size={20} />}</span>
               <h1>{heading}</h1>
               {canEdit && tour && (
                 <button
@@ -809,26 +813,36 @@ export default function BandGigsPage() {
               )}
             </div>
           )}
-          <p>
+          <p className="page-header-subtitle">
             {tour
               ? t('gigs.tourIntro')
             : t('gigs.allIntro')}
           </p>
         </div>
-        <div className="gigs-header-actions">
+        <div className="gigs-header-actions page-header-actions">
+          {canEdit && !draft && (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => setDraft(emptyDraft(tourId))}
+            >
+              <Plus size={15} aria-hidden="true" />
+              <span className="btn-label">{t('gigs.addGig')}</span>
+            </button>
+          )}
           {!tourId && (
             <div className="share-menu" ref={feedMenuRef}>
               <button
                 ref={feedButtonRef}
                 type="button"
-                className="btn btn--secondary btn--accent"
+                className="btn btn--secondary"
                 onClick={() => setShowFeed((v) => !v)}
                 aria-haspopup="dialog"
                 aria-expanded={showFeed}
-                aria-label={t('gigs.calendarFeed')}
                 title={t('gigs.calendarFeed')}
               >
-                <Rss size={14} />
+                <Rss size={15} aria-hidden="true" />
+                <span className="btn-label">{t('pageHeader.calendarFeed')}</span>
               </button>
               {showFeed && (
                 <div className="share-menu-panel" role="dialog" aria-label={t('gigs.calendarSubscription')} ref={feedPanelRef} tabIndex={-1}>
@@ -890,33 +904,19 @@ export default function BandGigsPage() {
               )}
             </div>
           )}
-          {canEdit && tour && (
-            <>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => void handleDeleteTour()}
-                aria-label={t('gigs.deleteTour')}
-                title={t('gigs.deleteTour')}
-              >
-                <Trash2 size={14} />
-              </button>
-            </>
-          )}
+          <MoreMenu
+            label={t('pageHeader.moreActions')}
+            items={[
+              canEdit && tour && {
+                label: t('gigs.deleteTour'),
+                icon: <Trash2 size={15} aria-hidden="true" />,
+                danger: true,
+                onSelect: () => void handleDeleteTour(),
+              },
+            ]}
+          />
         </div>
       </header>
-
-      {canEdit && !draft && (
-        <button
-          type="button"
-          className="fab-add-song"
-          title={t('gigs.addGig')}
-          aria-label={t('gigs.addGig')}
-          onClick={() => setDraft(emptyDraft(tourId))}
-        >
-          <CalendarPlus size={20} />
-        </button>
-      )}
 
       <div className="gigs-toolbar">
         <div className="search-box gigs-search">
