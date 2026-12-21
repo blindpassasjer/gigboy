@@ -23,7 +23,6 @@ import { useTranslation } from 'react-i18next';
 interface PublicPressKitPayload {
   bandName: string;
   bandLogo?: string;
-  pressKitIcon?: string;
   createdAt?: string;
   texts: Array<{ title: string; body: string }>;
   images: Array<{ title: string; url: string; mimeType: string }>;
@@ -41,7 +40,6 @@ async function fetchPublicPressKit(token: string): Promise<PublicPressKitPayload
   return {
     bandName,
     bandLogo: bandLogo ?? undefined,
-    pressKitIcon: kit.icon,
     createdAt: kit.createdAt,
     texts: kit.richText ? [{ title: kit.name, body: kit.richText }] : [],
     images: images.map((image) => ({ title: image.title, url: image.url, mimeType: image.mimeType })),
@@ -295,7 +293,7 @@ export default function PublicBandPressKitPage() {
             </div>
           ) : null}
         </div>
-        <h1 className="public-setlist-title">{payload.pressKitIcon && <span aria-hidden="true">{payload.pressKitIcon} </span>}Press Kit</h1>
+        <h1 className="public-setlist-title">Press Kit</h1>
         <p className="public-setlist-count">{t('publicPressKit.promoPackage')}</p>
         <div className="public-presskit-download-wrap">
           <button

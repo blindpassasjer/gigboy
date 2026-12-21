@@ -856,7 +856,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                           className="sidebar-list-item-btn"
                           onClick={() => { clearGlobalSelection(); navigate(`/bands/${band.id}/songlists/${songList.id}`); onNavigate?.(); }}
                         >
-                          <SidebarItemIcon icon={songList.icon} fallback={<Folder size={14} />} />
+                          <SidebarItemIcon fallback={<Folder size={14} />} />
                           <span className="sidebar-list-name">{songList.name}</span>
                           {songList.songIds.length > 0 && <span className="sidebar-list-count">{songList.songIds.length}</span>}
                         </button>
@@ -923,7 +923,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                           className="sidebar-list-item-btn"
                           onClick={() => { clearGlobalSelection(); navigate(`/bands/${band.id}/setlists/${setlist.id}`); onNavigate?.(); }}
                         >
-                          <SidebarItemIcon icon={setlist.icon} fallback={<ListMusic size={14} />} />
+                          <SidebarItemIcon fallback={<ListMusic size={14} />} />
                           <span className="sidebar-list-name">{setlist.name}</span>
                           {songIdsOnly(setlist.songIds).length > 0 && <span className="sidebar-list-count">{songIdsOnly(setlist.songIds).length}</span>}
                         </button>
@@ -986,7 +986,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                             onNavigate?.();
                           }}
                         >
-                          <SidebarItemIcon icon={rider.icon} fallback={<ClipboardList size={14} />} />
+                          <SidebarItemIcon fallback={<ClipboardList size={14} />} />
                           <span className="sidebar-list-name">{rider.name}</span>
                           {inputCount(rider) > 0 && <span className="sidebar-list-count">{inputCount(rider)}</span>}
                         </button>
@@ -1048,7 +1048,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
                             onNavigate?.();
                           }}
                         >
-                          <SidebarItemIcon icon={kit.icon} fallback={<Newspaper size={14} />} />
+                          <SidebarItemIcon fallback={<Newspaper size={14} />} />
                           <span className="sidebar-list-name">{kit.name}</span>
                           {kit.imageIds.length > 0 && <span className="sidebar-list-count">{kit.imageIds.length}</span>}
                         </button>

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link2, Trash2, PenLine, ClipboardList } from 'lucide-react';
+import { ClipboardList, Link2, Trash2, PenLine } from 'lucide-react';
 import type { InputList } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
-import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
@@ -11,7 +10,6 @@ interface Props {
   showHeader?: boolean;
   onRename: (name: string) => Promise<void> | void;
   onDelete?: () => Promise<void> | void;
-  onUpdateIcon: (icon?: string) => Promise<void> | void;
   onSaveContent: (params: {
     hospitalityNotes: string;
     logisticsNotes: string;
@@ -19,11 +17,6 @@ interface Props {
   onCopyPublicLink: () => Promise<void> | void;
 }
 
-function normalizeEmojiIcon(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return [...trimmed].slice(0, 2).join('');
-}
 
 export default function InputListEditor({
   rider,
@@ -31,7 +24,6 @@ export default function InputListEditor({
   showHeader = true,
   onRename,
   onDelete,
-  onUpdateIcon,
   onSaveContent,
   onCopyPublicLink,
 }: Props) {
@@ -40,13 +32,9 @@ export default function InputListEditor({
   const [renameValue, setRenameValue] = useState(rider.name);
   const [hospitalityNotes, setHospitalityNotes] = useState(rider.hospitalityNotes ?? '');
   const [logisticsNotes, setLogisticsNotes] = useState(rider.logisticsNotes ?? '');
-  const [showIconEditor, setShowIconEditor] = useState(false);
-  const [iconDraft, setIconDraft] = useState(rider.icon ?? '🎤');
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const saveStateResetTimerRef = useRef<number | null>(null);
   const saveRequestIdRef = useRef(0);
-  const iconPickerRef = useRef<HTMLDivElement | null>(null);
-  const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   // Reset ALL local state when the active rider changes (different id).
   const prevRiderIdRef = useRef(rider.id);
@@ -56,10 +44,8 @@ export default function InputListEditor({
     setRenameValue(rider.name);
     setHospitalityNotes(rider.hospitalityNotes ?? '');
     setLogisticsNotes(rider.logisticsNotes ?? '');
-    setIconDraft(rider.icon ?? '🎤');
     setSaveState('idle');
-    setShowIconEditor(false);
-  }, [rider.id, rider.icon, rider.name, rider.hospitalityNotes, rider.logisticsNotes]);
+  }, [rider.id, rider.name, rider.hospitalityNotes, rider.logisticsNotes]);
 
   useEffect(() => {
     return () => {
@@ -73,34 +59,6 @@ export default function InputListEditor({
   useEffect(() => {
     if (!isRenaming) setRenameValue(rider.name);
   }, [isRenaming, rider.name]);
-
-  useEffect(() => {
-    if (!showIconEditor) return;
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (iconPickerRef.current?.contains(target)) return;
-      if (iconTriggerRef.current?.contains(target)) return;
-      setShowIconEditor(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowIconEditor(false);
-      iconTriggerRef.current?.focus();
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showIconEditor]);
-
-  useEffect(() => {
-    setIconDraft(rider.icon ?? '🎤');
-  }, [rider.icon]);
 
   const hasChanges = useMemo(() => {
     return hospitalityNotes !== (rider.hospitalityNotes ?? '') || logisticsNotes !== (rider.logisticsNotes ?? '');
@@ -211,59 +169,7 @@ export default function InputListEditor({
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist">
-                    {canEdit ? (
-                      <div className="icon-picker-wrapper" ref={iconPickerRef}>
-                        <button
-                          ref={iconTriggerRef}
-                          type="button"
-                          className={`icon-picker-trigger${showIconEditor ? ' is-open' : ''}`}
-                          aria-haspopup="dialog"
-                          aria-expanded={showIconEditor}
-                          onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title={t('rider.changeIcon')}
-                          aria-label={t('rider.changeIcon')}
-                        >
-                          <span className="resource-title-icon" aria-hidden="true">{rider.icon ?? '🎤'}</span>
-                        </button>
-                        {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label={t('rider.chooseIcon')}>
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('rider.iconOptions')}>
-                              <button
-                                type="button"
-                                className={`emoji-choice-btn${!rider.icon ? ' active' : ''}`}
-                                onClick={() => { void onUpdateIcon(undefined); setIconDraft('🎤'); setShowIconEditor(false); }}
-                                aria-pressed={!rider.icon}
-                              >
-                                <ClipboardList size={16} />
-                              </button>
-                              {TECH_RIDER_ICON_OPTIONS.map((emoji) => {
-                                const selected = iconDraft === emoji;
-                                return (
-                                  <button
-                                    key={emoji}
-                                    type="button"
-                                    className={`emoji-choice-btn${selected ? ' active' : ''}`}
-                                    onClick={() => { void onUpdateIcon(normalizeEmojiIcon(emoji)); setIconDraft(emoji); setShowIconEditor(false); }}
-                                    aria-pressed={selected}
-                                  >
-                                    {emoji}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            <button
-                              type="button"
-                              className="icon-picker-reset-btn"
-                              onClick={() => { void onUpdateIcon(undefined); setIconDraft('🎤'); setShowIconEditor(false); }}
-                            >
-                              {t('songList.resetToDefault')}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ) : rider.icon ? (
-                      <span className="resource-title-icon" aria-hidden="true">{rider.icon}</span>
-                    ) : null}
+                    <span className="resource-title-icon" aria-hidden="true"><ClipboardList size={20} /></span>
                     {rider.name}
                   </h1>
                   {canEdit ? (

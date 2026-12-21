@@ -32,9 +32,9 @@ Suonate più di un set? Premi **Aggiungi pausa** in cima alla scaletta per aggiu
 - Ogni pausa mostra la durata del set che chiude, e la parte alta della scaletta mostra il numero di set e il tempo totale di pausa.
 - Il foglio stampato mostra ogni set sotto il proprio titolo, con la pausa in mezzo.
 
-## Nome e icona
+## Nome
 
-Premi la matita accanto al nome della lista per rinominarla, oppure clicca sulla piccola icona per scegliere un'emoji per la barra laterale.
+Premi la matita accanto al nome della lista per rinominarla.
 
 ## Stampa e PDF
 

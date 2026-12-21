@@ -32,9 +32,9 @@ Spiller I mere end ét sæt? Tryk på **Tilføj pause** øverst i sætlisten for
 - Hver pause viser spilletiden for det sæt, den afslutter, og toppen af sætlisten viser antal sæt og samlet pausetid.
 - Udskriften viser hvert sæt under sin egen overskrift, med pausen imellem.
 
-## Navn og ikon
+## Navn
 
-Tryk på blyanten ved listens navn for at omdøbe den, eller klik på det lille ikon for at vælge en emoji til sidepanelet.
+Tryk på blyanten ved listens navn for at omdøbe den.
 
 ## Udskrift og PDF
 

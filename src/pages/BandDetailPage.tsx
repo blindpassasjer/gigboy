@@ -2,7 +2,7 @@ import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from '../utils/anchoredToast';
-import { FolderInput, Plus, Search, Settings, Upload, X } from 'lucide-react';
+import { Folder, FolderInput, Plus, Search, Settings, Upload, X } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
 import { generateId } from '../lib/uuid';
 import { useAuth } from '../context/AuthContext';
@@ -43,13 +43,11 @@ export default function BandDetailPage() {
     addSongToBandLibrary,
     removeSongFromBandLibrary,
     renameBandSongList,
-    updateBandSongListIcon,
     deleteBandSongList,
     addSongToBandSongList,
     removeSongFromBandSongList,
     addBandSetlist,
     renameBandSetlist,
-    updateBandSetlistIcon,
     deleteBandSetlist,
     addSongToBandSetlist,
     addSongsToBandSetlist,
@@ -64,6 +62,8 @@ export default function BandDetailPage() {
     refreshBandPressKits,
     renameBandPressKit,
     updateBandPressKitIcon,
+    addBandPressKit,
+    addBandInputList,
   } = useBands();
 
   const band = bands.find((entry) => entry.id === id) ?? null;
@@ -506,7 +506,7 @@ export default function BandDetailPage() {
         <SongList
           songs={songListSongs}
           listName={activeBandSongList.name}
-          listIcon={activeBandSongList.icon}
+          listIcon={<Folder size={20} />}
           headerMeta={undefined}
           headerVariant="bands"
           allSongs={bandSongs}
@@ -526,12 +526,6 @@ export default function BandDetailPage() {
           onDeleteSong={handleDeleteSong}
           onRenameList={canEditBand ? async (name) => {
             const error = await renameBandSongList(band.id, activeBandSongList.id, name);
-            if (error) {
-              toast.error(error);
-            }
-          } : undefined}
-          onUpdateListAppearance={canEditBand ? async (appearance) => {
-            const error = await updateBandSongListIcon(band.id, activeBandSongList.id, appearance.icon);
             if (error) {
               toast.error(error);
             }
@@ -586,7 +580,6 @@ export default function BandDetailPage() {
           allSongs={bandSongs}
           availableSongLists={bandSongLists}
           bandId={band.id}
-          setlistIconOverride={activeBandSetlist.icon}
           canDeleteOverride={canEditBand}
           canEdit={canEditBand}
           concertRoute={`/bands/${band.id}/setlists/${activeBandSetlist.id}/concert`}
@@ -603,12 +596,6 @@ export default function BandDetailPage() {
             }
           } : undefined}
           onDeleteOverride={canEditBand ? () => void handleDeleteBandSetlist() : undefined}
-          onUpdateIconOverride={canEditBand ? async (icon) => {
-            const error = await updateBandSetlistIcon(band.id, activeBandSetlist.id, icon);
-            if (error) {
-              toast.error(error);
-            }
-          } : undefined}
           onMoveSong={async (songId, beforeSongId) => {
             if (!canEditBand) return;
             const error = await moveSongInBandSetlist(band.id, activeBandSetlist.id, songId, beforeSongId);
@@ -660,6 +647,30 @@ export default function BandDetailPage() {
     );
   }
 
+  const createRider = async () => {
+    if (!band) return;
+    const result = await addBandInputList(band.id, t('layout.newRider'));
+    if (result.error) {
+      toast.error(result.error, { duration: 8000 });
+      return;
+    }
+    if (result.riderId) {
+      navigate(`/bands/${band.id}/riders/${result.riderId}`, {
+        state: { autoRename: { kind: 'rider', resourceId: result.riderId, token: Date.now() } },
+      });
+    }
+  };
+
+  const createPressKit = async () => {
+    if (!band) return;
+    const result = await addBandPressKit(band.id, t('layout.newPressKit'));
+    if (result.error) {
+      toast.error(result.error, { duration: 8000 });
+      return;
+    }
+    if (result.kitId) navigate(`/bands/${band.id}/press-kit/${result.kitId}`);
+  };
+
   if (bandSection === 'riders') {
     return (
       <BandTechRiderPanel
@@ -667,6 +678,7 @@ export default function BandDetailPage() {
         bandName={band.name}
         riders={bandInputLists}
         canEdit={canEditBand}
+        onCreateNew={canEditBand ? () => void createRider() : undefined}
         initialRiderId={bandResourceId}
         autoStartRenameToken={
           autoRenameState?.kind === 'rider' && autoRenameState.resourceId === bandResourceId
@@ -687,6 +699,7 @@ export default function BandDetailPage() {
         userId={user?.id ?? null}
         userEmail={user?.email ?? null}
         onDelete={() => { navigate(`/bands/${band.id}/press-kit`); }}
+        onCreateNew={canEditBand ? () => void createPressKit() : undefined}
         onRename={canEditBand ? async (name) => {
           const error = await renameBandPressKit(band.id, activeBandPressKit.id, name);
           if (error) toast.error(error);

@@ -14,7 +14,6 @@ import {
   PenLine,
   Trash2,
   ListMinus,
-  Folder,
   SlidersHorizontal,
 } from 'lucide-react';
 import type { Song } from '../types';
@@ -36,7 +35,6 @@ import {
 } from '../utils/songFilters';
 import type { ArtistUsage, SongFilters } from '../utils/songFilters';
 import { parseChordPro } from '../utils/chordParser';
-import { SONGLIST_ICON_OPTIONS } from '../lib/iconOptions';
 import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { readStoredString, removeStoredString, writeStoredString } from '../lib/safeStorage';
@@ -78,11 +76,6 @@ function getSongPreview(song: Song): string {
   return preview.length > 150 ? `${preview.slice(0, 147).trimEnd()}...` : preview;
 }
 
-function normalizeEmojiIcon(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return [...trimmed].slice(0, 2).join('');
-}
 
 interface Props {
   songs: Song[];
@@ -97,12 +90,11 @@ interface Props {
   moreItems?: MoreMenuItem[];
   onDeleteList?: () => void | Promise<void>;
   deleteListLabel?: string;
-  listIcon?: string;
+  listIcon?: ReactNode;
   allSongs?: Song[];
   onDeleteSong: (song: Song) => void | Promise<void>;
   canDeleteSong?: (song: Song) => boolean;
   onRenameList?: (name: string) => void | Promise<void>;
-  onUpdateListAppearance?: (appearance: { icon?: string }) => void;
   onRemoveSong?: (song: Song) => void;
   onAddSong?: (songId: string) => void;
   onAddSongsClick?: () => void;
@@ -128,7 +120,6 @@ export default function SongList({
   onDeleteSong,
   canDeleteSong,
   onRenameList,
-  onUpdateListAppearance,
   onRemoveSong,
   onAddSong,
   onAddSongsClick,
@@ -217,10 +208,8 @@ export default function SongList({
 
   const [pickerFilters, setPickerFilters] = useState<SongFilters>(EMPTY_SONG_FILTERS);
   const [showPickerFilters, setShowPickerFilters] = useState(false);
-  const [showListAppearanceEditor, setShowListAppearanceEditor] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(listName ?? '');
-  const [listIconDraft, setListIconDraft] = useState(listIcon ?? '');
 
   useEffect(() => {
     if (!isRenaming) {
@@ -228,8 +217,6 @@ export default function SongList({
     }
   }, [listName, isRenaming]);
   const renameInputRef = useRef<HTMLInputElement>(null);
-  const iconPickerRef = useRef<HTMLDivElement | null>(null);
-  const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
   const songPageStateBase = listName
     ? { backTo: pathname, backLabel: listName, bandId: bandId ?? undefined }
     : undefined;
@@ -309,10 +296,6 @@ export default function SongList({
   );
 
   useEffect(() => {
-    setListIconDraft(listIcon ?? '');
-  }, [listIcon]);
-
-  useEffect(() => {
     if (!isRenaming) return;
     renameInputRef.current?.focus();
     renameInputRef.current?.select();
@@ -332,42 +315,11 @@ export default function SongList({
         setShowSongPicker(false);
         setPickerQuery('');
       }
-
-      if (showListAppearanceEditor) {
-        setShowListAppearanceEditor(false);
-      }
     };
 
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [showSongPicker, showListAppearanceEditor]);
-
-  useEffect(() => {
-    if (!showListAppearanceEditor) return;
-
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (iconPickerRef.current?.contains(target)) return;
-      if (iconTriggerRef.current?.contains(target)) return;
-      setShowListAppearanceEditor(false);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowListAppearanceEditor(false);
-      iconTriggerRef.current?.focus();
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showListAppearanceEditor]);
+  }, [showSongPicker]);
 
   const openSongPicker = () => {
     setPickerQuery('');
@@ -436,75 +388,7 @@ export default function SongList({
             ) : (
               <div className="song-list-title-row">
                 <h2 className="resource-title setlist-title resource-title--setlist">
-                  {onUpdateListAppearance ? (
-                    <div className="icon-picker-wrapper" ref={iconPickerRef}>
-                      <button
-                        ref={iconTriggerRef}
-                        type="button"
-                        className={`icon-picker-trigger${showListAppearanceEditor ? ' is-open' : ''}`}
-                        aria-haspopup="dialog"
-                        aria-expanded={showListAppearanceEditor}
-                        onClick={(e) => { e.stopPropagation(); setShowListAppearanceEditor((v) => !v); }}
-                        title={t('songList.changeIcon', { context: listEntityLabel })}
-                        aria-label={t('songList.changeIcon', { context: listEntityLabel })}
-                      >
-                        {listIcon
-                          ? <span className="resource-title-icon" aria-hidden="true">{listIcon}</span>
-                          : <Folder size={16} aria-hidden="true" />}
-                      </button>
-                      {showListAppearanceEditor && (
-                        <div className="icon-picker-popover" role="dialog" aria-label={t('songList.chooseIcon', { context: listEntityLabel })}>
-                          <div className="emoji-choice-grid" role="radiogroup" aria-label={t('songList.iconOptions', { context: listEntityLabel })}>
-                            <button
-                              type="button"
-                              className={`emoji-choice-btn${!listIcon ? ' active' : ''}`}
-                              onClick={() => {
-                                setListIconDraft('');
-                                void onUpdateListAppearance({ icon: undefined });
-                                setShowListAppearanceEditor(false);
-                              }}
-                              aria-label={t('songList.chooseDefaultIcon')}
-                              aria-pressed={!listIcon}
-                            >
-                              <Folder size={16} />
-                            </button>
-                            {SONGLIST_ICON_OPTIONS.map((emoji) => {
-                              const selected = listIconDraft === emoji;
-                              return (
-                                <button
-                                  key={emoji}
-                                  type="button"
-                                  className={`emoji-choice-btn${selected ? ' active' : ''}`}
-                                  onClick={() => {
-                                    setListIconDraft(emoji);
-                                    void onUpdateListAppearance({ icon: normalizeEmojiIcon(emoji) });
-                                    setShowListAppearanceEditor(false);
-                                  }}
-                                  aria-label={t('songList.chooseIconEmoji', { emoji })}
-                                  aria-pressed={selected}
-                                >
-                                  {emoji}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          <button
-                            type="button"
-                            className="icon-picker-reset-btn"
-                            onClick={() => {
-                              void onUpdateListAppearance({ icon: undefined });
-                              setListIconDraft('🎵');
-                              setShowListAppearanceEditor(false);
-                            }}
-                          >
-                            {t('songList.resetToDefault')}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="resource-title-icon" aria-hidden="true">{listIcon ?? <Music size={20} />}</span>
-                  )}
+                  <span className="resource-title-icon" aria-hidden="true">{listIcon ?? <Music size={20} />}</span>
                   <span>{listName}</span>
                 </h2>
                 {onRenameList && (

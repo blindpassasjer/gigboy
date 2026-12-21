@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClipboardList, Download, Link2, Link2Off, PenLine, Trash2, Upload } from 'lucide-react';
+import { ClipboardList, Download, Link2, Link2Off, PenLine, Trash2, Upload, Plus } from 'lucide-react';
 import { parseImportedRiderFile, RIDER_JSON_IMPORT_ACCEPT } from '../utils/riderImport';
 import toast from '../utils/anchoredToast';
 import type { InputList, Stageplot } from '../types';
@@ -9,13 +9,14 @@ import { useBands } from '../context/BandsContext';
 import { buildBandPublicShareUrl } from '../utils/publicShare';
 import { appOrigin } from '../lib/appOrigin';
 import { showConfirmToast } from '../utils/toastDialogs';
-import { TECH_RIDER_ICON_OPTIONS } from '../lib/iconOptions';
 import { saveBlob } from '../lib/download';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from './ui/MoreMenu';
 
 interface Props {
+  /** Creates a new one and opens it; shown as a header button when set. */
+  onCreateNew?: () => void;
   bandId: string;
   bandName: string;
   riders: InputList[];
@@ -24,11 +25,6 @@ interface Props {
   autoStartRenameToken?: string | number | null;
 }
 
-function normalizeEmojiIcon(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return [...trimmed].slice(0, 2).join('');
-}
 
 function slugifyFileName(value: string): string {
   return value.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'technical-rider';
@@ -41,16 +37,13 @@ export default function BandTechRiderPanel({
   canEdit,
   initialRiderId = null,
   autoStartRenameToken = null,
+  onCreateNew,
 }: Props) {
   const { t } = useTranslation();
   const [activeRiderId, setActiveRiderId] = useState<string | null>(null);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
-  const [showIconEditor, setShowIconEditor] = useState(false);
-  const [iconDraft, setIconDraft] = useState('🎤');
   const [toolbarPortalTarget, setToolbarPortalTarget] = useState<HTMLElement | null>(null);
-  const iconPickerRef = useRef<HTMLDivElement | null>(null);
-  const iconTriggerRef = useRef<HTMLButtonElement | null>(null);
   const renameInputRef = useRef<HTMLInputElement | null>(null);
   const riderImportInputRef = useRef<HTMLInputElement | null>(null);
   const [isImportingRider, setIsImportingRider] = useState(false);
@@ -102,37 +95,11 @@ export default function BandTechRiderPanel({
     if (!activeRider) {
       setRenameValue('');
       setIsRenaming(false);
-      setShowIconEditor(false);
       return;
     }
     setRenameValue(activeRider.name);
     setIsRenaming(false);
-    setIconDraft(activeRider.icon ?? '🎤');
   }, [activeRider]);
-
-  useEffect(() => {
-    if (!showIconEditor) return;
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (iconPickerRef.current?.contains(target)) return;
-      if (iconTriggerRef.current?.contains(target)) return;
-      setShowIconEditor(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowIconEditor(false);
-      iconTriggerRef.current?.focus();
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showIconEditor]);
 
   useEffect(() => {
     if (!isRenaming) return;
@@ -146,13 +113,6 @@ export default function BandTechRiderPanel({
     setIsRenaming(true);
   }, [activeRider, autoStartRenameToken, canEdit]);
 
-  const handleUpdateRiderIcon = async (icon?: string) => {
-    if (!activeRider) return;
-    const error = await updateBandInputListIcon(bandId, activeRider.id, icon);
-    if (error) { toast.error(error); return; }
-    setIconDraft(icon ?? '🎤');
-    setShowIconEditor(false);
-  };
 
   const handleRenameCommit = async () => {
     if (!activeRider) return;
@@ -310,61 +270,7 @@ export default function BandTechRiderPanel({
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist">
-                    {canEdit && activeRider ? (
-                      <div className="icon-picker-wrapper" ref={iconPickerRef}>
-                        <button
-                          ref={iconTriggerRef}
-                          type="button"
-                          className={`icon-picker-trigger${showIconEditor ? ' is-open' : ''}`}
-                          aria-haspopup="dialog"
-                          aria-expanded={showIconEditor}
-                          onClick={(e) => { e.stopPropagation(); setShowIconEditor((v) => !v); }}
-                          title={t('rider.changeIcon')}
-                          aria-label={t('rider.changeIcon')}
-                        >
-                          <span className="resource-title-icon" aria-hidden="true">
-                            {activeRider.icon ? activeRider.icon : <ClipboardList size={20} />}
-                          </span>
-                        </button>
-                        {showIconEditor && (
-                          <div className="icon-picker-popover" role="dialog" aria-label={t('rider.chooseIcon')}>
-                            <div className="emoji-choice-grid" role="radiogroup" aria-label={t('rider.iconOptions')}>
-                              <button
-                                type="button"
-                                className={`emoji-choice-btn${!activeRider.icon ? ' active' : ''}`}
-                                onClick={() => void handleUpdateRiderIcon(undefined)}
-                                aria-pressed={!activeRider.icon}
-                              >
-                                <ClipboardList size={16} />
-                              </button>
-                              {TECH_RIDER_ICON_OPTIONS.map((emoji) => {
-                                const selected = iconDraft === emoji;
-                                return (
-                                  <button
-                                    key={emoji}
-                                    type="button"
-                                    className={`emoji-choice-btn${selected ? ' active' : ''}`}
-                                    onClick={() => void handleUpdateRiderIcon(normalizeEmojiIcon(emoji))}
-                                    aria-pressed={selected}
-                                  >
-                                    {emoji}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            <button
-                              type="button"
-                              className="icon-picker-reset-btn"
-                              onClick={() => void handleUpdateRiderIcon(undefined)}
-                            >
-                              {t('songList.resetToDefault')}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ) : activeRider?.icon ? (
-                      <span className="resource-title-icon" aria-hidden="true">{activeRider.icon}</span>
-                    ) : null}
+                    <span className="resource-title-icon" aria-hidden="true"><ClipboardList size={20} /></span>
                     {activeRider?.name ?? t('rider.technicalRider')}
                   </h1>
                   {canEdit && activeRider ? (
@@ -428,6 +334,17 @@ export default function BandTechRiderPanel({
                   <span className="btn-label">{t('songView.download')}</span>
                 </button>
               ) : null}
+              {onCreateNew ? (
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={onCreateNew}
+                  title={t('layout.newRider')}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  <span className="btn-label">{t('layout.newRider')}</span>
+                </button>
+              ) : null}
               <MoreMenu
                 label={t('pageHeader.moreActions')}
                 items={[
@@ -465,10 +382,6 @@ export default function BandTechRiderPanel({
                   const error = await renameBandInputList(bandId, activeRiderAsStageplot.id, name);
                   if (error) toast.error(error);
                 }}
-                onUpdateIcon={async (icon) => {
-                  const error = await updateBandInputListIcon(bandId, activeRiderAsStageplot.id, icon);
-                  if (error) toast.error(error);
-                }}
                 onDelete={async () => {
                   const error = await deleteBandInputList(bandId, activeRiderAsStageplot.id);
                   if (error) { toast.error(error); return; }
@@ -499,10 +412,6 @@ export default function BandTechRiderPanel({
                 canEdit={canEdit}
                 onRename={async (name) => {
                   const error = await renameBandInputList(bandId, activeRider.id, name);
-                  if (error) toast.error(error);
-                }}
-                onUpdateIcon={async (icon) => {
-                  const error = await updateBandInputListIcon(bandId, activeRider.id, icon);
                   if (error) toast.error(error);
                 }}
                 onDelete={canEdit ? async () => {

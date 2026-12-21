@@ -8,6 +8,21 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-21
+
+### Added
+- **New press kit and New rider buttons** in the press kit and technical rider page headers (they
+  were only reachable from the + in the sidebar after the round add button went away).
+
+### Removed
+- **Choosing an icon** for songlists, setlists, technical riders and press kits. All of them now
+  show the standard icon for their kind (folder, setlist, clipboard, newspaper), in the sidebar, the
+  page header and on shared rider and press kit pages; emojis picked earlier are no longer shown.
+  Tours keep their icons.
+
+### Changed
+- **User guide and README screenshots** retaken.
+
 ## [0.6.7] - 2026-12-21
 
 ### Fixed
