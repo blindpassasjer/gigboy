@@ -10,9 +10,20 @@ Apri il **Profilo** dalla barra superiore.
 ![Il tuo profilo e le impostazioni dell'account.](profile)
 
 - Cambia **nome**, **nome utente** ed **email**.
-- Cambia la **password**. Per cambiare password o email ti serve la password attuale.
+- Cambia la **password**, o impostane una se il tuo account non ce l'ha ancora (compare solo se il tuo Gigboy usa le password). Per cambiare password o email ti serve la password attuale, se ne hai una.
+- Aggiungi delle **passkey** (se il tuo Gigboy le ha attivate), così puoi accedere con l'impronta, il volto o il blocco schermo.
 - **Esci** dalla parte alta della pagina.
 - Accetta gli **inviti alle band** in sospeso in **Inviti**.
+
+### Accedere
+
+A seconda di come è configurato il tuo Gigboy, la schermata di accesso offre alcune di queste opzioni:
+
+- **Password**: la tua email e la tua password.
+- **Inviami un codice di accesso**: ricevi un'email con un codice di 6 cifre e un link. Usalo se hai dimenticato la password o perso la passkey. **Nell'app installata, scrivi il codice**: il link si apre nel browser invece che nell'app.
+- **Accedi con una passkey**: usa una passkey salvata sul tuo dispositivo, o proposta quando tocchi il campo dell'email. Aggiungi le passkey dal tuo profilo, una per dispositivo (o una che si sincronizza tramite il Portachiavi iCloud o il Gestore delle password di Google).
+
+Se non riesci più ad accedere alla tua email, chiedi a chi gestisce il tuo Gigboy di cambiare il tuo indirizzo email.
 
 ### Preferenze
 

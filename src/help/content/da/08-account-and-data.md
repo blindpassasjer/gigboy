@@ -10,9 +10,20 @@ summary: Profil, lagerplads, brug uden net, og hvordan du tager dine sange med d
 ![Din profil og kontoindstillinger.](profile)
 
 - Ændr dit **navn**, **brugernavn** og din **e-mail**.
-- Skift din **adgangskode**. Når du skifter adgangskode eller e-mail, skal du bruge den nuværende adgangskode.
+- Skift din **adgangskode**, eller vælg en, hvis din konto ikke har en endnu (vises kun, hvis din Gigboy bruger adgangskoder). Når du skifter adgangskode eller e-mail, skal du bruge den nuværende adgangskode, hvis du har en.
+- Tilføj **adgangsnøgler** (hvis din Gigboy har dem slået til), så du kan logge ind med fingeraftryk, ansigt eller skærmlås.
 - **Log ud** øverst på siden.
 - Acceptér afventende **bandinvitationer** under **Invitationer**.
+
+### Log ind
+
+Afhængigt af hvordan din Gigboy er sat op, tilbyder loginskærmen nogle af disse:
+
+- **Adgangskode**: din e-mail og adgangskode.
+- **Send mig en loginkode**: du får en e-mail med en 6-cifret kode og et link. Brug det, hvis du har glemt din adgangskode eller mistet din adgangsnøgle. **I den installerede app skal du skrive koden**: linket åbner i din browser i stedet for i appen.
+- **Log ind med en adgangsnøgle**: bruger en adgangsnøgle gemt på din enhed, eller som tilbydes, når du trykker i e-mailfeltet. Tilføj adgangsnøgler på din profil, én pr. enhed (eller én, der synkroniseres via iCloud-nøglering eller Google Adgangskodeadministrator).
+
+Kan du ikke længere komme ind på din e-mail, så bed den, der driver din Gigboy, om at ændre din e-mailadresse.
 
 ### Indstillinger
 

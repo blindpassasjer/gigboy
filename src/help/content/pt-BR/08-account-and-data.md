@@ -10,9 +10,20 @@ Abra o **Perfil** pela barra superior.
 ![Seu perfil e as configurações da conta.](profile)
 
 - Mude seu **nome**, **nome de usuário** e **e-mail**.
-- Mude sua **senha**. Para mudar a senha ou o e-mail, você precisa da senha atual.
+- Mude sua **senha**, ou crie uma se a sua conta ainda não tiver (só aparece se o seu Gigboy usa senhas). Para mudar a senha ou o e-mail, você precisa da senha atual, se tiver uma.
+- Adicione **chaves de acesso** (se o seu Gigboy as tiver ligadas), para entrar com a digital, o rosto ou o bloqueio de tela.
 - **Saia** pelo topo da página.
 - Aceite **convites de banda** pendentes em **Convites**.
+
+### Entrando na conta
+
+Dependendo de como o seu Gigboy está configurado, a tela de entrada oferece algumas destas opções:
+
+- **Senha**: seu e-mail e sua senha.
+- **Enviar um código de acesso por e-mail**: você recebe um e-mail com um código de 6 dígitos e um link. Use isso se esqueceu a senha ou perdeu a chave de acesso. **No app instalado, digite o código**: o link abre no navegador em vez de no app.
+- **Entrar com uma chave de acesso**: usa uma chave de acesso salva no seu aparelho, ou oferecida quando você toca no campo de e-mail. Adicione chaves de acesso no seu perfil, uma por aparelho (ou uma que sincronize pelas Chaves do iCloud ou pelo Gerenciador de Senhas do Google).
+
+Se você não consegue mais acessar o seu e-mail, peça a quem administra o seu Gigboy para mudar o seu endereço de e-mail.
 
 ### Preferências
 

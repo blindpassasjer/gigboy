@@ -10,9 +10,20 @@ Abre el **Perfil** desde la barra superior.
 ![Tu perfil y los ajustes de la cuenta.](profile)
 
 - Cambia tu **nombre**, **nombre de usuario** y **correo**.
-- Cambia tu **contraseña**. Para cambiar la contraseña o el correo electrónico necesitas la contraseña actual.
+- Cambia tu **contraseña**, o crea una si tu cuenta aún no tiene (solo aparece si tu Gigboy usa contraseñas). Para cambiar la contraseña o el correo electrónico necesitas la contraseña actual, si tienes una.
+- Añade **llaves de acceso** (si tu Gigboy las tiene activadas), para iniciar sesión con tu huella, tu cara o el bloqueo de pantalla.
 - **Cierra sesión** desde la parte superior de la página.
 - Acepta las **invitaciones de banda** pendientes en **Invitaciones**.
+
+### Iniciar sesión
+
+Según cómo esté configurado tu Gigboy, la pantalla de inicio de sesión ofrece algunas de estas opciones:
+
+- **Contraseña**: tu correo y tu contraseña.
+- **Envíame un código de acceso**: recibes un correo con un código de 6 cifras y un enlace. Úsalo si olvidaste tu contraseña o perdiste tu llave de acceso. **En la app instalada, escribe el código**: el enlace se abre en el navegador en vez de en la app.
+- **Iniciar sesión con una llave de acceso**: usa una llave de acceso guardada en tu dispositivo, o que se ofrece al tocar el campo del correo. Añade llaves de acceso en tu perfil, una por dispositivo (o una que se sincronice con el Llavero de iCloud o el Gestor de contraseñas de Google).
+
+Si ya no puedes entrar en tu correo, pide a quien administra tu Gigboy que cambie tu dirección de correo.
 
 ### Preferencias
 

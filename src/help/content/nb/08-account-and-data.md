@@ -10,9 +10,20 @@ summary: Profil, lagring, bruk uten nett og hvordan du tar med deg sangene dine.
 ![Profilen din og kontoinnstillingene.](profile)
 
 - Endre **navn**, **brukernavn** og **e-post**.
-- Endre **passord**. For å endre passord eller e-post trenger du det nåværende passordet.
+- Endre **passord**, eller velg et hvis kontoen din ikke har noe ennå (vises bare hvis Gigboy-en din bruker passord). For å endre passord eller e-post trenger du det nåværende passordet, hvis du har et.
+- Legg til **passnøkler** (hvis Gigboy-en din har dem slått på), så du kan logge inn med fingeravtrykk, ansikt eller skjermlås.
 - **Logg ut** øverst på siden.
 - Godta ventende **bandinvitasjoner** under **Invitasjoner**.
+
+### Logge inn
+
+Avhengig av hvordan Gigboy-en din er satt opp, tilbyr innloggingsskjermen noen av disse:
+
+- **Passord**: e-postadressen og passordet ditt.
+- **Send meg en innloggingskode**: du får en e-post med en sekssifret kode og en lenke. Bruk dette hvis du har glemt passordet eller mistet passnøkkelen. **I den installerte appen skriver du inn koden**: lenken åpnes i nettleseren i stedet for i appen.
+- **Logg inn med en passnøkkel**: bruker en passnøkkel lagret på enheten din, eller som tilbys når du trykker i e-postfeltet. Legg til passnøkler på profilen din, én per enhet (eller én som synkroniseres via iCloud-nøkkelring eller Google Passordlagring).
+
+Hvis du ikke lenger kommer inn på e-posten din, ber du den som drifter Gigboy-en din, om å endre e-postadressen din.
 
 ### Innstillinger
 
