@@ -662,7 +662,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   title={t('songView.openConcertMode')}
                   aria-label={t('songView.openConcertMode')}
                 >
-                  <Play size={20} />
+                  <Play size={20} fill="currentColor" />
                   <span className="song-tool-btn-label">{t('songView.concert')}</span>
                 </button>
                 <span className="song-tool-caption" aria-hidden="true">{t('songView.concert')}</span>
