@@ -616,7 +616,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 {user && (
                   <ToolButton
                     icon={<Mic size={20} />}
-                    label={t('songView.recorder')}
+                    label={t('songView.recorderCaption')}
                     active={showRecorder}
                     hasContent={hasRecordings}
                     onClick={() => setShowRecorder((prev) => !prev)}

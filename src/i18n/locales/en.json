@@ -648,6 +648,7 @@
     "saveFailed": "Failed to save",
     "playback": "Playback",
     "recorder": "Recorder",
+    "recorderCaption": "Recorder",
     "attachments": "Files",
     "addTo": "Add to",
     "addToTitle": "Add to a songlist or setlist",
