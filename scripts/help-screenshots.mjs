@@ -83,12 +83,12 @@ const click = async (page, selector) => { await page.click(selector); await page
   const { page } = s;
   await click(page, 'text=Amazing Grace');
   await save(s, 'song-view', { clip: MAIN });
-  await click(page, 'button[aria-label="Show metronome"]');
+  await click(page, 'button[aria-label="Show tempo"]');
   // The metronome is taller than the other tools: frame its panel instead of the usual area.
   await page.locator('.metronome').scrollIntoViewIfNeeded();
   await save(s, 'tool-metronome', { clip: await panelClip(page, '.metronome') });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await click(page, 'button[aria-label="Hide metronome"]');
+  await click(page, 'button[aria-label="Hide tempo"]');
   await click(page, 'button[aria-label="Show tuner"]');
   // The headstock tuner is tall too: frame its panel.
   await page.locator('.visual-tuner').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));

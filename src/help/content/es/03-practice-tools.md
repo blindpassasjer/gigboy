@@ -1,13 +1,13 @@
 ---
 title: Herramientas de práctica y ensayo
-summary: Afinador, metrónomo, grabadora, notas, archivos y acordes.
+summary: Afinador, tempo (metrónomo), grabadora, notas, archivos y acordes.
 ---
 
 Las herramientas de la fila **Ajustes y herramientas** de cada página de canción deja a un toque lo que más usas en el ensayo. Cada herramienta se abre en un panel sobre la propia canción; pulsa su **×** para cerrarla.
 
-## Metrónomo
+## Tempo
 
-![El panel del metrónomo.](tool-metronome)
+![El panel Tempo, un metrónomo.](tool-metronome)
 
 Pulsa reproducir para que empiece el pulso. Arranca en el BPM de la canción. Desliza la regla para cambiar el tempo, toca el número para escribir uno, o pulsa **Marcar** al ritmo de la banda. Hay un pad por cada tiempo del compás, y se ilumina cuando suena; toca un pad para que ese tiempo lleve acento, sea normal, suave o quede en silencio. Las notas junto a **Marcar** añaden clics entre los tiempos (corcheas, tresillos o semicorcheas), y el botón del altavoz activa o silencia el clic.
 

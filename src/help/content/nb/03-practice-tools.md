@@ -1,13 +1,13 @@
 ---
 title: Verktøy for øving og prøver
-summary: Stemmeapparat, metronom, opptaker, notater, filer og akkorder.
+summary: Stemmeapparat, tempo (metronom), opptaker, notater, filer og akkorder.
 ---
 
 Verktøyene i raden **Innstillinger og verktøy** på hver sangside gjør det du trenger på øving tilgjengelig med ett trykk. Hvert verktøy åpnes i et panel rett på sangen; trykk på **×** for å lukke det.
 
-## Metronom
+## Tempo
 
-![Metronompanelet.](tool-metronome)
+![Tempo-panelet, en metronom.](tool-metronome)
 
 Trykk på play for å starte slaget. Det starter på sangens egen BPM. Dra linjalen sidelengs for å endre tempoet, trykk på tallet for å skrive inn et, eller trykk på **Tapp** i takt med bandet. Det er en flate for hvert slag i takten, og den lyser når slaget spilles; trykk på en flate for å gjøre slaget aksentuert, normalt, svakt eller stille. Notene ved siden av **Tapp** legger til klikk mellom slagene (åttendedeler, trioler eller sekstendedeler), og høyttalerknappen slår klikket av eller på.
 

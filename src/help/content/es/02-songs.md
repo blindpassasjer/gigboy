@@ -35,7 +35,7 @@ Tienes tres formas de añadir una canción:
 
 Encima de la hoja de acordes, la página de la canción tiene dos partes:
 
-- **Ajustes y herramientas**: una fila con **Tono** y **Cejilla**, un botón para cada [herramienta](/help/practice-tools) (afinador, metrónomo, notas, grabadora y más) y **Concierto** al final. El nombre de cada botón aparece debajo, y un punto en Notas, Grabadora o Archivos indica que la canción ya tiene alguno. La tonalidad es solo tuya: cada compañero tiene la suya, así que el saxofonista puede leer en Mi♭ sin tocar la partitura de nadie.
+- **Ajustes y herramientas**: una fila con **Tono** y **Cejilla**, un botón para cada [herramienta](/help/practice-tools) (afinador, tempo, notas, grabadora y más) y **Concierto** al final. El nombre de cada botón aparece debajo, y un punto en Notas, Grabadora o Archivos indica que la canción ya tiene alguno. La tonalidad es solo tuya: cada compañero tiene la suya, así que el saxofonista puede leer en Mi♭ sin tocar la partitura de nadie.
 - **Acciones**: añadir a una lista, actualizar desde archivo, descargar, historial, editar y eliminar.
 
 ### Transporte, cejilla y nombres de acordes

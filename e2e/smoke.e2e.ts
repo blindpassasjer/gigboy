@@ -34,9 +34,9 @@ test('song page: metronome and tuner open', async ({ page }) => {
   await page.getByText('Amazing Grace').first().click();
   await expect(page.getByRole('heading', { name: 'Amazing Grace' }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Show metronome' }).click();
+  await page.getByRole('button', { name: 'Show tempo' }).click();
   await expect(page.locator('.metronome')).toBeVisible();
-  await page.getByRole('button', { name: 'Hide metronome' }).click();
+  await page.getByRole('button', { name: 'Hide tempo' }).click();
 
   await page.getByRole('button', { name: 'Show tuner' }).click();
   await expect(page.getByRole('button', { name: /Stop tuner/ })).toBeVisible();

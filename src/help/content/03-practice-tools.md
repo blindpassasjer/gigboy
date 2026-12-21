@@ -1,13 +1,13 @@
 ---
 title: Practice and rehearsal tools
-summary: Tuner, metronome, recorder, notes, files and chords.
+summary: Tuner, tempo (metronome), recorder, notes, files and chords.
 ---
 
 The tools in the **Settings and tools** row on every song page puts the things you reach for in rehearsal one tap away. Each tool opens in a panel right on the song; press its **×** to close it.
 
-## Metronome
+## Tempo
 
-![The metronome panel.](tool-metronome)
+![The Tempo panel, a metronome.](tool-metronome)
 
 Press play to start the beat. It starts at the song's own BPM. Slide the ruler to change the tempo, tap the number to type one, or press **Tap** in time with the band. There's a pad for each beat of the bar, and it lights as it plays; tap a pad to make that beat accented, normal, soft or silent. The notes beside **Tap** add clicks between the beats (eighths, triplets or sixteenths), and the speaker button turns the click on or off.
 

@@ -577,10 +577,10 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
                 <ToolButton
                   icon={<Metronome size={20} />}
-                  label={t('songView.metronome')}
+                  label={t('songView.tempo')}
                   active={showMetronome}
                   onClick={() => setShowMetronome((prev) => !prev)}
-                  ariaLabel={showMetronome ? t('songView.hideMetronome') : t('songView.showMetronome')}
+                  ariaLabel={showMetronome ? t('songView.hideTempo') : t('songView.showTempo')}
                   extra={song.tempo ? <span className="song-tool-pulse"><TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} /></span> : null}
                 />
 
@@ -689,9 +689,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
                         <Metronome size={13} />
-                        {t('songView.metronome')}
+                        {t('songView.tempo')}
                       </span>
-                      <button className="floating-tool-close" onClick={() => setShowMetronome(false)} aria-label={t('songView.closeMetronome')}><X size={14} /></button>
+                      <button className="floating-tool-close" onClick={() => setShowMetronome(false)} aria-label={t('songView.closeTempo')}><X size={14} /></button>
                     </div>
                     <VisualMetronome
                       tempo={song.tempo}

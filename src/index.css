@@ -2219,8 +2219,15 @@ input, select, textarea { font: inherit; color: var(--text); }
   align-items: flex-start;
   gap: var(--space-sm);
 }
-.song-tools-steppers,
-.song-tools-icons { display: flex; gap: var(--space-sm); }
+.song-tools-steppers { display: flex; gap: var(--space-sm); }
+/* Every tool gets the same width, so the squares sit evenly spaced however long their names
+   are; a longer name wraps under its own button. */
+.song-tools-icons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 4.25rem;
+  gap: var(--space-2xs);
+}
 .song-tools-divider {
   align-self: stretch;
   width: 1px;
@@ -2235,7 +2242,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   min-width: 2.75rem;
 }
 .song-tool-caption {
-  max-width: 4.5rem;
+  max-width: 100%;
   font-size: .6875rem;
   font-weight: 600;
   line-height: 1.15;
@@ -2326,12 +2333,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   .song-tools-steppers .key-stepper { width: 100%; }
   .song-tools-steppers .key-stepper-value { flex: 1; }
   .song-tools-steppers .song-tool-caption { align-self: center; }
-  .song-tools-icons {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: var(--space-2xs);
-  }
+  .song-tools-icons { grid-auto-columns: 1fr; }
   .song-tool { min-width: 0; }
   .song-tools-icons .song-tool-caption {
     /* May spill a little into the gaps, so "Metronome" fits on a 390 px phone. */

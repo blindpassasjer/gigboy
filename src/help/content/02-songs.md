@@ -35,7 +35,7 @@ You have three ways to get a song in:
 
 Above the chord sheet the song page has two parts:
 
-- **Settings and tools** — one row with the **Key** and **Capo** steppers, a button for each [tool](/help/practice-tools) (tuner, metronome, notes, recorder and more), and **Concert** at the end. Each button's name is written under it, and a dot on Notes, Recorder or Files means the song already has some. Your key is your own: each bandmate keeps theirs, so the horn player can read in E♭ without touching anyone else's chart.
+- **Settings and tools** — one row with the **Key** and **Capo** steppers, a button for each [tool](/help/practice-tools) (tuner, tempo, notes, recorder and more), and **Concert** at the end. Each button's name is written under it, and a dot on Notes, Recorder or Files means the song already has some. Your key is your own: each bandmate keeps theirs, so the horn player can read in E♭ without touching anyone else's chart.
 - **Actions** — add to a list, update from a file, download, history, edit and delete.
 
 ### Transpose, capo and chord names
