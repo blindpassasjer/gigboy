@@ -33,15 +33,14 @@ Du har tre måter å få inn en sang på:
 
 ![En sang: innstillinger, verktøy og akkordarket.](song-view)
 
-Sangsiden har tre deler:
+Over akkordarket har sangsiden to deler:
 
-- **Innstillinger**: endrer hvordan *du* ser sangen. Valgene lagres på sangen for deg, og hver bandkamerat har sine egne, så blåseren kan lese i E♭ uten å røre noen andres ark.
-- **Verktøy**: [konsertmodus, stemmeapparat, metronom, notater, opptaker med mer](/help/practice-tools).
+- **Innstillinger og verktøy**: én rad med **Toneart** og **Capo**, en knapp for hvert [verktøy](/help/practice-tools) (stemmeapparat, metronom, notater, opptaker med mer) og **Konsert** til slutt. Navnet på hver knapp står under den, og en prikk på Notater, Opptaker eller Vedlegg betyr at sangen allerede har noen. Tonearten er din egen: hver bandkamerat har sin, så blåseren kan lese i E♭ uten å røre noen andres ark.
 - **Handlinger**: legg til i en liste, oppdater fra fil, last ned, historikk, rediger og slett.
 
 ### Transponering, capo og akkordnavn
 
-- Pilene ved **Toneart** flytter alle akkordene opp eller ned en halvtone. Tonearten i midten viser hvor du er. Dette er din egen innstilling: den huskes for deg på alle enheter og endrer ikke hva resten av bandet ser.
+- **−** og **+** ved **Toneart** flytter alle akkordene ned eller opp en halvtone, og feltet viser tonearten du er i. Når du har flyttet den, tar **Original** under feltet deg tilbake. Dette er din egen innstilling: den huskes for deg på alle enheter og endrer ikke hva resten av bandet ser.
 - **Capo** viser akkordene du spiller med capo på det båndet.
 - Trykker du på en akkord, vises diagrammet for instrumentet ditt: gitar, ukulele eller piano. Velg ditt, eller ingen, under **Sanger → Akkorddiagrammer** i [innstillingene](/help/account-and-data#innstillinger) dine.
 - Akkordene skrives med bokstaver (C D E) eller som solfège (Do Re Mi), slik du velger under **Sanger → Akkordnavn** i [innstillingene](/help/account-and-data#innstillinger) dine.

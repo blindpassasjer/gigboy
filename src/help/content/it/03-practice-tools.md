@@ -3,7 +3,7 @@ title: Strumenti per lo studio e le prove
 summary: Accordatore, metronomo, registratore, note, allegati e il trova accordi.
 ---
 
-La riga **Strumenti** di ogni pagina del brano mette a portata di tocco ciò che usi durante le prove. Ogni strumento si apre in un pannello sul brano stesso; premi la sua **×** per chiuderlo.
+Gli strumenti della riga **Impostazioni e strumenti** di ogni pagina del brano mette a portata di tocco ciò che usi durante le prove. Ogni strumento si apre in un pannello sul brano stesso; premi la sua **×** per chiuderlo.
 
 ## Metronomo
 

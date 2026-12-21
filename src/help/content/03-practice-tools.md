@@ -3,7 +3,7 @@ title: Practice and rehearsal tools
 summary: Tuner, metronome, recorder, notes, attachments and the chord finder.
 ---
 
-The **Tools** row on every song page puts the things you reach for in rehearsal one tap away. Each tool opens in a panel right on the song; press its **×** to close it.
+The tools in the **Settings and tools** row on every song page puts the things you reach for in rehearsal one tap away. Each tool opens in a panel right on the song; press its **×** to close it.
 
 ## Metronome
 

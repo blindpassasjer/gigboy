@@ -3,7 +3,7 @@ title: Herramientas de práctica y ensayo
 summary: Afinador, metrónomo, grabadora, notas, adjuntos y el buscador de acordes.
 ---
 
-La fila de **Herramientas** de cada página de canción deja a un toque lo que más usas en el ensayo. Cada herramienta se abre en un panel sobre la propia canción; pulsa su **×** para cerrarla.
+Las herramientas de la fila **Ajustes y herramientas** de cada página de canción deja a un toque lo que más usas en el ensayo. Cada herramienta se abre en un panel sobre la propia canción; pulsa su **×** para cerrarla.
 
 ## Metrónomo
 

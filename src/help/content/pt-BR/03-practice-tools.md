@@ -3,7 +3,7 @@ title: Ferramentas de estudo e ensaio
 summary: Afinador, metrônomo, gravador, notas, anexos e o localizador de acordes.
 ---
 
-A linha de **Ferramentas** em cada página de música deixa a um toque o que você mais usa no ensaio. Cada ferramenta abre em um painel na própria música; aperte o **×** para fechá-la.
+As ferramentas da linha **Ajustes e ferramentas** em cada página de música deixa a um toque o que você mais usa no ensaio. Cada ferramenta abre em um painel na própria música; aperte o **×** para fechá-la.
 
 ## Metrônomo
 

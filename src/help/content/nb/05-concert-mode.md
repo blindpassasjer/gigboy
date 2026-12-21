@@ -8,7 +8,7 @@ Konsertmodus er en ren visning for scenen. Den viser én sang om gangen med stor
 ## Starte
 
 - På en **settliste** trykker du på den grønne **play**-knappen. Konsertmodus spiller sangene i settlistens rekkefølge.
-- På en enkelt **sang** trykker du på **Konsert** i Verktøy-raden.
+- På en enkelt **sang** trykker du på **Konsert** til slutt i raden Innstillinger og verktøy (på telefon den brede knappen under verktøyene).
 
 ![Konsertmodus.](concert)
 

@@ -33,15 +33,14 @@ Hai tre modi per aggiungere un brano:
 
 ![Un brano: impostazioni, strumenti e lo spartito.](song-view)
 
-La pagina del brano ha tre parti:
+Sopra lo spartito, la pagina del brano ha due parti:
 
-- **Impostazioni**: cambiano come lo vedi *tu*. Queste scelte restano salvate sul brano per te, e ogni compagno ha le sue, così il fiatista può leggere in Mi♭ senza toccare lo spartito di nessun altro.
-- **Strumenti**: [modalità concerto, accordatore, metronomo, note, registratore e altro](/help/practice-tools).
+- **Impostazioni e strumenti**: una riga con **Tonalità** e **Capotasto**, un pulsante per ogni [strumento](/help/practice-tools) (accordatore, metronomo, note, registratore e altro) e **Concerto** in fondo. Il nome di ogni pulsante è scritto sotto, e un puntino su Note, Registratore o Allegati indica che il brano ne ha già. La tonalità è solo tua: ogni compagno ha la sua, così il fiatista può leggere in Mi♭ senza toccare lo spartito di nessun altro.
 - **Azioni**: aggiungere a una lista, aggiornare da file, scaricare, cronologia, modificare ed eliminare.
 
 ### Trasposizione, capotasto e nomi degli accordi
 
-- Le frecce di **Tonalità** spostano ogni accordo su o giù di un semitono. La tonalità al centro mostra dove ti trovi. È un'impostazione solo tua: viene ricordata per te su tutti i dispositivi e non cambia ciò che vede il resto della band.
+- **−** e **+** accanto a **Tonalità** spostano ogni accordo giù o su di un semitono, e la casella mostra la tonalità in cui sei. Dopo averla cambiata, **Originale** sotto la casella ti riporta a quella di partenza. È un'impostazione solo tua: viene ricordata per te su tutti i dispositivi e non cambia ciò che vede il resto della band.
 - **Capotasto** mostra gli accordi che suoni con il capotasto a quel tasto.
 - Toccando un accordo compare il suo diagramma per il tuo strumento: chitarra, ukulele o pianoforte. Scegli il tuo, o nessuno, in **Brani → Diagrammi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
 - Gli accordi sono scritti con le lettere (C D E) o in solfeggio (Do Re Mi), come scegli in **Brani → Nomi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).

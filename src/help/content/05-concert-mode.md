@@ -8,7 +8,7 @@ Concert mode is a clean performance view for the stage. It shows one song at a t
 ## Starting it
 
 - On a **setlist**, press the green **play** button. Concert mode plays the songs in setlist order.
-- On a single **song**, press **Concert** in the Tools row.
+- On a single **song**, press **Concert** at the end of the Settings and tools row (on a phone, the wide button under the tools).
 
 ![Concert mode.](concert)
 

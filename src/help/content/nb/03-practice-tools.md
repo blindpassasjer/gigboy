@@ -3,7 +3,7 @@ title: Verktøy for øving og prøver
 summary: Stemmeapparat, metronom, opptaker, notater, vedlegg og akkordfinneren.
 ---
 
-**Verktøy**-raden på hver sangside gjør det du trenger på øving tilgjengelig med ett trykk. Hvert verktøy åpnes i et panel rett på sangen; trykk på **×** for å lukke det.
+Verktøyene i raden **Innstillinger og verktøy** på hver sangside gjør det du trenger på øving tilgjengelig med ett trykk. Hvert verktøy åpnes i et panel rett på sangen; trykk på **×** for å lukke det.
 
 ## Metronom
 
