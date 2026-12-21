@@ -114,13 +114,13 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
   per device). On a wide screen, pages flow into columns like a printed chord sheet, so most
   songs fit on one page
 - **Band logo upload** — used across the press kit and public pages
-- **Attachments** — PDFs up to 20MB per song (scanned sheet music, lyric sheets, whatever the gig needs)
+- **Files** — PDFs up to 20MB per song (scanned sheet music, lyric sheets, whatever the gig needs)
 
 ### Rehearsal tools that live where the songs do
 - **Browser-based audio recorder** — capture a take straight from the song page, no separate app;
   leave timestamped comments on a take ("fix the turnaround at 1:12") that jump the player to that
   spot, and loop a tricky bit at 50–90% speed
-- **Visual metronome & tuner** — no more digging for a physical tuner mid-rehearsal
+- **Tempo (metronome) & tuner** — no more digging for a physical tuner mid-rehearsal
 - **Typed notes** — drop text notes right on the song sheet, anchored where you put them; each band member keeps their own, and you can show or hide whose you see
 - **Custom chord voicings** — pin the fingering your band actually plays for a chord; it replaces
   the built-in diagram everywhere, including Concert Mode

@@ -24,7 +24,7 @@ const OUT = process.env.OUT_DIR ?? path.join(path.dirname(fileURLToPath(import.m
 const BANNER = 36; // height of the "live demo" banner, cropped out of every shot
 const only = process.argv.slice(2);
 const MAIN = { x: 220, y: BANNER, width: 1060, height: 760 };
-const TOOLS = { x: 300, y: BANNER + 90, width: 900, height: 510 };
+const TOOLS = { x: 300, y: BANNER + 90, width: 960, height: 510 };
 
 fs.mkdirSync(OUT, { recursive: true });
 // A fake microphone, so the tuner (which starts listening when opened) shows its headstock
