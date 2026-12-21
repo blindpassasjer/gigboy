@@ -2264,14 +2264,19 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 .song-tool-btn:hover { background: var(--chord-bg); }
 .song-tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.song-tool--active .song-tool-btn,
-.song-tool-btn--primary {
+.song-tool--active .song-tool-btn {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-contrast);
 }
-.song-tool--active .song-tool-btn:hover,
-.song-tool-btn--primary:hover { background: color-mix(in srgb, var(--accent) 86%, black); }
+.song-tool--active .song-tool-btn:hover { background: color-mix(in srgb, var(--accent) 86%, black); }
+/* Concert looks like the setlist's Concert button (.btn--concert): teal border, filled play. */
+.song-tools-row .song-tool-btn.song-tool-btn--primary {
+  border: 2px solid var(--media-play);
+  background: #fff;
+  color: var(--media-play);
+}
+.song-tools-row .song-tool-btn.song-tool-btn--primary:hover { background: var(--media-play); color: #fff; }
 /* "This song already has notes / takes / files". */
 .song-tool-dot {
   position: absolute;
@@ -2292,7 +2297,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   display: flex;
 }
 .song-tool--concert { margin-inline-start: auto; }
-.song-tool--concert .song-tool-caption { color: var(--accent); }
+.song-tool--concert .song-tool-caption { color: var(--media-play); }
 .song-tool-btn-label { display: none; }
 /* Once the key is moved, its caption turns into the way back. */
 .key-stepper-reset {
@@ -2733,7 +2738,6 @@ input, select, textarea { font: inherit; color: var(--text); }
 .song-view-header .song-tools-divider { background: var(--song-item-border); }
 .song-view-header .song-tool-caption { color: var(--song-item-muted); }
 .song-view-header .song-tool--active .song-tool-caption,
-.song-view-header .song-tool--concert .song-tool-caption,
 .song-view-header .key-stepper-reset { color: var(--song-item-chip-text); }
 .song-view-header .key-stepper-reset:hover { background: var(--song-item-chip-bg); }
 .song-view-header .song-tool-btn {
@@ -2742,14 +2746,12 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--song-item-chip-text);
 }
 .song-view-header .song-tool-btn:hover { background: var(--song-item-chip-bg); }
-.song-view-header .song-tool--active .song-tool-btn,
-.song-view-header .song-tool-btn--primary {
+.song-view-header .song-tool--active .song-tool-btn {
   border-color: var(--song-header-accent);
   background: var(--song-header-accent);
   color: var(--song-item-accent-contrast, var(--accent-contrast));
 }
-.song-view-header .song-tool--active .song-tool-btn:hover,
-.song-view-header .song-tool-btn--primary:hover { background: color-mix(in srgb, var(--song-header-accent) 86%, black); }
+.song-view-header .song-tool--active .song-tool-btn:hover { background: color-mix(in srgb, var(--song-header-accent) 86%, black); }
 .song-view-header .song-tool-dot { background: var(--song-header-accent); box-shadow: 0 0 0 2px var(--song-toolbar-elevated-bg); }
 .song-view-header .song-tool--active .song-tool-dot { background: var(--song-item-accent-contrast, var(--accent-contrast)); box-shadow: 0 0 0 2px var(--song-header-accent); }
 

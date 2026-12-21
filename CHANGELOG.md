@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- The Concert button on the song page now looks like the one on setlists: white with a teal
+  border and a filled play icon.
+
 ## [0.6.5] - 2026-12-21
 
 ### Changed
