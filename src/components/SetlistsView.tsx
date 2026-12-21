@@ -507,21 +507,21 @@ export default function SetlistsView({
           <div className="resource-header-actions">
             {songs.length > 0 ? (
               <Link
-                className="btn btn--primary"
+                className="btn btn--concert"
                 to={effectiveConcertRoute}
                 title={t('setlists.startConcert', { name: setlistName })}
               >
-                <Play size={15} aria-hidden="true" />
+                <Play size={15} fill="currentColor" aria-hidden="true" />
                 <span className="btn-label">{t('songView.concert')}</span>
               </Link>
             ) : (
               <button
-                className="btn btn--primary"
+                className="btn btn--concert"
                 type="button"
                 disabled
                 title={t('setlists.addSongsForConcert')}
               >
-                <Play size={15} aria-hidden="true" />
+                <Play size={15} fill="currentColor" aria-hidden="true" />
                 <span className="btn-label">{t('songView.concert')}</span>
               </button>
             )}
