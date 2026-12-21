@@ -270,7 +270,7 @@ export default function BandTechRiderPanel({
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist">
-                    <span className="resource-title-icon" aria-hidden="true">{activeRider?.icon ?? <ClipboardList size={20} />}</span>
+                    <span className="resource-title-icon" aria-hidden="true"><ClipboardList size={20} /></span>
                     {activeRider?.name ?? t('rider.technicalRider')}
                   </h1>
                   {canEdit && activeRider ? (

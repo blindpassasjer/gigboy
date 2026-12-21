@@ -90,7 +90,7 @@ interface Props {
   moreItems?: MoreMenuItem[];
   onDeleteList?: () => void | Promise<void>;
   deleteListLabel?: string;
-  listIcon?: string;
+  listIcon?: ReactNode;
   allSongs?: Song[];
   onDeleteSong: (song: Song) => void | Promise<void>;
   canDeleteSong?: (song: Song) => boolean;

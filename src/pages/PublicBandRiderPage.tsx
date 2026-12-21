@@ -206,7 +206,6 @@ export default function PublicBandRiderPage() {
           ) : null}
         </div>
         <h1 className="public-setlist-title">
-          {rider.icon ? <span aria-hidden="true">{rider.icon} </span> : null}
           {rider.name}
         </h1>
       </header>

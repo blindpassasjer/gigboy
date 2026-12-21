@@ -2,7 +2,7 @@ import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from '../utils/anchoredToast';
-import { FolderInput, Plus, Search, Settings, Upload, X } from 'lucide-react';
+import { Folder, FolderInput, Plus, Search, Settings, Upload, X } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
 import { generateId } from '../lib/uuid';
 import { useAuth } from '../context/AuthContext';
@@ -506,7 +506,7 @@ export default function BandDetailPage() {
         <SongList
           songs={songListSongs}
           listName={activeBandSongList.name}
-          listIcon={activeBandSongList.icon}
+          listIcon={<Folder size={20} />}
           headerMeta={undefined}
           headerVariant="bands"
           allSongs={bandSongs}
@@ -580,7 +580,6 @@ export default function BandDetailPage() {
           allSongs={bandSongs}
           availableSongLists={bandSongLists}
           bandId={band.id}
-          setlistIconOverride={activeBandSetlist.icon}
           canDeleteOverride={canEditBand}
           canEdit={canEditBand}
           concertRoute={`/bands/${band.id}/setlists/${activeBandSetlist.id}/concert`}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link2, Trash2, PenLine } from 'lucide-react';
+import { ClipboardList, Link2, Trash2, PenLine } from 'lucide-react';
 import type { InputList } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { useTranslation } from 'react-i18next';
@@ -169,7 +169,7 @@ export default function InputListEditor({
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist">
-                    <span className="resource-title-icon" aria-hidden="true">{rider.icon ?? '🎤'}</span>
+                    <span className="resource-title-icon" aria-hidden="true"><ClipboardList size={20} /></span>
                     {rider.name}
                   </h1>
                   {canEdit ? (

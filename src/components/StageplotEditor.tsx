@@ -1,7 +1,7 @@
 import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link2, PenLine, Plus, Trash2, RotateCw, Maximize2 } from 'lucide-react';
+import { Link2, PenLine, Plus, Trash2, Map, RotateCw, Maximize2 } from 'lucide-react';
 import type { SongHandNoteDocument, Stageplot, StageplotItem } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { generateId } from '../lib/uuid';
@@ -759,7 +759,7 @@ export default function StageplotEditor({
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist" onDoubleClick={() => canEdit && setRenaming(true)}>
-                    <span className="resource-title-icon" aria-hidden="true">{stageplot.icon ?? '🗺️'}</span>
+                    <span className="resource-title-icon" aria-hidden="true"><Map size={20} /></span>
                     <span>{stageplot.name}</span>
                   </h1>
                   {canEdit ? (

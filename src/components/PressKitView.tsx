@@ -822,7 +822,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               ) : (
                 <div className="song-list-title-row">
                   <h1 className="resource-title setlist-title resource-title--setlist">
-                    <span className="resource-title-icon" aria-hidden="true">{kit.icon ?? <Newspaper size={20} />}</span>
+                    <span className="resource-title-icon" aria-hidden="true"><Newspaper size={20} /></span>
                     {kit.name}
                   </h1>
                   {canEdit && onRename ? (

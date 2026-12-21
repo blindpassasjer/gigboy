@@ -40,7 +40,6 @@ interface Props {
   /** Override the concert mode URL (defaults to /bands/:bandId/setlists/:id/concert when bandId is present) */
   concertRoute?: string;
   /** Override the icon displayed for this setlist */
-  setlistIconOverride?: string;
   /** Override whether the delete button is shown */
   canDeleteOverride?: boolean;
   /** Whether the current user may rename or change the icon of this setlist (defaults to true) */
@@ -75,7 +74,6 @@ export default function SetlistsView({
   onUpdateBreak,
   moreItems,
   concertRoute,
-  setlistIconOverride,
   canDeleteOverride,
   canEdit = true,
   onRenameOverride,
@@ -85,12 +83,10 @@ export default function SetlistsView({
   headerVariant = 'default',
 }: Props) {
   const { t } = useTranslation();
-  const { bandSetlistsByBandId, renameBandSetlist, deleteBandSetlist } = useBands();
+  const { renameBandSetlist, deleteBandSetlist } = useBands();
   const { pathname } = useLocation();
   const { user } = useAuth();
   const songBadgeCounts = useSongListBadges(songs, bandId, user?.id);
-  const currentSetlist = (bandSetlistsByBandId[bandId] ?? []).find((l) => l.id === setlistId);
-  const effectiveIcon = setlistIconOverride !== undefined ? setlistIconOverride : currentSetlist?.icon;
   const canDeleteSetlist = canDeleteOverride !== undefined ? canDeleteOverride : true;
   const effectiveConcertRoute = concertRoute
     ?? `/bands/${bandId}/setlists/${setlistId}/concert`;
@@ -355,7 +351,7 @@ export default function SetlistsView({
             ) : (
               <div className="song-list-title-row">
                 <h1 className="resource-title setlist-title resource-title--setlist" onDoubleClick={canEdit ? startRenaming : undefined}>
-                  <span className="resource-title-icon" aria-hidden="true">{effectiveIcon ?? <ListMusic size={20} />}</span>
+                  <span className="resource-title-icon" aria-hidden="true"><ListMusic size={20} /></span>
                   {setlistName}
                 </h1>
                 {canEdit && (
