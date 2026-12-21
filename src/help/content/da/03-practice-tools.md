@@ -1,13 +1,13 @@
 ---
 title: Værktøjer til øvning og prøver
-summary: Stemmeapparat, metronom, optager, noter, vedhæftninger og akkordfinderen.
+summary: Stemmeapparat, tempo (metronom), optager, noter, filer og akkorder.
 ---
 
-Rækken **Værktøjer** på hver sangside gør det, du griber efter til prøverne, tilgængeligt med ét tryk. Hvert værktøj åbner i et panel lige på sangen; tryk på dets **×** for at lukke det.
+Værktøjerne i rækken **Indstillinger og værktøjer** på hver sangside gør det, du griber efter til prøverne, tilgængeligt med ét tryk. Hvert værktøj åbner i et panel lige på sangen; tryk på dets **×** for at lukke det.
 
-## Metronom
+## Tempo
 
-![Metronompanelet.](tool-metronome)
+![Tempo-panelet, en metronom.](tool-metronome)
 
 Tryk på afspil for at starte slaget. Det starter i sangens eget BPM. Træk linealen til siden for at ændre tempoet, tryk på tallet for at skrive et, eller tryk på **Tap** i takt med bandet. Der er en flade for hvert slag i takten, og den lyser, når slaget spiller; tryk på en flade for at gøre slaget betonet, normalt, svagt eller stille. Noderne ved siden af **Tap** tilføjer klik mellem slagene (ottendedele, trioler eller sekstendedele), og højttalerknappen slår klikket til eller fra.
 
@@ -38,13 +38,13 @@ Tryk på den røde knap for at optage et take direkte fra sangsiden, eller brug 
 
 Dine egne noter vises altid på arket. For at tilføje eller ændre dem åbner du **Noter**, trykker et vilkårligt sted på arket og skriver. Mens panelet Noter er åbent, tilføjer et tryk på en akkord en note i stedet for at vise diagrammet; luk panelet for at få diagrammerne tilbage. Dine noter er dine; det samme panel viser alle, der har skrevet noter på sangen, så du kan vise dine bandkammeraters noter og slå dem til og fra én forfatter ad gangen.
 
-## Vedhæftninger
+## Filer
 
-Vedhæft PDF'er til en sang: scannede noder, et tekstark, et blæserarrangement. Hver fil må være op til 20 MB. Åbn **Vedhæftede filer** for at se eller downloade dem.
+Vedhæft PDF'er til en sang: scannede noder, et tekstark, et blæserarrangement. Hver fil må være op til 20 MB. Åbn **Filer** for at se eller downloade dem.
 
-## Akkordfinder
+## Akkorder
 
-![Akkordfinderen.](tool-chord-finder)
+![Værktøjet Akkorder.](tool-chord-finder)
 
 Slå et akkordgreb op til guitar, ukulele eller klaver. Hvis dit band spiller en akkord anderledes end det indbyggede diagram, kan du fastgøre dit eget greb: det erstatter det indbyggede diagram overalt, også i [koncerttilstand](/help/concert-mode).
 

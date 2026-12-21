@@ -8,7 +8,7 @@ O modo show é uma visualização limpa para tocar no palco. Mostra uma música 
 ## Como iniciar
 
 - Em um **setlist**, aperte o botão verde de **play**. O modo show toca as músicas na ordem do setlist.
-- Em uma única **música**, aperte **Show** na linha de Ferramentas.
+- Em uma única **música**, aperte **Show** no fim da linha Ajustes e ferramentas (no celular, o botão largo embaixo das ferramentas).
 
 ![Modo show.](concert)
 

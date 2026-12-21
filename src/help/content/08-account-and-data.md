@@ -26,7 +26,7 @@ The **Preferences** card holds settings that are saved to your account, so they 
 
 ## Storage
 
-The bar under the band name in the sidebar shows how much storage the band has used. Click it for a breakdown of **recordings**, **images** and **attachments**. If you are running low, delete recordings or attachments you no longer need. The limit is set by whoever runs your Gigboy.
+The bar under the band name in the sidebar shows how much storage the band has used. Click it for a breakdown of **recordings**, **images** and **files**. If you are running low, delete recordings or files you no longer need. The limit is set by whoever runs your Gigboy.
 
 ## Working offline
 

@@ -33,15 +33,14 @@ Há três formas de incluir uma música:
 
 ![Uma música: ajustes, ferramentas e a cifra.](song-view)
 
-A página da música tem três partes:
+Acima da cifra, a página da música tem duas partes:
 
-- **Ajustes**: mudam como *você* vê a música. Essas escolhas ficam salvas na música para você, e cada colega de banda tem as suas, então o naipe de metais pode ler em Mi♭ sem mexer na cifra de mais ninguém.
-- **Ferramentas**: [modo show, afinador, metrônomo, notas, gravador e mais](/help/practice-tools).
+- **Ajustes e ferramentas**: uma linha com **Tom** e **Capotraste**, um botão para cada [ferramenta](/help/practice-tools) (afinador, tempo, notas, gravador e mais) e **Show** no fim. O nome de cada botão fica embaixo dele, e um ponto em Notas, Gravador ou Arquivos indica que a música já tem algum. O tom é só seu: cada colega de banda tem o dele, então o naipe de metais pode ler em Mi♭ sem mexer na cifra de mais ninguém.
 - **Ações**: adicionar a uma lista, atualizar a partir de um arquivo, baixar, histórico, editar e excluir.
 
 ### Transposição, capotraste e nomes dos acordes
 
-- As setas de **Tom** sobem ou descem todos os acordes um semitom. O tom no meio mostra onde você está. Essa configuração é só sua: fica salva para você, em todos os dispositivos, e não muda o que o resto da banda vê.
+- **−** e **+** ao lado de **Tom** descem ou sobem todos os acordes um semitom, e a caixa mostra o tom em que você está. Depois de mudar, **Original** embaixo da caixa leva você de volta. Essa configuração é só sua: fica salva para você, em todos os dispositivos, e não muda o que o resto da banda vê.
 - **Capotraste** mostra os acordes que você toca com o capotraste naquela casa.
 - Tocar em um acorde mostra o diagrama dele para o seu instrumento: violão, ukulele ou piano. Escolha o seu, ou nenhum, em **Músicas → Diagramas de acordes** nas suas [preferências](/help/account-and-data#preferencias).
 - Os acordes são escritos com letras (C D E) ou em solfejo (Do Re Mi), como você escolher em **Músicas → Nomes dos acordes** nas suas [preferências](/help/account-and-data#preferencias).

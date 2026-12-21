@@ -1,11 +1,11 @@
 import i18n from '../i18n';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   RotateCcw,
   ListPlus,
-  Wrench,
+  Headphones,
   SlidersHorizontal,
   FileDown,
   FileUp,
@@ -477,207 +477,196 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         </div>
 
         <div className="song-view-toolbar" ref={toolbarRef}>
-          <section className="song-toolbar-section song-toolbar-section--settings">
-            <div className="song-toolbar-section-head">
-              <h2 className="song-toolbar-section-title"><SlidersHorizontal size={14} /> {t('songView.settings')}</h2>
-            </div>
-
-            <div className="song-toolbar-row song-toolbar-row--controls">
-              <div className={`key-stepper${transpose !== 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.keyCaption')}>
-                <button
-                  type="button"
-                  onClick={() => adjustTranspose((t) => t - 1)}
-                  aria-label={t('songView.transposeDown')}
-                  title={t('songView.transposeDown')}
-                  className="key-stepper-btn"
-                >
-                  −
-                </button>
-                <span className="key-stepper-value" aria-live="polite">
-                  <small>{t('songView.keyCaption')}</small>
-                  <b>
-                    {song.key
-                      ? transposeChord(song.key.replace(/^H/i, 'B'), transpose)
-                      : transpose === 0 ? '0' : `${transpose > 0 ? '+' : '−'}${Math.abs(transpose)}`}
-                    {song.key && transpose !== 0 && (
-                      <i>{`${transpose > 0 ? '+' : '−'}${Math.abs(transpose)}`}</i>
-                    )}
-                  </b>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => adjustTranspose((t) => t + 1)}
-                  aria-label={t('songView.transposeUp')}
-                  title={t('songView.transposeUp')}
-                  className="key-stepper-btn"
-                >
-                  +
-                </button>
-              </div>
-
-              <div className={`key-stepper${(song.capo ?? 0) > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.capoCaption')}>
-                <button
-                  type="button"
-                  className="key-stepper-btn"
-                  onClick={() => { void handleUpdateCapo(Math.max(0, (song.capo ?? 0) - 1)); }}
-                  disabled={(song.capo ?? 0) <= 0}
-                  aria-label={t('songView.decreaseCapo')}
-                  title={t('songView.decreaseCapo')}
-                >
-                  −
-                </button>
-                <span className="key-stepper-value" aria-live="polite">
-                  <small>{t('songView.capoCaption')}</small>
-                  <b>{(song.capo ?? 0) === 0 ? t('songView.capoOff') : song.capo}</b>
-                </span>
-                <button
-                  type="button"
-                  className="key-stepper-btn"
-                  onClick={() => { void handleUpdateCapo(Math.min(12, (song.capo ?? 0) + 1)); }}
-                  disabled={(song.capo ?? 0) >= 12}
-                  aria-label={t('songView.increaseCapo')}
-                  title={t('songView.increaseCapo')}
-                >
-                  +
-                </button>
-              </div>
-
-              {canResetTranspose && (
-                <button
-                  type="button"
-                  onClick={() => { void handleResetTranspose(); }}
-                  aria-label={t('songView.resetToOriginalKey')}
-                  title={t('songView.resetToOriginalKey')}
-                  className="key-stepper-reset"
-                >
-                  <RotateCcw size={13} />
-                  {song.key ? t('songView.originalShortKey', { key: song.key }) : t('songView.originalShort')}
-                </button>
-              )}
-            </div>
-
-
-          </section>
-
           <section className="song-toolbar-section song-toolbar-section--tools">
             <div className="song-toolbar-section-head">
-              <h2 className="song-toolbar-section-title"><Wrench size={14} /> {t('songView.tools')}</h2>
+              <h2 className="song-toolbar-section-title"><SlidersHorizontal size={14} /> {t('songView.settingsAndTools')}</h2>
             </div>
 
-            <div className="song-toolbar-row song-toolbar-row--tool-switches">
-              <button
-                type="button"
-                className="song-toolbar-tool-btn song-toolbar-tool-btn--concert"
-                onClick={() => {
-                  if (pageState?.setlistConcertRoute) {
-                    navigate(pageState.setlistConcertRoute, {
-                      state: { concertSongId: song.id, returnTo: { path: location.pathname, state: pageState } },
-                    });
-                  } else {
-                    navigate(`/songs/${song.id}/concert`, { state: { backTo: location.pathname, bandId } });
-                  }
-                }}
-                title={t('songView.openConcertMode')}
-                aria-label={t('songView.openConcertMode')}
-              >
-                <Play size={14} />
-                {t('songView.concert')}
-              </button>
+            {/* One row: key and capo steppers, then the tools as square icon buttons, then
+                Concert. Every control has its name in a caption underneath. */}
+            <div className="song-tools-row">
+              <div className="song-tools-steppers">
+                <div className="song-tool song-tool--stepper">
+                  <div className={`key-stepper${transpose !== 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.keyCaption')}>
+                    <button
+                      type="button"
+                      onClick={() => adjustTranspose((t) => t - 1)}
+                      aria-label={t('songView.transposeDown')}
+                      title={t('songView.transposeDown')}
+                      className="key-stepper-btn"
+                    >
+                      −
+                    </button>
+                    <span className="key-stepper-value" aria-live="polite">
+                      <b>
+                        {song.key
+                          ? transposeChord(song.key.replace(/^H/i, 'B'), transpose)
+                          : transpose === 0 ? '0' : `${transpose > 0 ? '+' : '−'}${Math.abs(transpose)}`}
+                        {song.key && transpose !== 0 && (
+                          <i>{`${transpose > 0 ? '+' : '−'}${Math.abs(transpose)}`}</i>
+                        )}
+                      </b>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => adjustTranspose((t) => t + 1)}
+                      aria-label={t('songView.transposeUp')}
+                      title={t('songView.transposeUp')}
+                      className="key-stepper-btn"
+                    >
+                      +
+                    </button>
+                  </div>
+                  {/* Once the key is moved, its caption becomes the way back to the original. */}
+                  {canResetTranspose ? (
+                    <button
+                      type="button"
+                      onClick={() => { void handleResetTranspose(); }}
+                      aria-label={t('songView.resetToOriginalKey')}
+                      title={t('songView.resetToOriginalKey')}
+                      className="song-tool-caption key-stepper-reset"
+                    >
+                      <RotateCcw size={11} />
+                      {song.key ? t('songView.originalShortKey', { key: song.key }) : t('songView.originalShort')}
+                    </button>
+                  ) : (
+                    <span className="song-tool-caption">{t('songView.keyCaption')}</span>
+                  )}
+                </div>
 
-              <button
-                type="button"
-                className={`song-toolbar-tool-btn${showTuner ? ' song-toolbar-tool-btn--active' : ''}`}
-                onClick={() => setShowTuner((prev) => !prev)}
-                title={showTuner ? t('songView.hideTuner') : t('songView.showTuner')}
-                aria-label={showTuner ? t('songView.hideTuner') : t('songView.showTuner')}
-              >
-                <AudioLines size={14} />
-                {t('songView.tuner')}
-              </button>
+                <div className="song-tool song-tool--stepper">
+                  <div className={`key-stepper${(song.capo ?? 0) > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.capoCaption')}>
+                    <button
+                      type="button"
+                      className="key-stepper-btn"
+                      onClick={() => { void handleUpdateCapo(Math.max(0, (song.capo ?? 0) - 1)); }}
+                      disabled={(song.capo ?? 0) <= 0}
+                      aria-label={t('songView.decreaseCapo')}
+                      title={t('songView.decreaseCapo')}
+                    >
+                      −
+                    </button>
+                    <span className="key-stepper-value" aria-live="polite">
+                      <b>{(song.capo ?? 0) === 0 ? t('songView.capoOff') : song.capo}</b>
+                    </span>
+                    <button
+                      type="button"
+                      className="key-stepper-btn"
+                      onClick={() => { void handleUpdateCapo(Math.min(12, (song.capo ?? 0) + 1)); }}
+                      disabled={(song.capo ?? 0) >= 12}
+                      aria-label={t('songView.increaseCapo')}
+                      title={t('songView.increaseCapo')}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span className="song-tool-caption">{t('songView.capoCaption')}</span>
+                </div>
+              </div>
 
-              <button
-                type="button"
-                className={`song-toolbar-tool-btn${showMetronome ? ' song-toolbar-tool-btn--active' : ''}`}
-                onClick={() => setShowMetronome((prev) => !prev)}
-                title={showMetronome ? t('songView.hideMetronome') : t('songView.showMetronome')}
-                aria-label={showMetronome ? t('songView.hideMetronome') : t('songView.showMetronome')}
-              >
-                <Metronome size={14} />
-                {t('songView.metronome')}
-                {song.tempo ? <TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} /> : null}
-              </button>
+              <span className="song-tools-divider" aria-hidden="true" />
 
-              {user && (
+              <div className="song-tools-icons">
+                <ToolButton
+                  icon={<AudioLines size={20} />}
+                  label={t('songView.tunerCaption')}
+                  active={showTuner}
+                  onClick={() => setShowTuner((prev) => !prev)}
+                  ariaLabel={showTuner ? t('songView.hideTuner') : t('songView.showTuner')}
+                />
+
+                <ToolButton
+                  icon={<Metronome size={20} />}
+                  label={t('songView.tempo')}
+                  active={showMetronome}
+                  onClick={() => setShowMetronome((prev) => !prev)}
+                  ariaLabel={showMetronome ? t('songView.hideTempo') : t('songView.showTempo')}
+                  extra={song.tempo ? <span className="song-tool-pulse"><TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} /></span> : null}
+                />
+
+                {user && (
+                  <ToolButton
+                    icon={<PenLine size={20} />}
+                    label={t('songView.notesTitle')}
+                    active={showNotes}
+                    hasContent={hasNotes}
+                    onClick={() => handleToggleNotes(!showNotes)}
+                    ariaLabel={showNotes ? t('songView.hideNotes') : t('songView.showNotes')}
+                  />
+                )}
+
+                {media && (
+                  <ToolButton
+                    icon={<Headphones size={20} />}
+                    label={t('songView.playback')}
+                    active={showMediaPlayer}
+                    onClick={() => {
+                      setShowMediaPlayer((prev) => {
+                        const next = !prev;
+                        if (next) {
+                          setAutoPlayMediaOnOpen(true);
+                        }
+                        return next;
+                      });
+                    }}
+                    ariaLabel={showMediaPlayer ? t('songView.hidePlayback') : t('songView.openPlayback')}
+                  />
+                )}
+
+                {user && (
+                  <ToolButton
+                    icon={<Mic size={20} />}
+                    label={t('songView.recorderCaption')}
+                    active={showRecorder}
+                    hasContent={hasRecordings}
+                    onClick={() => setShowRecorder((prev) => !prev)}
+                    ariaLabel={showRecorder ? t('songView.hideRecorder') : t('songView.showRecorder')}
+                  />
+                )}
+
+                {user && (
+                  <ToolButton
+                    icon={<Paperclip size={20} />}
+                    label={t('songView.attachments')}
+                    active={showAttachments}
+                    hasContent={hasAttachments}
+                    onClick={() => setShowAttachments((prev) => !prev)}
+                    ariaLabel={showAttachments ? t('songView.hideAttachments') : t('songView.showAttachments')}
+                  />
+                )}
+
+                <ToolButton
+                  icon={<Search size={20} />}
+                  label={t('songView.chordFinder')}
+                  active={showChordFinder}
+                  onClick={() => setShowChordFinder((prev) => !prev)}
+                  ariaLabel={showChordFinder ? t('songView.hideChordFinder') : t('songView.showChordFinder')}
+                />
+
+              </div>
+
+              {/* A filled square at the end of the row; a full-width bar on phones. */}
+              <div className="song-tool song-tool--concert">
                 <button
                   type="button"
-                  className={`song-toolbar-tool-btn${showNotes ? ' song-toolbar-tool-btn--active' : ''}${hasNotes ? ' song-toolbar-tool-btn--has-content' : ''}`}
-                  onClick={() => handleToggleNotes(!showNotes)}
-                  title={showNotes ? t('songView.hideNotes') : t('songView.showNotes')}
-                  aria-label={showNotes ? t('songView.hideNotes') : t('songView.showNotes')}
-                >
-                  <PenLine size={14} />
-                  {t('songView.notesTitle')}
-                </button>
-              )}
-
-              {media && (
-                <button
-                  type="button"
-                  className={`song-toolbar-tool-btn${showMediaPlayer ? ' song-toolbar-tool-btn--active' : ''}`}
+                  className="song-tool-btn song-tool-btn--primary"
                   onClick={() => {
-                    setShowMediaPlayer((prev) => {
-                      const next = !prev;
-                      if (next) {
-                        setAutoPlayMediaOnOpen(true);
-                      }
-                      return next;
-                    });
+                    if (pageState?.setlistConcertRoute) {
+                      navigate(pageState.setlistConcertRoute, {
+                        state: { concertSongId: song.id, returnTo: { path: location.pathname, state: pageState } },
+                      });
+                    } else {
+                      navigate(`/songs/${song.id}/concert`, { state: { backTo: location.pathname, bandId } });
+                    }
                   }}
-                  title={showMediaPlayer ? t('songView.hidePlayback') : t('songView.openPlayback')}
-                  aria-label={showMediaPlayer ? t('songView.hidePlayback') : t('songView.openPlayback')}
+                  title={t('songView.openConcertMode')}
+                  aria-label={t('songView.openConcertMode')}
                 >
-                  <Play size={14} />
-                  {t('songView.playback')}
+                  <Play size={20} />
+                  <span className="song-tool-btn-label">{t('songView.concert')}</span>
                 </button>
-              )}
-
-              {user && (
-                <button
-                  type="button"
-                  className={`song-toolbar-tool-btn${showRecorder ? ' song-toolbar-tool-btn--active' : ''}${hasRecordings ? ' song-toolbar-tool-btn--has-content' : ''}`}
-                  onClick={() => setShowRecorder((prev) => !prev)}
-                  title={showRecorder ? t('songView.hideRecorder') : t('songView.showRecorder')}
-                  aria-label={showRecorder ? t('songView.hideRecorder') : t('songView.showRecorder')}
-                >
-                  <Mic size={14} />
-                  {t('songView.recorder')}
-                </button>
-              )}
-
-              {user && (
-                <button
-                  type="button"
-                  className={`song-toolbar-tool-btn${showAttachments ? ' song-toolbar-tool-btn--active' : ''}${hasAttachments ? ' song-toolbar-tool-btn--has-content' : ''}`}
-                  onClick={() => setShowAttachments((prev) => !prev)}
-                  title={showAttachments ? t('songView.hideAttachments') : t('songView.showAttachments')}
-                  aria-label={showAttachments ? t('songView.hideAttachments') : t('songView.showAttachments')}
-                >
-                  <Paperclip size={14} />
-                  {t('songView.attachments')}
-                </button>
-              )}
-
-              <button
-                type="button"
-                className={`song-toolbar-tool-btn${showChordFinder ? ' song-toolbar-tool-btn--active' : ''}`}
-                onClick={() => setShowChordFinder((prev) => !prev)}
-                title={showChordFinder ? t('songView.hideChordFinder') : t('songView.showChordFinder')}
-                aria-label={showChordFinder ? t('songView.hideChordFinder') : t('songView.showChordFinder')}
-              >
-                <Search size={14} />
-                {t('songView.chordFinder')}
-              </button>
-
+                <span className="song-tool-caption" aria-hidden="true">{t('songView.concert')}</span>
+              </div>
             </div>
 
             {(showMetronome || showTuner || (media && showMediaPlayer && song.playbackUrl) || (user && showNotes) || (user && showRecorder) || (user && showAttachments) || showChordFinder || (user && showHistory)) && (
@@ -700,9 +689,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
                         <Metronome size={13} />
-                        {t('songView.metronome')}
+                        {t('songView.tempo')}
                       </span>
-                      <button className="floating-tool-close" onClick={() => setShowMetronome(false)} aria-label={t('songView.closeMetronome')}><X size={14} /></button>
+                      <button className="floating-tool-close" onClick={() => setShowMetronome(false)} aria-label={t('songView.closeTempo')}><X size={14} /></button>
                     </div>
                     <VisualMetronome
                       tempo={song.tempo}
@@ -991,6 +980,36 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         />
       )}
 
+    </div>
+  );
+}
+
+/** A square icon button in the song page's tools row, with its name in a caption underneath.
+ *  A dot in the corner means the tool already has something for this song (notes, takes, files). */
+function ToolButton({ icon, label, active, hasContent = false, onClick, ariaLabel, extra }: {
+  icon: ReactNode;
+  label: string;
+  active: boolean;
+  hasContent?: boolean;
+  onClick: () => void;
+  ariaLabel: string;
+  extra?: ReactNode;
+}) {
+  return (
+    <div className={`song-tool${active ? ' song-tool--active' : ''}`}>
+      <button
+        type="button"
+        className="song-tool-btn"
+        onClick={onClick}
+        title={ariaLabel}
+        aria-label={ariaLabel}
+        aria-pressed={active}
+      >
+        {icon}
+        {hasContent && <span className="song-tool-dot" aria-hidden="true" />}
+        {extra}
+      </button>
+      <span className="song-tool-caption" aria-hidden="true">{label}</span>
     </div>
   );
 }

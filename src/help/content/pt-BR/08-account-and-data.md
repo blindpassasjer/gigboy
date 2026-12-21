@@ -26,7 +26,7 @@ O cartão **Preferências** reúne configurações salvas na sua conta, então e
 
 ## Armazenamento
 
-A barra abaixo do nome da banda na barra lateral mostra quanto armazenamento a banda já usou. Clique nela para ver os detalhes de **gravações**, **imagens** e **anexos**. Se estiver ficando sem espaço, exclua gravações ou anexos de que não precisa mais. O limite é definido por quem administra o seu Gigboy.
+A barra abaixo do nome da banda na barra lateral mostra quanto armazenamento a banda já usou. Clique nela para ver os detalhes de **gravações**, **imagens** e **arquivos**. Se estiver ficando sem espaço, exclua gravações ou arquivos de que não precisa mais. O limite é definido por quem administra o seu Gigboy.
 
 ## Usando offline
 

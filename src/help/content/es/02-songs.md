@@ -33,15 +33,14 @@ Tienes tres formas de añadir una canción:
 
 ![Una canción: ajustes, herramientas y la hoja de acordes.](song-view)
 
-La página de la canción tiene tres partes:
+Encima de la hoja de acordes, la página de la canción tiene dos partes:
 
-- **Ajustes**: cambian cómo la ves *tú*. Estas opciones se guardan en la canción para ti, y cada compañero tiene las suyas, así que el saxofonista puede leer en Mi♭ sin tocar la partitura de nadie.
-- **Herramientas**: [modo concierto, afinador, metrónomo, notas, grabadora y más](/help/practice-tools).
+- **Ajustes y herramientas**: una fila con **Tono** y **Cejilla**, un botón para cada [herramienta](/help/practice-tools) (afinador, tempo, notas, grabadora y más) y **Concierto** al final. El nombre de cada botón aparece debajo, y un punto en Notas, Grabadora o Archivos indica que la canción ya tiene alguno. La tonalidad es solo tuya: cada compañero tiene la suya, así que el saxofonista puede leer en Mi♭ sin tocar la partitura de nadie.
 - **Acciones**: añadir a una lista, actualizar desde archivo, descargar, historial, editar y eliminar.
 
 ### Transporte, cejilla y nombres de acordes
 
-- Las flechas de **Tonalidad** suben o bajan cada acorde un semitono. La tonalidad del centro muestra dónde estás. Es un ajuste solo tuyo: se recuerda para ti en todos tus dispositivos y no cambia lo que ve el resto de la banda.
+- **−** y **+** junto a **Tono** bajan o suben cada acorde un semitono, y la casilla muestra la tonalidad en la que estás. Después de cambiarla, **Original** bajo la casilla te devuelve a la de partida. Es un ajuste solo tuyo: se recuerda para ti en todos tus dispositivos y no cambia lo que ve el resto de la banda.
 - **Cejilla** muestra los acordes que tocas con la cejilla en ese traste.
 - Al tocar un acorde se muestra su diagrama para tu instrumento: guitarra, ukelele o piano. Elige el tuyo, o ninguno, en **Canciones → Diagramas de acordes** en tus [preferencias](/help/account-and-data#preferencias).
 - Los acordes se escriben con letras (C D E) o en solfeo (Do Re Mi), según elijas en **Canciones → Nombres de los acordes** en tus [preferencias](/help/account-and-data#preferencias).

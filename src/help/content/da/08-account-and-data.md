@@ -26,7 +26,7 @@ Kortet **Indstillinger** rummer indstillinger, der gemmes på din konto, så de 
 
 ## Lagerplads
 
-Bjælken under bandnavnet i sidepanelet viser, hvor meget lagerplads bandet har brugt. Klik på den for en oversigt over **optagelser**, **billeder** og **vedhæftninger**. Hvis pladsen er ved at slippe op, så slet optagelser eller vedhæftninger, du ikke længere har brug for. Grænsen sættes af den, der driver din Gigboy.
+Bjælken under bandnavnet i sidepanelet viser, hvor meget lagerplads bandet har brugt. Klik på den for en oversigt over **optagelser**, **billeder** og **filer**. Hvis pladsen er ved at slippe op, så slet optagelser eller filer, du ikke længere har brug for. Grænsen sættes af den, der driver din Gigboy.
 
 ## Uden net
 

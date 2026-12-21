@@ -8,7 +8,7 @@ Koncerttilstand er en ren visning til scenen. Den viser én sang ad gangen med s
 ## Start den
 
 - På en **sætliste** trykker du på den grønne **afspil**-knap. Koncerttilstand spiller sangene i sætlistens rækkefølge.
-- På en enkelt **sang** trykker du på **Koncert** i rækken Værktøjer.
+- På en enkelt **sang** trykker du på **Koncert** sidst i rækken Indstillinger og værktøjer (på en telefon den brede knap under værktøjerne).
 
 ![Koncerttilstand.](concert)
 

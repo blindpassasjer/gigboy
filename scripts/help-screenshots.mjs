@@ -24,7 +24,7 @@ const OUT = process.env.OUT_DIR ?? path.join(path.dirname(fileURLToPath(import.m
 const BANNER = 36; // height of the "live demo" banner, cropped out of every shot
 const only = process.argv.slice(2);
 const MAIN = { x: 220, y: BANNER, width: 1060, height: 760 };
-const TOOLS = { x: 300, y: BANNER + 90, width: 900, height: 510 };
+const TOOLS = { x: 300, y: BANNER + 90, width: 960, height: 510 };
 
 fs.mkdirSync(OUT, { recursive: true });
 // A fake microphone, so the tuner (which starts listening when opened) shows its headstock
@@ -83,12 +83,12 @@ const click = async (page, selector) => { await page.click(selector); await page
   const { page } = s;
   await click(page, 'text=Amazing Grace');
   await save(s, 'song-view', { clip: MAIN });
-  await click(page, 'button[aria-label="Show metronome"]');
+  await click(page, 'button[aria-label="Show tempo"]');
   // The metronome is taller than the other tools: frame its panel instead of the usual area.
   await page.locator('.metronome').scrollIntoViewIfNeeded();
   await save(s, 'tool-metronome', { clip: await panelClip(page, '.metronome') });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await click(page, 'button[aria-label="Hide metronome"]');
+  await click(page, 'button[aria-label="Hide tempo"]');
   await click(page, 'button[aria-label="Show tuner"]');
   // The headstock tuner is tall too: frame its panel.
   await page.locator('.visual-tuner').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -106,9 +106,9 @@ const click = async (page, selector) => { await page.click(selector); await page
   await click(page, 'button[aria-label="Show notes"]');
   await save(s, 'tool-notes', { clip: TOOLS });
   await click(page, 'button[aria-label="Hide notes"]');
-  await click(page, 'button[aria-label="Show chord finder"]');
+  await click(page, 'button[aria-label="Show chords"]');
   await save(s, 'tool-chord-finder', { clip: TOOLS });
-  await click(page, 'button[aria-label="Hide chord finder"]');
+  await click(page, 'button[aria-label="Hide chords"]');
   await click(page, 'button[aria-label^="Edit Amazing Grace"]');
   await save(s, 'song-edit', { clip: MAIN });
   await page.locator('text=ChordPro Lyrics').first().scrollIntoViewIfNeeded();

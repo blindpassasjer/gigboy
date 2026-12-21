@@ -1,13 +1,13 @@
 ---
 title: Strumenti per lo studio e le prove
-summary: Accordatore, metronomo, registratore, note, allegati e il trova accordi.
+summary: Accordatore, tempo (metronomo), registratore, note, file e accordi.
 ---
 
-La riga **Strumenti** di ogni pagina del brano mette a portata di tocco ciò che usi durante le prove. Ogni strumento si apre in un pannello sul brano stesso; premi la sua **×** per chiuderlo.
+Gli strumenti della riga **Impostazioni e strumenti** di ogni pagina del brano mette a portata di tocco ciò che usi durante le prove. Ogni strumento si apre in un pannello sul brano stesso; premi la sua **×** per chiuderlo.
 
-## Metronomo
+## Tempo
 
-![Il pannello del metronomo.](tool-metronome)
+![Il pannello Tempo, un metronomo.](tool-metronome)
 
 Premi play per avviare la pulsazione. Parte dal BPM del brano. Fai scorrere il righello per cambiare il tempo, tocca il numero per digitarne uno, o premi **Tap** a tempo con la band. C'è un pad per ogni movimento della battuta, e si illumina quando suona; tocca un pad per rendere quel movimento accentato, normale, leggero o muto. Le note accanto a **Tap** aggiungono clic tra i movimenti (crome, terzine o semicrome), e il pulsante dell'altoparlante attiva o disattiva il clic.
 
@@ -38,13 +38,13 @@ Tocca il pulsante rosso per registrare una take direttamente dalla pagina del br
 
 Le tue note compaiono sempre sullo spartito. Per aggiungerle o cambiarle, apri **Note**, tocca un punto qualsiasi dello spartito e scrivi. Con il pannello Note aperto, toccare un accordo aggiunge una nota invece di mostrarne il diagramma; chiudi il pannello per riavere i diagrammi. Le tue note sono tue; lo stesso pannello elenca tutti quelli che hanno lasciato note sul brano, così puoi mostrare le note dei compagni e attivarle o disattivarle un autore alla volta.
 
-## Allegati
+## File
 
-Allega dei PDF a un brano: spartiti scansionati, un foglio con il testo, un arrangiamento per fiati. Ogni file può arrivare a 20 MB. Apri **Allegati** per vederli o scaricarli.
+Allega dei PDF a un brano: spartiti scansionati, un foglio con il testo, un arrangiamento per fiati. Ogni file può arrivare a 20 MB. Apri **File** per vederli o scaricarli.
 
-## Trova accordi
+## Accordi
 
-![Il trova accordi.](tool-chord-finder)
+![Lo strumento Accordi.](tool-chord-finder)
 
 Cerca la posizione di un accordo per chitarra, ukulele o pianoforte. Se la tua band suona un accordo in modo diverso dal diagramma integrato, fissa la tua diteggiatura: sostituisce il diagramma integrato ovunque, anche in [modalità concerto](/help/concert-mode).
 

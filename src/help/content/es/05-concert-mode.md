@@ -8,7 +8,7 @@ El modo concierto es una vista limpia para tocar en el escenario. Muestra una ca
 ## Cómo iniciarlo
 
 - En un **setlist**, pulsa el botón verde de **reproducir**. El modo concierto toca las canciones en el orden del setlist.
-- En una sola **canción**, pulsa **Concierto** en la fila de Herramientas.
+- En una sola **canción**, pulsa **Concierto** al final de la fila Ajustes y herramientas (en el móvil, el botón ancho bajo las herramientas).
 
 ![Modo concierto.](concert)
 

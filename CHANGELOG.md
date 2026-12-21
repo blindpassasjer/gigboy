@@ -8,11 +8,21 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-21
+
 ### Changed
-- **Tidier key and capo controls on the song page.** Both now use the same − / + stepper with a
-  small KEY or CAPO caption above the value, so it's clear which is which and the value no longer
-  looks like a button. A changed key shows its offset (for example "A +2"), and an "Original (G)"
-  link appears next to the steppers only after you change the key. Capo − is greyed out at no capo.
+- **Settings and tools in one row on the song page.** The key and capo controls, the tools and
+  Concert now share one row of square buttons with their names written underneath, instead of
+  separate Settings and Tools rows of round pills. Key and capo are − / + steppers that show
+  just the value (a moved key shows its offset, e.g. "A +2"), and once you've moved the key its
+  caption turns into "Original (G)" to take you back. The tools are evenly spaced, a dot marks
+  ones that already have notes, takes or files, and Concert is the filled button at the end (a
+  wide button under the tools on a phone). Playback has a headphones icon instead of the same
+  play icon as Concert.
+- **New tool names: Files (was Attachments), Chords (was Chord finder) and Tempo (was Metronome).**
+  Files and Chords are renamed everywhere: the song page, library filters, song badges, the trash,
+  the storage breakdown and the user guide.
+- **User guide and README** updated for the new row, with new song page screenshots.
 
 ## [0.6.4] - 2026-12-20
 

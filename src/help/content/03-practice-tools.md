@@ -1,13 +1,13 @@
 ---
 title: Practice and rehearsal tools
-summary: Tuner, metronome, recorder, notes, attachments and the chord finder.
+summary: Tuner, tempo (metronome), recorder, notes, files and chords.
 ---
 
-The **Tools** row on every song page puts the things you reach for in rehearsal one tap away. Each tool opens in a panel right on the song; press its **×** to close it.
+The tools in the **Settings and tools** row on every song page puts the things you reach for in rehearsal one tap away. Each tool opens in a panel right on the song; press its **×** to close it.
 
-## Metronome
+## Tempo
 
-![The metronome panel.](tool-metronome)
+![The Tempo panel, a metronome.](tool-metronome)
 
 Press play to start the beat. It starts at the song's own BPM. Slide the ruler to change the tempo, tap the number to type one, or press **Tap** in time with the band. There's a pad for each beat of the bar, and it lights as it plays; tap a pad to make that beat accented, normal, soft or silent. The notes beside **Tap** add clicks between the beats (eighths, triplets or sixteenths), and the speaker button turns the click on or off.
 
@@ -38,13 +38,13 @@ Tap the red button to record a take straight from the song page, or **Upload fil
 
 Your own notes always show on the sheet. To add or change them, open **Notes**, then tap anywhere on the sheet and type. While the Notes panel is open, tapping a chord adds a note instead of showing its diagram; close the panel to get the diagrams back. Your notes are yours; the same panel lists everyone who has left notes on the song, so you can show your bandmates' notes and switch them on and off one author at a time.
 
-## Attachments
+## Files
 
-Attach PDFs to a song — scanned sheet music, a lyric sheet, a horn chart. Each file can be up to 20 MB. Open **Attachments** to view or download them.
+Attach PDFs to a song — scanned sheet music, a lyric sheet, a horn chart. Each file can be up to 20 MB. Open **Files** to view or download them.
 
-## Chord finder
+## Chords
 
-![The chord finder.](tool-chord-finder)
+![The Chords tool.](tool-chord-finder)
 
 Look up a chord shape for guitar, ukulele or piano. If your band plays a chord differently from the built-in diagram, pin your own fingering: it replaces the built-in diagram everywhere, including in [concert mode](/help/concert-mode).
 

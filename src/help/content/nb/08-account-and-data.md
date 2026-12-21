@@ -26,7 +26,7 @@ Kortet **Innstillinger** har innstillinger som lagres på kontoen din, så de gj
 
 ## Lagring
 
-Linjen under bandnavnet i sidepanelet viser hvor mye lagring bandet har brukt. Klikk på den for en oversikt over **opptak**, **bilder** og **vedlegg**. Hvis det begynner å bli fullt, sletter du opptak eller vedlegg du ikke lenger trenger. Grensen settes av den som drifter Gigboy-en din.
+Linjen under bandnavnet i sidepanelet viser hvor mye lagring bandet har brukt. Klikk på den for en oversikt over **opptak**, **bilder** og **filer**. Hvis det begynner å bli fullt, sletter du opptak eller filer du ikke lenger trenger. Grensen settes av den som drifter Gigboy-en din.
 
 ## Uten nett
 

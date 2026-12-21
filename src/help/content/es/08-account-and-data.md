@@ -26,7 +26,7 @@ La tarjeta **Preferencias** reúne ajustes que se guardan en tu cuenta, así que
 
 ## Almacenamiento
 
-La barra bajo el nombre de la banda en la barra lateral muestra cuánto almacenamiento ha usado la banda. Haz clic en ella para ver el desglose de **grabaciones**, **imágenes** y **adjuntos**. Si te estás quedando sin espacio, elimina grabaciones o adjuntos que ya no necesites. El límite lo fija quien administra tu Gigboy.
+La barra bajo el nombre de la banda en la barra lateral muestra cuánto almacenamiento ha usado la banda. Haz clic en ella para ver el desglose de **grabaciones**, **imágenes** y **archivos**. Si te estás quedando sin espacio, elimina grabaciones o archivos que ya no necesites. El límite lo fija quien administra tu Gigboy.
 
 ## Sin conexión
 

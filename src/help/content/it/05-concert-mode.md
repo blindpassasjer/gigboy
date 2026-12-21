@@ -8,7 +8,7 @@ La modalità concerto è una vista pulita per suonare sul palco. Mostra un brano
 ## Avviarla
 
 - Su una **scaletta**, premi il pulsante verde **play**. La modalità concerto suona i brani nell'ordine della scaletta.
-- Su un singolo **brano**, premi **Concerto** nella riga Strumenti.
+- Su un singolo **brano**, premi **Concerto** in fondo alla riga Impostazioni e strumenti (sul telefono, il pulsante largo sotto gli strumenti).
 
 ![Modalità concerto.](concert)
 

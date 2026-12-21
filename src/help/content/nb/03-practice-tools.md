@@ -1,13 +1,13 @@
 ---
 title: Verktøy for øving og prøver
-summary: Stemmeapparat, metronom, opptaker, notater, vedlegg og akkordfinneren.
+summary: Stemmeapparat, tempo (metronom), opptaker, notater, filer og akkorder.
 ---
 
-**Verktøy**-raden på hver sangside gjør det du trenger på øving tilgjengelig med ett trykk. Hvert verktøy åpnes i et panel rett på sangen; trykk på **×** for å lukke det.
+Verktøyene i raden **Innstillinger og verktøy** på hver sangside gjør det du trenger på øving tilgjengelig med ett trykk. Hvert verktøy åpnes i et panel rett på sangen; trykk på **×** for å lukke det.
 
-## Metronom
+## Tempo
 
-![Metronompanelet.](tool-metronome)
+![Tempo-panelet, en metronom.](tool-metronome)
 
 Trykk på play for å starte slaget. Det starter på sangens egen BPM. Dra linjalen sidelengs for å endre tempoet, trykk på tallet for å skrive inn et, eller trykk på **Tapp** i takt med bandet. Det er en flate for hvert slag i takten, og den lyser når slaget spilles; trykk på en flate for å gjøre slaget aksentuert, normalt, svakt eller stille. Notene ved siden av **Tapp** legger til klikk mellom slagene (åttendedeler, trioler eller sekstendedeler), og høyttalerknappen slår klikket av eller på.
 
@@ -38,13 +38,13 @@ Trykk på den røde knappen for å ta opp et take rett fra sangsiden, eller bruk
 
 Dine egne notater vises alltid på arket. For å legge til eller endre dem åpner du **Notater**, trykker hvor som helst på arket og skriver. Mens Notater-panelet er åpent, legger et trykk på en akkord til et notat i stedet for å vise diagrammet; lukk panelet for å få diagrammene tilbake. Notatene dine er dine; det samme panelet viser alle som har lagt igjen notater på sangen, så du kan vise bandkameratenes notater og slå dem av og på én forfatter om gangen.
 
-## Vedlegg
+## Filer
 
-Legg ved PDF-er til en sang: skannede noter, et tekstark, et blåsearrangement. Hver fil kan være opptil 20 MB. Åpne **Vedlegg** for å se eller laste dem ned.
+Legg ved PDF-er til en sang: skannede noter, et tekstark, et blåsearrangement. Hver fil kan være opptil 20 MB. Åpne **Filer** for å se eller laste dem ned.
 
-## Akkordfinner
+## Akkorder
 
-![Akkordfinneren.](tool-chord-finder)
+![Verktøyet Akkorder.](tool-chord-finder)
 
 Slå opp et akkordgrep for gitar, ukulele eller piano. Hvis bandet ditt spiller en akkord annerledes enn det innebygde diagrammet, kan du feste ditt eget grep: det erstatter det innebygde diagrammet overalt, også i [konsertmodus](/help/concert-mode).
 

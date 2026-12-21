@@ -33,15 +33,14 @@ You have three ways to get a song in:
 
 ![A song: settings, tools and the chord sheet.](song-view)
 
-The song page has three parts:
+Above the chord sheet the song page has two parts:
 
-- **Settings** — change how *you* see the song. These choices stick to the song for you, and each bandmate keeps their own, so the horn player can read in E♭ without touching anyone else's chart.
-- **Tools** — [concert mode, tuner, metronome, notes, recorder and more](/help/practice-tools).
+- **Settings and tools** — one row with the **Key** and **Capo** steppers, a button for each [tool](/help/practice-tools) (tuner, tempo, notes, recorder and more), and **Concert** at the end. Each button's name is written under it, and a dot on Notes, Recorder or Files means the song already has some. Your key is your own: each bandmate keeps theirs, so the horn player can read in E♭ without touching anyone else's chart.
 - **Actions** — add to a list, update from a file, download, history, edit and delete.
 
 ### Transpose, capo and chord names
 
-- The **Key** arrows move every chord up or down a semitone. The key in the middle shows where you are. This is your own setting: it's remembered for you, on every device, and doesn't change what the rest of the band sees.
+- The **−** and **+** beside **Key** move every chord down or up a semitone, and the box shows the key you're in. Once you've moved it, **Original** under the box takes you back. This is your own setting: it's remembered for you, on every device, and doesn't change what the rest of the band sees.
 - **Capo** shows the chords you play with a capo on that fret.
 - Tapping a chord shows its diagram for your instrument: guitar, ukulele or piano. Pick yours, or none, under **Songs → Chord diagrams** in your [preferences](/help/account-and-data#preferences).
 - Chords are written as letters (C D E) or in solfège (Do Re Mi), as you choose under **Songs → Chord names** in your [preferences](/help/account-and-data#preferences).

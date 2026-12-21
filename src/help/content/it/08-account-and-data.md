@@ -26,7 +26,7 @@ La scheda **Preferenze** raccoglie impostazioni salvate nel tuo account, quindi 
 
 ## Spazio di archiviazione
 
-La barra sotto il nome della band nella barra laterale mostra quanto spazio ha usato la band. Cliccaci sopra per il dettaglio di **registrazioni**, **immagini** e **allegati**. Se lo spazio sta finendo, elimina le registrazioni o gli allegati che non ti servono più. Il limite lo stabilisce chi gestisce il tuo Gigboy.
+La barra sotto il nome della band nella barra laterale mostra quanto spazio ha usato la band. Cliccaci sopra per il dettaglio di **registrazioni**, **immagini** e **file**. Se lo spazio sta finendo, elimina le registrazioni o i file che non ti servono più. Il limite lo stabilisce chi gestisce il tuo Gigboy.
 
 ## Usarla offline
 
