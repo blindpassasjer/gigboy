@@ -123,11 +123,10 @@ export default function InviteSignupForm({ title, description, pinnedEmail, subm
   if (created) {
     return (
       <AuthCard>
-        <h1 className="login-title">Add a passkey?</h1>
+        <h1 className="login-title">{t('passkeys.offerTitle')}</h1>
         <p className="login-description">
-          Your account is ready. With a passkey you sign in with this device&rsquo;s fingerprint,
-          face or screen lock — no password to remember.
-          {authMethods.magicLinks && ' You can always sign in with a code sent to your email instead.'}
+          {t('passkeys.offerBody')}
+          {authMethods.magicLinks && ` ${t('passkeys.offerBodyEmail')}`}
         </p>
         {error && <p className="login-error">{error}</p>}
         <Button
@@ -138,10 +137,10 @@ export default function InviteSignupForm({ title, description, pinnedEmail, subm
           onClick={() => void handleAddPasskey()}
           disabled={busy}
         >
-          {busy ? 'Waiting for passkey...' : 'Add a passkey'}
+          {busy ? t('passkeys.waiting') : t('passkeys.add')}
         </Button>
         <Button type="button" variant="ghost" className="login-submit" onClick={onDone} disabled={busy}>
-          Skip for now
+          {t('passkeys.skip')}
         </Button>
       </AuthCard>
     );

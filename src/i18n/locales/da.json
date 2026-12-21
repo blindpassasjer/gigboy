@@ -149,7 +149,21 @@
     "bandInviteJoin": "Log ind for at blive en del af {{band}}.",
     "bandInviteNoAccount": "Ingen konto endnu? Bed serveradministratoren om et invitationslink, åbn det, så bliver bandinvitationen hentet bagefter.",
     "noAccountYet": "Ingen konto endnu?",
-    "createAccount": "Opret en"
+    "createAccount": "Opret en",
+    "checkEmailTitle": "Tjek din e-mail",
+    "codeSent": "Hvis <strong>{{email}}</strong> har en konto, har vi sendt en sekscifret kode dertil. Indtast den her, eller åbn linket i e-mailen på denne enhed.",
+    "signInCode": "Loginkode",
+    "sendNewCode": "Send en ny kode",
+    "sendNewCodeIn": "Send en ny kode ({{seconds}} s)",
+    "useDifferentEmail": "Brug en anden e-mailadresse",
+    "withPasskey": "Log ind med en adgangsnøgle",
+    "or": "eller",
+    "sendingCode": "Sender...",
+    "emailMeCode": "Send mig en loginkode",
+    "forgotPassword": "Glemt din adgangskode? Send mig en loginkode",
+    "enterEmailFirst": "Indtast din e-mailadresse først.",
+    "enterCode": "Indtast den sekscifrede kode fra e-mailen.",
+    "failed": "Login mislykkedes."
   },
   "bandSignup": {
     "title": "Bliv en del af {{band}}",
@@ -253,7 +267,9 @@
       "tapToTurnHint": "Tryk på arket for at bladre (venstre halvdel tilbage, højre halvdel frem), eller ved rulning for at rulle (øverste halvdel op, nederste halvdel ned). Slå fra, hvis fejltryk kommer i vejen; swipe, taster og knapperne virker stadig.",
       "navButtons": "Knapperne Forrige / Næste",
       "navButtonsHint": "Vis knapperne Forrige og Næste nederst på skærmen. Slå fra for mere plads, hvis du bladrer ved at trykke, swipe eller med en pedal."
-    }
+    },
+    "passwordSet": "Adgangskoden er oprettet.",
+    "setPassword": "Opret adgangskode"
   },
   "tuner": {
     "start": "Start stemmeapparat",
@@ -1570,7 +1586,12 @@
     },
     "bandsIntro": "Alle bands på denne instans. <strong>Tillad tilmelding af nye medlemmer</strong> afgør, hvem i et band der må oprette invitationslinks, som lader personer uden konto oprette en og blive medlem: ingen, bandets ejer eller ejeren og redaktørerne. Strammer du det, stopper det også tilmelding via links, der allerede er delt.",
     "memberCount_one": "{{count}} medlem",
-    "memberCount_other": "{{count}} medlemmer"
+    "memberCount_other": "{{count}} medlemmer",
+    "changeEmail": "Skift e-mail",
+    "newEmailFor": "Ny e-mailadresse til {{name}}. Loginkoder sendes hertil, så sådan giver du adgang tilbage til en, der har mistet sin.",
+    "emailChanged": "E-mailadressen er ændret til {{email}}.",
+    "changeEmailFailed": "Kunne ikke ændre e-mailadressen.",
+    "enterValidEmail": "Indtast en gyldig e-mailadresse."
   },
   "help": {
     "intro": "Sådan gør du i Gigboy, fra din første sang til du går på scenen.",
@@ -1707,7 +1728,10 @@
     "demoNoMembers": "Administration af medlemmer er slået fra i demoen.",
     "demoNoAdmin": "Administratorhandlinger er slået fra i demoen.",
     "savePreferences": "Kunne ikke gemme indstillingerne.",
-    "saveScrollSpeed": "Kunne ikke gemme rulningshastigheden."
+    "saveScrollSpeed": "Kunne ikke gemme rulningshastigheden.",
+    "sendSignInEmail": "Kunne ikke sende e-mailen.",
+    "demoNoEmailSignIn": "Login med e-mail er slået fra i demoen.",
+    "demoNoPasskeys": "Adgangsnøgler er slået fra i demoen."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "En gyldig e-mailadresse er påkrævet.",
@@ -1798,7 +1822,23 @@
     "scrollSecondsInvalid": "Rulletiden skal være et tal.",
     "enterPasswordToChangeEmail": "Indtast din nuværende adgangskode for at ændre din e-mail.",
     "enterPasswordToDeleteAccount": "Indtast din nuværende adgangskode for at slette din konto.",
-    "onlyAdminCannotDeleteAccount": "Du er den eneste administrator. Gør en anden til administrator, før du sletter din konto."
+    "onlyAdminCannotDeleteAccount": "Du er den eneste administrator. Gør en anden til administrator, før du sletter din konto.",
+    "anotherAccountUsesThisEmail": "En anden konto bruger allerede denne e-mailadresse.",
+    "emailSignInNotEnabled": "Login med e-mail er ikke slået til på denne server.",
+    "enterAValidEmailAddress": "Indtast en gyldig e-mailadresse.",
+    "enterThe6DigitCode": "Indtast den sekscifrede kode fra e-mailen.",
+    "wrongSignInCode": "Koden er forkert eller udløbet. Bed om en ny.",
+    "wrongSignInLink": "Dette loginlink er udløbet eller allerede brugt. Bed om et nyt.",
+    "passkeysNotEnabled": "Adgangsnøgler er ikke slået til på denne server.",
+    "passkeyNotRegistered": "Den adgangsnøgle er ikke registreret på denne server. Log ind på en anden måde, og tilføj den i din profil.",
+    "passkeySetupFailed": "Opsætning af adgangsnøgle mislykkedes. Prøv igen.",
+    "passkeySignInFailed": "Login med adgangsnøgle mislykkedes. Prøv igen.",
+    "passkeyAlreadyRegistered": "Denne adgangsnøgle er allerede registreret.",
+    "passkeyNotFound": "Adgangsnøglen blev ikke fundet.",
+    "passkeyNameLength": "Navnet skal være 1–{{max}} tegn.",
+    "onlyWayToSignIn": "Dette er din eneste måde at logge ind på. Opret en adgangskode, før du fjerner den.",
+    "passwordsDisabled": "Adgangskoder er slået fra på denne server.",
+    "passwordSignInDisabled": "Login med adgangskode er slået fra på denne server."
   },
   "inviteQr": {
     "scanToJoin": "Scan for at blive medlem",
@@ -1867,5 +1907,38 @@
     "gigs": "Koncerter",
     "calendarFeed": "Kalenderfeed",
     "members": "Medlemmer"
+  },
+  "magicLink": {
+    "title": "Log ind på GIGBOY",
+    "continueHere": "Fortsæt for at logge ind på denne enhed.",
+    "incomplete": "Dette loginlink er ufuldstændigt. Kopiér hele linket fra e-mailen, eller brug koden i stedet.",
+    "installedAppHint": "Bruger du GIGBOY som installeret app? Så åbnede dette link i din browser i stedet. Gå tilbage til appen, og indtast den sekscifrede kode fra e-mailen der.",
+    "goToSignIn": "Gå til login"
+  },
+  "passkeys": {
+    "title": "Adgangsnøgler",
+    "description": "Log ind med fingeraftryk, ansigt eller skærmlås i stedet for en adgangskode. Tilføj én på hver enhed, du bruger — adgangsnøgler gemt i iCloud-nøglering eller Google Adgangskodeadministrator følger med til dine andre enheder.",
+    "none": "Ingen adgangsnøgler endnu.",
+    "nameLabel": "Adgangsnøglens navn",
+    "added": "Tilføjet {{date}}",
+    "lastUsed": "sidst brugt {{date}}",
+    "renameLabel": "Omdøb {{name}}",
+    "removeLabel": "Fjern {{name}}",
+    "confirmRemove": "Fjern “{{name}}”? Du kan ikke længere logge ind med den.",
+    "addedToast": "Adgangsnøglen er tilføjet.",
+    "removedToast": "Adgangsnøglen er fjernet.",
+    "renameFailed": "Kunne ikke omdøbe adgangsnøglen.",
+    "removeFailed": "Kunne ikke fjerne adgangsnøglen.",
+    "waiting": "Venter på adgangsnøgle…",
+    "addOnDevice": "Tilføj en adgangsnøgle på denne enhed",
+    "unsupported": "Denne browser kan ikke oprette adgangsnøgler.",
+    "offerTitle": "Tilføj en adgangsnøgle?",
+    "offerBody": "Din konto er klar. Med en adgangsnøgle logger du ind med denne enheds fingeraftryk, ansigt eller skærmlås — ingen adgangskode at huske.",
+    "offerBodyEmail": "Du kan altid logge ind med en kode sendt til din e-mail i stedet.",
+    "add": "Tilføj en adgangsnøgle",
+    "skip": "Spring over for nu",
+    "alreadyOnDevice": "Denne enhed har allerede en adgangsnøgle til din konto.",
+    "setupFailed": "Opsætning af adgangsnøgle mislykkedes.",
+    "signInFailed": "Login med adgangsnøgle mislykkedes."
   }
 }

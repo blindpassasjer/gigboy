@@ -149,7 +149,21 @@
     "bandInviteJoin": "Logg inn for å bli med i {{band}}.",
     "bandInviteNoAccount": "Har du ikke konto? Be serveradministratoren om en invitasjonslenke, åpne den, så blir bandinvitasjonen hentet etterpå.",
     "noAccountYet": "Har du ikke konto?",
-    "createAccount": "Opprett en"
+    "createAccount": "Opprett en",
+    "checkEmailTitle": "Sjekk e-posten din",
+    "codeSent": "Hvis <strong>{{email}}</strong> har en konto, har vi sendt en sekssifret kode dit. Skriv den inn her, eller åpne lenken i e-posten på denne enheten.",
+    "signInCode": "Innloggingskode",
+    "sendNewCode": "Send en ny kode",
+    "sendNewCodeIn": "Send en ny kode ({{seconds}} s)",
+    "useDifferentEmail": "Bruk en annen e-postadresse",
+    "withPasskey": "Logg inn med en passnøkkel",
+    "or": "eller",
+    "sendingCode": "Sender...",
+    "emailMeCode": "Send meg en innloggingskode",
+    "forgotPassword": "Glemt passordet? Send meg en innloggingskode",
+    "enterEmailFirst": "Skriv inn e-postadressen din først.",
+    "enterCode": "Skriv inn den sekssifrede koden fra e-posten.",
+    "failed": "Innloggingen mislyktes."
   },
   "bandSignup": {
     "title": "Bli med i {{band}}",
@@ -253,7 +267,9 @@
       "tapToTurnHint": "Trykk på arket for å bla (venstre halvdel tilbake, høyre halvdel fremover), eller ved rulling for å rulle (øvre halvdel opp, nedre halvdel ned). Slå av hvis feiltrykk kommer i veien; sveip, taster og knappene virker fortsatt.",
       "navButtons": "Knappene Forrige / Neste",
       "navButtonsHint": "Vis knappene Forrige og Neste nederst på skjermen. Slå av for mer plass hvis du blar ved å trykke, sveipe eller med en pedal."
-    }
+    },
+    "passwordSet": "Passordet er satt.",
+    "setPassword": "Lag passord"
   },
   "tuner": {
     "start": "Start stemmer",
@@ -1570,7 +1586,12 @@
     },
     "bandsIntro": "Alle band på denne instansen. <strong>Tillat registrering av nye medlemmer</strong> bestemmer hvem i et band som kan lage invitasjonslenker som lar personer uten konto opprette en og bli med: ingen, bandets eier, eller eieren og redaktørene. Strammer du det inn, stoppes også registrering via lenker som allerede er delt.",
     "memberCount_one": "{{count}} medlem",
-    "memberCount_other": "{{count}} medlemmer"
+    "memberCount_other": "{{count}} medlemmer",
+    "changeEmail": "Endre e-post",
+    "newEmailFor": "Ny e-postadresse for {{name}}. Innloggingskoder sendes hit, så slik gir du tilgang tilbake til noen som har mistet sin.",
+    "emailChanged": "E-postadressen er endret til {{email}}.",
+    "changeEmailFailed": "Kunne ikke endre e-postadressen.",
+    "enterValidEmail": "Skriv inn en gyldig e-postadresse."
   },
   "help": {
     "intro": "Slik gjør du ting i Gigboy, fra den første sangen til du går på scenen.",
@@ -1707,7 +1728,10 @@
     "demoNoMembers": "Administrasjon av medlemmer er slått av i demoen.",
     "demoNoAdmin": "Administratorhandlinger er slått av i demoen.",
     "savePreferences": "Kunne ikke lagre innstillingene.",
-    "saveScrollSpeed": "Kunne ikke lagre rullehastigheten."
+    "saveScrollSpeed": "Kunne ikke lagre rullehastigheten.",
+    "sendSignInEmail": "Kunne ikke sende e-posten.",
+    "demoNoEmailSignIn": "Innlogging med e-post er slått av i demoen.",
+    "demoNoPasskeys": "Passnøkler er slått av i demoen."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "En gyldig e-postadresse er påkrevd.",
@@ -1798,7 +1822,23 @@
     "scrollSecondsInvalid": "Rulletiden må være et tall.",
     "enterPasswordToChangeEmail": "Skriv inn nåværende passord for å endre e-posten.",
     "enterPasswordToDeleteAccount": "Skriv inn nåværende passord for å slette kontoen.",
-    "onlyAdminCannotDeleteAccount": "Du er den eneste administratoren. Gjør noen andre til administrator før du sletter kontoen."
+    "onlyAdminCannotDeleteAccount": "Du er den eneste administratoren. Gjør noen andre til administrator før du sletter kontoen.",
+    "anotherAccountUsesThisEmail": "En annen konto bruker allerede denne e-postadressen.",
+    "emailSignInNotEnabled": "Innlogging med e-post er ikke slått på på denne serveren.",
+    "enterAValidEmailAddress": "Skriv inn en gyldig e-postadresse.",
+    "enterThe6DigitCode": "Skriv inn den sekssifrede koden fra e-posten.",
+    "wrongSignInCode": "Koden er feil eller har utløpt. Be om en ny.",
+    "wrongSignInLink": "Denne innloggingslenken har utløpt eller er allerede brukt. Be om en ny.",
+    "passkeysNotEnabled": "Passnøkler er ikke slått på på denne serveren.",
+    "passkeyNotRegistered": "Den passnøkkelen er ikke registrert på denne serveren. Logg inn på en annen måte, og legg den til i profilen din.",
+    "passkeySetupFailed": "Oppsett av passnøkkel mislyktes. Prøv igjen.",
+    "passkeySignInFailed": "Innlogging med passnøkkel mislyktes. Prøv igjen.",
+    "passkeyAlreadyRegistered": "Denne passnøkkelen er allerede registrert.",
+    "passkeyNotFound": "Fant ikke passnøkkelen.",
+    "passkeyNameLength": "Navnet må være 1–{{max}} tegn.",
+    "onlyWayToSignIn": "Dette er den eneste måten du kan logge inn på. Lag et passord før du fjerner den.",
+    "passwordsDisabled": "Passord er slått av på denne serveren.",
+    "passwordSignInDisabled": "Innlogging med passord er slått av på denne serveren."
   },
   "inviteQr": {
     "scanToJoin": "Skann for å bli med",
@@ -1867,5 +1907,38 @@
     "gigs": "Konserter",
     "calendarFeed": "Kalenderfeed",
     "members": "Medlemmer"
+  },
+  "magicLink": {
+    "title": "Logg inn på GIGBOY",
+    "continueHere": "Fortsett for å logge inn på denne enheten.",
+    "incomplete": "Denne innloggingslenken er ufullstendig. Kopier hele lenken fra e-posten, eller bruk koden i stedet.",
+    "installedAppHint": "Bruker du GIGBOY som installert app? Da åpnet denne lenken seg i nettleseren i stedet. Gå tilbake til appen og skriv inn den sekssifrede koden fra e-posten der.",
+    "goToSignIn": "Gå til innlogging"
+  },
+  "passkeys": {
+    "title": "Passnøkler",
+    "description": "Logg inn med fingeravtrykk, ansikt eller skjermlås i stedet for passord. Legg til én på hver enhet du bruker — passnøkler lagret i iCloud-nøkkelring eller Google Passordlagring følger med til de andre enhetene dine.",
+    "none": "Ingen passnøkler ennå.",
+    "nameLabel": "Navn på passnøkkel",
+    "added": "Lagt til {{date}}",
+    "lastUsed": "sist brukt {{date}}",
+    "renameLabel": "Gi {{name}} nytt navn",
+    "removeLabel": "Fjern {{name}}",
+    "confirmRemove": "Fjerne «{{name}}»? Du kan ikke lenger logge inn med den.",
+    "addedToast": "Passnøkkelen er lagt til.",
+    "removedToast": "Passnøkkelen er fjernet.",
+    "renameFailed": "Kunne ikke gi passnøkkelen nytt navn.",
+    "removeFailed": "Kunne ikke fjerne passnøkkelen.",
+    "waiting": "Venter på passnøkkel…",
+    "addOnDevice": "Legg til en passnøkkel på denne enheten",
+    "unsupported": "Denne nettleseren kan ikke lage passnøkler.",
+    "offerTitle": "Legge til en passnøkkel?",
+    "offerBody": "Kontoen din er klar. Med en passnøkkel logger du inn med fingeravtrykk, ansikt eller skjermlås på denne enheten — ikke noe passord å huske.",
+    "offerBodyEmail": "Du kan alltid logge inn med en kode sendt til e-posten din i stedet.",
+    "add": "Legg til en passnøkkel",
+    "skip": "Hopp over inntil videre",
+    "alreadyOnDevice": "Denne enheten har allerede en passnøkkel for kontoen din.",
+    "setupFailed": "Oppsett av passnøkkel mislyktes.",
+    "signInFailed": "Innlogging med passnøkkel mislyktes."
   }
 }

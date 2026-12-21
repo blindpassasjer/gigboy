@@ -167,7 +167,7 @@ export default function ProfilePage() {
     setCurrentPassword('');
     setNewPassword('');
     if (!hadPassword) setUser({ ...user, hasPassword: true });
-    toast.success(hadPassword ? t('profile.passwordUpdated') : 'Password set.');
+    toast.success(hadPassword ? t('profile.passwordUpdated') : t('profile.passwordSet'));
   };
 
   const onLogout = async () => {
@@ -514,7 +514,7 @@ export default function ProfilePage() {
                 />
               </label>
               <button type="submit" className="btn btn--primary profile-settings-save-btn" disabled={busyPassword}>
-                {busyPassword ? t('common.saving') : user.hasPassword === false ? 'Set password' : t('profile.changePassword')}
+                {busyPassword ? t('common.saving') : user.hasPassword === false ? t('profile.setPassword') : t('profile.changePassword')}
               </button>
             </form>
           )}

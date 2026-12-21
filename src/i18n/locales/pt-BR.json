@@ -149,7 +149,21 @@
     "bandInviteJoin": "Entre para participar de {{band}}.",
     "bandInviteNoAccount": "Ainda não tem conta? Peça ao administrador do servidor um link de convite, abra-o e o convite da banda será aplicado em seguida.",
     "noAccountYet": "Ainda não tem conta?",
-    "createAccount": "Crie uma"
+    "createAccount": "Crie uma",
+    "checkEmailTitle": "Confira seu e-mail",
+    "codeSent": "Se <strong>{{email}}</strong> tiver uma conta, enviamos um código de 6 dígitos para ele. Digite-o aqui ou abra o link do e-mail neste dispositivo.",
+    "signInCode": "Código de acesso",
+    "sendNewCode": "Enviar um novo código",
+    "sendNewCodeIn": "Enviar um novo código ({{seconds}} s)",
+    "useDifferentEmail": "Usar outro e-mail",
+    "withPasskey": "Entrar com uma chave de acesso",
+    "or": "ou",
+    "sendingCode": "Enviando...",
+    "emailMeCode": "Enviar um código de acesso por e-mail",
+    "forgotPassword": "Esqueceu a senha? Enviar um código de acesso por e-mail",
+    "enterEmailFirst": "Digite seu endereço de e-mail primeiro.",
+    "enterCode": "Digite o código de 6 dígitos do e-mail.",
+    "failed": "Falha ao entrar."
   },
   "bandSignup": {
     "title": "Participe de {{band}}",
@@ -253,7 +267,9 @@
       "tapToTurnHint": "Toque na cifra para virar a página (metade esquerda volta, metade direita avança) ou, ao rolar, para rolar (metade de cima sobe, metade de baixo desce). Desative se toques acidentais atrapalharem; deslizar, as teclas e os botões continuam funcionando.",
       "navButtons": "Botões Anterior / Próxima",
       "navButtonsHint": "Mostra os botões Anterior e Próxima na parte de baixo da tela. Desative para ter mais espaço se você vira a página tocando, deslizando ou com um pedal."
-    }
+    },
+    "passwordSet": "Senha definida.",
+    "setPassword": "Definir senha"
   },
   "tuner": {
     "start": "Iniciar afinador",
@@ -1612,7 +1628,12 @@
     "memberCount_one": "{{count}} integrante",
     "memberCount_other": "{{count}} integrantes",
     "ownsBands_many": "dono de {{count}} bandas",
-    "memberCount_many": "{{count}} integrantes"
+    "memberCount_many": "{{count}} integrantes",
+    "changeEmail": "Alterar e-mail",
+    "newEmailFor": "Novo e-mail para {{name}}. Os códigos de acesso vão para este endereço, então é assim que se devolve o acesso a quem perdeu o seu.",
+    "emailChanged": "E-mail alterado para {{email}}.",
+    "changeEmailFailed": "Falha ao alterar o e-mail.",
+    "enterValidEmail": "Digite um endereço de e-mail válido."
   },
   "help": {
     "intro": "Como fazer as coisas no Gigboy, da primeira música até subir ao palco.",
@@ -1749,7 +1770,10 @@
     "demoNoMembers": "Gerenciar integrantes está desativado na demonstração.",
     "demoNoAdmin": "Ações de administrador estão desativadas na demonstração.",
     "savePreferences": "Não foi possível salvar as preferências.",
-    "saveScrollSpeed": "Não foi possível salvar a velocidade de rolagem."
+    "saveScrollSpeed": "Não foi possível salvar a velocidade de rolagem.",
+    "sendSignInEmail": "Falha ao enviar o e-mail.",
+    "demoNoEmailSignIn": "O acesso por e-mail está desativado na demonstração.",
+    "demoNoPasskeys": "As chaves de acesso estão desativadas na demonstração."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "É necessário um e-mail válido.",
@@ -1840,7 +1864,23 @@
     "scrollSecondsInvalid": "O tempo de rolagem deve ser um número.",
     "enterPasswordToChangeEmail": "Digite sua senha atual para alterar seu e-mail.",
     "enterPasswordToDeleteAccount": "Digite sua senha atual para excluir sua conta.",
-    "onlyAdminCannotDeleteAccount": "Você é o único administrador. Torne outra pessoa administradora antes de excluir sua conta."
+    "onlyAdminCannotDeleteAccount": "Você é o único administrador. Torne outra pessoa administradora antes de excluir sua conta.",
+    "anotherAccountUsesThisEmail": "Outra conta já usa este e-mail.",
+    "emailSignInNotEnabled": "O acesso por e-mail não está ativado neste servidor.",
+    "enterAValidEmailAddress": "Digite um endereço de e-mail válido.",
+    "enterThe6DigitCode": "Digite o código de 6 dígitos do e-mail.",
+    "wrongSignInCode": "O código está errado ou expirou. Peça um novo.",
+    "wrongSignInLink": "Este link de acesso expirou ou já foi usado. Peça um novo.",
+    "passkeysNotEnabled": "As chaves de acesso não estão ativadas neste servidor.",
+    "passkeyNotRegistered": "Essa chave de acesso não está registrada neste servidor. Entre de outro jeito e adicione-a no seu perfil.",
+    "passkeySetupFailed": "Falha ao configurar a chave de acesso. Tente novamente.",
+    "passkeySignInFailed": "Falha ao entrar com a chave de acesso. Tente novamente.",
+    "passkeyAlreadyRegistered": "Esta chave de acesso já está registrada.",
+    "passkeyNotFound": "Chave de acesso não encontrada.",
+    "passkeyNameLength": "O nome deve ter de 1 a {{max}} caracteres.",
+    "onlyWayToSignIn": "Esta é sua única forma de entrar. Defina uma senha antes de removê-la.",
+    "passwordsDisabled": "As senhas estão desativadas neste servidor.",
+    "passwordSignInDisabled": "O acesso com senha está desativado neste servidor."
   },
   "inviteQr": {
     "scanToJoin": "Escaneie para entrar",
@@ -1920,5 +1960,38 @@
     "gigs": "Shows",
     "calendarFeed": "Feed de calendário",
     "members": "Membros"
+  },
+  "magicLink": {
+    "title": "Entrar no GIGBOY",
+    "continueHere": "Continue para entrar neste dispositivo.",
+    "incomplete": "Este link de acesso está incompleto. Copie o link inteiro do e-mail ou use o código.",
+    "installedAppHint": "Usa o GIGBOY como app instalado? Este link abriu no navegador. Volte ao app e digite lá o código de 6 dígitos do e-mail.",
+    "goToSignIn": "Ir para o login"
+  },
+  "passkeys": {
+    "title": "Chaves de acesso",
+    "description": "Entre com sua digital, rosto ou bloqueio de tela em vez de uma senha. Adicione uma em cada dispositivo que você usa — chaves salvas no Chaves do iCloud ou no Gerenciador de Senhas do Google acompanham você nos outros dispositivos.",
+    "none": "Nenhuma chave de acesso ainda.",
+    "nameLabel": "Nome da chave de acesso",
+    "added": "Adicionada em {{date}}",
+    "lastUsed": "último uso em {{date}}",
+    "renameLabel": "Renomear {{name}}",
+    "removeLabel": "Remover {{name}}",
+    "confirmRemove": "Remover “{{name}}”? Você não poderá mais entrar com ela.",
+    "addedToast": "Chave de acesso adicionada.",
+    "removedToast": "Chave de acesso removida.",
+    "renameFailed": "Falha ao renomear a chave de acesso.",
+    "removeFailed": "Falha ao remover a chave de acesso.",
+    "waiting": "Aguardando a chave de acesso…",
+    "addOnDevice": "Adicionar uma chave de acesso neste dispositivo",
+    "unsupported": "Este navegador não consegue criar chaves de acesso.",
+    "offerTitle": "Adicionar uma chave de acesso?",
+    "offerBody": "Sua conta está pronta. Com uma chave de acesso você entra com a digital, o rosto ou o bloqueio de tela deste dispositivo — sem senha para lembrar.",
+    "offerBodyEmail": "Você sempre pode entrar com um código enviado ao seu e-mail.",
+    "add": "Adicionar uma chave de acesso",
+    "skip": "Pular por enquanto",
+    "alreadyOnDevice": "Este dispositivo já tem uma chave de acesso para sua conta.",
+    "setupFailed": "Falha ao configurar a chave de acesso.",
+    "signInFailed": "Falha ao entrar com a chave de acesso."
   }
 }

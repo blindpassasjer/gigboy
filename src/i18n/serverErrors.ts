@@ -20,6 +20,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   ],
   [/^(.+) is already leading this setlist\.$/, (m) => i18n.t('serverErrors.setlistAlreadyLed', { name: m[1] })],
   [/^Request failed with status (\d+)$/, (m) => i18n.t('serverErrors.requestFailed', { status: m[1] })],
+  [/^Name must be 1–(\d+) characters\.$/, (m) => i18n.t('serverErrors.passkeyNameLength', { max: m[1] })],
 ];
 
 export function translateServerError(message: string): string {

@@ -149,7 +149,21 @@
     "bandInviteJoin": "Accedi per unirti a {{band}}.",
     "bandInviteNoAccount": "Non hai ancora un account? Chiedi all'amministratore del server un link di invito, aprilo e l'invito della band verrà applicato subito dopo.",
     "noAccountYet": "Non hai ancora un account?",
-    "createAccount": "Creane uno"
+    "createAccount": "Creane uno",
+    "checkEmailTitle": "Controlla la tua email",
+    "codeSent": "Se <strong>{{email}}</strong> ha un account, gli abbiamo inviato un codice di 6 cifre. Inseriscilo qui oppure apri il link nell’email su questo dispositivo.",
+    "signInCode": "Codice di accesso",
+    "sendNewCode": "Invia un nuovo codice",
+    "sendNewCodeIn": "Invia un nuovo codice ({{seconds}} s)",
+    "useDifferentEmail": "Usa un’altra email",
+    "withPasskey": "Accedi con una passkey",
+    "or": "oppure",
+    "sendingCode": "Invio in corso...",
+    "emailMeCode": "Inviami un codice di accesso",
+    "forgotPassword": "Password dimenticata? Inviami un codice di accesso",
+    "enterEmailFirst": "Inserisci prima il tuo indirizzo email.",
+    "enterCode": "Inserisci il codice di 6 cifre dell’email.",
+    "failed": "Accesso non riuscito."
   },
   "bandSignup": {
     "title": "Unisciti a {{band}}",
@@ -253,7 +267,9 @@
       "tapToTurnHint": "Tocca lo spartito per girare pagina (metà sinistra indietro, metà destra avanti) o, quando scorri, per scorrere (metà superiore su, metà inferiore giù). Disattivalo se i tocchi accidentali ti danno fastidio; scorrimenti, tasti e pulsanti funzionano comunque.",
       "navButtons": "Pulsanti Precedente / Successivo",
       "navButtonsHint": "Mostra i pulsanti Precedente e Successivo in fondo allo schermo. Disattivali per avere più spazio se giri pagina toccando, scorrendo o con un pedale."
-    }
+    },
+    "passwordSet": "Password impostata.",
+    "setPassword": "Imposta password"
   },
   "tuner": {
     "start": "Avvia accordatore",
@@ -1613,7 +1629,12 @@
     "memberCount_one": "{{count}} membro",
     "memberCount_other": "{{count}} membri",
     "ownsBands_many": "proprietario di {{count}} band",
-    "memberCount_many": "{{count}} membri"
+    "memberCount_many": "{{count}} membri",
+    "changeEmail": "Cambia email",
+    "newEmailFor": "Nuova email per {{name}}. I codici di accesso arrivano a questo indirizzo: così restituisci l’accesso a chi ha perso il proprio.",
+    "emailChanged": "Email cambiata in {{email}}.",
+    "changeEmailFailed": "Impossibile cambiare l’email.",
+    "enterValidEmail": "Inserisci un indirizzo email valido."
   },
   "help": {
     "intro": "Come fare le cose in Gigboy, dal primo brano fino a salire sul palco.",
@@ -1750,7 +1771,10 @@
     "demoNoMembers": "La gestione dei membri è disattivata nella demo.",
     "demoNoAdmin": "Le azioni da amministratore sono disattivate nella demo.",
     "savePreferences": "Impossibile salvare le preferenze.",
-    "saveScrollSpeed": "Impossibile salvare la velocità di scorrimento."
+    "saveScrollSpeed": "Impossibile salvare la velocità di scorrimento.",
+    "sendSignInEmail": "Impossibile inviare l’email.",
+    "demoNoEmailSignIn": "L’accesso via email è disattivato nella demo.",
+    "demoNoPasskeys": "Le passkey sono disattivate nella demo."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "È richiesta un'email valida.",
@@ -1841,7 +1865,23 @@
     "scrollSecondsInvalid": "Il tempo di scorrimento deve essere un numero.",
     "enterPasswordToChangeEmail": "Inserisci la password attuale per cambiare l'email.",
     "enterPasswordToDeleteAccount": "Inserisci la password attuale per eliminare l'account.",
-    "onlyAdminCannotDeleteAccount": "Sei l'unico amministratore. Nomina un altro amministratore prima di eliminare l'account."
+    "onlyAdminCannotDeleteAccount": "Sei l'unico amministratore. Nomina un altro amministratore prima di eliminare l'account.",
+    "anotherAccountUsesThisEmail": "Un altro account usa già questa email.",
+    "emailSignInNotEnabled": "L’accesso via email non è attivo su questo server.",
+    "enterAValidEmailAddress": "Inserisci un indirizzo email valido.",
+    "enterThe6DigitCode": "Inserisci il codice di 6 cifre dell’email.",
+    "wrongSignInCode": "Il codice è sbagliato o scaduto. Richiedine uno nuovo.",
+    "wrongSignInLink": "Questo link di accesso è scaduto o è già stato usato. Richiedine uno nuovo.",
+    "passkeysNotEnabled": "Le passkey non sono attive su questo server.",
+    "passkeyNotRegistered": "Questa passkey non è registrata su questo server. Accedi in un altro modo, poi aggiungila nel tuo profilo.",
+    "passkeySetupFailed": "Configurazione della passkey non riuscita. Riprova.",
+    "passkeySignInFailed": "Accesso con passkey non riuscito. Riprova.",
+    "passkeyAlreadyRegistered": "Questa passkey è già registrata.",
+    "passkeyNotFound": "Passkey non trovata.",
+    "passkeyNameLength": "Il nome deve avere da 1 a {{max}} caratteri.",
+    "onlyWayToSignIn": "È il tuo unico modo per accedere. Imposta una password prima di rimuoverla.",
+    "passwordsDisabled": "Le password sono disattivate su questo server.",
+    "passwordSignInDisabled": "L’accesso con password è disattivato su questo server."
   },
   "inviteQr": {
     "scanToJoin": "Scansiona per unirti",
@@ -1921,5 +1961,38 @@
     "gigs": "Concerti",
     "calendarFeed": "Feed calendario",
     "members": "Membri"
+  },
+  "magicLink": {
+    "title": "Accedi a GIGBOY",
+    "continueHere": "Continua per accedere su questo dispositivo.",
+    "incomplete": "Questo link di accesso è incompleto. Copia l’intero link dall’email oppure usa il codice.",
+    "installedAppHint": "Usi GIGBOY come app installata? Questo link si è aperto nel browser. Torna all’app e inserisci lì il codice di 6 cifre dell’email.",
+    "goToSignIn": "Vai all’accesso"
+  },
+  "passkeys": {
+    "title": "Passkey",
+    "description": "Accedi con l’impronta, il volto o il blocco schermo invece della password. Aggiungine una su ogni dispositivo che usi: le passkey salvate nel Portachiavi iCloud o nel Gestore delle password di Google ti seguono sugli altri dispositivi.",
+    "none": "Ancora nessuna passkey.",
+    "nameLabel": "Nome della passkey",
+    "added": "Aggiunta il {{date}}",
+    "lastUsed": "ultimo uso il {{date}}",
+    "renameLabel": "Rinomina {{name}}",
+    "removeLabel": "Rimuovi {{name}}",
+    "confirmRemove": "Rimuovere «{{name}}»? Non potrai più accedere con questa passkey.",
+    "addedToast": "Passkey aggiunta.",
+    "removedToast": "Passkey rimossa.",
+    "renameFailed": "Impossibile rinominare la passkey.",
+    "removeFailed": "Impossibile rimuovere la passkey.",
+    "waiting": "In attesa della passkey…",
+    "addOnDevice": "Aggiungi una passkey su questo dispositivo",
+    "unsupported": "Questo browser non può creare passkey.",
+    "offerTitle": "Aggiungere una passkey?",
+    "offerBody": "Il tuo account è pronto. Con una passkey accedi con l’impronta, il volto o il blocco schermo di questo dispositivo, senza password da ricordare.",
+    "offerBodyEmail": "Puoi sempre accedere con un codice inviato alla tua email.",
+    "add": "Aggiungi una passkey",
+    "skip": "Salta per ora",
+    "alreadyOnDevice": "Questo dispositivo ha già una passkey per il tuo account.",
+    "setupFailed": "Configurazione della passkey non riuscita.",
+    "signInFailed": "Accesso con passkey non riuscito."
   }
 }

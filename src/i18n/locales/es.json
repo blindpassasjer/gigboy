@@ -149,7 +149,21 @@
     "bandInviteJoin": "Inicia sesión para unirte a {{band}}.",
     "bandInviteNoAccount": "¿Aún no tienes cuenta? Pide al administrador del servidor un enlace de invitación, ábrelo y la invitación de la banda se aplicará después.",
     "noAccountYet": "¿Aún no tienes cuenta?",
-    "createAccount": "Crea una"
+    "createAccount": "Crea una",
+    "checkEmailTitle": "Revisa tu correo",
+    "codeSent": "Si <strong>{{email}}</strong> tiene una cuenta, le hemos enviado un código de 6 dígitos. Escríbelo aquí o abre el enlace del correo en este dispositivo.",
+    "signInCode": "Código de acceso",
+    "sendNewCode": "Enviar un código nuevo",
+    "sendNewCodeIn": "Enviar un código nuevo ({{seconds}} s)",
+    "useDifferentEmail": "Usar otro correo",
+    "withPasskey": "Iniciar sesión con una llave de acceso",
+    "or": "o",
+    "sendingCode": "Enviando...",
+    "emailMeCode": "Envíame un código de acceso",
+    "forgotPassword": "¿Olvidaste tu contraseña? Envíame un código de acceso",
+    "enterEmailFirst": "Primero escribe tu dirección de correo.",
+    "enterCode": "Escribe el código de 6 dígitos del correo.",
+    "failed": "No se pudo iniciar sesión."
   },
   "bandSignup": {
     "title": "Únete a {{band}}",
@@ -253,7 +267,9 @@
       "tapToTurnHint": "Toca la partitura para pasar página (mitad izquierda atrás, mitad derecha adelante) o, al desplazar, para desplazarte (mitad superior arriba, mitad inferior abajo). Desactívalo si los toques accidentales te molestan; los deslizamientos, las teclas y los botones siguen funcionando.",
       "navButtons": "Botones Anterior / Siguiente",
       "navButtonsHint": "Muestra los botones Anterior y Siguiente en la parte inferior de la pantalla. Desactívalos para ganar espacio si pasas página tocando, deslizando o con un pedal."
-    }
+    },
+    "passwordSet": "Contraseña creada.",
+    "setPassword": "Crear contraseña"
   },
   "tuner": {
     "start": "Iniciar afinador",
@@ -1612,7 +1628,12 @@
     "memberCount_one": "{{count}} miembro",
     "memberCount_other": "{{count}} miembros",
     "ownsBands_many": "propietario de {{count}} bandas",
-    "memberCount_many": "{{count}} miembros"
+    "memberCount_many": "{{count}} miembros",
+    "changeEmail": "Cambiar correo",
+    "newEmailFor": "Nuevo correo para {{name}}. Los códigos de acceso llegan a esta dirección, así que así se devuelve el acceso a quien perdió el suyo.",
+    "emailChanged": "Correo cambiado a {{email}}.",
+    "changeEmailFailed": "No se pudo cambiar el correo.",
+    "enterValidEmail": "Escribe una dirección de correo válida."
   },
   "help": {
     "intro": "Cómo hacer las cosas en Gigboy, desde tu primera canción hasta subir al escenario.",
@@ -1749,7 +1770,10 @@
     "demoNoMembers": "La gestión de miembros está desactivada en la demo.",
     "demoNoAdmin": "Las acciones de administrador están desactivadas en la demo.",
     "savePreferences": "No se pudieron guardar las preferencias.",
-    "saveScrollSpeed": "No se pudo guardar la velocidad de desplazamiento."
+    "saveScrollSpeed": "No se pudo guardar la velocidad de desplazamiento.",
+    "sendSignInEmail": "No se pudo enviar el correo.",
+    "demoNoEmailSignIn": "El acceso por correo está desactivado en la demo.",
+    "demoNoPasskeys": "Las llaves de acceso están desactivadas en la demo."
   },
   "serverErrors": {
     "aValidEmailIsRequired": "Se requiere un correo válido.",
@@ -1840,7 +1864,23 @@
     "scrollSecondsInvalid": "El tiempo de desplazamiento debe ser un número.",
     "enterPasswordToChangeEmail": "Introduce tu contraseña actual para cambiar tu correo electrónico.",
     "enterPasswordToDeleteAccount": "Introduce tu contraseña actual para eliminar tu cuenta.",
-    "onlyAdminCannotDeleteAccount": "Eres el único administrador. Nombra a otra persona administradora antes de eliminar tu cuenta."
+    "onlyAdminCannotDeleteAccount": "Eres el único administrador. Nombra a otra persona administradora antes de eliminar tu cuenta.",
+    "anotherAccountUsesThisEmail": "Otra cuenta ya usa este correo.",
+    "emailSignInNotEnabled": "El acceso por correo no está activado en este servidor.",
+    "enterAValidEmailAddress": "Escribe una dirección de correo válida.",
+    "enterThe6DigitCode": "Escribe el código de 6 dígitos del correo.",
+    "wrongSignInCode": "El código no es correcto o ha caducado. Pide uno nuevo.",
+    "wrongSignInLink": "Este enlace de acceso ha caducado o ya se usó. Pide uno nuevo.",
+    "passkeysNotEnabled": "Las llaves de acceso no están activadas en este servidor.",
+    "passkeyNotRegistered": "Esa llave de acceso no está registrada en este servidor. Inicia sesión de otra forma y añádela en tu perfil.",
+    "passkeySetupFailed": "No se pudo configurar la llave de acceso. Inténtalo de nuevo.",
+    "passkeySignInFailed": "No se pudo iniciar sesión con la llave de acceso. Inténtalo de nuevo.",
+    "passkeyAlreadyRegistered": "Esta llave de acceso ya está registrada.",
+    "passkeyNotFound": "No se encontró la llave de acceso.",
+    "passkeyNameLength": "El nombre debe tener entre 1 y {{max}} caracteres.",
+    "onlyWayToSignIn": "Es tu única forma de iniciar sesión. Crea una contraseña antes de quitarla.",
+    "passwordsDisabled": "Las contraseñas están desactivadas en este servidor.",
+    "passwordSignInDisabled": "El acceso con contraseña está desactivado en este servidor."
   },
   "inviteQr": {
     "scanToJoin": "Escanea para unirte",
@@ -1920,5 +1960,38 @@
     "gigs": "Conciertos",
     "calendarFeed": "Calendario suscribible",
     "members": "Miembros"
+  },
+  "magicLink": {
+    "title": "Iniciar sesión en GIGBOY",
+    "continueHere": "Continúa para iniciar sesión en este dispositivo.",
+    "incomplete": "Este enlace de acceso está incompleto. Copia el enlace entero del correo o usa el código.",
+    "installedAppHint": "¿Usas GIGBOY como app instalada? Este enlace se ha abierto en el navegador. Vuelve a la app y escribe allí el código de 6 dígitos del correo.",
+    "goToSignIn": "Ir al inicio de sesión"
+  },
+  "passkeys": {
+    "title": "Llaves de acceso",
+    "description": "Inicia sesión con tu huella, tu cara o el bloqueo de pantalla en lugar de una contraseña. Añade una en cada dispositivo que uses: las llaves guardadas en el Llavero de iCloud o el Gestor de contraseñas de Google te siguen a tus otros dispositivos.",
+    "none": "Todavía no hay llaves de acceso.",
+    "nameLabel": "Nombre de la llave de acceso",
+    "added": "Añadida el {{date}}",
+    "lastUsed": "último uso el {{date}}",
+    "renameLabel": "Cambiar el nombre de {{name}}",
+    "removeLabel": "Quitar {{name}}",
+    "confirmRemove": "¿Quitar «{{name}}»? Ya no podrás iniciar sesión con ella.",
+    "addedToast": "Llave de acceso añadida.",
+    "removedToast": "Llave de acceso quitada.",
+    "renameFailed": "No se pudo cambiar el nombre de la llave de acceso.",
+    "removeFailed": "No se pudo quitar la llave de acceso.",
+    "waiting": "Esperando la llave de acceso…",
+    "addOnDevice": "Añadir una llave de acceso en este dispositivo",
+    "unsupported": "Este navegador no puede crear llaves de acceso.",
+    "offerTitle": "¿Añadir una llave de acceso?",
+    "offerBody": "Tu cuenta está lista. Con una llave de acceso inicias sesión con la huella, la cara o el bloqueo de pantalla de este dispositivo, sin contraseñas que recordar.",
+    "offerBodyEmail": "Siempre puedes iniciar sesión con un código enviado a tu correo.",
+    "add": "Añadir una llave de acceso",
+    "skip": "Omitir por ahora",
+    "alreadyOnDevice": "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
+    "setupFailed": "No se pudo configurar la llave de acceso.",
+    "signInFailed": "No se pudo iniciar sesión con la llave de acceso."
   }
 }

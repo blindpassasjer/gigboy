@@ -418,7 +418,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ email }),
       });
     } catch (err) {
-      return { error: err instanceof Error ? err.message : 'Failed to send the email.' };
+      return { error: err instanceof Error ? err.message : i18n.t('dataErrors.sendSignInEmail') };
     }
   },
   async verifySignInLink(token) {
@@ -428,7 +428,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ token }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Sign-in failed.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('login.failed') };
     }
   },
   async verifySignInCode(email, code) {
@@ -438,7 +438,7 @@ const authClient: AuthClient = {
         body: JSON.stringify({ email, code }),
       });
     } catch (err) {
-      return { user: null, error: err instanceof Error ? err.message : 'Sign-in failed.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('login.failed') };
     }
   },
   async signInWithPasskey(options) {
@@ -457,7 +457,7 @@ const authClient: AuthClient = {
       if (isCancelledCeremony(err)) return { user: null, error: null };
       // Autofill runs in the background; a failure to start it shouldn't shout at the user.
       if (autofill) return { user: null, error: null };
-      return { user: null, error: err instanceof Error ? err.message : 'Passkey sign-in failed.' };
+      return { user: null, error: err instanceof Error ? err.message : i18n.t('passkeys.signInFailed') };
     }
   },
   async listPasskeys() {
@@ -477,10 +477,10 @@ const authClient: AuthClient = {
       });
     } catch (err) {
       if (err instanceof Error && 'code' in err && err.code === 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED') {
-        return { passkey: null, error: 'This device already has a passkey for your account.' };
+        return { passkey: null, error: i18n.t('passkeys.alreadyOnDevice') };
       }
       if (isCancelledCeremony(err)) return { passkey: null, error: null };
-      return { passkey: null, error: err instanceof Error ? err.message : 'Passkey setup failed.' };
+      return { passkey: null, error: err instanceof Error ? err.message : i18n.t('passkeys.setupFailed') };
     }
   },
   async renamePasskey(id, name) {

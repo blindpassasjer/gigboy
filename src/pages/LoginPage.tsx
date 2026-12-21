@@ -12,7 +12,7 @@ import { isDemoMode } from '../lib/demo/demoMode';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { BandInviteContext } from '../lib/dataClient/types';
 import { getPendingBandInvite } from '../lib/pendingBandInvite';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 const REPO_URL = 'https://github.com/blindpassasjer/gigboy';
 
@@ -331,7 +331,7 @@ export default function LoginPage() {
 
   async function handleSendCode() {
     if (!email.includes('@')) {
-      setError('Enter your email address first.');
+      setError(t('login.enterEmailFirst'));
       return;
     }
     setBusy(true);
@@ -351,7 +351,7 @@ export default function LoginPage() {
 
   async function handleVerifyCode(value = code) {
     if (value.replace(/\D/g, '').length !== 6) {
-      setError('Enter the 6-digit code from the email.');
+      setError(t('login.enterCode'));
       return;
     }
     setBusy(true);
@@ -362,7 +362,7 @@ export default function LoginPage() {
       return;
     }
     setBusy(false);
-    setError(result.error ?? 'Sign-in failed.');
+    setError(result.error ?? t('login.failed'));
   }
 
   async function handlePasskeySignIn() {
@@ -402,7 +402,7 @@ export default function LoginPage() {
       <div className="login-shell">
         <LoginHero />
         <div className="login-card">
-          <h1 className="login-title">{step === 'code' ? 'Check your email' : t('login.title')}</h1>
+          <h1 className="login-title">{step === 'code' ? t('login.checkEmailTitle') : t('login.title')}</h1>
 
           {(pendingInviteId || /band-invite\/|bandInvite=/.test(`${location.pathname}${location.search}`)) && (
             <p className="login-description">
@@ -428,11 +428,10 @@ export default function LoginPage() {
           {step === 'code' ? (
             <form className="login-form" onSubmit={(e) => { e.preventDefault(); void handleVerifyCode(); }} noValidate>
               <p className="login-description">
-                If <strong>{email}</strong> has an account, we&rsquo;ve sent it a 6-digit code.
-                Enter it here, or open the link in the email on this device.
+                <Trans i18nKey="login.codeSent" values={{ email }} components={{ strong: <strong /> }} />
               </p>
               <div className="form-field">
-                <label htmlFor="sign-in-code">Sign-in code</label>
+                <label htmlFor="sign-in-code">{t('login.signInCode')}</label>
                 <input
                   ref={codeInputRef}
                   id="sign-in-code"
@@ -459,10 +458,10 @@ export default function LoginPage() {
               </Button>
               <div className="login-alt-actions">
                 <button type="button" className="login-link-btn" onClick={() => void handleSendCode()} disabled={busy || resendIn > 0}>
-                  {resendIn > 0 ? `Send a new code (${resendIn}s)` : 'Send a new code'}
+                  {resendIn > 0 ? t('login.sendNewCodeIn', { seconds: resendIn }) : t('login.sendNewCode')}
                 </button>
                 <button type="button" className="login-link-btn" onClick={useDifferentEmail} disabled={busy}>
-                  Use a different email
+                  {t('login.useDifferentEmail')}
                 </button>
               </div>
             </form>
@@ -478,7 +477,7 @@ export default function LoginPage() {
                     onClick={() => void handlePasskeySignIn()}
                     disabled={busy}
                   >
-                    Sign in with a passkey
+                    {t('login.withPasskey')}
                   </Button>
                   {passkeyError && <p className="login-error">{passkeyError}</p>}
                 </>
@@ -486,7 +485,7 @@ export default function LoginPage() {
 
               {showStartForm && (
                 <>
-                  {passkeysUsable && <div className="login-divider"><span>or</span></div>}
+                  {passkeysUsable && <div className="login-divider"><span>{t('login.or')}</span></div>}
                   <form className="login-form" onSubmit={handleStartSubmit} noValidate>
                     <div className="form-field">
                       <label htmlFor="email">{t('login.email')}</label>
@@ -517,12 +516,12 @@ export default function LoginPage() {
                     <Button type="submit" variant={passkeysUsable ? 'secondary' : 'primary'} className="login-submit" disabled={busy}>
                       {authMethods.passwords
                         ? (busy ? t('login.signingIn') : t('login.submit'))
-                        : (busy ? 'Sending...' : 'Email me a sign-in code')}
+                        : (busy ? t('login.sendingCode') : t('login.emailMeCode'))}
                     </Button>
                     {authMethods.passwords && authMethods.magicLinks && (
                       <div className="login-alt-actions">
                         <button type="button" className="login-link-btn" onClick={() => void handleSendCode()} disabled={busy}>
-                          Forgot your password? Email me a sign-in code
+                          {t('login.forgotPassword')}
                         </button>
                       </div>
                     )}

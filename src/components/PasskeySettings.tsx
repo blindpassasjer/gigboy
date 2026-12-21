@@ -4,6 +4,7 @@ import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import toast from '../utils/anchoredToast';
 import { dataClient } from '../lib/dataClient';
 import type { Passkey } from '../lib/dataClient/types';
+import { useTranslation } from 'react-i18next';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -11,6 +12,7 @@ function formatDate(iso: string): string {
 
 /** Profile section listing the user's passkeys, with add, rename and remove. */
 export default function PasskeySettings() {
+  const { t } = useTranslation();
   const [passkeys, setPasskeys] = useState<Passkey[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function PasskeySettings() {
     if (error) toast.error(error);
     if (passkey) {
       setPasskeys((list) => [...(list ?? []), passkey]);
-      toast.success('Passkey added.');
+      toast.success(t('passkeys.addedToast'));
     }
   }
 
@@ -51,18 +53,18 @@ export default function PasskeySettings() {
       setPasskeys((list) => list?.map((p) => (p.id === id ? { ...p, name } : p)) ?? null);
       setEditingId(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to rename passkey.');
+      toast.error(err instanceof Error ? err.message : t('passkeys.renameFailed'));
     }
   }
 
   async function handleRemove(passkey: Passkey) {
-    if (!window.confirm(`Remove "${passkey.name}"? You won't be able to sign in with it any more.`)) return;
+    if (!window.confirm(t('passkeys.confirmRemove', { name: passkey.name }))) return;
     try {
       await dataClient.auth.deletePasskey(passkey.id);
       setPasskeys((list) => list?.filter((p) => p.id !== passkey.id) ?? null);
-      toast.success('Passkey removed.');
+      toast.success(t('passkeys.removedToast'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to remove passkey.');
+      toast.error(err instanceof Error ? err.message : t('passkeys.removeFailed'));
     }
   }
 
@@ -70,19 +72,17 @@ export default function PasskeySettings() {
     <section className="profile-settings-card">
       <div className="profile-section-heading">
         <div>
-          <h2><KeyRound size={18} aria-hidden="true" /> Passkeys</h2>
+          <h2><KeyRound size={18} aria-hidden="true" /> {t('passkeys.title')}</h2>
           <p className="profile-settings-muted">
-            Sign in with your fingerprint, face or screen lock instead of a password. Add one on
-            each device you use — passkeys saved to iCloud Keychain or Google Password Manager
-            follow you to your other devices.
+            {t('passkeys.description')}
           </p>
         </div>
       </div>
 
       {passkeys === null ? (
-        <p className="profile-settings-muted">Loading…</p>
+        <p className="profile-settings-muted">{t('common.loading')}</p>
       ) : passkeys.length === 0 ? (
-        <p className="profile-settings-muted">No passkeys yet.</p>
+        <p className="profile-settings-muted">{t('passkeys.none')}</p>
       ) : (
         <ul className="passkey-list">
           {passkeys.map((passkey) => (
@@ -99,27 +99,27 @@ export default function PasskeySettings() {
                     type="text"
                     value={editingName}
                     maxLength={60}
-                    aria-label="Passkey name"
+                    aria-label={t('passkeys.nameLabel')}
                     autoFocus
                     onChange={(e) => setEditingName(e.target.value)}
                   />
-                  <button type="submit" className="btn btn--primary btn--sm">Save</button>
-                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditingId(null)}>Cancel</button>
+                  <button type="submit" className="btn btn--primary btn--sm">{t('common.save')}</button>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditingId(null)}>{t('common.cancel')}</button>
                 </form>
               ) : (
                 <>
                   <div className="passkey-info">
                     <strong>{passkey.name}</strong>
                     <span className="profile-settings-muted">
-                      Added {formatDate(passkey.createdAt)}
-                      {passkey.lastUsedAt ? ` · last used ${formatDate(passkey.lastUsedAt)}` : ''}
+                      {t('passkeys.added', { date: formatDate(passkey.createdAt) })}
+                      {passkey.lastUsedAt ? ` · ${t('passkeys.lastUsed', { date: formatDate(passkey.lastUsedAt) })}` : ''}
                     </span>
                   </div>
                   <div className="passkey-actions">
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm btn--icon"
-                      aria-label={`Rename ${passkey.name}`}
+                      aria-label={t('passkeys.renameLabel', { name: passkey.name })}
                       onClick={() => {
                         setEditingId(passkey.id);
                         setEditingName(passkey.name);
@@ -130,7 +130,7 @@ export default function PasskeySettings() {
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm btn--icon"
-                      aria-label={`Remove ${passkey.name}`}
+                      aria-label={t('passkeys.removeLabel', { name: passkey.name })}
                       onClick={() => void handleRemove(passkey)}
                     >
                       <Trash2 size={15} aria-hidden="true" />
@@ -145,10 +145,10 @@ export default function PasskeySettings() {
 
       {supported ? (
         <button type="button" className="btn btn--secondary" onClick={() => void handleAdd()} disabled={busy}>
-          <KeyRound size={16} aria-hidden="true" /> {busy ? 'Waiting for passkey…' : 'Add a passkey on this device'}
+          <KeyRound size={16} aria-hidden="true" /> {busy ? t('passkeys.waiting') : t('passkeys.addOnDevice')}
         </button>
       ) : (
-        <p className="profile-settings-muted">This browser can&rsquo;t create passkeys.</p>
+        <p className="profile-settings-muted">{t('passkeys.unsupported')}</p>
       )}
     </section>
   );

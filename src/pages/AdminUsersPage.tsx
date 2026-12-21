@@ -104,17 +104,17 @@ export default function AdminUsersPage() {
   const handleChangeEmail = async (user: AdminUserListing) => {
     const nextEmail = emailDraft.trim();
     if (!nextEmail.includes('@')) {
-      toast.error('Enter a valid email address.');
+      toast.error(t('admin.enterValidEmail'));
       return;
     }
     setBusyId(user.id);
     try {
       await dataClient.adminUsers.setEmail(user.id, nextEmail);
-      toast.success(`Email changed to ${nextEmail}.`);
+      toast.success(t('admin.emailChanged', { email: nextEmail }));
       setEditEmailId(null);
       setUsers((prev) => prev.map((entry) => (entry.id === user.id ? { ...entry, email: nextEmail } : entry)));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to change email.');
+      toast.error(error instanceof Error ? error.message : t('admin.changeEmailFailed'));
     } finally {
       setBusyId(null);
     }
@@ -186,8 +186,7 @@ export default function AdminUsersPage() {
                     >
                       <label className="share-menu-field">
                         <span>
-                          New email for {user.fullName || user.username || user.email}. Sign-in codes go
-                          to this address, so this is how to restore access for someone who lost theirs.
+                          {t('admin.newEmailFor', { name: user.fullName || user.username || user.email })}
                         </span>
                         <input
                           type="email"
@@ -199,10 +198,10 @@ export default function AdminUsersPage() {
                       </label>
                       <div className="admin-user-delete-confirm-actions">
                         <button type="submit" className="btn btn--primary" disabled={busy || emailDraft.trim() === user.email}>
-                          {busy ? 'Saving…' : 'Change email'}
+                          {busy ? t('common.saving') : t('admin.changeEmail')}
                         </button>
                         <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => setEditEmailId(null)}>
-                          Cancel
+                          {t('common.cancel')}
                         </button>
                       </div>
                     </form>
@@ -282,7 +281,7 @@ export default function AdminUsersPage() {
                           setConfirmDeleteId(null);
                         }}
                       >
-                        Change email
+                        {t('admin.changeEmail')}
                       </button>
                       {!isSelf && (
                         <button

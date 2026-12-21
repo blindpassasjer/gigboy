@@ -88,17 +88,17 @@ const authClient: AuthClient = {
     return delay({ user: store.getDemoUser(), error: null });
   },
   getAuthMethods: () => delay({ passwords: true, magicLinks: false, passkeys: false }),
-  requestSignInEmail: () => delay({ error: 'Email sign-in is disabled in the demo.' }),
-  verifySignInLink: () => delay({ user: null, error: 'Email sign-in is disabled in the demo.' }),
-  verifySignInCode: () => delay({ user: null, error: 'Email sign-in is disabled in the demo.' }),
-  signInWithPasskey: () => delay({ user: null, error: 'Passkeys are disabled in the demo.' }),
+  requestSignInEmail: () => delay({ error: i18n.t('dataErrors.demoNoEmailSignIn') }),
+  verifySignInLink: () => delay({ user: null, error: i18n.t('dataErrors.demoNoEmailSignIn') }),
+  verifySignInCode: () => delay({ user: null, error: i18n.t('dataErrors.demoNoEmailSignIn') }),
+  signInWithPasskey: () => delay({ user: null, error: i18n.t('dataErrors.demoNoPasskeys') }),
   listPasskeys: () => delay([]),
-  addPasskey: () => delay({ passkey: null, error: 'Passkeys are disabled in the demo.' }),
+  addPasskey: () => delay({ passkey: null, error: i18n.t('dataErrors.demoNoPasskeys') }),
   renamePasskey: async () => {
-    throw new Error('Passkeys are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoPasskeys'));
   },
   deletePasskey: async () => {
-    throw new Error('Passkeys are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoPasskeys'));
   },
   getInvite: () => delay({ invite: null, error: i18n.t('dataErrors.demoNoInvites') }),
   acceptInvite: () => {
@@ -207,7 +207,7 @@ const adminUsersClient: AdminUsersClient = {
     throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
   setEmail: async () => {
-    throw new Error('Admin actions are disabled in the demo.');
+    throw new Error(i18n.t('dataErrors.demoNoAdmin'));
   },
   setRole: async () => {
     throw new Error(i18n.t('dataErrors.demoNoAdmin'));
