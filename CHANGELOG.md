@@ -18,6 +18,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   only the last 100 things you had opened were kept, for a day, and never recordings.
 
 ### Changed
+- **Download ZIP** on press kits and technical riders moved into the **⋯** menu, to make room for
+  Offline.
 - **"Add song" in the Library is now "New song"**, on the button and on the page it opens, in all
   languages. It creates a song, while "Add songs" in songlists and setlists puts existing songs in
   the list.

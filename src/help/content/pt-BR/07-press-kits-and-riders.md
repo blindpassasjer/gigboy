@@ -19,7 +19,7 @@ Crie quantos kits precisar: uma folha curta para casas de show e um kit mais lon
 
 ### Compartilhando
 
-Aperte **Compartilhar** para obter um link público. Qualquer pessoa com o link pode ver o kit sem conta, e ele aparece com uma boa prévia quando colado em um e-mail ou chat. O botão de download salva o kit inteiro como ZIP.
+Aperte **Compartilhar** para obter um link público. Qualquer pessoa com o link pode ver o kit sem conta, e ele aparece com uma boa prévia quando colado em um e-mail ou chat. **Baixar ZIP**, no menu **⋯**, salva o kit inteiro.
 
 ## Riders técnicos
 
@@ -33,6 +33,6 @@ Aperte um instrumento, uma peça da bateria ou um amplificador para colocá-lo n
 
 ### Compartilhando um rider
 
-Assim como no kit de imprensa, aperte **Compartilhar** para obter um link público que você pode mandar para a casa de show, ou baixe o rider como ZIP.
+Assim como no kit de imprensa, aperte **Compartilhar** para obter um link público que você pode mandar para a casa de show, ou use **Baixar ZIP** no menu **⋯**.
 
 > **Dica:** Vincule o rider e o kit de imprensa certos a cada show na [página de Shows](/help/bands-and-gigs) para ter tudo do show em um só lugar.

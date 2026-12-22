@@ -870,16 +870,6 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   <span className="btn-label">{busyShare ? t('pressKit.creating') : t('rider.share')}</span>
                 </button>
               )}
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => void handleDownload()}
-                disabled={busyDownload}
-                title={t('rider.downloadZip')}
-              >
-                <Download size={15} aria-hidden="true" />
-                <span className="btn-label">{t('songView.download')}</span>
-              </button>
               <OfflineButton
                 kind="pressKit"
                 bandId={bandId}
@@ -901,6 +891,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               <MoreMenu
                 label={t('pageHeader.moreActions')}
                 items={[
+                  {
+                    label: t('rider.downloadZip'),
+                    icon: <Download size={15} aria-hidden="true" />,
+                    onSelect: () => void handleDownload(),
+                    disabled: busyDownload,
+                  },
                   canEdit && {
                     label: isImportingPressKit ? t('pressKit.importing') : t('pressKit.importFromFile'),
                     icon: <Upload size={15} aria-hidden="true" />,

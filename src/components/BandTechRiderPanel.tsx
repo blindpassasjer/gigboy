@@ -324,18 +324,6 @@ export default function BandTechRiderPanel({
                 )
               ) : null}
               {activeRider ? (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => void handleDownloadRider()}
-                  disabled={busyDownload}
-                  title={t('rider.downloadZip')}
-                >
-                  <Download size={15} aria-hidden="true" />
-                  <span className="btn-label">{t('songView.download')}</span>
-                </button>
-              ) : null}
-              {activeRider ? (
                 <OfflineButton
                   kind="rider"
                   bandId={bandId}
@@ -358,6 +346,12 @@ export default function BandTechRiderPanel({
               <MoreMenu
                 label={t('pageHeader.moreActions')}
                 items={[
+                  activeRider && {
+                    label: t('rider.downloadZip'),
+                    icon: <Download size={15} aria-hidden="true" />,
+                    onSelect: () => void handleDownloadRider(),
+                    disabled: busyDownload,
+                  },
                   canEdit && activeRider && {
                     label: isImportingRider ? t('rider.importing') : t('rider.importFromFile'),
                     icon: <Upload size={15} aria-hidden="true" />,
