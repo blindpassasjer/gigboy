@@ -6,11 +6,11 @@ import { users } from './schema.js';
 const BCRYPT_ROUNDS = 12;
 
 /**
- * Idempotent admin bootstrap. If ADMIN_EMAIL/ADMIN_PASSWORD are both set and no user with that
- * email exists yet, creates one with role 'admin'. If both are unset, this is a no-op (an admin
- * may already exist in the database from a previous run). If a user with that email already
- * exists but isn't an admin, it is left untouched — we never silently promote an existing
- * account to admin.
+ * Idempotent admin bootstrap. If ADMIN_EMAIL/ADMIN_PASSWORD are both set and the server has no
+ * admin yet, creates one. If both are unset, or any admin exists, this is a no-op: the first admin
+ * may have changed their email since, so it can't be recognised by ADMIN_EMAIL. If a user with that
+ * email already exists but isn't an admin, it is left untouched — we never silently promote an
+ * existing account to admin.
  */
 export async function bootstrapAdmin(): Promise<void> {
   const email = process.env.ADMIN_EMAIL;
@@ -21,19 +21,19 @@ export async function bootstrapAdmin(): Promise<void> {
     throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must both be set, or both left unset.');
   }
 
+  const [admin] = await db.select({ id: users.id }).from(users).where(eq(users.role, 'admin')).limit(1);
+  if (admin) {
+    console.log('bootstrapAdmin: an admin account already exists, nothing to do.');
+    return;
+  }
+
   const emailLower = email.trim().toLowerCase();
   const rows = await db.select().from(users).where(eq(users.emailLower, emailLower)).limit(1);
-  const existing = rows[0];
-
-  if (existing) {
-    if (existing.role !== 'admin') {
-      console.warn(
-        `bootstrapAdmin: a user with email ${email} already exists but is not an admin; skipping ` +
-          'promotion to avoid unexpected privilege escalation.',
-      );
-    } else {
-      console.log('bootstrapAdmin: admin account already exists, nothing to do.');
-    }
+  if (rows[0]) {
+    console.warn(
+      `bootstrapAdmin: a user with email ${email} already exists but is not an admin; skipping ` +
+        'promotion to avoid unexpected privilege escalation.',
+    );
     return;
   }
 
