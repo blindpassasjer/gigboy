@@ -50,7 +50,7 @@ Para cada concierto puedes guardar:
 - el **setlist**, el **rider técnico** y el **dossier de prensa** de ese concierto;
 - las **canciones** y **listas de canciones** que vais a tocar, además del setlist.
 
-Pulsa **Añadir concierto** arriba de la página de Conciertos para añadir un concierto, y agrupa conciertos en una **gira** con el **+** junto a **Giras** en la barra lateral. Los conciertos pasados se mueven solos a un archivo.
+Pulsa **Nuevo concierto** arriba de la página de Conciertos para añadir un concierto, y agrupa conciertos en una **gira** con el **+** junto a **Giras** en la barra lateral. Los conciertos pasados se mueven solos a un archivo.
 
 ### Ensayos
 

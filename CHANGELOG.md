@@ -12,6 +12,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **"Add song" in the Library is now "New song"**, on the button and on the page it opens, in all
   languages. It creates a song, while "Add songs" in songlists and setlists puts existing songs in
   the list.
+- **"Add gig" on the Gigs page is now "New gig"** for the same reason, matching the form it opens.
 
 ## [0.6.8] - 2026-12-21
 

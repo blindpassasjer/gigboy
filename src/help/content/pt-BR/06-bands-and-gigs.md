@@ -50,7 +50,7 @@ Para cada show você pode guardar:
 - o **setlist**, o **rider técnico** e o **kit de imprensa** daquele show;
 - as **músicas** e **listas de músicas** que vão tocar, além do setlist.
 
-Aperte **Adicionar show** no topo da página de Shows para adicionar um show, e agrupe shows em uma **turnê** com o **+** ao lado de **Turnês** na barra lateral. Shows antigos vão para o arquivo sozinhos.
+Aperte **Novo show** no topo da página de Shows para adicionar um show, e agrupe shows em uma **turnê** com o **+** ao lado de **Turnês** na barra lateral. Shows antigos vão para o arquivo sozinhos.
 
 ### Ensaios
 
