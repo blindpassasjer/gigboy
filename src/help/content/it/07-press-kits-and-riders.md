@@ -19,7 +19,7 @@ Crea tutte le cartelle che ti servono: un foglio breve per i locali e una cartel
 
 ### Condividere
 
-Premi **Condividi** per ottenere un link pubblico. Chiunque abbia il link può leggere la cartella senza account, e l'anteprima si vede bene quando la incolli in un'email o in una chat. Il pulsante di download salva l'intera cartella come ZIP.
+Premi **Condividi** per ottenere un link pubblico. Chiunque abbia il link può leggere la cartella senza account, e l'anteprima si vede bene quando la incolli in un'email o in una chat. **Scarica ZIP**, nel menu **⋯**, salva l'intera cartella.
 
 ## Rider tecnici
 
@@ -33,6 +33,6 @@ Premi uno strumento, un pezzo della batteria o un amplificatore per metterlo sul
 
 ### Condividere un rider
 
-Come per la cartella stampa, premi **Condividi** per ottenere un link pubblico da mandare al locale, oppure scarica il rider come ZIP.
+Come per la cartella stampa, premi **Condividi** per ottenere un link pubblico da mandare al locale, oppure usa **Scarica ZIP** nel menu **⋯**.
 
 > **Suggerimento:** Collega il rider e la cartella stampa giusti a ogni concerto nella [pagina Concerti](/help/bands-and-gigs), così tutto quello che serve per lo spettacolo sta in un unico posto.

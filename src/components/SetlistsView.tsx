@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatDuration } from '../utils/duration';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from './ui/MoreMenu';
+import OfflineButton from './OfflineButton';
 import type { MoreMenuItem } from './ui/MoreMenu';
 import { MAX_BREAK_LABEL_LENGTH, MAX_BREAK_MINUTES, splitIntoSets, totalBreakMinutes, type SetlistEntry } from '../lib/setlistBreaks';
 
@@ -406,6 +407,15 @@ export default function SetlistsView({
                 <span className="btn-label">{t('setlists.doneReordering')}</span>
               </button>
             ) : null}
+            {songs.length > 0 && (
+              <OfflineButton
+                kind="setlist"
+                bandId={bandId}
+                id={setlistId}
+                name={setlistName}
+                version={JSON.stringify([setlistName, entries.map((entry) => entry.id), songNotes])}
+              />
+            )}
             <button
               type="button"
               className="btn btn--secondary"

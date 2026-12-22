@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useMemo } 
 import type { ReactNode } from 'react';
 import { dataClient } from '../lib/dataClient';
 import i18n from '../i18n';
+import { clearOffline, startOffline } from '../lib/offline/offlineItems';
 import type { UserPreferences } from '../lib/userPreferences';
 
 export interface User {
@@ -62,6 +63,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void i18n.changeLanguage(accountLanguage);
     }
   }, [accountLanguage]);
+
+  // Keep what is saved on this device for offline use up to date while someone is signed in.
+  const userId = user?.id ?? null;
+  useEffect(() => (userId ? startOffline(userId) : undefined), [userId]);
 
   const login = useCallback(async (email: string, password: string): Promise<string | null> => {
     const { user: loggedInUser, error } = await dataClient.auth.login(email, password);
@@ -127,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsDeletingAccount(false);
         return error;
       }
+      await clearOffline();
       setUser(null);
       return null;
     } catch (err: unknown) {
@@ -137,6 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await dataClient.auth.logout();
+    await clearOffline();
     setUser(null);
   }, []);
 

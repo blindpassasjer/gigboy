@@ -8,11 +8,26 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Offline.** Press **Offline** on a setlist, a songlist or a gig to save it on your phone, tablet
+  or computer: charts, your keys, notes, PDFs and recordings. The button shows the progress and
+  turns green once everything is there. Tech riders and press kits have the button too, and a gig
+  brings its own along. Saved gigs open without a connection and, when the signal
+  is there but weak, without the wait. They update themselves whenever you're online. Your profile
+  lists what is saved and how much space it takes, with a switch to leave out recordings. Before,
+  only the last 100 things you had opened were kept, for a day, and never recordings.
+
 ### Changed
+- **Download ZIP** on press kits and technical riders moved into the **⋯** menu, to make room for
+  Offline.
 - **"Add song" in the Library is now "New song"**, on the button and on the page it opens, in all
   languages. It creates a song, while "Add songs" in songlists and setlists puts existing songs in
   the list.
 - **"Add gig" on the Gigs page is now "New gig"** for the same reason, matching the form it opens.
+
+### Fixed
+- **Logging out clears what the browser had kept.** Recently opened songs and gigs stayed in the
+  browser's cache for up to a day after logging out.
 
 ## [0.6.8] - 2026-12-21
 

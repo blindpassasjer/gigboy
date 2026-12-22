@@ -30,7 +30,16 @@ A barra abaixo do nome da banda na barra lateral mostra quanto armazenamento a b
 
 ## Usando offline
 
-O Gigboy é um app instalável (veja [Primeiros passos](/help/getting-started)) e foi feito para continuar funcionando quando você perde a conexão, então é uma boa ideia abrir o setlist da noite enquanto ainda tem sinal.
+Toque em **Offline** em um setlist, uma lista de músicas ou um show para salvá-lo no aparelho que você está usando. O botão fica verde e mostra **Salvo offline** quando está tudo lá: as cifras, seus tons, as anotações, os PDFs e as gravações de cada música. A partir daí ele abre sem conexão, inclusive no modo show, e rapidamente quando o sinal está fraco.
+
+- Um rider técnico ou um kit de imprensa tem o mesmo botão. O kit de imprensa vem com o texto e as imagens; os vídeos ainda precisam de conexão. Um show traz junto o seu rider e o seu kit de imprensa.
+- Toque no botão verde para remover do aparelho. Nada é excluído do Gigboy.
+- Quando você está online, o Gigboy atualiza sozinho o que está salvo, então uma mudança de última hora no setlist vem junto. Abra o app uma vez antes de sair de casa.
+- Em **Offline**, no seu perfil, você vê tudo o que está salvo neste aparelho e quanto espaço ocupa. Desative **Incluir gravações** ali para economizar espaço e dados móveis.
+- Cada aparelho salva a sua própria cópia. Sair da conta a remove.
+- Offline você pode ler e tocar. Alterações, como editar uma música ou uma anotação, precisam de conexão.
+
+No iPhone ou iPad, instale o Gigboy primeiro (veja [Primeiros passos](/help/getting-started)): o Safari pode apagar o que um site salvou depois de uma semana sem visita, mas não o que um app instalado salvou. O botão **Offline** precisa de um Gigboy aberto por HTTPS.
 
 ## Seus dados são seus
 

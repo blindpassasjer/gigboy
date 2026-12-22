@@ -12750,7 +12750,8 @@ input.stageplot-legend-number:focus {
 .page-header-actions,
 .page-header.page-header .resource-header-actions {
   display: flex;
-  flex: none;
+  /* On a line of their own, too many buttons wrap instead of running off the edge. */
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
@@ -12759,6 +12760,11 @@ input.stageplot-legend-number:focus {
 }
 .page-header.page-header .btn { min-height: 0; height: 2.25rem; font-size: var(--text-sm); }
 
+/* On tablets the Offline button gives up its label first: its icon shows the state too. */
+@container page-header (max-width: 860px) {
+  .page-header.page-header .offline-btn .btn-label { display: none; }
+  .page-header.page-header .offline-btn { width: 2.25rem; padding: 0; }
+}
 @container page-header (max-width: 600px) {
   .page-header-actions,
   .page-header.page-header .resource-header-actions { justify-content: flex-start; width: 100%; margin-left: 0; }
@@ -12933,3 +12939,38 @@ input.stageplot-legend-number:focus {
   color: var(--accent);
 }
 .view-toggle { box-shadow: none; gap: 2px; padding: 3px; }
+
+/* The Offline button: plain, a ring while saving, filled green once it is on the device. */
+.offline-btn svg { flex: none; }
+.btn.offline-btn--saved svg,
+.gigs-row-offline svg { fill: var(--offline-saved); color: var(--surface); }
+.btn.offline-btn--saved svg { width: 18px; height: 18px; }
+.btn.offline-btn--incomplete svg { color: var(--danger); }
+.offline-btn--saving { font-variant-numeric: tabular-nums; }
+.offline-ring circle { fill: none; stroke-width: 2; }
+.offline-ring-track { stroke: color-mix(in srgb, var(--text) 18%, transparent); }
+.offline-ring-fill { stroke: var(--accent); transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray .2s; }
+.offline-ring-stop { fill: currentColor; }
+.gigs-item-offline { margin-top: var(--space-sm); }
+.gigs-item-offline:empty { display: none; }
+.gigs-row-offline { display: inline-flex; }
+
+.offline-recordings-row { padding: 0; }
+.offline-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.offline-items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--border);
+}
+.offline-item-text { display: flex; flex-direction: column; min-width: 0; }
+.offline-item-name { font-weight: 500; overflow-wrap: anywhere; }
+.offline-item-text .profile-settings-muted { font-size: var(--text-sm); }
+:root { --offline-saved: #1f8a4c; }
+[data-theme="dark"], [data-theme="stage"] { --offline-saved: #4cc27f; }

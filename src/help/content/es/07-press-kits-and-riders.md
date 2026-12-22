@@ -19,7 +19,7 @@ Crea tantos dossieres como necesites: una hoja breve para salas y un dossier má
 
 ### Compartir
 
-Pulsa **Compartir** para obtener un enlace público. Cualquiera con el enlace puede ver el dossier sin cuenta, y se ve bien al pegarlo en un correo o un chat. El botón de descarga guarda el dossier completo como ZIP.
+Pulsa **Compartir** para obtener un enlace público. Cualquiera con el enlace puede ver el dossier sin cuenta, y se ve bien al pegarlo en un correo o un chat. **Descargar ZIP**, en el menú **⋯**, guarda el dossier completo.
 
 ## Riders técnicos
 
@@ -33,6 +33,6 @@ Pulsa un instrumento, una pieza de batería o un amplificador para ponerlo en el
 
 ### Compartir un rider
 
-Igual que con un dossier de prensa, pulsa **Compartir** para obtener un enlace público que puedes enviar a la sala, o descarga el rider como ZIP.
+Igual que con un dossier de prensa, pulsa **Compartir** para obtener un enlace público que puedes enviar a la sala, o usa **Descargar ZIP** en el menú **⋯**.
 
 > **Consejo:** Asocia el rider y el dossier de prensa adecuados a cada concierto en la [página de Conciertos](/help/bands-and-gigs) para tener todo lo del concierto en un mismo sitio.

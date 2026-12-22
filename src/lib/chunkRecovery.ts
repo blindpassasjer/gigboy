@@ -1,3 +1,5 @@
+import { OFFLINE_CACHE } from './offline/offlineCache.ts'
+
 const CHUNK_FAILURE_PATTERNS = [
   'failed to fetch dynamically imported module',
   'importing a module script failed',
@@ -29,6 +31,7 @@ function withTimeout(promise: Promise<unknown>, ms: number): Promise<unknown> {
   return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))])
 }
 
+/** Drops the app's own files so they load afresh. What is saved for offline use stays. */
 async function clearStaleServiceWorkerState(): Promise<void> {
   const tasks: Promise<unknown>[] = []
 
@@ -45,7 +48,7 @@ async function clearStaleServiceWorkerState(): Promise<void> {
     tasks.push(
       caches
         .keys()
-        .then((names) => Promise.all(names.map((name) => caches.delete(name))))
+        .then((names) => Promise.all(names.filter((name) => name !== OFFLINE_CACHE).map((name) => caches.delete(name))))
         .catch(() => undefined)
     )
   }
@@ -63,6 +66,9 @@ function reloadWithClearedState(): void {
 }
 
 export function recoverFromDynamicImportFailure(): boolean {
+  // Without a connection there is nothing to load afresh, and the installed copy is all there is.
+  if (!navigator.onLine) return false
+
   try {
     if (window.sessionStorage.getItem(RELOAD_GUARD_KEY) === '1') {
       return false

@@ -19,7 +19,7 @@ Lag så mange kit du trenger, for eksempel et kort ark til spillesteder og et le
 
 ### Dele
 
-Trykk på **Del** for å få en offentlig lenke. Alle med lenken kan lese kitet uten konto, og det får en fin forhåndsvisning når det limes inn i en e-post eller en chat. Nedlastingsknappen lagrer hele kitet som en ZIP-fil.
+Trykk på **Del** for å få en offentlig lenke. Alle med lenken kan lese kitet uten konto, og det får en fin forhåndsvisning når det limes inn i en e-post eller en chat. **Last ned ZIP** i **⋯**-menyen lagrer hele kitet.
 
 ## Tekniske ridere
 
@@ -33,6 +33,6 @@ Trykk på et instrument, en del av trommesettet eller en forsterker for å sette
 
 ### Dele en rider
 
-Akkurat som med pressekit trykker du på **Del** for å få en offentlig lenke du kan sende til spillestedet, eller laster ned rideren som ZIP.
+Akkurat som med pressekit trykker du på **Del** for å få en offentlig lenke du kan sende til spillestedet, eller bruker **Last ned ZIP** i **⋯**-menyen.
 
 > **Tips:** Knytt riktig rider og pressekit til hver konsert på [Konserter-siden](/help/bands-and-gigs), så ligger alt for showet på ett sted.

@@ -2,6 +2,7 @@ import i18n from '../i18n';
 import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import * as demoStore from './demo/demoStore';
+import { preferOfflineFiles } from './offline/offlineCache';
 import { extensionForRecordingMime } from './webAudio';
 
 export interface RecorderIdentity {
@@ -64,7 +65,7 @@ export async function loadSongRecordings(
 ): Promise<SongRecording[]> {
   if (isDemoMode) return demoStore.delay(demoStore.listRecordings(bandId, songId));
   const data = await apiFetch<{ recordings: SongRecording[] }>(recordingsUrl(bandId, songId));
-  return data.recordings ?? [];
+  return preferOfflineFiles(data.recordings ?? []);
 }
 
 export async function uploadSongRecording(

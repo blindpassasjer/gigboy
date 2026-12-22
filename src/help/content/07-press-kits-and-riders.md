@@ -19,7 +19,7 @@ Make as many kits as you need — a short venue one-sheet and a longer festival 
 
 ### Sharing
 
-Press **Share** to get a public link. Anyone with the link can read the kit without an account, and it previews nicely when pasted into an email or a chat. The download button saves the whole kit as a ZIP.
+Press **Share** to get a public link. Anyone with the link can read the kit without an account, and it previews nicely when pasted into an email or a chat. **Download ZIP** in the **⋯** menu saves the whole kit.
 
 ## Technical riders
 
@@ -33,6 +33,6 @@ Press an instrument, a drum-kit piece or an amp to put it on the stage, then dra
 
 ### Sharing a rider
 
-Like a press kit, press **Share** for a public link you can send to the venue, or download the rider as a ZIP.
+Like a press kit, press **Share** for a public link you can send to the venue, or use **Download ZIP** in the **⋯** menu.
 
 > **Tip:** Attach the right rider and press kit to each gig on the [Gigs page](/help/bands-and-gigs) so everything for the show is in one place.
