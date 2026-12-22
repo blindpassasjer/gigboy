@@ -871,8 +871,6 @@
     "rename": "Gi settlisten nytt navn",
     "startConcert": "Start konsert for {{name}}",
     "addSongsForConcert": "Legg til sanger for å bruke konsertmodus",
-    "printTitle": "Skriv ut / eksporter {{name}} som PDF",
-    "printAria": "Skriv ut {{name}}",
     "doneReordering": "Ferdig med å sortere",
     "reorder": "Endre rekkefølge",
     "deleteSetlist": "Slett settlisten {{name}}",

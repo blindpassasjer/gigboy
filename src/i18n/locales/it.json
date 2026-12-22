@@ -890,8 +890,6 @@
     "rename": "Rinomina scaletta",
     "startConcert": "Avvia concerto per {{name}}",
     "addSongsForConcert": "Aggiungi brani per attivare la modalità concerto",
-    "printTitle": "Stampa / esporta {{name}} come PDF",
-    "printAria": "Stampa {{name}}",
     "doneReordering": "Fine riordino",
     "reorder": "Riordina brani",
     "deleteSetlist": "Elimina la scaletta {{name}}",

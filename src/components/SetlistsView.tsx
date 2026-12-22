@@ -1,5 +1,5 @@
 import { Fragment, useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpDown, Check, ChevronUp, ChevronDown, Hourglass, Trash2, Music, Plus, Search, X, PenLine, Play, Printer, FileText, ListMusic } from 'lucide-react';
 import type { SetlistBreak, Song, SongList } from '../types';
 import { useBands } from '../context/BandsContext';
@@ -36,7 +36,7 @@ interface Props {
    * removed through onMoveSong/onRemoveSong with their own ids. */
   onAddBreak?: (afterId: string | null) => void | Promise<void>;
   onUpdateBreak?: (breakId: string, info: SetlistBreak) => void | Promise<void>;
-  /** Rarer actions for the header's "⋯" menu (reorder and delete are added automatically). */
+  /** Rarer actions for the header's "⋯" menu (print and delete are added automatically). */
   moreItems?: MoreMenuItem[];
   /** Override the concert mode URL (defaults to /bands/:bandId/setlists/:id/concert when bandId is present) */
   concertRoute?: string;
@@ -86,6 +86,7 @@ export default function SetlistsView({
   const { t } = useTranslation();
   const { renameBandSetlist, deleteBandSetlist } = useBands();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const songBadgeCounts = useSongListBadges(songs, bandId, user?.id);
   const canDeleteSetlist = canDeleteOverride !== undefined ? canDeleteOverride : true;
@@ -396,17 +397,6 @@ export default function SetlistsView({
                 <span className="btn-label">{t('songView.concert')}</span>
               </button>
             )}
-            {reorderMode ? (
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => setReorderMode(false)}
-                aria-pressed
-              >
-                <Check size={15} aria-hidden="true" />
-                <span className="btn-label">{t('setlists.doneReordering')}</span>
-              </button>
-            ) : null}
             {songs.length > 0 && (
               <OfflineButton
                 kind="setlist"
@@ -436,25 +426,27 @@ export default function SetlistsView({
                 <span className="btn-label">{t('setlists.addBreak')}</span>
               </button>
             )}
-            {songs.length > 0 && (
-              <Link
+            {canEdit && (reorderMode || entries.length > 1) && (
+              <button
+                type="button"
                 className="btn btn--secondary"
-                to={`/bands/${bandId}/setlists/${setlistId}/print`}
-                title={t('setlists.printTitle', { name: setlistName })}
-                aria-label={t('setlists.printAria', { name: setlistName })}
+                onClick={() => setReorderMode((on) => !on)}
+                title={reorderMode ? t('setlists.doneReordering') : t('setlists.reorder')}
               >
-                <Printer size={15} aria-hidden="true" />
-                <span className="btn-label">{t('pageHeader.print')}</span>
-              </Link>
+                {reorderMode
+                  ? <Check size={15} aria-hidden="true" />
+                  : <ArrowUpDown size={15} aria-hidden="true" />}
+                <span className="btn-label">{reorderMode ? t('setlists.doneReordering') : t('setlists.reorder')}</span>
+              </button>
             )}
             <MoreMenu
               label={t('pageHeader.moreActions')}
               items={[
                 ...(moreItems ?? []),
-                entries.length > 1 && !reorderMode && {
-                  label: t('setlists.reorder'),
-                  icon: <ArrowUpDown size={15} aria-hidden="true" />,
-                  onSelect: () => setReorderMode(true),
+                songs.length > 0 && {
+                  label: t('pageHeader.print'),
+                  icon: <Printer size={15} aria-hidden="true" />,
+                  onSelect: () => navigate(`/bands/${bandId}/setlists/${setlistId}/print`),
                 },
                 canDeleteSetlist && {
                   label: t('pageHeader.deleteSetlist'),

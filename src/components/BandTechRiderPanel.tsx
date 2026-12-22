@@ -289,12 +289,23 @@ export default function BandTechRiderPanel({
               <p className="setlist-subtitle">{t('rider.subtitle')}</p>
             </div>
             <div className="resource-header-actions">
+              {onCreateNew ? (
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={onCreateNew}
+                  title={t('layout.newRider')}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  <span className="btn-label">{t('layout.newRider')}</span>
+                </button>
+              ) : null}
               {activeRider ? (
                 activeRider.publicShareEnabled ? (
                   <>
                     <button
                       type="button"
-                      className="btn btn--primary"
+                      className="btn btn--secondary"
                       onClick={() => void handleCopyRiderPublicLink(activeRider.id, true)}
                       title={t('rider.copyPublicLink')}
                     >
@@ -314,7 +325,7 @@ export default function BandTechRiderPanel({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn--primary"
+                    className="btn btn--secondary"
                     onClick={() => void handleCopyRiderPublicLink(activeRider.id, false)}
                     title={t('rider.createPublicLink')}
                   >
@@ -331,17 +342,6 @@ export default function BandTechRiderPanel({
                   name={activeRider.name}
                   version={JSON.stringify(activeRider)}
                 />
-              ) : null}
-              {onCreateNew ? (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={onCreateNew}
-                  title={t('layout.newRider')}
-                >
-                  <Plus size={15} aria-hidden="true" />
-                  <span className="btn-label">{t('layout.newRider')}</span>
-                </button>
               ) : null}
               <MoreMenu
                 label={t('pageHeader.moreActions')}

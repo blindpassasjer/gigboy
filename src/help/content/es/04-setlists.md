@@ -15,7 +15,7 @@ Ambas están en la barra lateral. Pulsa el **+** junto a **Listas de canciones**
 ![Un setlist.](setlist)
 
 - **Añadir canciones** (el **+** arriba a la derecha) abre tu biblioteca; elige las canciones que quieras.
-- **Reordenar canciones** (en el menú **⋯** de arriba) muestra botones para subir y bajar cada canción. Pulsa **Terminar de reordenar** cuando acabes.
+- **Reordenar canciones** (arriba) muestra botones para subir y bajar cada canción. Pulsa **Terminar de reordenar** cuando acabes.
 - Cada canción muestra su tonalidad, duración y tempo, y la duración total aparece bajo el nombre del setlist. El punto de la etiqueta de tempo late al compás, con el primer tiempo un poco más fuerte, para que veas de un vistazo lo rápida que es una canción.
 - Usa el pequeño icono de nota de una canción para dejar una **nota para el escenario** ("Empieza en acústico, sin batería"). Las notas aparecen en la hoja impresa y al principio de la canción en modo concierto.
 - El icono de papelera de una fila quita la canción del setlist. La canción sigue en tu biblioteca.
@@ -40,7 +40,7 @@ Pulsa el lápiz junto al nombre de la lista para renombrarla.
 
 ![La vista de impresión.](setlist-print)
 
-El botón **Imprimir** abre una vista de impresión con dos diseños:
+**Imprimir**, en el menú **⋯**, abre una vista de impresión con dos diseños:
 
 - **Hoja de setlist**: una página con letra grande para pegar en el suelo: orden, tonalidad, BPM y tus notas.
 - **Partituras completas**: la partitura completa de cada canción, una canción por página.

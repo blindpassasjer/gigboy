@@ -15,7 +15,7 @@ Both live in the sidebar. Press the **+** next to **Songlists** or **Setlists** 
 ![A setlist.](setlist)
 
 - **Add songs** (the **+** at the top right) opens your library; pick the songs you want.
-- **Reorder songs** (in the **⋯** menu at the top) shows move-up and move-down buttons on every song. Press **Done reordering** when you are done.
+- **Reorder songs** (at the top) shows move-up and move-down buttons on every song. Press **Done reordering** when you are done.
 - Each song shows its key, length and tempo, and the total running time is under the setlist name. The dot on the tempo badge pulses in time, beat one of the bar a little stronger, so you can feel how fast a song goes at a glance.
 - Use the small note icon on a song to leave a **note for the stage** ("Open acoustic, no drums"). Notes appear on the printed sheet and at the top of the song in concert mode.
 - The bin icon on a row removes the song from the setlist. The song stays in your library.
@@ -40,7 +40,7 @@ Press the pencil next to the list name to rename it.
 
 ![The print view.](setlist-print)
 
-The **Print** button opens a print view with two layouts:
+**Print** in the **⋯** menu opens a print view with two layouts:
 
 - **Setlist sheet** — one large-type page to tape to the floor: song order, key, BPM and your notes.
 - **Full charts** — every song's full chart, one song per page.

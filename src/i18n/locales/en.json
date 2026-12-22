@@ -1048,8 +1048,6 @@
     "rename": "Rename setlist",
     "startConcert": "Start concert for {{name}}",
     "addSongsForConcert": "Add songs to enable concert mode",
-    "printTitle": "Print / export {{name}} as PDF",
-    "printAria": "Print {{name}}",
     "doneReordering": "Done reordering",
     "reorder": "Reorder songs",
     "deleteSetlist": "Delete setlist {{name}}",

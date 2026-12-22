@@ -15,7 +15,7 @@ Begge ligger i sidepanelet. Trykk på **+** ved **Sanglister** eller **Settliste
 ![En settliste.](setlist)
 
 - **Legg til sanger** (**+** øverst til høyre) åpner biblioteket ditt; velg sangene du vil ha.
-- **Endre rekkefølge** (i **⋯**-menyen øverst) viser knapper for å flytte opp og ned på hver sang. Trykk på **Ferdig med å sortere** når du er ferdig.
+- **Endre rekkefølge** (øverst) viser knapper for å flytte opp og ned på hver sang. Trykk på **Ferdig med å sortere** når du er ferdig.
 - Hver sang viser toneart, lengde og tempo, og total spilletid står under navnet på settlisten. Prikken på tempomerket pulserer i takt, med slag én i takten litt sterkere, så du ser med en gang hvor raskt en sang går.
 - Bruk det lille notatikonet på en sang for å legge igjen et **notat til scenen** («Start akustisk, uten trommer»). Notatene vises på det utskrevne arket og øverst i sangen i konsertmodus.
 - Søppelbøtteikonet på en rad fjerner sangen fra settlisten. Sangen blir liggende i biblioteket.
@@ -40,7 +40,7 @@ Trykk på blyanten ved listenavnet for å gi den nytt navn.
 
 ![Utskriftsvisningen.](setlist-print)
 
-**Skriv ut**-knappen åpner en utskriftsvisning med to oppsett:
+**Skriv ut** i **⋯**-menyen åpner en utskriftsvisning med to oppsett:
 
 - **Settlisteark**: én side med stor skrift som kan tapes til gulvet: rekkefølge, toneart, BPM og notatene dine.
 - **Fullstendige noter**: hele arket for hver sang, én sang per side.

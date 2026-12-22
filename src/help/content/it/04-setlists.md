@@ -15,7 +15,7 @@ Entrambe sono nella barra laterale. Premi il **+** accanto a **Liste di brani** 
 ![Una scaletta.](setlist)
 
 - **Aggiungi brani** (il **+** in alto a destra) apre la tua libreria; scegli i brani che vuoi.
-- **Riordina brani** (nel menu **⋯** in alto) mostra i pulsanti per spostare su e giù ogni brano. Premi **Fine riordino** quando hai finito.
+- **Riordina brani** (in alto) mostra i pulsanti per spostare su e giù ogni brano. Premi **Fine riordino** quando hai finito.
 - Ogni brano mostra tonalità, durata e tempo, e la durata totale compare sotto il nome della scaletta. Il punto sull'etichetta del tempo pulsa a tempo, con il primo movimento della battuta un po' più forte, così vedi a colpo d'occhio quanto è veloce un brano.
 - Usa la piccola icona della nota su un brano per lasciare una **nota per il palco** ("Si parte in acustico, senza batteria"). Le note compaiono sul foglio stampato e in cima al brano in modalità concerto.
 - L'icona del cestino su una riga toglie il brano dalla scaletta. Il brano resta nella tua libreria.
@@ -40,7 +40,7 @@ Premi la matita accanto al nome della lista per rinominarla.
 
 ![La vista di stampa.](setlist-print)
 
-Il pulsante **Stampa** apre una vista di stampa con due layout:
+**Stampa**, nel menu **⋯**, apre una vista di stampa con due layout:
 
 - **Foglio scaletta**: una pagina a caratteri grandi da attaccare sul palco: ordine dei brani, tonalità, BPM e le tue note.
 - **Spartiti completi**: lo spartito completo di ogni brano, un brano per pagina.
