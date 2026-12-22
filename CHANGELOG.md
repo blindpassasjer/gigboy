@@ -14,6 +14,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   the list.
 - **"Add gig" on the Gigs page is now "New gig"** for the same reason, matching the form it opens.
 
+### Fixed
+- **Press kits fit on phones and tablets.** A long gig name under Tour dates made the whole page wider
+  than the screen. Names now wrap onto a second line instead.
+
 ## [0.6.8] - 2026-12-21
 
 ### Added

@@ -1003,7 +1003,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                                         disabled={!canEdit || (hidden && !gigIds.includes(gig.id))}
                                         onChange={(e) => { void toggleGig(gig.id, e.target.checked); }}
                                       />
-                                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                      <span className="press-kit-tour-gig-name">
                                         {formatLocaleDate(gig.startsAt, { day: 'numeric', month: 'short', year: 'numeric' })}
                                         {' · '}{gig.title}
                                       </span>
