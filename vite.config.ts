@@ -137,47 +137,12 @@ export default defineConfig(({ command }) => ({
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
-        cleanupOutdatedCaches: true,
+      // The service worker itself: src/sw/sw.ts.
+      strategies: 'injectManifest',
+      srcDir: 'src/sw',
+      filename: 'sw.ts',
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [
-          {
-            // Cache regular JSON API GETs, but never the SSE session stream (an infinite
-            // text/event-stream Workbox would try to clone and buffer) or recording
-            // downloads (Range / 206 partial responses must not be cached or reassembled
-            // by the service worker). Both misbehave badly in the installed PWA.
-            urlPattern: ({ url, request }) =>
-              url.pathname.startsWith('/api/')
-              && request.method === 'GET'
-              && !url.pathname.endsWith('/session/stream')
-              // A stale (or service-worker-delayed) clock reading would put the shared beat off.
-              && url.pathname !== '/api/time'
-              && !/\/recordings\/[^/]+\/download$/.test(url.pathname),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              networkTimeoutSeconds: 10,
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24,
-              },
-            },
-          },
-          {
-            urlPattern: ({ request }) => request.destination === 'document',
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'html-cache',
-              networkTimeoutSeconds: 3,
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24,
-              },
-            },
-          },
-        ],
       },
       devOptions: {
         // Avoid noisy dev-only SW registration and no-op fetch warnings.

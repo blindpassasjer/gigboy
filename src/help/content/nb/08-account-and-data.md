@@ -30,7 +30,16 @@ Linjen under bandnavnet i sidepanelet viser hvor mye lagring bandet har brukt. K
 
 ## Uten nett
 
-Gigboy er en installerbar app (se [Kom i gang](/help/getting-started)) og er laget for å fortsette å fungere når du mister forbindelsen, så det er lurt å åpne kveldens settliste mens du fortsatt har dekning.
+Trykk på **Offline** på en settliste, en sangliste eller en konsert for å lagre den på enheten du bruker. Knappen blir grønn og viser **Lagret offline** når alt er på plass: besifringene, toneartene dine, notatene, PDF-ene og opptakene til hver sang. Fra da av åpnes den uten nett, også i konsertmodus, og raskt når dekningen er dårlig.
+
+- En teknisk rider eller et pressekit har samme knapp. Pressekitet får med teksten og bildene, men videoene krever fortsatt nett. En konsert tar med seg rideren og pressekitet sitt.
+- Trykk på den grønne knappen for å fjerne den fra enheten igjen. Ingenting slettes fra Gigboy.
+- Når du er på nett, oppdaterer Gigboy det du har lagret av seg selv, så en sen endring i settlista blir med. Åpne appen én gang før du drar hjemmefra.
+- Under **Offline** på profilen din ser du alt som er lagret på denne enheten, og hvor mye plass det tar. Slå av **Ta med opptak** der for å spare plass og mobildata.
+- Hver enhet lagrer sin egen kopi. Den fjernes når du logger ut.
+- Uten nett kan du lese og spille. Endringer, som å redigere en sang eller et notat, krever nett.
+
+På iPhone eller iPad bør du installere Gigboy først (se [Kom i gang](/help/getting-started)): Safari kan slette det et nettsted har lagret etter en uke uten besøk, men ikke det en installert app har lagret. **Offline**-knappen krever at Gigboy åpnes over HTTPS.
 
 ## Dataene dine er dine
 

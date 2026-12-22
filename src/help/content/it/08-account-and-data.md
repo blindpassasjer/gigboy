@@ -30,7 +30,16 @@ La barra sotto il nome della band nella barra laterale mostra quanto spazio ha u
 
 ## Usarla offline
 
-Gigboy è un'app installabile (vedi [Per iniziare](/help/getting-started)) ed è fatta per continuare a funzionare quando perdi la connessione, quindi conviene aprire la scaletta di stasera finché hai ancora campo.
+Premi **Offline** su una scaletta, una lista di brani o un concerto per salvarlo sul dispositivo che stai usando. Il pulsante diventa verde e mostra **Salvato offline** quando c'è tutto: gli accordi, le tue tonalità, le note, i PDF e le registrazioni di ogni brano. Da quel momento si apre senza connessione, anche in modalità concerto, e rapidamente quando il segnale è debole.
+
+- Un rider tecnico o una cartella stampa ha lo stesso pulsante. La cartella stampa include il testo e le immagini; i video richiedono ancora la connessione. Un concerto porta con sé il suo rider e la sua cartella stampa.
+- Premi il pulsante verde per rimuoverlo dal dispositivo. Da Gigboy non viene eliminato nulla.
+- Quando sei online, Gigboy aggiorna da solo ciò che hai salvato, quindi arriva anche una modifica dell'ultimo minuto alla scaletta. Apri l'app una volta prima di uscire di casa.
+- In **Offline**, nel tuo profilo, vedi tutto ciò che è salvato su questo dispositivo e quanto spazio occupa. Disattiva lì **Includi le registrazioni** per risparmiare spazio e dati mobili.
+- Ogni dispositivo salva la propria copia. Uscendo dall'account viene rimossa.
+- Offline puoi leggere e suonare. Le modifiche, come cambiare un brano o una nota, richiedono la connessione.
+
+Su iPhone o iPad installa prima Gigboy (vedi [Per iniziare](/help/getting-started)): Safari può cancellare ciò che un sito ha salvato dopo una settimana senza visite, ma non ciò che ha salvato un'app installata. Il pulsante **Offline** richiede che Gigboy sia aperto tramite HTTPS.
 
 ## I tuoi dati sono tuoi
 

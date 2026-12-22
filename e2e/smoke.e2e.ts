@@ -85,3 +85,27 @@ test('gigs: a member answers whether they can make it', async ({ page }) => {
   await expect(yes).toHaveAttribute('aria-pressed', 'false');
   await expect(card.locator('.gigs-avail-member.gigs-avail--none', { hasText: '(you)' })).toBeVisible();
 });
+
+test('offline: a setlist is saved, listed on the profile page and removed', async ({ page }) => {
+  await openSidebarLink(page, 'Saturday Night Gig');
+  await page.getByRole('button', { name: /^Save "Saturday Night Gig" on this device/ }).click();
+  const saved = page.getByRole('button', { name: /^"Saturday Night Gig" is saved on this device/ });
+  await expect(saved).toBeVisible();
+
+  await page.locator('a[href$="/profile"]').first().click();
+  const remove = page.getByRole('button', { name: 'Remove "Saturday Night Gig" from this device' });
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await expect(page.getByText('Nothing saved yet.', { exact: false })).toBeVisible();
+});
+
+test('offline: a press kit and a technical rider are saved and listed', async ({ page }) => {
+  for (const name of ['Festival Booking Kit', 'Festival Full Band']) {
+    await openSidebarLink(page, name);
+    await page.getByRole('button', { name: `Save "${name}" on this device`, exact: false }).click();
+    await expect(page.getByRole('button', { name: `"${name}" is saved on this device`, exact: false })).toBeVisible();
+  }
+  await page.locator('a[href$="/profile"]').first().click();
+  const items = page.locator('.offline-items li');
+  await expect(items).toContainText(['Press kit', 'Tech rider']);
+});
