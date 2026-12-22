@@ -836,11 +836,22 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               <p className="setlist-subtitle">{t('pressKit.subtitle')}</p>
             </div>
             <div className="resource-header-actions">
+              {onCreateNew ? (
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={onCreateNew}
+                  title={t('layout.newPressKit')}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  <span className="btn-label">{t('layout.newPressKit')}</span>
+                </button>
+              ) : null}
               {activeShare ? (
                 <>
                   <button
                     type="button"
-                    className="btn btn--primary"
+                    className="btn btn--secondary"
                     onClick={() => { void handleCopyUrl(activeShare.publicUrl); }}
                     title={t('rider.copyPublicLink')}
                   >
@@ -861,7 +872,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               ) : (
                 <button
                   type="button"
-                  className="btn btn--primary"
+                  className="btn btn--secondary"
                   onClick={() => void handleShare()}
                   disabled={busyShare}
                   title={t('pressKit.createShare')}
@@ -877,17 +888,6 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 name={kit.name}
                 version={JSON.stringify([kit, kitImageIds])}
               />
-              {onCreateNew ? (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={onCreateNew}
-                  title={t('layout.newPressKit')}
-                >
-                  <Plus size={15} aria-hidden="true" />
-                  <span className="btn-label">{t('layout.newPressKit')}</span>
-                </button>
-              ) : null}
               <MoreMenu
                 label={t('pageHeader.moreActions')}
                 items={[

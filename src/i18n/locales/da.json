@@ -871,8 +871,6 @@
     "rename": "Omdøb sætliste",
     "startConcert": "Start koncert for {{name}}",
     "addSongsForConcert": "Tilføj sange for at bruge koncerttilstand",
-    "printTitle": "Udskriv / eksportér {{name}} som PDF",
-    "printAria": "Udskriv {{name}}",
     "doneReordering": "Færdig med at sortere",
     "reorder": "Skift rækkefølge",
     "deleteSetlist": "Slet sætlisten {{name}}",

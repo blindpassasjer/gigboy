@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Reorder songs** is now a button at the top of a setlist. **Print** took its place in the **⋯**
+  menu.
+- **New press kit** and **New rider** are now the blue main buttons on their pages, instead of
+  **Share**.
+
+### Fixed
+- On phones, the **⋯** menu at the top of a page no longer runs off the right edge of the screen.
+
 ## [0.6.9] - 2026-12-22
 
 ### Added

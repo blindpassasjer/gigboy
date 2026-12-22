@@ -12812,8 +12812,12 @@ input.stageplot-legend-number:focus {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
 }
+/* On narrow screens the menu lines up with the right end of the button row, so it stays on screen
+   wherever the "⋯" button lands. */
 @container page-header (max-width: 600px) {
-  .more-menu-list { right: auto; left: 0; }
+  .page-header-actions,
+  .page-header.page-header .resource-header-actions { position: relative; }
+  .more-menu { position: static; }
 }
 .more-menu-item {
   display: flex;

@@ -889,8 +889,6 @@
     "rename": "Renombrar setlist",
     "startConcert": "Iniciar concierto de {{name}}",
     "addSongsForConcert": "Añade canciones para activar el modo concierto",
-    "printTitle": "Imprimir / exportar {{name}} como PDF",
-    "printAria": "Imprimir {{name}}",
     "doneReordering": "Terminar de reordenar",
     "reorder": "Reordenar canciones",
     "deleteSetlist": "Eliminar el setlist {{name}}",
