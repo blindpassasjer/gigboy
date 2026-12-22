@@ -664,7 +664,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     )}
     <div className="add-song-page">
       <PageHeader
-        title={mode === 'edit' ? t('songPages.editSong') : t('songPages.addSong')}
+        title={mode === 'edit' ? t('songPages.editSong') : t('songPages.newSong')}
         subtitle={mode === 'edit' && initialSong
           ? [initialSong.title, initialSong.artist].filter(Boolean).join(' · ')
           : undefined}

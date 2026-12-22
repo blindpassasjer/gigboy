@@ -241,7 +241,7 @@ Supported directives: `title` (or `t`), `subtitle` (or `st`), `artist`, `intro`,
 
 ## Adding songs
 
-1. Press the round **+** button in the Library.
+1. Press **New song** at the top of the Library.
 2. Fill in title, artist, music and lyrics credits, language, key, and BPM.
 3. Write or paste ChordPro lyrics — toggle **Preview** to see the rendered result.
 4. Click **Save song** — the song is stored and you land directly on the song view.

@@ -726,7 +726,7 @@
     "bandSeesDown_other": "The band sees it down {{count}} semitones, unless they've set their own transpose."
   },
   "songPages": {
-    "addSong": "Add song",
+    "newSong": "New song",
     "editSong": "Edit song",
     "songNotFound": "Song not found.",
     "backToList": "Back to list",
@@ -1857,7 +1857,7 @@
   },
   "pageHeader": {
     "moreActions": "More actions",
-    "addSong": "Add song",
+    "newSong": "New song",
     "import": "Import",
     "print": "Print",
     "deleteSonglist": "Delete songlist",

@@ -559,7 +559,7 @@
     "bandSeesDown_many": "La band la vede {{count}} semitoni sotto, a meno che non abbiano impostato una propria trasposizione."
   },
   "songPages": {
-    "addSong": "Aggiungi brano",
+    "newSong": "Nuovo brano",
     "editSong": "Modifica brano",
     "songNotFound": "Brano non trovato.",
     "backToList": "Torna alla lista",
@@ -1911,7 +1911,7 @@
   },
   "pageHeader": {
     "moreActions": "Altre azioni",
-    "addSong": "Aggiungi brano",
+    "newSong": "Nuovo brano",
     "import": "Importa",
     "print": "Stampa",
     "deleteSonglist": "Elimina lista brani",

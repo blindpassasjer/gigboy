@@ -559,7 +559,7 @@
     "bandSeesDown_many": "A banda vê {{count}} semitons abaixo, a menos que cada um tenha definido a própria transposição."
   },
   "songPages": {
-    "addSong": "Adicionar música",
+    "newSong": "Nova música",
     "editSong": "Editar música",
     "songNotFound": "Música não encontrada.",
     "backToList": "Voltar para a lista",
@@ -1910,7 +1910,7 @@
   },
   "pageHeader": {
     "moreActions": "Mais ações",
-    "addSong": "Adicionar música",
+    "newSong": "Nova música",
     "import": "Importar",
     "print": "Imprimir",
     "deleteSonglist": "Excluir lista de músicas",

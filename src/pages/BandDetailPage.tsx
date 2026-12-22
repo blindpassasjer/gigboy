@@ -770,7 +770,7 @@ export default function BandDetailPage() {
             title={t('layout.createSong')}
           >
             <Plus size={15} aria-hidden="true" />
-            <span className="btn-label">{t('pageHeader.addSong')}</span>
+            <span className="btn-label">{t('pageHeader.newSong')}</span>
           </Link>
         )}
         headerActions={(

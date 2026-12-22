@@ -23,7 +23,7 @@ Si te invitaron cuando ya tenías cuenta, la invitación también aparece en **P
 
 - **Barra lateral**: todo lo de la banda actual: la **Biblioteca** (todas las canciones), la **Papelera**, tus **Listas de canciones** y **Setlists**, los **Riders técnicos**, los **Dossieres de prensa** y las **Giras**. El pequeño **+** junto a cada título crea uno nuevo. La barra bajo el nombre de la banda muestra cuánto almacenamiento ha usado la banda.
 - **Barra superior**: el botón de la barra lateral, el cambio entre claro/oscuro/escenario, pantalla completa, la [guía de usuario](/help) (esta página) y tu perfil.
-- **Botón principal arriba de cada página**: el botón relleno de la cabecera es la acción principal de la página en la que estás: **Añadir canción** en la Biblioteca, **Concierto** en un setlist, **Añadir concierto** en la página de Conciertos. Las acciones menos habituales, como importar o eliminar, están en el menú **⋯** de al lado.
+- **Botón principal arriba de cada página**: el botón relleno de la cabecera es la acción principal de la página en la que estás: **Nueva canción** en la Biblioteca, **Concierto** en un setlist, **Añadir concierto** en la página de Conciertos. Las acciones menos habituales, como importar o eliminar, están en el menú **⋯** de al lado.
 
 ### En el móvil
 

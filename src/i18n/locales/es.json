@@ -559,7 +559,7 @@
     "bandSeesDown_many": "La banda la ve {{count}} semitonos más abajo, salvo que cada uno haya fijado su propio transporte."
   },
   "songPages": {
-    "addSong": "Añadir canción",
+    "newSong": "Nueva canción",
     "editSong": "Editar canción",
     "songNotFound": "Canción no encontrada.",
     "backToList": "Volver a la lista",
@@ -1910,7 +1910,7 @@
   },
   "pageHeader": {
     "moreActions": "Más acciones",
-    "addSong": "Añadir canción",
+    "newSong": "Nueva canción",
     "import": "Importar",
     "print": "Imprimir",
     "deleteSonglist": "Eliminar lista de canciones",

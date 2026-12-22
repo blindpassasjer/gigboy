@@ -549,7 +549,7 @@
     "bandSeesDown_other": "Bandet ser den {{count}} halvtoner ned, med mindre de har valgt sin egen transponering."
   },
   "songPages": {
-    "addSong": "Legg til sang",
+    "newSong": "Ny sang",
     "editSong": "Rediger sang",
     "songNotFound": "Fant ikke sangen.",
     "backToList": "Tilbake til listen",
@@ -1857,7 +1857,7 @@
   },
   "pageHeader": {
     "moreActions": "Flere valg",
-    "addSong": "Legg til sang",
+    "newSong": "Ny sang",
     "import": "Importer",
     "print": "Skriv ut",
     "deleteSonglist": "Slett sangliste",
