@@ -54,3 +54,5 @@ Il menu **⋯** di una lista ha un'opzione per importare una lista da un file, u
 ## Suonarla dal vivo
 
 Il pulsante **Concerto** in cima a una scaletta avvia la [modalità concerto](/help/concert-mode) con quella scaletta.
+
+Per averla con te senza connessione, premi **Offline** lì accanto (vedi [Il tuo account e i tuoi dati](/help/account-and-data)).

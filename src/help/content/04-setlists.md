@@ -54,3 +54,5 @@ The **⋯** menu on a list has an import option that brings in a list from a fil
 ## Playing it live
 
 The **Concert** button at the top of a setlist starts [concert mode](/help/concert-mode) on it.
+
+To have it with you without a connection, press **Offline** next to it (see [Your account and your data](/help/account-and-data)).

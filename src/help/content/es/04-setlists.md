@@ -54,3 +54,5 @@ El menú **⋯** de una lista tiene una opción para importar una lista desde un
 ## Tocarlo en directo
 
 El botón **Concierto** en la parte superior de un setlist inicia el [modo concierto](/help/concert-mode) con él.
+
+Para llevarlo contigo sin conexión, pulsa **Offline** al lado (consulta [Tu cuenta y tus datos](/help/account-and-data)).
