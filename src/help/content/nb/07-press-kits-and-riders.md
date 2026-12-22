@@ -7,7 +7,7 @@ Arrangører og lydteknikere spør alltid om de samme tingene. Lag dem én gang i
 
 ## Pressekit
 
-Pressekitene ligger i sidepanelet under **Pressekit**. Trykk på **+** for å lage et.
+Pressekitene ligger i sidepanelet under **Pressekit**. Trykk på **+** for å lage et, eller på **Nytt pressekit** øverst i et kit du har åpent.
 
 ![Et pressekit.](press-kit)
 

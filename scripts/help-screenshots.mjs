@@ -129,7 +129,8 @@ const click = async (page, selector) => { await page.click(selector); await page
   const { page } = s;
   await click(page, 'text=Saturday Night Gig');
   await save(s, 'setlist');
-  await click(page, 'button[title="Print"], a[title*="rint"]').catch(() => {});
+  await click(page, '.resource-header-actions .more-menu > button');
+  await click(page, '.more-menu-item:has-text("Print")');
   await save(s, 'setlist-print');
   await s.context.close();
 }

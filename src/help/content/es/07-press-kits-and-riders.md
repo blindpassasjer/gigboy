@@ -7,7 +7,7 @@ Los promotores y los técnicos de sonido siempre piden lo mismo. Créalo una vez
 
 ## Dossieres de prensa
 
-Los dossieres de prensa están en la barra lateral, en **Dossieres de prensa**. Pulsa **+** para crear uno.
+Los dossieres de prensa están en la barra lateral, en **Dossieres de prensa**. Pulsa **+** para crear uno, o **Nuevo dossier de prensa** arriba en un dossier abierto.
 
 ![Un dossier de prensa.](press-kit)
 

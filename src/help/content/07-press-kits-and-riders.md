@@ -7,7 +7,7 @@ Promoters and sound engineers always ask for the same things. Build them once in
 
 ## Press kits
 
-Press kits are in the sidebar under **Press Kits**. Press **+** to make one.
+Press kits are in the sidebar under **Press Kits**. Press **+** to make one, or **New press kit** at the top of a kit you have open.
 
 ![A press kit.](press-kit)
 
