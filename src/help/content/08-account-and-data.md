@@ -30,7 +30,15 @@ The bar under the band name in the sidebar shows how much storage the band has u
 
 ## Working offline
 
-Gigboy is an installable app (see [Getting started](/help/getting-started)) and is built to keep working when you lose your connection, so it is a good idea to open tonight's setlist while you still have signal.
+Press **Offline** on a setlist, a songlist or a gig to save it on the device you are using. The button turns green and says **Saved offline** when everything is there: the charts, your keys, notes, PDFs and recordings of every song in it. From then on it opens without a connection, in concert mode too, and quickly when the signal is weak.
+
+- Press the green button to remove it from the device again. Nothing is deleted from Gigboy.
+- When you are online, Gigboy updates what you have saved by itself, so a late change to the setlist comes along. Open the app once before you leave home.
+- Under **Offline** on your profile you see everything saved on this device and how much space it takes. Turn off **Include recordings** there to save space and mobile data.
+- Each device saves its own copy. Logging out removes it.
+- You can read and play offline. Changes, such as editing a song or a note, need a connection.
+
+On an iPhone or iPad, install Gigboy first (see [Getting started](/help/getting-started)): Safari may clear what a website has saved after a week without a visit, but not what an installed app has. The **Offline** button needs a Gigboy that is opened over HTTPS.
 
 ## Your data is yours
 

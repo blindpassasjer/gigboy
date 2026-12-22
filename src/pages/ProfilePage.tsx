@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
 import UserAvatar from '../components/UserAvatar';
 import ProfilePreferences from '../components/ProfilePreferences';
+import OfflineSettings from '../components/OfflineSettings';
 import { normalizeUsername, validateUsername } from '../lib/userProfiles';
 import { dataClient } from '../lib/dataClient';
 import { loadSongRecordings, uploadSongRecording, type SongRecording } from '../lib/songRecordings';
@@ -572,6 +573,8 @@ export default function ProfilePage() {
             onClose={closeImport}
           />
         )}
+
+        <OfflineSettings />
 
         <section className="profile-settings-card">
           <div className="profile-section-heading">

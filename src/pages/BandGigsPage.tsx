@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
+  CircleArrowDown,
   CalendarPlus,
   Copy,
   LayoutGrid,
@@ -39,6 +40,9 @@ import SearchClearButton from '../components/SearchClearButton';
 import type { AvailabilityStatus, Gig, GigAvailability, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from '../components/ui/MoreMenu';
+import OfflineButton from '../components/OfflineButton';
+import { offlineKey, offlineStatus } from '../lib/offline/offlineItems';
+import { useOffline } from '../hooks/useOffline';
 
 type ViewMode = 'calendar' | 'cards' | 'list';
 
@@ -230,6 +234,8 @@ export default function BandGigsPage() {
   const canEdit = band
     ? band.ownerId === user?.id || band.memberRoles[user?.id ?? ''] === 'editor'
     : false;
+
+  const offline = useOffline();
 
   const load = useCallback(async (bandId: string) => {
     try {
@@ -568,6 +574,11 @@ export default function BandGigsPage() {
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
           {renderAvailability(gig)}
+          {gig.status !== 'cancelled' && (
+            <div className="gigs-item-offline">
+              <OfflineButton kind="gig" bandId={id} id={gig.id} name={gig.title} version={JSON.stringify(gig)} />
+            </div>
+          )}
         </div>
         {gigActions(gig)}
       </div>
@@ -646,6 +657,11 @@ export default function BandGigsPage() {
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
           {renderAvailability(gig)}
+          {gig.status !== 'cancelled' && (
+            <div className="gigs-item-offline">
+              <OfflineButton kind="gig" bandId={id} id={gig.id} name={gig.title} version={JSON.stringify(gig)} />
+            </div>
+          )}
         </div>
         {gigActions(gig)}
       </div>
@@ -672,6 +688,11 @@ export default function BandGigsPage() {
           <span className="gigs-row-time">{formatTime(gig.startsAt)}</span>
           <span className="gigs-row-end">
             {gig.status !== 'confirmed' && <span className="gigs-status">{statusLabel(gig.status)}</span>}
+            {offlineStatus(offline, offlineKey({ kind: 'gig', bandId: id, id: gig.id })).state === 'saved' && (
+              <span className="gigs-row-offline" title={t('offline.saved')}>
+                <CircleArrowDown size={16} role="img" aria-label={t('offline.saved')} />
+              </span>
+            )}
             {gig.status !== 'cancelled' && <AvailabilitySummary band={band} answers={availabilityByGig.get(gig.id) ?? []} />}
           </span>
         </button>

@@ -30,7 +30,15 @@ La barra bajo el nombre de la banda en la barra lateral muestra cuánto almacena
 
 ## Sin conexión
 
-Gigboy es una app instalable (consulta [Primeros pasos](/help/getting-started)) y está hecha para seguir funcionando cuando pierdes la conexión, así que es buena idea abrir el setlist de esta noche mientras aún tienes cobertura.
+Pulsa **Offline** en un setlist, una lista de canciones o un concierto para guardarlo en el dispositivo que estás usando. El botón se pone verde y dice **Guardado offline** cuando está todo: los acordes, tus tonalidades, las notas, los PDF y las grabaciones de cada canción. A partir de ahí se abre sin conexión, también en modo concierto, y rápido cuando la señal es débil.
+
+- Pulsa el botón verde para quitarlo del dispositivo. No se borra nada de Gigboy.
+- Cuando tienes conexión, Gigboy actualiza solo lo que has guardado, así que un cambio de última hora en el setlist también llega. Abre la app una vez antes de salir de casa.
+- En **Offline**, en tu perfil, ves todo lo guardado en este dispositivo y cuánto espacio ocupa. Desactiva ahí **Incluir grabaciones** para ahorrar espacio y datos móviles.
+- Cada dispositivo guarda su propia copia. Al cerrar sesión se elimina.
+- Sin conexión puedes leer y tocar. Los cambios, como editar una canción o una nota, necesitan conexión.
+
+En un iPhone o iPad, instala Gigboy primero (consulta [Primeros pasos](/help/getting-started)): Safari puede borrar lo que ha guardado un sitio web tras una semana sin visitarlo, pero no lo de una app instalada. El botón **Offline** necesita que Gigboy se abra por HTTPS.
 
 ## Tus datos son tuyos
 

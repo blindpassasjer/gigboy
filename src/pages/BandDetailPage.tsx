@@ -7,6 +7,7 @@ import { useBands } from '../context/BandsContext';
 import { generateId } from '../lib/uuid';
 import { useAuth } from '../context/AuthContext';
 import SongList from '../components/SongList';
+import OfflineButton from '../components/OfflineButton';
 import SearchClearButton from '../components/SearchClearButton';
 import SetlistsView from '../components/SetlistsView';
 import BandTechRiderPanel from '../components/BandTechRiderPanel';
@@ -508,6 +509,15 @@ export default function BandDetailPage() {
           listName={activeBandSongList.name}
           listIcon={<Folder size={20} />}
           headerMeta={undefined}
+          headerActions={songListSongs.length > 0 && (
+            <OfflineButton
+              kind="songlist"
+              bandId={band.id}
+              id={activeBandSongList.id}
+              name={activeBandSongList.name}
+              version={JSON.stringify([activeBandSongList.name, activeBandSongList.songIds])}
+            />
+          )}
           headerVariant="bands"
           allSongs={bandSongs}
           pickerSourceNote={t('bandDetail.pickerSourceNote')}

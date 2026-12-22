@@ -1919,5 +1919,32 @@
     "gigs": "Shows",
     "calendarFeed": "Feed de calendário",
     "members": "Membros"
+  },
+  "offline": {
+    "button": "Offline",
+    "buttonTitle": "Salvar \"{{name}}\" neste aparelho para usar sem conexão",
+    "saving": "Salvando {{percent}}%",
+    "cancelTitle": "Parar de salvar \"{{name}}\"",
+    "saved": "Salvo offline",
+    "savedTitle": "\"{{name}}\" está salvo neste aparelho. Toque para remover.",
+    "retry": "Salvar de novo",
+    "retryTitle": "Parte de \"{{name}}\" não está mais neste aparelho. Toque para salvar de novo.",
+    "savedToast": "\"{{name}}\" agora funciona sem conexão.",
+    "removeConfirm": "Remover \"{{name}}\" deste aparelho? Continua no Gigboy.",
+    "remove": "Remover do aparelho",
+    "removeItem": "Remover \"{{name}}\" deste aparelho",
+    "failed": "Não foi possível salvar \"{{name}}\" offline. Verifique sua conexão e tente de novo.",
+    "noSpace": "Não há espaço livre suficiente neste aparelho para \"{{name}}\".",
+    "gone": "\"{{name}}\" não existe mais.",
+    "title": "Offline",
+    "description": "Shows, setlists e listas de músicas salvos neste aparelho. Abrem sem conexão e se atualizam sozinhos quando você está online.",
+    "unsupported": "Este navegador não consegue salvar nada para uso offline. Para isso, o Gigboy precisa ser aberto por HTTPS.",
+    "empty": "Nada salvo ainda. Toque em Offline em um show, setlist ou lista de músicas.",
+    "recordings": "Incluir gravações",
+    "recordingsHint": "Desative para economizar espaço e dados móveis. Cifras, anotações e PDFs são sempre salvos.",
+    "total": "{{size}} no total",
+    "setlist": "Setlist",
+    "songlist": "Lista de músicas",
+    "gig": "Show"
   }
 }

@@ -3,6 +3,7 @@ import { translateServerError } from '../../i18n/serverErrors';
 import type { Band, Gig, GigAvailability, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type { User } from '../../context/AuthContext';
 import type { SongAttachment } from '../songAttachments';
+import { preferOfflineFiles } from '../offline/offlineCache';
 import type { TrashListItem } from '../../components/TrashView';
 import type {
   AcceptInviteInput,
@@ -290,7 +291,7 @@ function createBandAttachmentsClient(base: (bandId: string, songId: string) => s
   return {
     async list(bandId, songId) {
       const data = await apiFetch<{ attachments: SongAttachment[] }>(base(bandId, songId));
-      return data.attachments ?? [];
+      return preferOfflineFiles(data.attachments ?? []);
     },
     async upload(bandId, songId, file) {
       const formData = new FormData();

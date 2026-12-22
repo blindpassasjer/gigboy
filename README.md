@@ -129,7 +129,8 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
 - **Full export, no lock-in** — download every band's entire songbook (songs as plain ChordPro
   files, plus every recording, press kit image, technical rider, and gig) as a single ZIP, any time,
   from account settings — and **Import data** brings that ZIP back into a new or existing band
-- **Offline-capable PWA** — install it, and it keeps working without a connection
+- **Works offline** — installable as an app; press **Offline** on a setlist, songlist or gig and its
+  charts, notes, PDFs and recordings open without a connection, and stay up to date when there is one
 - **Admin-controlled storage quotas** — self-hosters can cap how much each user's bands are
   allowed to store, right from the admin dashboard
 

@@ -1866,5 +1866,32 @@
     "gigs": "Gigs",
     "calendarFeed": "Calendar feed",
     "members": "Members"
+  },
+  "offline": {
+    "button": "Offline",
+    "buttonTitle": "Save \"{{name}}\" on this device, to use it without a connection",
+    "saving": "Saving {{percent}}%",
+    "cancelTitle": "Stop saving \"{{name}}\"",
+    "saved": "Saved offline",
+    "savedTitle": "\"{{name}}\" is saved on this device. Press to remove it.",
+    "retry": "Save again",
+    "retryTitle": "Some of \"{{name}}\" is no longer on this device. Press to save it again.",
+    "savedToast": "\"{{name}}\" now works without a connection.",
+    "removeConfirm": "Remove \"{{name}}\" from this device? It stays in Gigboy.",
+    "remove": "Remove from device",
+    "removeItem": "Remove \"{{name}}\" from this device",
+    "failed": "Couldn't save \"{{name}}\" offline. Check your connection and try again.",
+    "noSpace": "There isn't enough free space on this device for \"{{name}}\".",
+    "gone": "\"{{name}}\" no longer exists.",
+    "title": "Offline",
+    "description": "Gigs, setlists and songlists saved on this device. They open without a connection and update themselves when you're online.",
+    "unsupported": "This browser can't save anything for offline use. Gigboy has to be opened over HTTPS for that.",
+    "empty": "Nothing saved yet. Press Offline on a gig, setlist or songlist.",
+    "recordings": "Include recordings",
+    "recordingsHint": "Turn off to save space and mobile data. Charts, notes and PDFs are always saved.",
+    "total": "{{size}} in total",
+    "setlist": "Setlist",
+    "songlist": "Songlist",
+    "gig": "Gig"
   }
 }

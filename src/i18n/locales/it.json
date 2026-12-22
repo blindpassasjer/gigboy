@@ -1920,5 +1920,32 @@
     "gigs": "Concerti",
     "calendarFeed": "Feed calendario",
     "members": "Membri"
+  },
+  "offline": {
+    "button": "Offline",
+    "buttonTitle": "Salva \"{{name}}\" su questo dispositivo per usarlo senza connessione",
+    "saving": "Salvataggio {{percent}}%",
+    "cancelTitle": "Interrompi il salvataggio di \"{{name}}\"",
+    "saved": "Salvato offline",
+    "savedTitle": "\"{{name}}\" è salvato su questo dispositivo. Premi per rimuoverlo.",
+    "retry": "Salva di nuovo",
+    "retryTitle": "Una parte di \"{{name}}\" non è più su questo dispositivo. Premi per salvarlo di nuovo.",
+    "savedToast": "\"{{name}}\" ora funziona senza connessione.",
+    "removeConfirm": "Rimuovere \"{{name}}\" da questo dispositivo? Resta in Gigboy.",
+    "remove": "Rimuovi dal dispositivo",
+    "removeItem": "Rimuovi \"{{name}}\" da questo dispositivo",
+    "failed": "Impossibile salvare \"{{name}}\" offline. Controlla la connessione e riprova.",
+    "noSpace": "Non c'è abbastanza spazio libero su questo dispositivo per \"{{name}}\".",
+    "gone": "\"{{name}}\" non esiste più.",
+    "title": "Offline",
+    "description": "Concerti, scalette e liste di brani salvati su questo dispositivo. Si aprono senza connessione e si aggiornano da soli quando sei online.",
+    "unsupported": "Questo browser non può salvare nulla per l'uso offline. Per farlo, Gigboy va aperto tramite HTTPS.",
+    "empty": "Ancora niente di salvato. Premi Offline su un concerto, una scaletta o una lista di brani.",
+    "recordings": "Includi le registrazioni",
+    "recordingsHint": "Disattiva per risparmiare spazio e dati mobili. Accordi, note e PDF vengono sempre salvati.",
+    "total": "{{size}} in totale",
+    "setlist": "Scaletta",
+    "songlist": "Lista di brani",
+    "gig": "Concerto"
   }
 }
