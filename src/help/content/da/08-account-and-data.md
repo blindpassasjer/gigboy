@@ -32,6 +32,7 @@ Bjælken under bandnavnet i sidepanelet viser, hvor meget lagerplads bandet har 
 
 Tryk på **Offline** på en sætliste, en sangliste eller en koncert for at gemme den på den enhed, du bruger. Knappen bliver grøn og viser **Gemt offline**, når det hele er der: becifringerne, dine tonearter, noterne, PDF'erne og optagelserne til hver sang. Derefter åbner den uden net, også i koncerttilstand, og hurtigt når signalet er dårligt.
 
+- En teknisk rider eller et pressekit har samme knap. Pressekittet får teksten og billederne med, men videoerne kræver stadig net. En koncert tager sin rider og sit pressekit med.
 - Tryk på den grønne knap for at fjerne den fra enheden igen. Intet slettes fra Gigboy.
 - Når du er online, opdaterer Gigboy selv det, du har gemt, så en sen ændring i sætlisten kommer med. Åbn appen én gang, før du tager hjemmefra.
 - Under **Offline** på din profil ser du alt, der er gemt på denne enhed, og hvor meget det fylder. Slå **Medtag optagelser** fra der for at spare plads og mobildata.

@@ -60,7 +60,7 @@ export default function OfflineSettings() {
                         {[
                           item.rehearsal ? t('gigs.rehearsal') : t(`offline.${item.kind}`),
                           bands.length > 1 ? bands.find((band) => band.id === item.bandId)?.name : null,
-                          t('songList.songCount', { count: item.songCount }),
+                          item.kind === 'rider' || item.kind === 'pressKit' ? null : t('songList.songCount', { count: item.songCount }),
                           formatSize(offlineItemBytes(item)),
                         ].filter(Boolean).join(' · ')}
                       </span>

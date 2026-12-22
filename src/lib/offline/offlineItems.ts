@@ -1,4 +1,5 @@
-import type { Gig, Setlist, Song, SongList } from '../../types';
+import type { Gig, InputList, PressKit, Setlist, Song, SongList } from '../../types';
+import type { PressKitImage } from '../dataClient/types';
 import type { SongAttachment } from '../songAttachments';
 import type { SongRecording } from '../songRecordings';
 import { isDemoMode } from '../demo/demoMode';
@@ -6,12 +7,12 @@ import { readStoredString, removeStoredString, writeStoredString } from '../safe
 import { API_CACHE, OFFLINE_CACHE } from './offlineCache';
 
 /**
- * Gigs, setlists and songlists saved to this device. Saving one stores every API answer and file its
- * songs need in the offline cache, by URL, and the service worker (src/sw/sw.ts) answers from
- * there when the network can't. What is saved is listed in localStorage.
+ * Gigs, setlists, songlists, technical riders and press kits saved to this device. Saving one stores
+ * every API answer and file it needs in the offline cache, by URL, and the service worker
+ * (src/sw/sw.ts) answers from there when the network can't. What is saved is listed in localStorage.
  */
 
-export type OfflineKind = 'setlist' | 'songlist' | 'gig';
+export type OfflineKind = 'setlist' | 'songlist' | 'gig' | 'rider' | 'pressKit';
 
 export interface OfflineTarget {
   kind: OfflineKind;
@@ -53,7 +54,7 @@ const PARALLEL_REQUESTS = 4;
 const STALLED_AFTER_MS = 20_000;
 const REFRESH_EVERY_MS = 15 * 60_000;
 
-/** The band-wide answers the app asks for on its way to a saved list or gig. */
+/** The band-wide answers the app asks for on its way to a saved item. Riders are whole in theirs. */
 const BAND_RESOURCES = [
   'songs', 'song-lists', 'setlists', 'gigs', 'tours', 'riders', 'press-kits',
   'gig-availability', 'calendar-feed', 'chord-voicings', 'song-prefs',
@@ -207,13 +208,36 @@ async function inParallel<T>(tasks: T[], run: (task: T) => Promise<void>): Promi
   }));
 }
 
-/** The songs a list or gig needs, or null if it no longer exists. */
-export function resolveTarget(
-  target: OfflineTarget,
-  data: { songs: Song[]; songLists: SongList[]; setlists: Setlist[]; gigs: Gig[] },
-): { name: string; songIds: string[]; rehearsal?: boolean } | null {
+export interface BandData {
+  songs: Song[];
+  songLists: SongList[];
+  setlists: Setlist[];
+  gigs: Gig[];
+  riders: InputList[];
+  pressKits: PressKit[];
+}
+
+interface ResolvedTarget {
+  name: string;
+  songIds: string[];
+  /** The press kit itself, or the one linked to the gig. */
+  pressKit?: PressKit;
+  rehearsal?: boolean;
+}
+
+/** The songs and press kit an item needs, or null if it no longer exists. */
+export function resolveTarget(target: OfflineTarget, data: BandData): ResolvedTarget | null {
+  if (target.kind === 'rider') {
+    const rider = data.riders.find((r) => r.id === target.id);
+    return rider ? { name: rider.name, songIds: [] } : null;
+  }
+  if (target.kind === 'pressKit') {
+    const pressKit = data.pressKits.find((k) => k.id === target.id);
+    return pressKit ? { name: pressKit.name, songIds: [], pressKit } : null;
+  }
   let name: string;
   let songIds: string[];
+  let pressKit: PressKit | undefined;
   let rehearsal: boolean | undefined;
   if (target.kind !== 'gig') {
     const list = (target.kind === 'setlist' ? data.setlists : data.songLists).find((l) => l.id === target.id);
@@ -225,13 +249,22 @@ export function resolveTarget(
     if (!gig) return null;
     name = gig.title;
     rehearsal = gig.kind === 'rehearsal';
+    pressKit = data.pressKits.find((k) => k.id === gig.pressKitId);
     const setlistSongs = data.setlists.find((s) => s.id === gig.setlistId)?.songIds ?? [];
     const listSongs = (gig.songListIds ?? []).flatMap((id) => data.songLists.find((l) => l.id === id)?.songIds ?? []);
     songIds = [...setlistSongs, ...(gig.songIds ?? []), ...listSongs];
   }
   const existing = new Set(data.songs.map((song) => song.id));
   // Setlists hold break ids next to song ids, and may still name a deleted song.
-  return { name, rehearsal, songIds: [...new Set(songIds)].filter((id) => existing.has(id)) };
+  return { name, rehearsal, pressKit, songIds: [...new Set(songIds)].filter((id) => existing.has(id)) };
+}
+
+/** The pictures a press kit's page shows: its own in full, and a thumbnail of every one the band has. */
+export function pressKitFiles(kit: PressKit, images: PressKitImage[]): Array<{ url: string; bytes: number }> {
+  return images.flatMap((image) => [
+    { url: image.thumbUrl, bytes: image.thumbSizeBytes },
+    ...(kit.imageIds.includes(image.id) ? [{ url: image.url, bytes: image.sizeBytes }] : []),
+  ]);
 }
 
 async function fetchItem(
@@ -255,12 +288,19 @@ async function fetchItem(
       songLists: (answers['song-lists'] as { songLists?: SongList[] }).songLists ?? [],
       setlists: (answers.setlists as { setlists?: Setlist[] }).setlists ?? [],
       gigs: (answers.gigs as { gigs?: Gig[] }).gigs ?? [],
+      riders: (answers.riders as { riders?: InputList[] }).riders ?? [],
+      pressKits: (answers['press-kits'] as { pressKits?: PressKit[] }).pressKits ?? [],
     });
     if (!resolved) return null;
     onProgress(0.1);
 
     // Charts, notes and lists of files are small; the files themselves are most of the wait.
     const files: Array<{ url: string; bytes: number }> = [];
+    if (resolved.pressKit) {
+      await job.json(`${band}/press-kits/${resolved.pressKit.id}/share`);
+      const { images = [] } = await job.json<{ images?: PressKitImage[] }>(`${band}/press-kit-images`);
+      files.push(...pressKitFiles(resolved.pressKit, images));
+    }
     let songsDone = 0;
     await inParallel(resolved.songIds, async (songId) => {
       const song = `${band}/songs/${songId}`;
@@ -339,7 +379,7 @@ function failureReason(error: unknown, signal: AbortSignal): SaveResult {
   return 'failed';
 }
 
-/** Saves a list or gig, or brings a saved one up to date (without showing progress). */
+/** Saves an item, or brings a saved one up to date (without showing progress). */
 export function saveOffline(target: OfflineTarget): Promise<SaveResult> {
   const key = offlineKey(target);
   // Asked again while still at it (the setlist changed meanwhile, say): start over.

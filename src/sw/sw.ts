@@ -76,6 +76,8 @@ registerRoute(
     const cache = await caches.open(OFFLINE_CACHE);
     const saved = await cache.match(request, { ignoreVary: true });
     if (!saved) return recentlyOpened.handle({ request, event });
+    // A press kit's picture never changes under the same URL, so there is no need to ask again.
+    if (/\/press-kit-images\/[^/]+\/(download|thumb)$/.test(new URL(request.url).pathname)) return saved;
     const { response, done } = respondWithSaved(request, saved);
     event.waitUntil(done);
     return response;

@@ -21,11 +21,11 @@ interface Props {
   bandId: string;
   id: string;
   name: string;
-  /** Changes whenever the gig or list does, so a saved one is brought up to date after an edit. */
+  /** Changes whenever the item does, so a saved one is brought up to date after an edit. */
   version: string;
 }
 
-/** Saves a gig, setlist or songlist on this device for offline use, shows the progress, and marks it once it is saved. */
+/** Saves a gig, setlist, songlist, rider or press kit on this device for offline use, shows the progress, and marks it once it is saved. */
 export default function OfflineButton({ kind, bandId, id, name, version }: Props) {
   const { t } = useTranslation();
   const key = offlineKey({ kind, bandId, id });

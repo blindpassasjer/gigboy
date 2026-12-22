@@ -1937,14 +1937,16 @@
     "noSpace": "Não há espaço livre suficiente neste aparelho para \"{{name}}\".",
     "gone": "\"{{name}}\" não existe mais.",
     "title": "Offline",
-    "description": "Shows, setlists e listas de músicas salvos neste aparelho. Abrem sem conexão e se atualizam sozinhos quando você está online.",
+    "description": "Shows, setlists, listas de músicas, riders técnicos e kits de imprensa salvos neste aparelho. Abrem sem conexão e se atualizam sozinhos quando você está online.",
     "unsupported": "Este navegador não consegue salvar nada para uso offline. Para isso, o Gigboy precisa ser aberto por HTTPS.",
-    "empty": "Nada salvo ainda. Toque em Offline em um show, setlist ou lista de músicas.",
+    "empty": "Nada salvo ainda. Toque em Offline em um show, setlist, lista de músicas, rider técnico ou kit de imprensa.",
     "recordings": "Incluir gravações",
     "recordingsHint": "Desative para economizar espaço e dados móveis. Cifras, anotações e PDFs são sempre salvos.",
     "total": "{{size}} no total",
     "setlist": "Setlist",
     "songlist": "Lista de músicas",
-    "gig": "Show"
+    "gig": "Show",
+    "rider": "Rider técnico",
+    "pressKit": "Kit de imprensa"
   }
 }

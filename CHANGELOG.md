@@ -11,7 +11,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ### Added
 - **Offline.** Press **Offline** on a setlist, a songlist or a gig to save it on your phone, tablet
   or computer: charts, your keys, notes, PDFs and recordings. The button shows the progress and
-  turns green once everything is there. Saved gigs open without a connection and, when the signal
+  turns green once everything is there. Tech riders and press kits have the button too, and a gig
+  brings its own along. Saved gigs open without a connection and, when the signal
   is there but weak, without the wait. They update themselves whenever you're online. Your profile
   lists what is saved and how much space it takes, with a switch to leave out recordings. Before,
   only the last 100 things you had opened were kept, for a day, and never recordings.

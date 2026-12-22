@@ -1884,14 +1884,16 @@
     "noSpace": "Det er ikke nok ledig plass på denne enheten til «{{name}}».",
     "gone": "«{{name}}» finnes ikke lenger.",
     "title": "Offline",
-    "description": "Konserter, settlister og sanglister som er lagret på denne enheten. De åpnes uten nett og oppdaterer seg selv når du er på nett.",
+    "description": "Konserter, settlister, sanglister, tekniske ridere og pressekit som er lagret på denne enheten. De åpnes uten nett og oppdaterer seg selv når du er på nett.",
     "unsupported": "Denne nettleseren kan ikke lagre noe for offline bruk. Da må Gigboy åpnes over HTTPS.",
-    "empty": "Ingenting er lagret ennå. Trykk på Offline på en konsert, settliste eller sangliste.",
+    "empty": "Ingenting er lagret ennå. Trykk på Offline på en konsert, settliste, sangliste, teknisk rider eller et pressekit.",
     "recordings": "Ta med opptak",
     "recordingsHint": "Slå av for å spare plass og mobildata. Besifringer, notater og PDF-er lagres alltid.",
     "total": "{{size}} totalt",
     "setlist": "Settliste",
     "songlist": "Sangliste",
-    "gig": "Konsert"
+    "gig": "Konsert",
+    "rider": "Teknisk rider",
+    "pressKit": "Pressekit"
   }
 }

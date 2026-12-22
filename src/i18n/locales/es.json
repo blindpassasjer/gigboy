@@ -1937,14 +1937,16 @@
     "noSpace": "No hay suficiente espacio libre en este dispositivo para \"{{name}}\".",
     "gone": "\"{{name}}\" ya no existe.",
     "title": "Offline",
-    "description": "Conciertos, setlists y listas de canciones guardados en este dispositivo. Se abren sin conexión y se actualizan solos cuando tienes conexión.",
+    "description": "Conciertos, setlists, listas de canciones, riders técnicos y dossiers de prensa guardados en este dispositivo. Se abren sin conexión y se actualizan solos cuando tienes conexión.",
     "unsupported": "Este navegador no puede guardar nada para usarlo offline. Para eso hay que abrir Gigboy por HTTPS.",
-    "empty": "Aún no hay nada guardado. Pulsa Offline en un concierto, setlist o lista de canciones.",
+    "empty": "Aún no hay nada guardado. Pulsa Offline en un concierto, setlist, lista de canciones, rider técnico o dossier de prensa.",
     "recordings": "Incluir grabaciones",
     "recordingsHint": "Desactívalo para ahorrar espacio y datos móviles. Los acordes, las notas y los PDF se guardan siempre.",
     "total": "{{size}} en total",
     "setlist": "Setlist",
     "songlist": "Lista de canciones",
-    "gig": "Concierto"
+    "gig": "Concierto",
+    "rider": "Rider técnico",
+    "pressKit": "Dossier de prensa"
   }
 }

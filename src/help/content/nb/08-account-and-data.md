@@ -32,6 +32,7 @@ Linjen under bandnavnet i sidepanelet viser hvor mye lagring bandet har brukt. K
 
 Trykk på **Offline** på en settliste, en sangliste eller en konsert for å lagre den på enheten du bruker. Knappen blir grønn og viser **Lagret offline** når alt er på plass: besifringene, toneartene dine, notatene, PDF-ene og opptakene til hver sang. Fra da av åpnes den uten nett, også i konsertmodus, og raskt når dekningen er dårlig.
 
+- En teknisk rider eller et pressekit har samme knapp. Pressekitet får med teksten og bildene, men videoene krever fortsatt nett. En konsert tar med seg rideren og pressekitet sitt.
 - Trykk på den grønne knappen for å fjerne den fra enheten igjen. Ingenting slettes fra Gigboy.
 - Når du er på nett, oppdaterer Gigboy det du har lagret av seg selv, så en sen endring i settlista blir med. Åpne appen én gang før du drar hjemmefra.
 - Under **Offline** på profilen din ser du alt som er lagret på denne enheten, og hvor mye plass det tar. Slå av **Ta med opptak** der for å spare plass og mobildata.

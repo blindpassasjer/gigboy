@@ -19,6 +19,7 @@ import { useBands } from '../context/BandsContext';
 import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from './ui/MoreMenu';
+import OfflineButton from './OfflineButton';
 
 type PressKitImageAsset = PressKitImage;
 
@@ -879,6 +880,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                 <Download size={15} aria-hidden="true" />
                 <span className="btn-label">{t('songView.download')}</span>
               </button>
+              <OfflineButton
+                kind="pressKit"
+                bandId={bandId}
+                id={kit.id}
+                name={kit.name}
+                version={JSON.stringify([kit, kitImageIds])}
+              />
               {onCreateNew ? (
                 <button
                   type="button"

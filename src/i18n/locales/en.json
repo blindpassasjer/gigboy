@@ -1884,14 +1884,16 @@
     "noSpace": "There isn't enough free space on this device for \"{{name}}\".",
     "gone": "\"{{name}}\" no longer exists.",
     "title": "Offline",
-    "description": "Gigs, setlists and songlists saved on this device. They open without a connection and update themselves when you're online.",
+    "description": "Gigs, setlists, songlists, tech riders and press kits saved on this device. They open without a connection and update themselves when you're online.",
     "unsupported": "This browser can't save anything for offline use. Gigboy has to be opened over HTTPS for that.",
-    "empty": "Nothing saved yet. Press Offline on a gig, setlist or songlist.",
+    "empty": "Nothing saved yet. Press Offline on a gig, setlist, songlist, tech rider or press kit.",
     "recordings": "Include recordings",
     "recordingsHint": "Turn off to save space and mobile data. Charts, notes and PDFs are always saved.",
     "total": "{{size}} in total",
     "setlist": "Setlist",
     "songlist": "Songlist",
-    "gig": "Gig"
+    "gig": "Gig",
+    "rider": "Tech rider",
+    "pressKit": "Press kit"
   }
 }

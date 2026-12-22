@@ -98,3 +98,14 @@ test('offline: a setlist is saved, listed on the profile page and removed', asyn
   await remove.click();
   await expect(page.getByText('Nothing saved yet.', { exact: false })).toBeVisible();
 });
+
+test('offline: a press kit and a technical rider are saved and listed', async ({ page }) => {
+  for (const name of ['Festival Booking Kit', 'Festival Full Band']) {
+    await openSidebarLink(page, name);
+    await page.getByRole('button', { name: `Save "${name}" on this device`, exact: false }).click();
+    await expect(page.getByRole('button', { name: `"${name}" is saved on this device`, exact: false })).toBeVisible();
+  }
+  await page.locator('a[href$="/profile"]').first().click();
+  const items = page.locator('.offline-items li');
+  await expect(items).toContainText(['Press kit', 'Tech rider']);
+});
