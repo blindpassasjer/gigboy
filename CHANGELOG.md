@@ -26,6 +26,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **"Add gig" on the Gigs page is now "New gig"** for the same reason, matching the form it opens.
 
 ### Fixed
+- **Press kits fit on phones and tablets.** A long gig name under Tour dates made the whole page wider
+  than the screen. Names now wrap onto a second line instead.
 - **Logging out clears what the browser had kept.** Recently opened songs and gigs stayed in the
   browser's cache for up to a day after logging out.
 

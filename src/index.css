@@ -11220,13 +11220,15 @@ input.stageplot-legend-number:focus {
 .press-kit-body-columns {
   --sticky-header-content-gap: var(--space-xs);
   display: grid;
+  /* Not wider than the screen, however long a gig's name is. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
   margin-top: var(--space-xl);
 }
 
 @media (min-width: 768px) {
   .press-kit-body-columns {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 }
@@ -12246,6 +12248,20 @@ input.stageplot-legend-number:focus {
 
 .press-kit-tour-gigs {
   padding-left: var(--space-3xl);
+}
+
+.press-kit-tour-gig-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .press-kit-tour-gig-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .gigs-chip--past {
