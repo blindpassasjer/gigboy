@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- The server starts again after the first admin changes their email while `ADMIN_EMAIL` still has the
+  old address. `ADMIN_EMAIL` and `ADMIN_PASSWORD` now only create an account when the server has no
+  admin yet.
+
 ## [0.7.0] - 2026-12-22
 
 ### Changed

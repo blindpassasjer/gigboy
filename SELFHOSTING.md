@@ -97,9 +97,9 @@ admin, or a band invite link that allows sign-up, where an admin has allowed tha
 
 **Bootstrapping the first admin** — set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`
 before running `docker compose up` for the first time. On startup, `docker-entrypoint.sh` runs
-pending migrations and then a bootstrap step that creates the admin account if it doesn't
-already exist (matched by email) and leaves it untouched if it does — safe to leave the
-variables set across restarts. Setting only one of the two is a startup error. Leave both
+pending migrations and then a bootstrap step that creates the admin account if the server has no
+admin yet, and does nothing if it has one — safe to leave the variables set across restarts, even
+after the admin changes their email. Setting only one of the two is a startup error. Leave both
 unset once the admin account exists from a previous run.
 
 **Inviting new users** — log in as an admin and open the shield icon in the top bar
