@@ -827,7 +827,7 @@ export default function BandGigsPage() {
               onClick={() => setDraft(emptyDraft(tourId))}
             >
               <Plus size={15} aria-hidden="true" />
-              <span className="btn-label">{t('gigs.addGig')}</span>
+              <span className="btn-label">{t('gigs.newGig')}</span>
             </button>
           )}
           {!tourId && (

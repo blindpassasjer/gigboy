@@ -15,7 +15,7 @@ type AddSongScopeState = {
 
 export default function AddSongPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('songPages.addSong'));
+  useDocumentTitle(t('songPages.newSong'));
   const location = useLocation();
   const {
     bands,

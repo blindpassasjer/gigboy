@@ -549,7 +549,7 @@
     "bandSeesDown_other": "Bandet ser den {{count}} halvtoner ned, med mindre de har valgt sin egen transponering."
   },
   "songPages": {
-    "addSong": "Legg til sang",
+    "newSong": "Ny sang",
     "editSong": "Rediger sang",
     "songNotFound": "Fant ikke sangen.",
     "backToList": "Tilbake til listen",
@@ -1112,7 +1112,6 @@
     "linkOff": "Kalenderlenken er ssangt av.",
     "turnOff": "Slå av",
     "createLink": "Opprett kalenderlenken min",
-    "addGig": "Legg til konsert",
     "searchPlaceholder": "Søk i konserter etter tittel, sted, kontakt, notater…",
     "search": "Søk i konserter",
     "gigView": "Konsertvisning",
@@ -1136,11 +1135,11 @@
     "saveGig": "Lagre konsert",
     "loading": "Laster konserter…",
     "noMatches": "Ingen konserter samsvarer med søket.",
-    "noGigsAdd": "Ingen konserter ennå. Legg til en med «Legg til konsert».",
+    "noGigsAdd": "Ingen konserter ennå. Legg til en med «Ny konsert».",
     "noGigs": "Ingen konserter ennå.",
     "upcoming": "Kommende",
     "noUpcomingMatches": "Ingen kommende konserter samsvarer med søket.",
-    "noUpcomingAdd": "Ingen kommende konserter. Legg til en med «Legg til konsert».",
+    "noUpcomingAdd": "Ingen kommende konserter. Legg til en med «Ny konsert».",
     "noUpcoming": "Ingen kommende konserter.",
     "archive": "Arkiv",
     "status": {
@@ -1857,7 +1856,7 @@
   },
   "pageHeader": {
     "moreActions": "Flere valg",
-    "addSong": "Legg til sang",
+    "newSong": "Ny sang",
     "import": "Importer",
     "print": "Skriv ut",
     "deleteSonglist": "Slett sangliste",

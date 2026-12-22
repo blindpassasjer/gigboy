@@ -23,7 +23,7 @@ If you were invited while you already had an account, the invite also shows up u
 
 - **Sidebar** — everything in the current band: the **Library** (all songs), **Trash**, your **Songlists** and **Setlists**, **Technical Riders**, **Press Kits** and **Tours**. The small **+** next to each heading creates a new one. The bar under the band name shows how much storage the band has used.
 - **Top bar** — the sidebar toggle, a light/dark/stage switch, fullscreen, the [user guide](/help) (this page) and your profile.
-- **Main button at the top of each page**: the filled button in the page header is the main action for the page you are on: **Add song** in the Library, **Concert** in a setlist, **Add gig** on the Gigs page. Rarer actions such as import and delete sit in the **⋯** menu next to it.
+- **Main button at the top of each page**: the filled button in the page header is the main action for the page you are on: **New song** in the Library, **Concert** in a setlist, **New gig** on the Gigs page. Rarer actions such as import and delete sit in the **⋯** menu next to it.
 
 ### On your phone
 

@@ -84,7 +84,7 @@ interface Props {
   headerMeta?: string;
   headerVariant?: 'songlist' | 'bands';
   headerActions?: ReactNode;
-  /** The page's main action (e.g. Add song), shown first as the filled button. */
+  /** The page's main action (e.g. New song), shown first as the filled button. */
   primaryAction?: ReactNode;
   /** Rarer actions for the header's "⋯" menu (delete is added last automatically). */
   moreItems?: MoreMenuItem[];

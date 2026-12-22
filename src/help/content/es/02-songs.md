@@ -23,7 +23,7 @@ La **Biblioteca** contiene todas las canciones de tu banda. Haz clic en una canc
 
 Tienes tres formas de añadir una canción:
 
-- **Escribirla**: pulsa **Añadir canción** arriba de la Biblioteca y rellena el formulario (consulta [Escribir una canción](#escribir-una-cancion)).
+- **Escribirla**: pulsa **Nueva canción** arriba de la Biblioteca y rellena el formulario (consulta [Escribir una canción](#escribir-una-cancion)).
 - **Importar archivos**: pulsa **Importar** arriba de la Biblioteca ("Importar archivos de canciones o una copia zip"). Suelta archivos ChordPro u OnSong, o una copia `.zip` completa o una copia de SongbookPro (`.sbpbackup`), y Gigboy los convierte.
 - **Pegar una partitura**: pega una hoja de acordes de Ultimate Guitar, Chordify o CifraClub en el cuadro de la letra y Gigboy la convierte a ChordPro. También se reconocen los acordes escritos en solfeo (Do Re Mi).
 

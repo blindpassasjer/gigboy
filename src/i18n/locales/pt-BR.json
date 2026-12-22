@@ -559,7 +559,7 @@
     "bandSeesDown_many": "A banda vê {{count}} semitons abaixo, a menos que cada um tenha definido a própria transposição."
   },
   "songPages": {
-    "addSong": "Adicionar música",
+    "newSong": "Nova música",
     "editSong": "Editar música",
     "songNotFound": "Música não encontrada.",
     "backToList": "Voltar para a lista",
@@ -1142,7 +1142,6 @@
     "linkOff": "Link do calendário desativado.",
     "turnOff": "Desativar",
     "createLink": "Criar meu link de calendário",
-    "addGig": "Adicionar show",
     "searchPlaceholder": "Buscar shows por título, local, contato, notas…",
     "search": "Buscar shows",
     "gigView": "Visualização de shows",
@@ -1166,11 +1165,11 @@
     "saveGig": "Salvar show",
     "loading": "Carregando shows…",
     "noMatches": "Nenhum show corresponde à sua busca.",
-    "noGigsAdd": "Nenhum show ainda. Adicione um com “Adicionar show”.",
+    "noGigsAdd": "Nenhum show ainda. Adicione um com “Novo show”.",
     "noGigs": "Nenhum show ainda.",
     "upcoming": "Próximos",
     "noUpcomingMatches": "Nenhum próximo show corresponde à sua busca.",
-    "noUpcomingAdd": "Nenhum show próximo. Adicione um com “Adicionar show”.",
+    "noUpcomingAdd": "Nenhum show próximo. Adicione um com “Novo show”.",
     "noUpcoming": "Nenhum show próximo.",
     "archive": "Arquivo",
     "status": {
@@ -1910,7 +1909,7 @@
   },
   "pageHeader": {
     "moreActions": "Mais ações",
-    "addSong": "Adicionar música",
+    "newSong": "Nova música",
     "import": "Importar",
     "print": "Imprimir",
     "deleteSonglist": "Excluir lista de músicas",

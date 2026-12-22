@@ -50,7 +50,7 @@ For hver konsert kan du lagre:
 - **settlisten**, den **tekniske rideren** og **pressekitet** for den konserten;
 - **sanger** og **sanglister** dere skal spille, i tillegg til settlisten.
 
-Trykk på **Legg til konsert** øverst på Konserter-siden for å legge til en konsert, og samle konserter i en **turné** med **+** ved **Turneer** i sidepanelet. Gamle konserter flyttes til et arkiv av seg selv.
+Trykk på **Ny konsert** øverst på Konserter-siden for å legge til en konsert, og samle konserter i en **turné** med **+** ved **Turneer** i sidepanelet. Gamle konserter flyttes til et arkiv av seg selv.
 
 ### Øvinger
 

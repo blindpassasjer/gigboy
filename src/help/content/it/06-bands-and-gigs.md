@@ -50,7 +50,7 @@ Per ogni concerto puoi tenere:
 - la **scaletta**, il **rider tecnico** e la **cartella stampa** di quel concerto;
 - i **brani** e le **liste di brani** da suonare, oltre alla scaletta.
 
-Premi **Aggiungi concerto** in cima alla pagina Concerti per aggiungere un concerto, e raggruppa i concerti in un **tour** con il **+** accanto a **Tour** nella barra laterale. I concerti passati finiscono da soli in un archivio.
+Premi **Nuovo concerto** in cima alla pagina Concerti per aggiungere un concerto, e raggruppa i concerti in un **tour** con il **+** accanto a **Tour** nella barra laterale. I concerti passati finiscono da soli in un archivio.
 
 ### Prove
 

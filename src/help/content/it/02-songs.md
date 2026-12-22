@@ -23,7 +23,7 @@ La **Libreria** contiene tutti i brani della tua band. Clicca su un brano per ap
 
 Hai tre modi per aggiungere un brano:
 
-- **Scriverlo**: premi **Aggiungi brano** in cima alla Libreria e compila il modulo (vedi [Scrivere un brano](#scrivere-un-brano)).
+- **Scriverlo**: premi **Nuovo brano** in cima alla Libreria e compila il modulo (vedi [Scrivere un brano](#scrivere-un-brano)).
 - **Importare file**: premi **Importa** in cima alla Libreria ("Importa file di brani o un backup zip"). Trascina file ChordPro o OnSong, oppure un intero backup `.zip` o un backup di SongbookPro (`.sbpbackup`), e Gigboy li converte.
 - **Incollare uno spartito**: incolla un foglio di accordi da Ultimate Guitar, Chordify o CifraClub nella casella del testo e Gigboy lo converte in ChordPro. Vengono riconosciuti anche gli accordi scritti con il solfeggio (Do Re Mi).
 

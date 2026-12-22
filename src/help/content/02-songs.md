@@ -23,7 +23,7 @@ The **Library** is every song your band owns. Click a song to open it. The list/
 
 You have three ways to get a song in:
 
-- **Write it**: press **Add song** at the top of the Library and fill in the form (see [Writing a song](#writing-a-song)).
+- **Write it**: press **New song** at the top of the Library and fill in the form (see [Writing a song](#writing-a-song)).
 - **Import files**: press **Import** at the top of the Library ("Import song files or a zip backup"). Drop in ChordPro or OnSong files, or a whole `.zip` backup or SongbookPro backup (`.sbpbackup`), and Gigboy converts them.
 - **Paste a chart** — paste a chord sheet from Ultimate Guitar, Chordify or CifraClub into the lyrics box and Gigboy converts it to ChordPro. Chords written in solfège (Do Re Mi) are recognised too.
 
