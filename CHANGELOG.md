@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 ### Changed
 - **Reorder songs** is now a button at the top of a setlist. **Print** took its place in the **⋯**
   menu.

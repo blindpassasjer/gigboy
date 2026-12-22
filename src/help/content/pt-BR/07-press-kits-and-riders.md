@@ -7,7 +7,7 @@ Produtores e técnicos de som sempre pedem as mesmas coisas. Monte tudo uma vez 
 
 ## Kits de imprensa
 
-Os kits de imprensa ficam na barra lateral, em **Kits de imprensa**. Aperte **+** para criar um.
+Os kits de imprensa ficam na barra lateral, em **Kits de imprensa**. Aperte **+** para criar um, ou **Novo kit de imprensa** no topo de um kit aberto.
 
 ![Um kit de imprensa.](press-kit)
 

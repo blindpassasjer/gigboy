@@ -7,7 +7,7 @@ Promoter e fonici chiedono sempre le stesse cose. Preparale una volta in Gigboy 
 
 ## Cartelle stampa
 
-Le cartelle stampa sono nella barra laterale, in **Cartelle stampa**. Premi **+** per crearne una.
+Le cartelle stampa sono nella barra laterale, in **Cartelle stampa**. Premi **+** per crearne una, oppure **Nuova cartella stampa** in alto in una cartella aperta.
 
 ![Una cartella stampa.](press-kit)
 

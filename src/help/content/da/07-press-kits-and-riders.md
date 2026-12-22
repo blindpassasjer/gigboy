@@ -7,7 +7,7 @@ Arrangører og lydteknikere beder altid om de samme ting. Byg dem én gang i Gig
 
 ## Pressekits
 
-Pressekits ligger i sidepanelet under **Pressekits**. Tryk på **+** for at oprette et.
+Pressekits ligger i sidepanelet under **Pressekits**. Tryk på **+** for at oprette et, eller på **Nyt pressekit** øverst i et kit, du har åbent.
 
 ![Et pressekit.](press-kit)
 
