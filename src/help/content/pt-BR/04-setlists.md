@@ -54,3 +54,5 @@ O menu **⋯** de uma lista tem uma opção para importar uma lista de um arquiv
 ## Tocando ao vivo
 
 O botão **Show** no topo de um setlist inicia o [modo show](/help/concert-mode) com ele.
+
+Para tê-lo com você sem conexão, toque em **Offline** ao lado (veja [Sua conta e seus dados](/help/account-and-data)).

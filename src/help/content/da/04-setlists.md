@@ -54,3 +54,5 @@ Tryk på **Udskriv / Gem som PDF** for at udskrive eller gemme en PDF.
 ## Spil den live
 
 **Koncert**-knappen øverst i en sætliste starter [koncerttilstand](/help/concert-mode) med den.
+
+Tryk på **Offline** ved siden af for at have den med uden net (se [Din konto og dine data](/help/account-and-data)).

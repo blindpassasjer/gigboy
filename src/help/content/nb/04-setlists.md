@@ -54,3 +54,5 @@ Trykk på **Skriv ut / Lagre som PDF** for å skrive ut eller lagre en PDF.
 ## Spille den live
 
 **Konsert**-knappen øverst i en settliste starter [konsertmodus](/help/concert-mode) med den.
+
+Trykk på **Offline** ved siden av for å ha den med deg uten nett (se [Kontoen din og dataene dine](/help/account-and-data)).

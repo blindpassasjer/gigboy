@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.6.9] - 2026-12-22
+
 ### Added
 - **Offline.** Press **Offline** on a setlist, a songlist or a gig to save it on your phone, tablet
   or computer: charts, your keys, notes, PDFs and recordings. The button shows the progress and

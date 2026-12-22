@@ -172,4 +172,23 @@ const click = async (page, selector) => { await page.click(selector); await page
   await s.context.close();
 }
 
+// The profile page's list of what is saved offline
+{
+  const s = await session();
+  const { page } = s;
+  for (const name of ['Saturday Night Gig', 'Standard Stage Plot', 'Electronic Press Kit']) {
+    await click(page, `text=${name}`);
+    await click(page, '.offline-btn--none');
+    await page.waitForSelector('.offline-btn--saved');
+  }
+  await click(page, 'a[href$="/profile"]');
+  const card = page.locator('.profile-settings-card', { has: page.locator('.offline-items') });
+  // Let the "now works without a connection" messages go.
+  await page.waitForTimeout(6000);
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
+  await save(s, 'offline', { clip: { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 } });
+  await s.context.close();
+}
+
 await browser.close();
