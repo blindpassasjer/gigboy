@@ -12,6 +12,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - The server starts again after the first admin changes their email while `ADMIN_EMAIL` still has the
   old address. `ADMIN_EMAIL` and `ADMIN_PASSWORD` now only create an account when the server has no
   admin yet.
+- On the profile page, the **Chord diagrams** and **Chord names** buttons line up: both sit under
+  their text, as does **Beat one colour**.
 
 ## [0.7.0] - 2026-12-22
 
