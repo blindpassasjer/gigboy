@@ -109,3 +109,22 @@ test('offline: a press kit and a technical rider are saved and listed', async ({
   const items = page.locator('.offline-items li');
   await expect(items).toContainText(['Press kit', 'Tech rider']);
 });
+
+test('moving a song to the trash asks first, and says so on the next page', async ({ page }) => {
+  await page.getByText('Danny Boy').first().click();
+  const askToDelete = async () => {
+    await page.getByRole('button', { name: 'More actions' }).first().click();
+    await page.getByRole('menuitem', { name: 'Delete song' }).click();
+  };
+  await askToDelete();
+  const question = page.getByRole('alertdialog');
+  await expect(question).toContainText('Danny Boy');
+  await page.keyboard.press('Escape');
+  await expect(question).toHaveCount(0);
+
+  await askToDelete();
+  await question.getByRole('button', { name: 'Move to trash' }).click();
+  await expect(page.getByPlaceholder(/Search songs/)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.toast--success')).toBeVisible();
+});

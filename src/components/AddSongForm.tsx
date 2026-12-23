@@ -274,7 +274,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       else blocker.reset();
       return;
     }
-    toast(i18n.t('songForm.unsavedChanges'), { icon: '!' });
+    toast(i18n.t('songForm.unsavedChanges'));
     blocker.reset();
   }, [blocker, mode]);
 

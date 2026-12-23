@@ -13006,3 +13006,89 @@ input.stageplot-legend-number:focus {
 .offline-item-text .profile-settings-muted { font-size: var(--text-sm); }
 :root { --offline-saved: #1f8a4c; }
 [data-theme="dark"], [data-theme="stage"] { --offline-saved: #4cc27f; }
+
+/* ─── Toasts ────────────────────────────────────────────────────────────────── */
+/* Messages stack under the top bar; a question (.toast-dialog) opens by the control that asked. */
+.toasts {
+  position: fixed;
+  z-index: 9999;
+  top: calc(var(--safe-top) + var(--topbar-height) + var(--space-sm));
+  left: calc(var(--safe-left) + var(--space-md));
+  right: calc(var(--safe-right) + var(--space-md));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: min(280px, 100%);
+  max-width: min(420px, 100%);
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  animation: toast-in .18s ease-out;
+}
+.toast--success { --toast-color: var(--offline-saved); }
+.toast--error { --toast-color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.toast--leaving { opacity: 0; transition: opacity .15s; pointer-events: none; }
+.toast-icon { flex: none; margin-top: 0.15rem; color: var(--toast-color, var(--muted)); }
+.toast-message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast-close {
+  flex: none;
+  display: inline-flex;
+  /* A finger-sized target without making the toast taller. */
+  padding: 0.6rem;
+  margin: -0.45rem -0.5rem -0.45rem 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.toast-close:hover { color: var(--text); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+}
+.toast-dialog {
+  position: fixed;
+  z-index: 9999;
+  width: max-content;
+  min-width: min(280px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  overflow-wrap: anywhere;
+}
+.toast-dialog label { display: block; font-size: var(--text-sm); }
+.toast-dialog input {
+  width: 100%;
+  margin-top: var(--space-sm);
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  /* Below 16px iOS zooms the page when the field gets focus. */
+  font-size: 1rem;
+}
+.toast-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: 0.7rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

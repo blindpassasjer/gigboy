@@ -7,7 +7,7 @@ import { useBands } from '../context/BandsContext';
 import Sidebar from './Sidebar';
 import BrandMark from './BrandMark';
 import { useDarkModeContext } from '../context/DarkModeContext';
-import toast from '../utils/anchoredToast';
+import { cancelToastDialog } from '../utils/toastDialogs';
 import UserAvatar from './UserAvatar';
 import BrandLogo from './BrandLogo';
 import { isDemoMode } from '../lib/demo/demoMode';
@@ -81,7 +81,7 @@ export default function Layout({ children }: Props) {
   useEffect(() => {
     if (!mainContentRef.current) return;
     mainContentRef.current.scrollTop = scrollPositions.current.get(pathname) ?? 0;
-    toast.dismiss();
+    cancelToastDialog();
   }, [pathname]);
 
 

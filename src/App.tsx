@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, type ReactElement } from 'react';
 import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useLocation, useRouteError } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
+import ToastDialogHost from './components/ToastDialog';
+import Toasts from './components/Toasts';
 import { Theme } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { useBands } from './context/BandsContext';
@@ -245,21 +246,8 @@ function AppContent() {
       hasBackground={false}
     >
       <AuthProvider>
-        <Toaster
-          toastOptions={{
-            style: {
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)',
-              background: 'var(--surface)',
-              color: 'var(--text)',
-              boxShadow: 'var(--shadow)',
-              padding: '0.7rem 0.8rem',
-              minWidth: '280px',
-              maxWidth: '420px',
-            },
-          }}
-          position="top-center"
-        />
+        <Toasts />
+        <ToastDialogHost />
         <Suspense fallback={<div className="app-status">Loading Gigboy…</div>}>
           <RouterProvider router={router} />
         </Suspense>

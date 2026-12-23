@@ -1,104 +1,39 @@
-import hotToast, { type ToastOptions } from 'react-hot-toast';
-import { getActiveToastAnchor, getAnchoredToastStyle } from './toastAnchor';
+import type { ReactNode } from 'react';
+import hotToast from 'react-hot-toast/headless';
 
-const toastCardStyle = {
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius)',
-  background: 'var(--surface)',
-  color: 'var(--text)',
-  boxShadow: 'var(--shadow)',
-  padding: '0.7rem 0.8rem',
-  minWidth: '280px',
-  maxWidth: '420px',
-} as const;
+/**
+ * Short messages about something that just happened. They stack at the top of the screen (see
+ * components/Toasts.tsx) and survive moving to another page, because "Moved to trash" and the like
+ * are shown right before the page changes. Questions belong in toastDialogs.tsx.
+ */
+export type ToastKind = 'info' | 'success' | 'error';
 
-type AnchoredToastOptions = ToastOptions & { 
-  icon?: string;
-  action?: {
-    label: string;
-    href: string;
-  };
-};
-
-function dismissOnNextInteraction(toastId: string) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  const dismiss = () => {
-    window.removeEventListener('pointerdown', dismiss, true);
-    window.removeEventListener('touchstart', dismiss, true);
-    window.removeEventListener('click', dismiss, true);
-    hotToast.dismiss(toastId);
-  };
-
-  // Delay listener registration so the interaction that triggered the toast
-  // does not immediately dismiss it.
-  window.setTimeout(() => {
-    window.addEventListener('pointerdown', dismiss, true);
-    window.addEventListener('touchstart', dismiss, true);
-    window.addEventListener('click', dismiss, true);
-  }, 0);
+export interface ToastOptions {
+  /** Milliseconds on screen. */
+  duration?: number;
 }
 
-function showAnchoredToast(message: string | React.ReactNode, options?: AnchoredToastOptions): string {
-  const anchor = getActiveToastAnchor();
-  const icon = options?.icon;
-  const action = options?.action;
+const DURATION: Record<ToastKind, number> = { info: 4000, success: 4000, error: 8000 };
 
-  const toastId = hotToast.custom(
-    () => (
-      <div style={{ ...toastCardStyle, ...getAnchoredToastStyle(anchor) }} role="status" aria-live="polite">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.8rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-            {icon ? <span style={{ marginRight: '0.45rem', flexShrink: 0 }}>{icon}</span> : null}
-            <span style={{ wordBreak: 'break-word' }}>{message}</span>
-          </div>
-          {action ? (
-            <a
-              href={action.href}
-              style={{
-                color: 'var(--accent, #0f766e)',
-                textDecoration: 'none',
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-                padding: '0.3rem 0.5rem',
-                borderRadius: 'var(--radius-xs)',
-                cursor: 'pointer',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.textDecoration = 'underline';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.textDecoration = 'none';
-              }}
-            >
-              {action.label}
-            </a>
-          ) : null}
-        </div>
-      </div>
-    ),
-    {
-      id: options?.id,
-      duration: options?.duration,
-      ariaProps: options?.ariaProps,
-      position: 'top-left',
-    }
-  );
+/** How long the fade-out in index.css (.toast--leaving) gets before the toast is removed. */
+const REMOVE_DELAY = 180;
 
-  dismissOnNextInteraction(toastId);
-  return toastId;
+function show(kind: ToastKind, message: ReactNode, options?: ToastOptions): string {
+  return hotToast(<>{message}</>, {
+    // The same message again restarts the one on screen instead of piling up copies.
+    id: typeof message === 'string' ? `${kind}:${message}` : undefined,
+    className: `toast--${kind}`,
+    duration: options?.duration ?? DURATION[kind],
+    removeDelay: REMOVE_DELAY,
+  });
 }
 
 const toast = Object.assign(
-  (message: string | React.ReactNode, options?: AnchoredToastOptions) => showAnchoredToast(message, options),
+  (message: ReactNode, options?: ToastOptions) => show('info', message, options),
   {
-    success: (message: string | React.ReactNode, options?: AnchoredToastOptions) => showAnchoredToast(message, options),
-    error: (message: string | React.ReactNode, options?: AnchoredToastOptions) => showAnchoredToast(message, options),
-    dismiss: hotToast.dismiss,
-    custom: hotToast.custom,
+    success: (message: ReactNode, options?: ToastOptions) => show('success', message, options),
+    error: (message: ReactNode, options?: ToastOptions) => show('error', message, options),
+    dismiss: (id?: string) => hotToast.dismiss(id),
   }
 );
 
