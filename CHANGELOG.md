@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-23
+
 ### Changed
 - Messages such as "Song moved to band trash" now appear at the top of the screen, with a green tick
   or a red warning sign and a close button. Errors stay for eight seconds instead of four, and
