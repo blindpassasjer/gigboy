@@ -9035,7 +9035,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 /* Preferences card: options grouped by the area of the app they affect. Each option is a
-   row: its name and hint on the left, the control on the right (below it on narrow cards),
+   row: its name and hint on the left, a switch on the right or a set of choices below,
    with a hairline between rows like a settings list. */
 .profile-pref-group {
   display: flex;
@@ -9062,6 +9062,18 @@ input, select, textarea { font: inherit; color: var(--text); }
   justify-content: space-between;
   gap: var(--space-sm) var(--space-lg);
   padding: var(--space-md) 0;
+}
+
+/* Rows with several choices always put them under the text, so they start at the same left
+   edge whatever their width. On/off switches stay on the right. */
+.profile-pref-row--stacked {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.profile-pref-row--stacked > .profile-pref-label {
+  flex: 0 0 auto;
 }
 
 .profile-pref-row + .profile-pref-row {

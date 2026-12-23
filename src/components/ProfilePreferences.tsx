@@ -46,7 +46,7 @@ export default function ProfilePreferences() {
 
       <div className="profile-pref-group">
         <h3>{t('profile.prefs.songs')}</h3>
-        <div className="profile-pref-row">
+        <div className="profile-pref-row profile-pref-row--stacked">
           <div className="profile-pref-label" id="pref-chord-diagram-label">
             {t('profile.prefs.chordDiagrams')}
             <span className="profile-settings-muted">{t('profile.prefs.chordDiagramsHint')}</span>
@@ -69,7 +69,7 @@ export default function ProfilePreferences() {
             ))}
           </div>
         </div>
-        <div className="profile-pref-row">
+        <div className="profile-pref-row profile-pref-row--stacked">
           <div className="profile-pref-label" id="pref-chord-names-label">
             {t('profile.prefs.chordNames')}
             <span className="profile-settings-muted">{t('profile.prefs.chordNamesHint')}</span>
@@ -97,7 +97,7 @@ export default function ProfilePreferences() {
 
       <div className="profile-pref-group">
         <h3>{t('profile.prefs.concertMode')}</h3>
-        <div className="profile-pref-row">
+        <div className="profile-pref-row profile-pref-row--stacked">
           <div className="profile-pref-label" id="pref-downbeat-label">
             {t('profile.prefs.beatOneColor')}
             <span className="profile-settings-muted">{t('profile.prefs.beatOneColorHint')}</span>
