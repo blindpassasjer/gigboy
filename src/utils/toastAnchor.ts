@@ -1,79 +1,61 @@
-import type { CSSProperties } from 'react';
-
-export interface ToastAnchor {
+/**
+ * Remembers the control that was last pressed, so a question can open next to it. This is not
+ * document.activeElement: Safari doesn't focus a button when it is clicked, and a menu item is
+ * already gone by the time its question opens.
+ */
+export interface AnchorRect {
   top: number;
+  bottom: number;
   left: number;
+  right: number;
 }
 
-const VIEWPORT_MARGIN = 12;
-const DEFAULT_TOAST_WIDTH = 320;
-const DEFAULT_TOAST_HEIGHT = 180;
-const TOAST_GAP = 10;
-let listenersAttached = false;
-let lastAnchor: ToastAnchor | null = null;
+const CONTROL = 'button, a, label, input, select, textarea, summary, [role="button"], [role="menuitem"]';
 
-function anchorFromElement(element: EventTarget | null): ToastAnchor | null {
-  if (!(element instanceof HTMLElement)) return null;
-  if (!element.isConnected) return null;
+let last: { element: Element; rect: AnchorRect } | null = null;
 
-  const rect = element.getBoundingClientRect();
-  if (rect.width === 0 && rect.height === 0) return null;
-
-  return {
-    top: rect.bottom + TOAST_GAP,
-    left: rect.left + rect.width / 2,
-  };
+function remember(target: EventTarget | null) {
+  if (!(target instanceof Element) || target === document.body) return;
+  // The press often lands on the icon inside a button.
+  const element = target.closest(CONTROL);
+  if (!element) return;
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+  last = { element, rect: { top, bottom, left, right } };
 }
 
-function ensureAnchorListeners() {
-  if (listenersAttached || typeof document === 'undefined') return;
-  listenersAttached = true;
-
-  document.addEventListener('pointerdown', (event) => {
-    const anchor = anchorFromElement(event.target);
-    if (anchor) {
-      lastAnchor = anchor;
-    }
-  });
-
-  document.addEventListener('keydown', () => {
-    const anchor = anchorFromElement(document.activeElement);
-    if (anchor) {
-      lastAnchor = anchor;
-    }
-  });
+if (typeof document !== 'undefined') {
+  // Capture phase, so a control that stops the event is still noticed.
+  document.addEventListener('pointerdown', (event) => remember(event.target), true);
+  document.addEventListener('keydown', () => remember(document.activeElement), true);
 }
 
-export function getActiveToastAnchor(): ToastAnchor | null {
-  ensureAnchorListeners();
+/** Where the last pressed control is, or was if it has left the page. Null if nothing was pressed. */
+export function getToastAnchor(): AnchorRect | null {
+  if (!last) return null;
+  const rect = last.element.getBoundingClientRect();
+  if (!last.element.isConnected || (rect.width === 0 && rect.height === 0)) return last.rect;
+  return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+}
 
-  if (typeof document === 'undefined') return null;
+const MARGIN = 12;
+const GAP = 10;
 
-  const activeAnchor = anchorFromElement(document.activeElement);
-  if (activeAnchor) {
-    lastAnchor = activeAnchor;
-    return activeAnchor;
+/** Below the control, above it when there is no room, and always inside the window. */
+export function placeByAnchor(
+  anchor: AnchorRect | null,
+  size: { width: number; height: number },
+  viewport: { width: number; height: number }
+): { top: number; left: number } {
+  const maxLeft = Math.max(MARGIN, viewport.width - MARGIN - size.width);
+  const maxTop = Math.max(MARGIN, viewport.height - MARGIN - size.height);
+  const clamp = (value: number, max: number) => Math.min(Math.max(value, MARGIN), max);
+  if (!anchor) {
+    return { top: clamp(viewport.height * 0.2, maxTop), left: clamp((viewport.width - size.width) / 2, maxLeft) };
   }
-
-  return lastAnchor;
-}
-
-export function getAnchoredToastStyle(anchor: ToastAnchor | null): CSSProperties {
-  if (!anchor || typeof window === 'undefined') {
-    return {};
-  }
-
-  const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - VIEWPORT_MARGIN - DEFAULT_TOAST_WIDTH);
-  const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - DEFAULT_TOAST_HEIGHT);
-  const left = Math.min(Math.max(anchor.left - DEFAULT_TOAST_WIDTH / 2, VIEWPORT_MARGIN), maxLeft);
-  const top = Math.min(Math.max(anchor.top, VIEWPORT_MARGIN), maxTop);
-
+  const below = anchor.bottom + GAP;
+  const above = anchor.top - GAP - size.height;
   return {
-    position: 'fixed',
-    top,
-    left,
-    margin: 0,
-    pointerEvents: 'auto',
-    zIndex: 9999,
+    top: clamp(below > maxTop && above >= MARGIN ? above : below, maxTop),
+    left: clamp((anchor.left + anchor.right - size.width) / 2, maxLeft),
   };
 }

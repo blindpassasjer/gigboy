@@ -8,7 +8,17 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- Messages such as "Song moved to band trash" now appear at the top of the screen, with a green tick
+  or a red warning sign and a close button. Errors stay for eight seconds instead of four, and
+  touching the page no longer makes them vanish.
+
 ### Fixed
+- Several messages at once no longer cover each other, so an error can't hide behind a success.
+- The message after you delete something stays when the page changes. It used to disappear within a
+  second.
+- Rename and "Are you sure?" boxes no longer close by themselves after 20 or 30 seconds, which threw
+  away what you had typed. **Escape** cancels them, and pressing delete twice no longer opens two.
 - The server starts again after the first admin changes their email while `ADMIN_EMAIL` still has the
   old address. `ADMIN_EMAIL` and `ADMIN_PASSWORD` now only create an account when the server has no
   admin yet.
