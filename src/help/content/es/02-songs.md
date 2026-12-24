@@ -35,13 +35,14 @@ Tienes tres formas de añadir una canción:
 
 Encima de la hoja de acordes, la página de la canción tiene dos partes:
 
-- **Ajustes y herramientas**: una fila con **Tono** y **Cejilla**, un botón para cada [herramienta](/help/practice-tools) (afinador, tempo, notas, grabadora y más) y **Concierto** al final. El nombre de cada botón aparece debajo, y un punto en Notas, Grabadora o Archivos indica que la canción ya tiene alguno. La tonalidad es solo tuya: cada compañero tiene la suya, así que el saxofonista puede leer en Mi♭ sin tocar la partitura de nadie.
+- **Ajustes y herramientas**: una fila con **Tono** y **Mi cejilla**, un botón para cada [herramienta](/help/practice-tools) (afinador, tempo, notas, grabadora y más) y **Concierto** al final. El nombre de cada botón aparece debajo, y un punto en Notas, Grabadora o Archivos indica que la canción ya tiene alguno. La tonalidad es de la banda, y la cejilla es solo tuya.
 - **Acciones**: añadir a una lista, actualizar desde archivo, descargar, historial, editar y eliminar.
 
 ### Transporte, cejilla y nombres de acordes
 
-- **−** y **+** junto a **Tono** bajan o suben cada acorde un semitono, y la casilla muestra la tonalidad en la que estás. Después de cambiarla, **Original** bajo la casilla te devuelve a la de partida. Es un ajuste solo tuyo: se recuerda para ti en todos tus dispositivos y no cambia lo que ve el resto de la banda.
-- **Cejilla** muestra los acordes que tocas con la cejilla en ese traste.
+- **−** y **+** junto a **Tono** bajan o suben cada acorde un semitono, y la casilla muestra la tonalidad en la que estás. Después de cambiarla, **Original** bajo la casilla te devuelve a la de partida. La tonalidad es compartida: toda la banda ve la canción en ella. Quien solo tiene acceso de lectura no puede cambiarla.
+- **Mi cejilla** muestra las formas de los acordes que tocas con la cejilla en ese traste: con la canción en La y la cejilla en el 2, ves Sol. Es un ajuste solo tuyo, se recuerda en todos tus dispositivos y no cambia nada para tus compañeros. Las tablaturas conservan sus números de traste.
+- Una **Nota de cejilla** junto al título indica que la hoja se escribió con la cejilla en ese traste. Es solo una nota y no cambia ningún acorde. Ponla o quítala al editar la canción. Si la hoja ya está escrita con las formas, deja **Mi cejilla** desactivada.
 - Al tocar un acorde se muestra su diagrama para tu instrumento: guitarra, ukelele o piano. Elige el tuyo, o ninguno, en **Canciones → Diagramas de acordes** en tus [preferencias](/help/account-and-data#preferencias).
 - Los acordes se escriben con letras (C D E) o en solfeo (Do Re Mi), según elijas en **Canciones → Nombres de los acordes** en tus [preferencias](/help/account-and-data#preferencias).
 
@@ -53,7 +54,7 @@ Pulsa el lápiz junto al título, o **Editar** en la página de la canción.
 
 Rellena título, artista, quién escribió la música y la letra (**Música**, **Letra**), idioma, tonalidad, BPM, compás, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción.
 
-Los botones **− / +** junto a la tonalidad fijan el transporte de la banda para la canción: todos la ven en esa tonalidad, salvo que hayan fijado su propio transporte en la página de la canción. La partitura en sí no cambia.
+Los botones **− / +** junto a la tonalidad fijan el transporte de la banda para la canción: todos la ven en esa tonalidad, igual que al mover **Tono** en la página de la canción. La partitura en sí no cambia.
 
 ![El editor ChordPro.](song-edit-lyrics)
 
