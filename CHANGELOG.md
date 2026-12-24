@@ -8,7 +8,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
-## [0.8.0] - 2026-12-24
+## [0.7.2] - 2026-12-24
 
 ### Added
 - **Count in the band.** Whoever leads a setlist in concert mode gets a **Count in** button (or press
