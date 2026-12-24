@@ -33,6 +33,8 @@ import { selectBandLogo, uploadBandLogoAsset } from '../lib/bandLogos';
 import { toUploadableImage } from '../utils/imageThumbnail';
 import { compareBands } from '../lib/bandUtils';
 import { saveSongScrollSeconds } from '../lib/songScroll';
+import { saveBandTranspose } from '../lib/songMemberPrefs';
+import { saveLatest } from '../lib/saveLatest';
 
 /** Strip keys with undefined values so the API doesn't choke on them. */
 function stripUndefinedFields<T extends object>(obj: T): T {
@@ -136,6 +138,8 @@ interface BandsContextValue {
   updateBandSong: (bandId: string, song: Song) => Promise<string | null>;
   /** Saves a song's autoscroll time for the band (editors only). Not a song edit: no revision. */
   saveBandSongScrollSeconds: (bandId: string, songId: string, scrollSeconds: number) => Promise<string | null>;
+  /** Saves the key the whole band sees a song in (editors only). Not a song edit: no revision. */
+  saveBandSongTranspose: (bandId: string, songId: string, transpose: number) => Promise<string | null>;
   removeSongFromBandLibrary: (bandId: string, songId: string) => Promise<string | null>;
   moveBandSong: (bandId: string, songId: string, beforeSongId: string | null) => Promise<string | null>;
   addBandSongList: (
@@ -922,6 +926,19 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return error instanceof Error ? error.message : i18n.t('dataErrors.saveScrollSpeed');
     }
   }, []);
+
+  const saveBandSongTranspose = useCallback((bandId: string, songId: string, transpose: number) => saveLatest({
+    key: `transpose:${songId}`,
+    value: transpose,
+    previous: bandSongsByBandId[bandId]?.find((entry) => entry.id === songId)?.preferredTranspose ?? 0,
+    write: (value) => saveBandTranspose(bandId, songId, value),
+    apply: (value) => setBandSongsByBandId((prev) => ({
+      ...prev,
+      [bandId]: (prev[bandId] ?? []).map((entry) => (
+        entry.id === songId ? { ...entry, preferredTranspose: value || undefined } : entry
+      )),
+    })),
+  }), [bandSongsByBandId]);
 
   const removeSongFromBandLibrary = useCallback(async (bandId: string, songId: string) => {
     if (!userId) {
@@ -2274,6 +2291,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     addSongToBandLibrary,
     updateBandSong,
     saveBandSongScrollSeconds,
+    saveBandSongTranspose,
     removeSongFromBandLibrary,
     updateBandLibraryAppearance,
     updateBandLogo,
@@ -2320,6 +2338,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     addSongToBandLibrary,
     updateBandSong,
     saveBandSongScrollSeconds,
+    saveBandSongTranspose,
     bandSetlistsByBandId,
     bandSongListsByBandId,
     bandSongsByBandId,

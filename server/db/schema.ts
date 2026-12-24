@@ -112,8 +112,11 @@ export const songs = pgTable(
     secondaryLanguages: jsonb('secondary_languages').$type<string[]>(),
     tags: jsonb('tags').$type<string[]>(),
     chordpro: text('chordpro').notNull(),
+    /** A note on the song that its chart was written with a capo; it doesn't change any chords.
+     * Each member's own capo is in `song_member_prefs`. */
     capo: integer('capo'),
     key: text('key'),
+    /** Semitones the whole band sees the chart moved by. */
     preferredTranspose: integer('preferred_transpose'),
     tempo: integer('tempo'),
     timeSignature: text('time_signature'),
@@ -133,9 +136,9 @@ export const songs = pgTable(
 );
 
 /**
- * Per-member overrides for a song. Today just a personal transpose offset (e.g. a horn
- * player reading in a different key than the shared chart's `songs.preferred_transpose`).
- * One row per (song, user); absence means "use the band default".
+ * Per-member settings for a song: the fret that member's capo is on (0 = none), which turns
+ * the chords on their own screen into the shapes they play.
+ * One row per (song, user); absence means no capo.
  */
 export const songMemberPrefs = pgTable(
   'song_member_prefs',
@@ -143,7 +146,9 @@ export const songMemberPrefs = pgTable(
     songId: text('song_id').notNull().references(() => songs.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     bandId: text('band_id').notNull().references(() => bands.id, { onDelete: 'cascade' }),
+    /** No longer read or written: transpose is the band's (`songs.preferred_transpose`). */
     transpose: integer('transpose').notNull().default(0),
+    capo: integer('capo').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.songId, table.userId] })],

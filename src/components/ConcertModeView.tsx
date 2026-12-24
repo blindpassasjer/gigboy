@@ -401,9 +401,9 @@ interface Props {
   songNotes?: Record<string, string>;
   bandId?: string;
   canUseMetronome: boolean;
-  /** Current user's personal transpose overrides, keyed by song id. Used when solo or
-   * leading; ignored while following, where the leader's transpose applies to everyone. */
-  transposeBySongId?: Record<string, number>;
+  /** Current user's own capo per song id. Applied on top of the band's (or, while following,
+   * the leader's) transpose, so it never changes what anyone else sees. */
+  capoBySongId?: Record<string, number>;
   /** Shared "now playing" session (setlist mode only). When leading, local navigation is
    * broadcast; when following, position is driven by the leader. */
   session?: ReturnType<typeof useSetlistSession>;
@@ -419,7 +419,7 @@ export default function ConcertModeView({
   songNotes,
   bandId,
   canUseMetronome,
-  transposeBySongId,
+  capoBySongId,
   session,
   breaksAfter,
 }: Props) {
@@ -534,6 +534,7 @@ export default function ConcertModeView({
 
   const isMultiSong = songs.length > 1;
   const activeSong = songs[currentIndex] ?? null;
+  const myCapo = activeSong ? capoBySongId?.[activeSong.id] ?? 0 : 0;
 
   // Autoscroll speed. A song stores how long it takes to play through the chart (pauses
   // included); the play position moves down the chart at chart height ÷ (that time − pauses),
@@ -678,14 +679,12 @@ export default function ConcertModeView({
   // Leading or following: the metronome keeps the band's beat, on the server's clock.
   const sharedClock = useServerClockOffset(sessionMode !== 'solo');
 
-  // Seed the transpose from this member's own saved value for the song. Skipped while
-  // following — there the leader's transpose is applied to everyone (see the effect below),
-  // and it's restored from personal prefs once the session ends and the mode flips back.
+  // The band's transpose for the song. Skipped while following: there the leader's is applied
+  // (see the effect below), in case this device has an older copy of the song.
   useEffect(() => {
     if (sessionMode === 'follow') return;
-    const personal = activeSong ? transposeBySongId?.[activeSong.id] : undefined;
-    setTranspose(personal ?? activeSong?.preferredTranspose ?? 0);
-  }, [activeSong?.id, activeSong?.preferredTranspose, activeSong, transposeBySongId, sessionMode]);
+    setTranspose(activeSong?.preferredTranspose ?? 0);
+  }, [activeSong?.id, activeSong?.preferredTranspose, sessionMode]);
 
   // Follow mode: the leader's position — and transpose — drive this screen.
   useEffect(() => {
@@ -803,7 +802,7 @@ export default function ConcertModeView({
     // same commit, rather than waiting for the ResizeObserver: the first render after such a
     // change clips against the old page breaks, which can hide the whole page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, transpose, continuous, chartContent, fontScale, chordScale, columnsOn]);
+  }, [currentIndex, transpose, myCapo, continuous, chartContent, fontScale, chordScale, columnsOn]);
 
   // Leaving continuous mode: the viewport goes back to overflow:hidden, but would keep
   // its old scrollTop and show the song offset by that amount underneath the page transform.
@@ -1814,19 +1813,24 @@ export default function ConcertModeView({
       );
     });
 
+  // This member's own capo, or else the note that the song's chart was written with one.
+  const capoLabel = (song: Song) => {
+    const mine = capoBySongId?.[song.id] ?? 0;
+    if (mine > 0) return t('concert.capo', { fret: mine });
+    return (song.capo ?? 0) > 0 ? t('songView.capoNote', { capo: song.capo }) : null;
+  };
+
   // The cue for the next song. Scrolling, it ends the song's running text; paged, it's laid
   // over the corner of the last page instead, so a chart that exactly fills its pages
   // doesn't get an extra page holding nothing but the cue.
   const renderUpNext = (index: number, overlay = false) => {
     const next = songs[index + 1];
     if (!next) return null;
-    // What to get ready for: the key it's played in (after this member's transpose), and the
-    // capo — including taking it off when this song has one and the next doesn't.
-    const nextTranspose = transposeBySongId?.[next.id] ?? next.preferredTranspose ?? 0;
-    const key = next.key?.trim() ? transposeChord(next.key.trim(), nextTranspose) : null;
-    const nextCapo = next.capo ?? 0;
-    const thisCapo = songs[index]?.capo ?? 0;
-    const capo = nextCapo > 0 ? t('concert.capo', { fret: nextCapo }) : thisCapo > 0 ? t('concert.noCapo') : null;
+    // What to get ready for: the key it's played in, and this member's capo — including
+    // taking it off when this song has one and the next doesn't.
+    const key = next.key?.trim() ? transposeChord(next.key.trim(), next.preferredTranspose ?? 0) : null;
+    const thisCapo = songs[index] ? capoBySongId?.[songs[index].id] ?? 0 : 0;
+    const capo = capoLabel(next) ?? (thisCapo > 0 ? t('concert.noCapo') : null);
     const hints = [key && t('concert.key', { key }), capo].filter(Boolean).join(' · ');
     const note = songNotes?.[next.id]?.trim();
     const breakInfo = breaksAfter?.get(index);
@@ -1877,7 +1881,7 @@ export default function ConcertModeView({
           {isMultiSong && <span className="concert-song-position">{index + 1}/{songs.length}</span>}
           {song.title}
           {song.artist && <span className="concert-song-artist">{song.artist}</span>}
-          {song.capo !== undefined && song.capo > 0 && <span className="capo-badge">Capo {song.capo}</span>}
+          {capoLabel(song) && <span className="capo-badge">{capoLabel(song)}</span>}
         </h2>
         {note && <p className="concert-song-note">{note}</p>}
       </>
@@ -1994,6 +1998,7 @@ export default function ConcertModeView({
                   <ChordDisplay
                     chordpro={currentSong.chordpro}
                     transpose={transpose}
+                    capo={myCapo}
                     showChords={showChords}
                     showLyrics={showLyrics}
                     notation={chordNotation}
@@ -2062,7 +2067,8 @@ export default function ConcertModeView({
                 <div className="concert-page-content song-notes-stage">
                   <ChordDisplay
                     chordpro={song.chordpro}
-                    transpose={transposeBySongId?.[song.id] ?? song.preferredTranspose ?? 0}
+                    transpose={song.preferredTranspose ?? 0}
+                    capo={capoBySongId?.[song.id] ?? 0}
                     showChords={showChords}
                     showLyrics={showLyrics}
                     notation={chordNotation}
@@ -2255,9 +2261,8 @@ export default function ConcertModeView({
 
       {breakOpen && songs[currentIndex + 1] && (() => {
         const next = songs[currentIndex + 1];
-        const nextTranspose = transposeBySongId?.[next.id] ?? next.preferredTranspose ?? 0;
-        const key = next.key?.trim() ? transposeChord(next.key.trim(), nextTranspose) : null;
-        const hints = [key && t('concert.key', { key }), (next.capo ?? 0) > 0 && t('concert.capo', { fret: next.capo })]
+        const key = next.key?.trim() ? transposeChord(next.key.trim(), next.preferredTranspose ?? 0) : null;
+        const hints = [key && t('concert.key', { key }), capoLabel(next)]
           .filter(Boolean).join(' · ');
         const nextSetNumber = [...(breaksAfter?.keys() ?? [])].filter((i) => i <= currentIndex).length + 1;
         return (

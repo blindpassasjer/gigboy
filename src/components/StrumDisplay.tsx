@@ -13,6 +13,8 @@ interface Props {
   /** Chords from the song, offered as the chord the pattern is played over. */
   chords?: string[];
   transpose?: number;
+  /** Fret of the player's capo: chords are offered as shapes, and sound that much higher. */
+  capo?: number;
   bpm?: number;
   timeSignature?: string;
   showPlayback?: boolean;
@@ -65,6 +67,7 @@ export default function StrumDisplay({
   label,
   chords = [],
   transpose = 0,
+  capo = 0,
   bpm = DEFAULT_BPM,
   timeSignature,
   showPlayback = true,
@@ -77,8 +80,8 @@ export default function StrumDisplay({
   // Chords are shown/played at the song's current transposition. Playback applies the
   // transposition to the chord name, so the voicing (and its fingering) matches the diagrams.
   const options = useMemo(
-    () => Array.from(new Set(chords.map((c) => transposeChord(c, transpose)))).filter((c) => guitarVoicing(c)),
-    [chords, transpose],
+    () => Array.from(new Set(chords.map((c) => transposeChord(c, transpose - capo)))).filter((c) => guitarVoicing(c)),
+    [chords, transpose, capo],
   );
   const [chosen, setChosen] = useState<string | null>(null);
   const chord = chosen && options.includes(chosen) ? chosen : options[0] ?? 'C';
@@ -112,6 +115,7 @@ export default function StrumDisplay({
       frets,
       bpm,
       beatsPerBar,
+      transposeSemitones: capo,
       loop,
       onSlot: (bar, slot) => setActive({ bar, slot }),
     });
@@ -126,7 +130,7 @@ export default function StrumDisplay({
         setActive(null);
       }, durationMs);
     }
-  }, [bars, beatsPerBar, bpm, chord, clearTimer]);
+  }, [bars, beatsPerBar, bpm, capo, chord, clearTimer]);
 
   // Stop on unmount so a pattern doesn't keep playing after navigating away.
   useEffect(() => () => { stopPlayback(); clearTimer(); }, [clearTimer]);

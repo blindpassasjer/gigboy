@@ -7,6 +7,9 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   location: { state: null as { backTo?: string; backLabel?: string; bandId?: string } | null },
   updateBandSong: vi.fn(),
+  saveBandSongTranspose: vi.fn(),
+  saveMyCapo: vi.fn(),
+  bands: [] as unknown[],
   removeSongFromBandLibrary: vi.fn(),
   showConfirmToast: vi.fn(),
   showPromptToast: vi.fn(),
@@ -26,16 +29,22 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('../context/BandsContext', () => ({
   useBands: () => ({
-    bands: [],
+    bands: mocks.bands,
     bandSongListsByBandId: {},
     bandSetlistsByBandId: {},
     updateBandSong: mocks.updateBandSong,
+    saveBandSongTranspose: mocks.saveBandSongTranspose,
     addSongToBandSongList: vi.fn(),
     removeSongFromBandSongList: vi.fn(),
     addSongToBandSetlist: vi.fn(),
     removeSongFromBandSetlist: vi.fn(),
     removeSongFromBandLibrary: mocks.removeSongFromBandLibrary,
   }),
+}));
+
+vi.mock('../lib/songMemberPrefs', () => ({
+  loadMyCapo: () => Promise.resolve(0),
+  saveMyCapo: mocks.saveMyCapo,
 }));
 
 vi.mock('../context/AuthContext', () => ({
@@ -140,6 +149,26 @@ describe('SongView actions', () => {
     mocks.toastSuccess.mockReset();
     mocks.toastError.mockReset();
     mocks.location.state = null;
+    mocks.bands = [];
+    mocks.saveBandSongTranspose.mockReset().mockResolvedValue(null);
+    mocks.saveMyCapo.mockReset().mockImplementation((_band: string, _song: string, capo: number) => Promise.resolve(capo));
+  });
+
+  it('moves the key for the band and the capo only for this member', async () => {
+    render(<SongView song={{ ...baseSong, preferredTranspose: 1 }} bandId="band-1" />);
+    fireEvent.click(screen.getByLabelText('Transpose up for the band'));
+    expect(mocks.saveBandSongTranspose).toHaveBeenCalledWith('band-1', 'song-1', 2);
+
+    fireEvent.click(screen.getByLabelText('Increase capo'));
+    await waitFor(() => expect(mocks.saveMyCapo).toHaveBeenCalledWith('band-1', 'song-1', 1));
+    expect(mocks.updateBandSong).not.toHaveBeenCalled();
+  });
+
+  it('lets a viewer set a capo but not the key', () => {
+    mocks.bands = [{ id: 'band-1', memberIds: ['user-1'], memberRoles: { 'user-1': 'viewer' } }];
+    render(<SongView song={baseSong} bandId="band-1" />);
+    expect(screen.getByLabelText('Transpose up for the band')).toBeDisabled();
+    expect(screen.getByLabelText('Increase capo')).toBeEnabled();
   });
 
   it('passes song page state to edit navigation', () => {
