@@ -35,13 +35,14 @@ Du har tre måter å få inn en sang på:
 
 Over akkordarket har sangsiden to deler:
 
-- **Innstillinger og verktøy**: én rad med **Toneart** og **Capo**, en knapp for hvert [verktøy](/help/practice-tools) (stemmeapparat, tempo, notater, opptaker med mer) og **Konsert** til slutt. Navnet på hver knapp står under den, og en prikk på Notater, Opptaker eller Filer betyr at sangen allerede har noen. Tonearten er din egen: hver bandkamerat har sin, så blåseren kan lese i E♭ uten å røre noen andres ark.
+- **Innstillinger og verktøy**: én rad med **Toneart** og **Min capo**, en knapp for hvert [verktøy](/help/practice-tools) (stemmeapparat, tempo, notater, opptaker med mer) og **Konsert** til slutt. Navnet på hver knapp står under den, og en prikk på Notater, Opptaker eller Filer betyr at sangen allerede har noen. Tonearten er bandets, og capoen er din egen.
 - **Handlinger**: legg til i en liste, oppdater fra fil, last ned, historikk, rediger og slett.
 
 ### Transponering, capo og akkordnavn
 
-- **−** og **+** ved **Toneart** flytter alle akkordene ned eller opp en halvtone, og feltet viser tonearten du er i. Når du har flyttet den, tar **Original** under feltet deg tilbake. Dette er din egen innstilling: den huskes for deg på alle enheter og endrer ikke hva resten av bandet ser.
-- **Capo** viser akkordene du spiller med capo på det båndet.
+- **−** og **+** ved **Toneart** flytter alle akkordene ned eller opp en halvtone, og feltet viser tonearten du er i. Når du har flyttet den, tar **Original** under feltet deg tilbake. Tonearten er felles: alle i bandet ser sangen i den. De som bare har lesetilgang, kan ikke endre den.
+- **Min capo** viser grepene du spiller med capo på det båndet: går sangen i A og du har capo på 2, ser du G. Det er din egen innstilling, den huskes på alle enheter og endrer ingenting for resten av bandet. Tabulatur beholder båndnumrene sine.
+- Et **Capo-notat** ved tittelen betyr at arket er skrevet med capo på det båndet. Det er bare et notat og endrer ingen akkorder. Sett eller fjern det når du redigerer sangen. Er arket allerede skrevet som grep, lar du **Min capo** stå av.
 - Trykker du på en akkord, vises diagrammet for instrumentet ditt: gitar, ukulele eller piano. Velg ditt, eller ingen, under **Sanger → Akkorddiagrammer** i [innstillingene](/help/account-and-data#innstillinger) dine.
 - Akkordene skrives med bokstaver (C D E) eller som solfège (Do Re Mi), slik du velger under **Sanger → Akkordnavn** i [innstillingene](/help/account-and-data#innstillinger) dine.
 
@@ -53,7 +54,7 @@ Trykk på blyanten ved tittelen, eller **Rediger** på sangsiden.
 
 Fyll inn tittel, artist, hvem som skrev musikken og teksten (**Musikk**, **Tekst**), språk, toneart, BPM, taktart, varighet og stikkord. Legg til en YouTube- eller Spotify-lenke for å få en liten spiller i sangens verktøylinje.
 
-Knappene **− / +** ved tonearten setter bandets transponering for sangen: alle ser den i den tonearten, med mindre de har valgt sin egen transponering på sangsiden. Selve arket endres ikke.
+Knappene **− / +** ved tonearten setter bandets transponering for sangen: alle ser den i den tonearten, akkurat som når du flytter **Toneart** på sangsiden. Selve arket endres ikke.
 
 ![ChordPro-redigereren.](song-edit-lyrics)
 

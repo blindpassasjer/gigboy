@@ -16,7 +16,7 @@ type PrintLayout = 'sheet' | 'charts';
 function songMetaLine(song: Song): string {
   const parts: string[] = [];
   if (song.key) parts.push(i18n.t('setlistPages.metaKey', { key: song.key }));
-  if (song.capo && song.capo > 0) parts.push(i18n.t('songView.capo', { capo: song.capo }));
+  if (song.capo && song.capo > 0) parts.push(i18n.t('songView.capoNote', { capo: song.capo }));
   if (song.tempo) parts.push(i18n.t('setlistPages.metaBpm', { tempo: song.tempo }));
   if (song.timeSignature) parts.push(song.timeSignature);
   if (song.durationSeconds) parts.push(formatDuration(song.durationSeconds));

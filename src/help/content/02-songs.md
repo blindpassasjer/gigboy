@@ -35,13 +35,14 @@ You have three ways to get a song in:
 
 Above the chord sheet the song page has two parts:
 
-- **Settings and tools** — one row with the **Key** and **Capo** steppers, a button for each [tool](/help/practice-tools) (tuner, tempo, notes, recorder and more), and **Concert** at the end. Each button's name is written under it, and a dot on Notes, Recorder or Files means the song already has some. Your key is your own: each bandmate keeps theirs, so the horn player can read in E♭ without touching anyone else's chart.
+- **Settings and tools** — one row with the **Key** and **My capo** steppers, a button for each [tool](/help/practice-tools) (tuner, tempo, notes, recorder and more), and **Concert** at the end. Each button's name is written under it, and a dot on Notes, Recorder or Files means the song already has some. The key is the band's, and the capo is your own.
 - **Actions** — add to a list, update from a file, download, history, edit and delete.
 
 ### Transpose, capo and chord names
 
-- The **−** and **+** beside **Key** move every chord down or up a semitone, and the box shows the key you're in. Once you've moved it, **Original** under the box takes you back. This is your own setting: it's remembered for you, on every device, and doesn't change what the rest of the band sees.
-- **Capo** shows the chords you play with a capo on that fret.
+- The **−** and **+** beside **Key** move every chord down or up a semitone, and the box shows the key you're in. Once you've moved it, **Original** under the box takes you back. The key is shared: everyone in the band sees the song in it. Viewers can't change it.
+- **My capo** shows the chord shapes you play with a capo on that fret: with the song in A and your capo on 2, you see G. It's your own setting, remembered on every device, and changes nothing for your bandmates. Tablature keeps its fret numbers.
+- A **Capo note** by the title means the chart was written with a capo on that fret. It's only a note and changes no chords. Set or clear it when you edit the song. If the chart is already written as shapes, leave **My capo** off.
 - Tapping a chord shows its diagram for your instrument: guitar, ukulele or piano. Pick yours, or none, under **Songs → Chord diagrams** in your [preferences](/help/account-and-data#preferences).
 - Chords are written as letters (C D E) or in solfège (Do Re Mi), as you choose under **Songs → Chord names** in your [preferences](/help/account-and-data#preferences).
 
@@ -53,7 +54,7 @@ Press the pencil next to the title, or **Edit** on the song page.
 
 Fill in the title, artist, who wrote the music and the lyrics (**Music by**, **Lyrics by**), language, key, BPM, time signature, duration and tags. Add a YouTube or Spotify link to get a small player in the song's toolbar.
 
-The **− / +** buttons next to the key set the band's transpose for the song: everyone sees it in that key unless they've set their own transpose on the song page. The chart itself isn't changed.
+The **− / +** buttons next to the key set the band's transpose for the song: everyone sees it in that key, the same as moving **Key** on the song page. The chart itself isn't changed.
 
 ![The ChordPro editor.](song-edit-lyrics)
 

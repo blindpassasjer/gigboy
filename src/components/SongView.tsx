@@ -40,7 +40,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { useSongRecordings } from '../hooks/useSongRecordings';
 import { useSongAttachments } from '../hooks/useSongAttachments';
-import { useSongTranspose } from '../hooks/useSongTranspose';
+import { useMyCapo } from '../hooks/useMyCapo';
 import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
 import SongHistoryPanel from './SongHistoryPanel';
 import { buildSongSurfaceStyle } from '../utils/songColorStyles';
@@ -85,7 +85,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const pageState = location.state as SongPageState | null;
-  const [transpose, setTranspose] = useState(0);
   const [activeChord, setActiveChord] = useState<ActiveChord | null>(null);
   const [updatingFromFile, setUpdatingFromFile] = useState(false);
   const updateFromFileInputRef = useRef<HTMLInputElement>(null);
@@ -97,6 +96,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     bandSongListsByBandId,
     bandSetlistsByBandId,
     updateBandSong,
+    saveBandSongTranspose,
     refreshBandSongs,
     addSongToBandSongList,
     removeSongFromBandSongList,
@@ -115,12 +115,18 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const band = availableBands.find((b) => b.id === bandId) ?? null;
   const canEditBand = !user || !band ? true : band.memberRoles?.[user.id] !== 'viewer';
 
-  const {
-    myTranspose,
-    seed: transposeSeed,
-    pinForMe: pinTransposeForMe,
-    clearMine: clearMyTransposePref,
-  } = useSongTranspose({ bandId, songId: song.id, bandDefault: song.preferredTranspose });
+  // The key is the band's: moving it here moves it for everyone. The capo is this member's
+  // own, and turns the chords into the shapes they play above it.
+  const transpose = song.preferredTranspose ?? 0;
+  const [capo, saveCapo] = useMyCapo(bandId, song.id);
+  async function setTranspose(next: number) {
+    const err = await saveBandSongTranspose(bandId, song.id, next);
+    if (err) toast.error(t('songView.updateKeyFailed', { error: err }));
+  }
+  async function setCapo(next: number) {
+    const err = await saveCapo(next);
+    if (err) toast.error(t('songView.updateCapoFailed', { error: err }));
+  }
 
   const chordVoicings = useBandChordVoicings(bandId, canEditBand);
 
@@ -223,31 +229,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     setShowHistory(false);
   }, [song.id]);
 
-  // Set while the member is working the +/- controls, so the auto-save effect below only
-  // persists deliberate adjustments and never the initial seed.
-  const transposeInteractedRef = useRef(false);
-
-  // Seed the live transpose from the member's saved override for this song (or the song's
-  // stored fallback / original key). Also fires when they reset (clearMine bumps the token).
-  useEffect(() => {
-    transposeInteractedRef.current = false;
-    setTranspose(transposeSeed.value);
-  }, [transposeSeed]);
-
-  // Transpose is per-member and sticky: whatever the member dials in is saved for them,
-  // debounced so a run of +/- taps is one write. No explicit "save" button.
-  useEffect(() => {
-    if (!transposeInteractedRef.current) return;
-    if (myTranspose === transpose) return;
-    const id = setTimeout(() => { void pinTransposeForMe(transpose); }, 800);
-    return () => clearTimeout(id);
-  }, [transpose, myTranspose, pinTransposeForMe]);
-
-  const adjustTranspose = useCallback((next: (t: number) => number) => {
-    transposeInteractedRef.current = true;
-    setTranspose(next);
-  }, []);
-
   const handleChordClick = useCallback(
     (chord: string, rect: DOMRect, element: HTMLElement, occurrence: ChordOccurrence) => {
       setActiveChord(prev =>
@@ -261,7 +242,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     async (newChordName: string, frets: number[]) => {
       if (!activeChord || !chordInstrument || chordInstrument === 'piano') return;
       await chordVoicings.save(chordInstrument, newChordName, frets);
-      const rawNewChord = transposeChord(newChordName, -transpose);
+      const rawNewChord = transposeChord(newChordName, capo - transpose);
       const nextChordpro = replaceChordOccurrence(
         song.chordpro,
         activeChord.occurrence.sourceLine,
@@ -279,7 +260,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
       }
       setActiveChord(prev => (prev ? { ...prev, chord: newChordName } : prev));
     },
-    [activeChord, chordInstrument, chordVoicings, transpose, song, bandId, updateBandSong],
+    [activeChord, chordInstrument, chordVoicings, transpose, capo, song, bandId, updateBandSong],
   );
 
   // Keyed on the element, not the whole activeChord: its rect changes on every scroll and must not re-attach listeners.
@@ -296,10 +277,10 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     };
   }, [activeChordElement]);
 
-  // Close the chord diagram when transpose changes so it can't show a stale chord name
+  // Close the chord diagram when the key or capo changes so it can't show a stale chord name
   useEffect(() => {
     setActiveChord(null);
-  }, [transpose]);
+  }, [transpose, capo]);
 
   async function handleRename() {
     const nextTitle = await showPromptToast(t('songView.renameSong'), {
@@ -339,26 +320,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
     toast.success(t('songView.movedToTrash'));
     navigate(songPageState.backTo ?? `/bands/${bandId}/library`, { state: songPageState });
-  }
-
-  async function handleResetTranspose() {
-    transposeInteractedRef.current = false;
-    setTranspose(0);
-    try {
-      await clearMyTransposePref();
-    } catch (err) {
-      toast.error(t('songView.resetTransposeFailed', { error: err instanceof Error ? err.message : String(err) }));
-    }
-  }
-
-  async function handleUpdateCapo(newCapo: number) {
-    const nextSong: Song = {
-      ...song,
-      capo: newCapo,
-      updatedAt: new Date().toISOString(),
-    };
-    const err = await updateBandSong(bandId, nextSong);
-    if (err) toast.error(t('songView.updateCapoFailed', { error: err }));
   }
 
   async function handleUpdateFromFile(files: FileList | null) {
@@ -442,7 +403,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
       '--song-header-accent': accentColor,
     } as CSSProperties)
     : undefined;
-  const canResetTranspose = transpose !== 0;
+  const canResetTranspose = canEditBand && transpose !== 0;
 
   return (
     <div className="song-view">
@@ -478,6 +439,11 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
             {song.tags?.map((t) => <span key={t} className="tag">{t}</span>)}
             <SongMetaBadges song={song} counts={badgeCounts} />
+            {(song.capo ?? 0) > 0 && (
+              <span className="song-meta-badge" title={t('songView.capoNoteHint')}>
+                {t('songView.capoNote', { capo: song.capo })}
+              </span>
+            )}
           </div>
         </div>
 
@@ -568,9 +534,10 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   <div className={`key-stepper${transpose !== 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.keyCaption')}>
                     <button
                       type="button"
-                      onClick={() => adjustTranspose((t) => t - 1)}
-                      aria-label={t('songView.transposeDown')}
-                      title={t('songView.transposeDown')}
+                      onClick={() => { void setTranspose(transpose - 1); }}
+                      disabled={!canEditBand || transpose <= -11}
+                      aria-label={t('songForm.transposeDown')}
+                      title={t('songForm.transposeDown')}
                       className="key-stepper-btn"
                     >
                       −
@@ -587,9 +554,10 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     </span>
                     <button
                       type="button"
-                      onClick={() => adjustTranspose((t) => t + 1)}
-                      aria-label={t('songView.transposeUp')}
-                      title={t('songView.transposeUp')}
+                      onClick={() => { void setTranspose(transpose + 1); }}
+                      disabled={!canEditBand || transpose >= 11}
+                      aria-label={t('songForm.transposeUp')}
+                      title={t('songForm.transposeUp')}
                       className="key-stepper-btn"
                     >
                       +
@@ -599,7 +567,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   {canResetTranspose ? (
                     <button
                       type="button"
-                      onClick={() => { void handleResetTranspose(); }}
+                      onClick={() => { void setTranspose(0); }}
                       aria-label={t('songView.resetToOriginalKey')}
                       title={t('songView.resetToOriginalKey')}
                       className="song-tool-caption key-stepper-reset"
@@ -613,32 +581,32 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 </div>
 
                 <div className="song-tool song-tool--stepper">
-                  <div className={`key-stepper${(song.capo ?? 0) > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.capoCaption')}>
+                  <div className={`key-stepper${capo > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.myCapoCaption')}>
                     <button
                       type="button"
                       className="key-stepper-btn"
-                      onClick={() => { void handleUpdateCapo(Math.max(0, (song.capo ?? 0) - 1)); }}
-                      disabled={(song.capo ?? 0) <= 0}
+                      onClick={() => { void setCapo(Math.max(0, capo - 1)); }}
+                      disabled={capo <= 0}
                       aria-label={t('songView.decreaseCapo')}
                       title={t('songView.decreaseCapo')}
                     >
                       −
                     </button>
                     <span className="key-stepper-value" aria-live="polite">
-                      <b>{(song.capo ?? 0) === 0 ? t('songView.capoOff') : song.capo}</b>
+                      <b>{capo === 0 ? t('songView.capoOff') : capo}</b>
                     </span>
                     <button
                       type="button"
                       className="key-stepper-btn"
-                      onClick={() => { void handleUpdateCapo(Math.min(12, (song.capo ?? 0) + 1)); }}
-                      disabled={(song.capo ?? 0) >= 12}
+                      onClick={() => { void setCapo(Math.min(12, capo + 1)); }}
+                      disabled={capo >= 12}
                       aria-label={t('songView.increaseCapo')}
                       title={t('songView.increaseCapo')}
                     >
                       +
                     </button>
                   </div>
-                  <span className="song-tool-caption">{t('songView.capoCaption')}</span>
+                  <span className="song-tool-caption">{t('songView.myCapoCaption')}</span>
                 </div>
               </div>
 
@@ -919,6 +887,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
           <ChordDisplay
             chordpro={song.chordpro}
             transpose={transpose}
+            capo={capo}
             notation={chordNotation}
             timeSignature={song.timeSignature}
             instrument={chordInstrument ?? undefined}

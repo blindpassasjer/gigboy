@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Key** on the song page now changes the song for the whole band, instead of only for you. Personal
+  transposes saved before no longer apply: everyone sees the band's key.
+- The capo is now your own. **My capo** on the song page shows the chord shapes you play with a capo on
+  that fret, there and in concert mode, and changes nothing for your bandmates. It used to be a label
+  shared by the band that left the chords as they were.
+- A capo already set on a song stays as a **Capo note** beside its title and still doesn't change any
+  chords. You can edit it in the song form.
+
 ## [0.7.1] - 2026-12-23
 
 ### Changed

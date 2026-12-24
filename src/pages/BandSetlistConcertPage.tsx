@@ -5,7 +5,7 @@ import { useBands } from '../context/BandsContext';
 import { breaksAfterSongIndex, buildSetlistEntries, splitIntoSets } from '../lib/setlistBreaks';
 import ConcertModeView from '../components/ConcertModeView';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useBandTransposePrefs } from '../hooks/useBandTransposePrefs';
+import { useBandCapos } from '../hooks/useBandCapos';
 import { useSetlistSession } from '../hooks/useSetlistSession';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +55,7 @@ export default function BandSetlistConcertPage() {
     : `/bands`;
   const backRoute = returnTo?.path ?? setlistRoute;
 
-  const transposeBySongId = useBandTransposePrefs(bandId);
+  const capoBySongId = useBandCapos(bandId);
   const { user } = useAuth();
   const session = useSetlistSession({ bandId, setlistId, currentUserId: user?.id });
 
@@ -88,7 +88,7 @@ export default function BandSetlistConcertPage() {
       songNotes={setlist.songNotes}
       bandId={bandId}
       canUseMetronome={true}
-      transposeBySongId={transposeBySongId}
+      capoBySongId={capoBySongId}
       session={session}
       breaksAfter={breaksAfter}
     />
