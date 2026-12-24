@@ -4,7 +4,7 @@ import { parseBeatsPerBar } from './metronome';
  * The band's place in a song while the leader's autoscroll runs, shared in a setlist session.
  * It's a time into the song, not a scroll position: screens differ in size and text size, so
  * each works out for itself where that time is on its own chart (see ScrollTimeline).
- * Times (`at`, `downbeatAt`) are on the session's shared clock (see useServerClockOffset).
+ * Times (`at`, `downbeatAt`) are on the session's shared clock (see useServerClock).
  */
 export interface SessionPlayback {
   songIndex: number;
@@ -24,8 +24,10 @@ export interface SessionPlayback {
   beatsPerBar: number;
 }
 
-// Time for a count-in to reach every device before its first beat.
+// Time for a count-in to reach every device before its first beat: this, or more for a leader on
+// a slow connection, who also has to hear back that it got through.
 export const COUNT_IN_LEAD_MS = 700;
+const COUNT_IN_LEAD_MAX_MS = 3000;
 // Whole bars, at least this long together: one bar at most tempos, two or more on a fast song.
 const COUNT_IN_MIN_MS = 2000;
 const COUNTDOWN_SECONDS = 3;
@@ -38,11 +40,13 @@ function beatMs(bpm: number | null): number {
   return 60000 / (bpm ?? 60);
 }
 
-/** The count-in fields for a song counted in from `now` (shared clock). */
+/** The count-in fields for a song counted in from `now` (shared clock) by a leader whose
+ * messages take up to `roundTrip` ms there and back. */
 export function planCountIn(
   tempo: number | undefined,
   timeSignature: string | undefined,
   now: number,
+  roundTrip = 0,
 ): Pick<SessionPlayback, 'downbeatAt' | 'countInBeats' | 'bpm' | 'beatsPerBar'> {
   // Rounded like the metronome's own beat, so the two stay together.
   const bpm = typeof tempo === 'number' && Number.isFinite(tempo) && Math.round(tempo) > 0 ? Math.round(tempo) : null;
@@ -50,7 +54,8 @@ export function planCountIn(
   const countInBeats = bpm === null
     ? COUNTDOWN_SECONDS
     : beatsPerBar * Math.ceil(COUNT_IN_MIN_MS / (beatsPerBar * beatMs(bpm)));
-  return { downbeatAt: now + COUNT_IN_LEAD_MS + countInBeats * beatMs(bpm), countInBeats, bpm, beatsPerBar };
+  const leadMs = Math.min(COUNT_IN_LEAD_MAX_MS, Math.max(COUNT_IN_LEAD_MS, roundTrip * 2 + 200));
+  return { downbeatAt: now + leadMs + countInBeats * beatMs(bpm), countInBeats, bpm, beatsPerBar };
 }
 
 /** When the count-in's first beat falls. */

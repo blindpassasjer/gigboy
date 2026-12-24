@@ -927,6 +927,7 @@
     "plusBreaks": "+ {{minutes}} min de descanso"
   },
   "concert": {
+    "countInNotSent": "No se pudo avisar a la banda. Revisa la conexión y repite la cuenta.",
     "countIn": "Cuenta",
     "countInTitle": "Cuenta de entrada y empezar todos a la vez (C)",
     "countInCancel": "Toca para cancelar",

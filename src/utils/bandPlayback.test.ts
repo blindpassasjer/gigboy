@@ -33,6 +33,13 @@ describe('count-in', () => {
     expect(countInAt(p, start + 2000)).toBeNull();
   });
 
+  it('leaves a leader on a slow connection more time to reach the band', () => {
+    const start = (roundTrip: number) => countInStart(planCountIn(120, '4/4', 0, roundTrip));
+    expect(start(50)).toBe(COUNT_IN_LEAD_MS);
+    expect(start(600)).toBe(1400);
+    expect(start(60_000)).toBe(3000);
+  });
+
   it('starts again from 1 in each bar', () => {
     const p = playback(planCountIn(240, '4/4', 0));
     expect(countInAt(p, countInStart(p)! + 4 * 250)?.label).toBe(1);

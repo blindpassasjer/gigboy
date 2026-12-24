@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { flushSync } from 'react-dom';
+import toast from '../utils/anchoredToast';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AudioLines,
@@ -31,7 +32,7 @@ import ChordDisplay from './ChordDisplay';
 import ChordDiagram, { type DiagramInstrument } from './ChordDiagram';
 import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
 import type { useSetlistSession } from '../hooks/useSetlistSession';
-import { useServerClockOffset } from '../hooks/useServerClockOffset';
+import { useServerClock } from '../hooks/useServerClock';
 import SongTextNotesOverlay from './SongTextNotesOverlay';
 import ConcertCountIn from './ConcertCountIn';
 import ConcertMetronomeFlash from './ConcertMetronomeFlash';
@@ -744,7 +745,7 @@ export default function ConcertModeView({
   const sessionMode = session?.mode ?? 'solo';
   const sessionState = session?.state ?? null;
   // Leading or following: the metronome keeps the band's beat, on the server's clock.
-  const sharedClock = useServerClockOffset(sessionMode !== 'solo');
+  const { offset: sharedClock, roundTrip } = useServerClock(sessionMode !== 'solo');
 
   // The band's scroll and count-in. Leading, it's set here and sent out; following, it's the
   // leader's; alone, only the count-in is used. Its times are on `bandClock`.
@@ -760,7 +761,9 @@ export default function ConcertModeView({
     playbackRef.current = next;
     setOwnPlayback(next);
     // With its song, which the server matches it against.
-    if (sessionMode === 'lead') sendToBand?.(next ? { songIndex: next.songIndex, playback: next } : { playback: null });
+    return sessionMode === 'lead' && sendToBand
+      ? sendToBand(next ? { songIndex: next.songIndex, playback: next } : { playback: null })
+      : Promise.resolve(true);
   }, [sessionMode, sendToBand]);
   // Following, but stopped here by a tap; another tap goes back to the band.
   const [leftBand, setLeftBand] = useState(false);
@@ -1181,12 +1184,28 @@ export default function ConcertModeView({
   // Count in, then start: everyone's screen when leading, just this one when playing alone.
   const startCountIn = useCallback(() => {
     if (!activeSong || bandClock === null || sessionMode === 'follow') return;
-    const plan = planCountIn(activeSong.tempo, activeSong.timeSignature, performance.now() + bandClock);
+    const plan = planCountIn(activeSong.tempo, activeSong.timeSignature, performance.now() + bandClock, roundTrip);
     startPause(null);
     const seconds = secondsHere();
     setScrolling(false);
-    publishPlayback({ songIndex: currentIndex, seconds, at: plan.downbeatAt!, running: true, duration: leaderDuration, ...plan });
-  }, [activeSong, bandClock, sessionMode, startPause, secondsHere, publishPlayback, currentIndex, leaderDuration]);
+    const countIn: SessionPlayback = {
+      songIndex: currentIndex, seconds, at: plan.downbeatAt!, running: true, duration: leaderDuration, ...plan,
+    };
+    // Leading, it only goes ahead once the server has it, before the first beat: better no
+    // count than one the rest of the band can't see.
+    const sent = publishPlayback(countIn);
+    if (sessionMode !== 'lead') return;
+    const callOff = () => {
+      if (playbackRef.current !== countIn) return;
+      void publishPlayback(null);
+      toast.error(t('concert.countInNotSent'));
+    };
+    const deadline = window.setTimeout(callOff, countInStart(plan)! - (performance.now() + bandClock));
+    void sent.then((ok) => {
+      window.clearTimeout(deadline);
+      if (!ok) callOff();
+    });
+  }, [t, roundTrip, activeSong, bandClock, sessionMode, startPause, secondsHere, publishPlayback, currentIndex, leaderDuration]);
 
   // Autoscroll loop. scrollTop rounds to whole pixels, so keep the fractional position ourselves; slow
   // speeds would otherwise never advance. While the user scrolls by hand (a finger down, or the

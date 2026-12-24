@@ -22,7 +22,7 @@ interface Props {
   downbeatColorName?: string;
   /**
    * A clock shared with other devices, as its lead over `performance.now()` in ms (see
-   * useServerClockOffset). Given, the bars are counted from its zero, so every device on it
+   * useServerClock). Given, the bars are counted from its zero, so every device on it
    * with the same song keeps the same beat. null/undefined = this device's own beat.
    */
   sharedClock?: number | null;

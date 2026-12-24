@@ -1084,6 +1084,7 @@
     "plusBreaks": "+ {{minutes}} min break"
   },
   "concert": {
+    "countInNotSent": "Couldn't reach the band. Check your connection and count in again.",
     "countIn": "Count in",
     "countInTitle": "Count in, then start together (C)",
     "countInCancel": "Tap to cancel",

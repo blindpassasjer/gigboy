@@ -72,24 +72,32 @@ export function useSetlistSession({ bandId, setlistId, currentUserId }: Params) 
     && (isDemoMode ? state.hostUserId === DEMO_SESSION_HOST_ID : state.hostUserId === currentUserId);
 
   // One update at a time, so they arrive in order; what comes in meanwhile goes out together.
+  // Resolves to whether it got through to the server.
   const pendingPatchRef = useRef<SessionPatch | null>(null);
+  const waitingRef = useRef<((sent: boolean) => void)[]>([]);
   const pushingRef = useRef(false);
   const push = useCallback(
-    (patch: SessionPatch) => {
-      if (modeRef.current !== 'lead' || !bandId || !setlistId) return;
+    (patch: SessionPatch): Promise<boolean> => {
+      if (modeRef.current !== 'lead' || !bandId || !setlistId) return Promise.resolve(false);
       pendingPatchRef.current = { ...pendingPatchRef.current, ...patch };
       sentRef.current = { ...sentRef.current, ...patch };
-      if (pushingRef.current) return;
+      const result = new Promise<boolean>((resolve) => { waitingRef.current.push(resolve); });
+      if (pushingRef.current) return result;
       pushingRef.current = true;
       void (async () => {
         while (pendingPatchRef.current) {
-          const next = pendingPatchRef.current;
-          pendingPatchRef.current = null;
           await claimRef.current;
-          if (modeRef.current === 'lead') await pushSetlistSession(bandId, setlistId, next).catch(() => {});
+          const next = pendingPatchRef.current;
+          const waiting = waitingRef.current;
+          pendingPatchRef.current = null;
+          waitingRef.current = [];
+          const sent = modeRef.current === 'lead'
+            && await pushSetlistSession(bandId, setlistId, next).then(() => true, () => false);
+          waiting.forEach((resolve) => resolve(sent));
         }
         pushingRef.current = false;
       })();
+      return result;
     },
     [bandId, setlistId],
   );
@@ -101,7 +109,7 @@ export function useSetlistSession({ bandId, setlistId, currentUserId }: Params) 
     claimSetlistHost(bandId, setlistId)
       .then((s) => {
         setState(s);
-        push(sentRef.current);
+        void push(sentRef.current);
       })
       .catch(() => {}); // someone else has it now, or still offline
   }, [lostLead, bandId, setlistId, push]);
