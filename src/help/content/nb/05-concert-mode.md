@@ -107,12 +107,22 @@ Trykk på listeknappen for å åpne panelet **Sanger i settlisten** og hoppe ret
 Når du spiller en settliste, viser tannhjulet også **Alene / Følg / Led**:
 
 - **Alene**: du navigerer på egen hånd.
-- **Led**: navigeringen din styrer alle andre: sang, side og transponering.
+- **Led**: navigeringen din styrer alle andre: sang, side, transponering, inntelling og autorulling.
 - **Følg**: skjermen din følger den som leder.
 
 Én person (for eksempel vokalisten) velger **Led**, og alle andre velger **Følg**. Panelet viser hvem som leder akkurat nå.
 
-Mens du leder eller følger, holder taktblinket og klikket samme takt på alle enhetene i økten, med første slag i takten samtidig. Hver enhet trenger bare å være på nett, via Wi-Fi eller mobildata. De treffer så presist som forbindelsen tillater: vanligvis innenfor omtrent 10 ms, og noen titalls ms i verste fall på en treg mobilforbindelse. Den felles takten går på sin egen klokke, så den kan ikke startes på en inntelling, og den følger ikke en trommeslager som øker eller senker tempoet. (En Bluetooth-høyttaler eller -hodetelefoner legger til sin egen forsinkelse på klikket.)
+Mens du leder eller følger, holder taktblinket og klikket samme takt på alle enhetene i økten, med første slag i takten samtidig. Hver enhet trenger bare å være på nett, via Wi-Fi eller mobildata. De treffer så presist som forbindelsen tillater: vanligvis innenfor omtrent 10 ms, og noen titalls ms i verste fall på en treg mobilforbindelse. Taktene telles fra den siste inntellingen i sangen (se under). Takten følger ikke en trommeslager som øker eller senker tempoet. (En Bluetooth-høyttaler eller -hodetelefoner legger til sin egen forsinkelse på klikket.)
+
+### Tell inn bandet
+
+Når du leder, ligger knappen **Tell inn** nederst på skjermen (**C** på et tastatur; den er også i hurtigmenyen). Trykk på den, og alle skjermene i økten viser ett kjempestort tall per slag, i sangens BPM og taktart: én takt, eller to eller flere hvis sangen er rask. På det første slaget etterpå starter autorullingen samtidig hos alle. En sang uten BPM får i stedet en nedtelling, 3-2-1, i sekunder. Trykk på tallet for å avbryte.
+
+- **Autorullingen følger lederen.** Når lederen starter, pauser, spoler tilbake, ruller for hånd eller endrer farten, blir alle med. Hver skjerm viser samme sted i sangen, uansett skjermstørrelse og tekststørrelse.
+- **Med sider** blar sidene seg selv hos den som følger, når lederens autorulling kommer dit. Bruker lederen også sider, følger de andre lederens sidebytter, som før.
+- **Du kan se deg rundt mens du følger.** Rull for hånd, og skjermen går tilbake til bandet etter tre sekunder. Trykk for å stoppe bare din egen skjerm, og trykk igjen for å bli med.
+- **Midt i en sang** starter inntellingen der lederens skjerm er, praktisk når dere tar det igjen fra refrenget.
+- **På egen hånd**, med **Alene** eller en enkelt sang, teller **Tell inn** i hurtigmenyen inn bare på denne skjermen.
 
 ## Stoppe
 

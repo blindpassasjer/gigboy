@@ -1,6 +1,7 @@
 import i18n from '../i18n';
 import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
+import type { SessionPlayback } from '../utils/bandPlayback';
 
 export interface SetlistSessionHost {
   id: string;
@@ -18,13 +19,16 @@ export interface SetlistSessionState {
    * that the leader's page carries on past its own. */
   lastLineId: number | null;
   transpose: number;
+  /** The leader's autoscroll (or count-in) in this song; null when it isn't under way. */
+  playback: SessionPlayback | null;
   hostUserId: string | null;
   host: SetlistSessionHost | null;
 }
 
-export type SessionPatch = Partial<Pick<SetlistSessionState, 'songIndex' | 'pageIndex' | 'lineId' | 'lastLineId' | 'transpose'>>;
+export type SessionPatch = Partial<Pick<SetlistSessionState, 'songIndex' | 'pageIndex' | 'lineId' | 'lastLineId' | 'transpose' | 'playback'>>;
 
 const API_BASE = '/api';
+const PUSH_TIMEOUT_MS = 5000;
 
 function sessionBase(bandId: string, setlistId: string): string {
   return `${API_BASE}/bands/${bandId}/setlists/${setlistId}/session`;
@@ -72,7 +76,7 @@ function demoReadState(setlistId: string): SetlistSessionState {
   } catch {
     // ignore
   }
-  return withDemoLeader({ songIndex: 0, pageIndex: 0, lineId: null, lastLineId: null, transpose: 0, hostUserId: null, host: null });
+  return withDemoLeader({ songIndex: 0, pageIndex: 0, lineId: null, lastLineId: null, transpose: 0, playback: null, hostUserId: null, host: null });
 }
 
 function demoWriteState(setlistId: string, state: SetlistSessionState): void {
@@ -131,7 +135,7 @@ export async function releaseSetlistHost(bandId: string, setlistId: string): Pro
   if (isDemoMode) {
     const current = demoReadState(setlistId);
     if (current.hostUserId === DEMO_HOST_ID) {
-      const next = withDemoLeader({ ...current, hostUserId: null, host: null });
+      const next = withDemoLeader({ ...current, playback: null, hostUserId: null, host: null });
       demoWriteState(setlistId, next);
       demoChannel(setlistId)?.postMessage(next);
     }
@@ -146,7 +150,10 @@ export async function pushSetlistSession(
   patch: SessionPatch,
 ): Promise<void> {
   if (isDemoMode) {
-    const next = { ...demoReadState(setlistId), ...patch, hostUserId: DEMO_HOST_ID, host: DEMO_SELF };
+    const current = demoReadState(setlistId);
+    const next = { ...current, ...patch, hostUserId: DEMO_HOST_ID, host: DEMO_SELF };
+    // Like the server: playback belongs to its song.
+    if (next.playback && next.playback.songIndex !== next.songIndex) next.playback = null;
     demoWriteState(setlistId, next);
     demoChannel(setlistId)?.postMessage(next);
     return;
@@ -154,6 +161,8 @@ export async function pushSetlistSession(
   await apiFetch<SetlistSessionState>(sessionBase(bandId, setlistId), {
     method: 'POST',
     body: JSON.stringify(patch),
+    // Later updates wait for this one (see useSetlistSession), so don't let it hang.
+    signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
   });
 }
 

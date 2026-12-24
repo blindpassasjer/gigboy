@@ -102,7 +102,8 @@ app.use(express.json({ limit: '5mb' }));
 // session lookup so it answers at once: the round trip is what the client measures by.
 app.get('/api/time', (_req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ now: Date.now() });
+  // Steady: it never jumps, as Date.now() does when the machine's clock is corrected.
+  res.json({ now: performance.timeOrigin + performance.now() });
 });
 
 app.use('/api', requireSameOriginWrites);

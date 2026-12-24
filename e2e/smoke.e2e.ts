@@ -63,6 +63,46 @@ test('concert mode: pages turn, the menu and its tuner open', async ({ page }) =
   await expect(page.getByRole('button', { name: /Stop tuner/ })).toHaveCount(0);
 });
 
+test('concert mode: a count-in starts the leader and a follower together', async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'an emulated phone draws only its front tab, and this needs two at once');
+  // Two tabs of the demo share a session, once they agree on its (random) setlist id.
+  await context.addInitScript(() => {
+    let seed = 7;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  });
+  const enter = async (tab: Page, role: 'Lead' | 'Follow') => {
+    await tab.goto('/');
+    await expect(tab.getByText('Amazing Grace').first()).toBeVisible();
+    await openSidebarLink(tab, 'Saturday Night Gig');
+    await tab.locator('a[title^="Start concert"]').first().click();
+    await expect(tab.locator('.concert-song-position')).toHaveText('1/4');
+    await tab.keyboard.press('m');
+    await tab.getByRole('radio', { name: 'Autoscroll', exact: true }).click();
+    await tab.getByRole('button', { name: role, exact: true }).click();
+    await tab.keyboard.press('Escape');
+  };
+  const follower = await context.newPage();
+  await follower.addInitScript(() => localStorage.setItem('gigboy.concert.quickMenuIntroSeen', '1'));
+  await enter(follower, 'Follow');
+  await enter(page, 'Lead');
+
+  await page.getByRole('button', { name: /^Count in/ }).click();
+  await Promise.all([page, follower].map(async (tab) => {
+    // Any beat will do: each shows for under a second.
+    const number = tab.locator('.concert-count-in-number', { hasText: /^[123]$/ });
+    await number.waitFor();
+    // It takes up a good share of the screen.
+    const height = await number.evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeGreaterThan(tab.viewportSize()!.height * 0.4);
+  }));
+  for (const tab of [page, follower]) {
+    await expect(tab.locator('.concert-count-in')).toHaveCount(0);
+    await expect(tab.getByRole('button', { name: /^Pause autoscroll/ })).toBeVisible();
+  }
+  await page.keyboard.press(' ');
+  await expect(follower.getByRole('button', { name: /^Start autoscroll/ })).toBeVisible();
+});
+
 test('user guide opens an article with its pictures', async ({ page }) => {
   await page.goto('/help');
   await page.getByRole('link', { name: /Concert mode/i }).first().click();

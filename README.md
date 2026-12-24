@@ -97,7 +97,7 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
 - **Calendar subscription** — each member gets a private link that keeps Google, Apple or Outlook
   calendar up to date with the band's gigs, including the schedule and contact
 - **Now-playing sync** — one device leads Concert Mode and the whole band's screens follow
-  to the same song, page, and transpose
+  to the same song, page, and transpose, with a count-in on every screen and autoscroll in sync
 - **Trash & restore** — soft-deleted songs, songlists, setlists, and press kits recover for
   30 days before they're gone for good
 - **Edit history** — every save is snapshotted; see who changed which line, diff any two

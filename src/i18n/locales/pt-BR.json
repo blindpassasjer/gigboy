@@ -927,6 +927,11 @@
     "plusBreaks": "+ {{minutes}} min de intervalo"
   },
   "concert": {
+    "countInNotSent": "Não foi possível avisar a banda. Confira a conexão e faça a contagem de novo.",
+    "countIn": "Contagem",
+    "countInTitle": "Fazer a contagem e começar juntos (C)",
+    "countInCancel": "Toque para cancelar",
+    "stopBandScroll": "Parar a rolagem da banda",
     "noSongs": "Nenhuma música para mostrar.",
     "goBack": "Voltar",
     "loadFailed": "Não foi possível carregar a música para o modo show.",

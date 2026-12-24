@@ -927,6 +927,11 @@
     "plusBreaks": "+ {{minutes}} min de descanso"
   },
   "concert": {
+    "countInNotSent": "No se pudo avisar a la banda. Revisa la conexión y repite la cuenta.",
+    "countIn": "Cuenta",
+    "countInTitle": "Cuenta de entrada y empezar todos a la vez (C)",
+    "countInCancel": "Toca para cancelar",
+    "stopBandScroll": "Detener el desplazamiento de la banda",
     "noSongs": "No hay canciones para mostrar.",
     "goBack": "Volver",
     "loadFailed": "No se pudo cargar la canción para el modo concierto.",

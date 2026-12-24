@@ -7157,6 +7157,127 @@ input, select, textarea { font: inherit; color: var(--text); }
   font-variant-numeric: tabular-nums;
 }
 
+/* Leading: the count-in button, between the previous and next buttons. */
+.concert-count-in-btn {
+  position: fixed;
+  z-index: 13;
+  bottom: .95rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--space-xl);
+  border: 2px solid var(--media-play);
+  border-radius: var(--radius-pill);
+  color: var(--media-play);
+  background: var(--surface);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .14);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .concert-count-in-btn {
+    padding: 0;
+  }
+
+  .concert-count-in-btn span {
+    display: none;
+  }
+}
+
+/* The count-in: one number per beat, as big as the screen allows. */
+.concert-count-in {
+  position: fixed;
+  inset: 0;
+  z-index: 8900; /* over everything but the beat flash */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  color: var(--accent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.concert-count-in.is-cancellable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.concert-count-in-song,
+.concert-count-in-hint {
+  flex: none;
+  margin: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-size: clamp(1.1rem, 3.5vmin, 2rem);
+  font-weight: 600;
+  text-align: center;
+}
+
+.concert-count-in-hint {
+  margin-top: 2vh;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* Digits are about .7em tall and .6em wide: this fills the height, or the width on a phone. */
+.concert-count-in-number {
+  flex: none;
+  font-size: min(92vh, 125vw);
+  font-size: min(92dvh, 125vw);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: .82;
+  animation: concert-count-in-beat .18s ease-out;
+}
+
+.concert-count-in-number.is-downbeat {
+  color: var(--text);
+}
+
+.concert-count-in-number.is-waiting {
+  opacity: .4;
+}
+
+.concert-count-in-beats {
+  flex: none;
+  display: flex;
+  gap: clamp(.5rem, 2vmin, 1.25rem);
+}
+
+.concert-count-in-beats span {
+  width: clamp(.6rem, 2.4vmin, 1.4rem);
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.concert-count-in-beats .is-done {
+  background: currentColor;
+}
+
+@keyframes concert-count-in-beat {
+  from { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concert-count-in-number {
+    animation: none;
+  }
+}
+
 /* The speed track, centred on the button; it fills down to the handle. */
 .concert-autoscroll-track {
   position: absolute;

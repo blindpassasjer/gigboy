@@ -928,6 +928,11 @@
     "plusBreaks": "+ {{minutes}} min di pausa"
   },
   "concert": {
+    "countInNotSent": "Impossibile raggiungere la band. Controlla la connessione e ripeti il conteggio.",
+    "countIn": "Conta",
+    "countInTitle": "Conta e partite tutti insieme (C)",
+    "countInCancel": "Tocca per annullare",
+    "stopBandScroll": "Ferma lo scorrimento della band",
     "noSongs": "Nessun brano da mostrare.",
     "goBack": "Torna indietro",
     "loadFailed": "Impossibile caricare il brano per la modalità concerto.",
