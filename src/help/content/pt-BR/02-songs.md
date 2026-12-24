@@ -35,13 +35,14 @@ Há três formas de incluir uma música:
 
 Acima da cifra, a página da música tem duas partes:
 
-- **Ajustes e ferramentas**: uma linha com **Tom** e **Capotraste**, um botão para cada [ferramenta](/help/practice-tools) (afinador, tempo, notas, gravador e mais) e **Show** no fim. O nome de cada botão fica embaixo dele, e um ponto em Notas, Gravador ou Arquivos indica que a música já tem algum. O tom é só seu: cada colega de banda tem o dele, então o naipe de metais pode ler em Mi♭ sem mexer na cifra de mais ninguém.
+- **Ajustes e ferramentas**: uma linha com **Tom** e **Meu capotraste**, um botão para cada [ferramenta](/help/practice-tools) (afinador, tempo, notas, gravador e mais) e **Show** no fim. O nome de cada botão fica embaixo dele, e um ponto em Notas, Gravador ou Arquivos indica que a música já tem algum. O tom é da banda, e o capotraste é só seu.
 - **Ações**: adicionar a uma lista, atualizar a partir de um arquivo, baixar, histórico, editar e excluir.
 
 ### Transposição, capotraste e nomes dos acordes
 
-- **−** e **+** ao lado de **Tom** descem ou sobem todos os acordes um semitom, e a caixa mostra o tom em que você está. Depois de mudar, **Original** embaixo da caixa leva você de volta. Essa configuração é só sua: fica salva para você, em todos os dispositivos, e não muda o que o resto da banda vê.
-- **Capotraste** mostra os acordes que você toca com o capotraste naquela casa.
+- **−** e **+** ao lado de **Tom** descem ou sobem todos os acordes um semitom, e a caixa mostra o tom em que você está. Depois de mudar, **Original** embaixo da caixa leva você de volta. O tom é compartilhado: toda a banda vê a música nele. Quem só tem acesso de leitura não pode mudá-lo.
+- **Meu capotraste** mostra as formas dos acordes que você toca com o capotraste naquela casa: com a música em Lá e o capotraste na 2, você vê Sol. Essa configuração é só sua, fica salva em todos os dispositivos e não muda nada para seus colegas. As tablaturas mantêm os números das casas.
+- Uma **Nota de capotraste** junto ao título indica que a cifra foi escrita com capotraste naquela casa. É só uma nota e não muda nenhum acorde. Defina ou remova ao editar a música. Se a cifra já foi escrita com as formas, deixe **Meu capotraste** desligado.
 - Tocar em um acorde mostra o diagrama dele para o seu instrumento: violão, ukulele ou piano. Escolha o seu, ou nenhum, em **Músicas → Diagramas de acordes** nas suas [preferências](/help/account-and-data#preferencias).
 - Os acordes são escritos com letras (C D E) ou em solfejo (Do Re Mi), como você escolher em **Músicas → Nomes dos acordes** nas suas [preferências](/help/account-and-data#preferencias).
 
@@ -53,7 +54,7 @@ Aperte o lápis ao lado do título, ou **Editar** na página da música.
 
 Preencha título, artista, quem fez a música e a letra (**Música**, **Letra**), idioma, tom, BPM, fórmula de compasso, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música.
 
-Os botões **− / +** ao lado do tom definem a transposição da banda para a música: todos a veem nesse tom, a menos que tenham definido a própria transposição na página da música. A cifra em si não é alterada.
+Os botões **− / +** ao lado do tom definem a transposição da banda para a música: todos a veem nesse tom, como ao mudar o **Tom** na página da música. A cifra em si não é alterada.
 
 ![O editor ChordPro.](song-edit-lyrics)
 

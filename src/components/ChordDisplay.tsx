@@ -23,7 +23,10 @@ export interface ChordOccurrence {
 
 interface Props {
   chordpro: string;
+  /** Semitones the band has moved the song by. */
   transpose?: number;
+  /** Fret this member's capo is on: chords are shown as the shapes played above it. */
+  capo?: number;
   showChords?: boolean;
   /**
    * Show the lyrics. Off leaves a chord chart: each line's chords in a row, with lines that
@@ -52,6 +55,7 @@ interface Props {
 export default function ChordDisplay({
   chordpro,
   transpose = 0,
+  capo = 0,
   showChords = true,
   showLyrics: showLyricsProp = true,
   notation = 'anglo',
@@ -73,6 +77,7 @@ export default function ChordDisplay({
           key={i}
           line={line}
           transpose={transpose}
+          capo={capo}
           showChords={showChords}
           showLyrics={showLyrics}
           notation={notation}
@@ -116,6 +121,7 @@ const SECTION_TYPES = new Set(['verse', 'chorus', 'intro', 'bridge', 'pre_chorus
 interface LineRendererProps {
   line: ParsedLine;
   transpose: number;
+  capo: number;
   showChords: boolean;
   showLyrics: boolean;
   notation: ChordNotation;
@@ -130,6 +136,7 @@ interface LineRendererProps {
 function LineRenderer({
   line,
   transpose,
+  capo,
   showChords,
   showLyrics,
   notation,
@@ -145,6 +152,7 @@ function LineRenderer({
     return <div className="chord-line chord-line--empty" data-line-id={line.lineId} />;
   }
 
+  // Tabs keep their fret numbers with a capo: some would land behind it.
   // Tabs and strumming patterns are for whoever plays the chords.
   if (line.type === 'tab') {
     if (!showChords) return null;
@@ -166,6 +174,7 @@ function LineRenderer({
         label={line.strumLabel}
         chords={strumChords}
         transpose={transpose}
+        capo={capo}
         bpm={bpm}
         timeSignature={timeSignature}
       />
@@ -182,6 +191,7 @@ function LineRenderer({
             key={j}
             line={subline}
             transpose={transpose}
+            capo={capo}
             showChords={showChords}
             showLyrics={showLyrics}
             notation={notation}
@@ -259,16 +269,16 @@ function LineRenderer({
                         className="chord-name-btn"
                         onClick={(e) => {
                           const el = e.currentTarget as HTMLElement;
-                          onChordClick(transposeChord(seg.chord, transpose), el.getBoundingClientRect(), el, {
+                          onChordClick(transposeChord(seg.chord, transpose - capo), el.getBoundingClientRect(), el, {
                             sourceLine: line.sourceLine ?? -1,
                             occurrenceIndex,
                           });
                         }}
                       >
-                        {convertChordNotation(transposeChord(seg.chord, transpose), notation)}
+                        {convertChordNotation(transposeChord(seg.chord, transpose - capo), notation)}
                       </button>
                     ) : (
-                      convertChordNotation(transposeChord(seg.chord, transpose), notation)
+                      convertChordNotation(transposeChord(seg.chord, transpose - capo), notation)
                     )
                   ) : (
                     <>&nbsp;</>

@@ -35,13 +35,14 @@ Hai tre modi per aggiungere un brano:
 
 Sopra lo spartito, la pagina del brano ha due parti:
 
-- **Impostazioni e strumenti**: una riga con **Tonalità** e **Capotasto**, un pulsante per ogni [strumento](/help/practice-tools) (accordatore, tempo, note, registratore e altro) e **Concerto** in fondo. Il nome di ogni pulsante è scritto sotto, e un puntino su Note, Registratore o File indica che il brano ne ha già. La tonalità è solo tua: ogni compagno ha la sua, così il fiatista può leggere in Mi♭ senza toccare lo spartito di nessun altro.
+- **Impostazioni e strumenti**: una riga con **Tonalità** e **Il mio capotasto**, un pulsante per ogni [strumento](/help/practice-tools) (accordatore, tempo, note, registratore e altro) e **Concerto** in fondo. Il nome di ogni pulsante è scritto sotto, e un puntino su Note, Registratore o File indica che il brano ne ha già. La tonalità è della band, il capotasto è solo tuo.
 - **Azioni**: aggiungere a una lista, aggiornare da file, scaricare, cronologia, modificare ed eliminare.
 
 ### Trasposizione, capotasto e nomi degli accordi
 
-- **−** e **+** accanto a **Tonalità** spostano ogni accordo giù o su di un semitono, e la casella mostra la tonalità in cui sei. Dopo averla cambiata, **Originale** sotto la casella ti riporta a quella di partenza. È un'impostazione solo tua: viene ricordata per te su tutti i dispositivi e non cambia ciò che vede il resto della band.
-- **Capotasto** mostra gli accordi che suoni con il capotasto a quel tasto.
+- **−** e **+** accanto a **Tonalità** spostano ogni accordo giù o su di un semitono, e la casella mostra la tonalità in cui sei. Dopo averla cambiata, **Originale** sotto la casella ti riporta a quella di partenza. La tonalità è condivisa: tutta la band vede il brano in quella tonalità. Chi ha solo accesso in lettura non può cambiarla.
+- **Il mio capotasto** mostra le posizioni che suoni con il capotasto a quel tasto: con il brano in La e il capotasto al 2, vedi Sol. È un'impostazione solo tua, ricordata su tutti i dispositivi, e non cambia nulla per i tuoi compagni. Le intavolature mantengono i loro numeri di tasto.
+- Una **Nota capotasto** accanto al titolo indica che lo spartito è stato scritto con il capotasto a quel tasto. È solo una nota e non cambia nessun accordo. Impostala o toglila quando modifichi il brano. Se lo spartito è già scritto con le posizioni, lascia disattivato **Il mio capotasto**.
 - Toccando un accordo compare il suo diagramma per il tuo strumento: chitarra, ukulele o pianoforte. Scegli il tuo, o nessuno, in **Brani → Diagrammi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
 - Gli accordi sono scritti con le lettere (C D E) o in solfeggio (Do Re Mi), come scegli in **Brani → Nomi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
 
@@ -53,7 +54,7 @@ Premi la matita accanto al titolo, oppure **Modifica** nella pagina del brano.
 
 Compila titolo, artista, chi ha scritto musica e testo (**Musica**, **Testo**), lingua, tonalità, BPM, tempo (metro), durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano.
 
-I pulsanti **− / +** accanto alla tonalità impostano la trasposizione della band per il brano: tutti lo vedono in quella tonalità, a meno che non abbiano impostato una propria trasposizione nella pagina del brano. Lo spartito in sé non cambia.
+I pulsanti **− / +** accanto alla tonalità impostano la trasposizione della band per il brano: tutti lo vedono in quella tonalità, proprio come quando cambi **Tonalità** nella pagina del brano. Lo spartito in sé non cambia.
 
 ![L'editor ChordPro.](song-edit-lyrics)
 

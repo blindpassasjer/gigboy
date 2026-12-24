@@ -48,6 +48,15 @@ describe('ChordDisplay lyrics / chords visibility', () => {
     expect(container.querySelector('.section-label')?.textContent).toBe('Verse');
   });
 
+  it('shows the shapes above the capo, and leaves tab frets alone', () => {
+    const { container } = render(<ChordDisplay chordpro={SONG} transpose={2} capo={2} showLyrics={false} />);
+    expect(chords(container)).toBe('C G Am F');
+    cleanup();
+    const capoOnly = render(<ChordDisplay chordpro={SONG} capo={2} showLyrics={false} />).container;
+    expect(chords(capoOnly)).toBe('A# F Gm D#');
+    expect(capoOnly.querySelector('.tab-content')?.textContent).toContain('0');
+  });
+
   it('falls back to lyrics when both are hidden', () => {
     const { container } = render(<ChordDisplay chordpro={SONG} showChords={false} showLyrics={false} />);
     expect(lyrics(container)).toContain('Hello');

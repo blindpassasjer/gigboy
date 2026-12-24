@@ -305,7 +305,7 @@ async function fetchItem(
     await inParallel(resolved.songIds, async (songId) => {
       const song = `${band}/songs/${songId}`;
       await job.json(`${song}/hand-notes`);
-      await job.json(`${song}/transpose`);
+      await job.json(`${song}/capo`);
       const { attachments = [] } = await job.json<{ attachments?: SongAttachment[] }>(`${song}/attachments`);
       const { recordings = [] } = await job.json<{ recordings?: SongRecording[] }>(`${song}/recordings`);
       files.push(...attachments.map((a) => ({ url: a.downloadUrl, bytes: a.sizeBytes })));
