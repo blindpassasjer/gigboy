@@ -907,6 +907,10 @@
     "plusBreaks": "+ {{minutes}} min pause"
   },
   "concert": {
+    "countIn": "Tæl ind",
+    "countInTitle": "Tæl ind, og start samtidig (C)",
+    "countInCancel": "Tryk for at annullere",
+    "stopBandScroll": "Stop bandets autorulning",
     "noSongs": "Ingen sange at vise.",
     "goBack": "Gå tilbage",
     "loadFailed": "Kunne ikke indlæse sangen til koncerttilstand.",

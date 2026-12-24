@@ -107,12 +107,22 @@ Press the list button to open the **Setlist Songs** panel and jump straight to a
 When you are playing a setlist, the cog also shows **Solo / Follow / Lead**:
 
 - **Solo** — you navigate on your own.
-- **Lead** — your navigation drives everyone else: song, page and transposition.
+- **Lead** — your navigation drives everyone else: song, page, transposition, count-in and autoscroll.
 - **Follow** — your screen follows whoever is leading.
 
 One person (the singer, say) picks **Lead** and everyone else picks **Follow**. The panel shows who is currently leading.
 
-While you lead or follow, the beat flash and click keep the same beat on every device in the session, with beat one of the bar landing together. Each device just needs to be online, on Wi-Fi or mobile data. They line up as closely as the connection allows: usually to within about 10 ms, and a few tens of ms at worst on a slow mobile connection. The shared beat runs on its own clock, so it can't be started on a count-in, and it won't follow a drummer who speeds up or slows down. (A Bluetooth speaker or headphones adds its own delay to the click.)
+While you lead or follow, the beat flash and click keep the same beat on every device in the session, with beat one of the bar landing together. Each device just needs to be online, on Wi-Fi or mobile data. They line up as closely as the connection allows: usually to within about 10 ms, and a few tens of ms at worst on a slow mobile connection. The bars are counted from the last count-in in the song (see below). The beat won't follow a drummer who speeds up or slows down. (A Bluetooth speaker or headphones adds its own delay to the click.)
+
+### Count in the band
+
+When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard; it's in the quick menu too). Press it and every screen in the session shows one huge number per beat, at the song's BPM and time signature: one bar, or two or more if the song is fast. On the first beat after it, everyone's autoscroll starts together. A song without a BPM gets a 3-2-1 countdown in seconds instead. Tap the number to call it off.
+
+- **Autoscroll follows the leader.** When the leader starts, pauses, rewinds, scrolls by hand or changes the speed, everyone comes along. Each screen shows the same place in the song, whatever its size and text size.
+- **On pages**, a follower's pages turn by themselves as the leader's autoscroll gets there. If the leader uses pages too, followers get the leader's page turns, as before.
+- **Following, you can look around.** Scroll by hand and your screen goes back to the band after three seconds. Tap to stop just your own screen, and tap again to rejoin.
+- **From the middle of a song**, the count-in starts where the leader's screen is, handy for taking it again from the chorus.
+- **On your own**, with **Solo** or a single song, **Count in** in the quick menu counts you in on this screen only.
 
 ## Stopping
 

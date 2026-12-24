@@ -107,12 +107,22 @@ Premi il pulsante elenco per aprire il pannello **Brani della scaletta** e salta
 Quando suoni una scaletta, l'ingranaggio mostra anche **Da solo / Segui / Guida**:
 
 - **Da solo**: navighi per conto tuo.
-- **Guida**: la tua navigazione guida tutti gli altri: brano, pagina e trasposizione.
+- **Guida**: la tua navigazione guida tutti gli altri: brano, pagina, trasposizione, conteggio e scorrimento automatico.
 - **Segui**: il tuo schermo segue chi sta guidando.
 
 Una persona (la cantante, ad esempio) sceglie **Guida** e tutti gli altri scelgono **Segui**. Il pannello mostra chi sta guidando in quel momento.
 
-Mentre guidi o segui, il lampeggio e il clic tengono lo stesso tempo su tutti i dispositivi della sessione, con il primo battito della battuta in contemporanea. Ogni dispositivo deve solo essere online, in Wi-Fi o con i dati mobili. Si allineano quanto lo consente la connessione: di solito entro circa 10 ms, e qualche decina di ms nel caso peggiore con una connessione mobile lenta. Il tempo condiviso gira su un suo orologio, quindi non si può far partire con un conteggio e non segue un batterista che accelera o rallenta. (Una cassa o delle cuffie Bluetooth aggiungono un proprio ritardo al clic.)
+Mentre guidi o segui, il lampeggio e il clic tengono lo stesso tempo su tutti i dispositivi della sessione, con il primo battito della battuta in contemporanea. Ogni dispositivo deve solo essere online, in Wi-Fi o con i dati mobili. Si allineano quanto lo consente la connessione: di solito entro circa 10 ms, e qualche decina di ms nel caso peggiore con una connessione mobile lenta. Le battute si contano dall'ultimo conteggio del brano (vedi sotto). Il tempo non segue un batterista che accelera o rallenta. (Una cassa o delle cuffie Bluetooth aggiungono un proprio ritardo al clic.)
+
+### Dare il conteggio alla band
+
+Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera; è anche nel menu rapido). Premilo e tutti gli schermi della sessione mostrano un numero enorme per ogni battito, con i BPM e il tempo del brano: una battuta, o due o più se il brano è veloce. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM ha invece un conto alla rovescia, 3-2-1, in secondi. Tocca il numero per annullare.
+
+- **Lo scorrimento automatico segue chi guida.** Quando chi guida lo avvia, lo mette in pausa, torna indietro, scorre a mano o cambia la velocità, tutti lo seguono. Ogni schermo mostra lo stesso punto del brano, qualunque siano le sue dimensioni e quelle del testo.
+- **Con le pagine**, quelle di chi segue si voltano da sole quando ci arriva lo scorrimento di chi guida. Se anche chi guida usa le pagine, gli altri seguono i suoi cambi di pagina, come prima.
+- **Mentre segui puoi guardare altrove.** Scorri a mano e il tuo schermo torna con la band dopo tre secondi. Tocca per fermare solo il tuo schermo e tocca di nuovo per rientrare.
+- **A metà brano**, il conteggio parte dal punto in cui si trova lo schermo di chi guida, comodo per riprendere dal ritornello.
+- **Per conto tuo**, con **Da solo** o un singolo brano, **Conta** nel menu rapido conta solo su questo schermo.
 
 ## Fermarla
 

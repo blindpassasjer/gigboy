@@ -16,6 +16,7 @@ import {
   SquarePen,
   Square,
   Hourglass,
+  Timer,
   Volume2,
   VolumeX,
   X,
@@ -32,6 +33,7 @@ import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
 import type { useSetlistSession } from '../hooks/useSetlistSession';
 import { useServerClockOffset } from '../hooks/useServerClockOffset';
 import SongTextNotesOverlay from './SongTextNotesOverlay';
+import ConcertCountIn from './ConcertCountIn';
 import ConcertMetronomeFlash from './ConcertMetronomeFlash';
 import ConcertAutoscrollButton from './ConcertAutoscrollButton';
 import VisualTuner from './VisualTuner';
@@ -44,6 +46,10 @@ import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { clampScrollSeconds, SCROLL_SECONDS_MAX, SCROLL_SECONDS_MIN } from '../lib/songScroll';
 import { parsePause, pauseSeconds } from '../utils/scrollPause';
+import {
+  countInAt, countInStart, makeTimeline, openHoldBetween, placeAt, planCountIn, playbackSeconds, secondsAt,
+  type ScrollTimeline, type SessionPlayback,
+} from '../utils/bandPlayback';
 import { formatDuration } from '../utils/duration';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -275,10 +281,10 @@ interface ScrollGeometry {
   distance: number;
   /** The scroll's pace as a share of the play position's (0–1): scroll = play position × rate. */
   rate: number;
-  /** Each {hold} marker: the raw directive value, the scroll position (play position × rate)
+  /** Each {hold} marker: the raw directive value, how far down the chart it is, the scroll position (play position × rate)
    * at which it fires, and whether autoscroll ever gets there: a marker in the last screenful
    * is reached after scrolling has stopped. */
-  pauses: { value: string; trigger: number; fires: boolean }[];
+  pauses: { value: string; y: number; trigger: number; fires: boolean }[];
 }
 
 const EMPTY_GEOMETRY: ScrollGeometry = { chartHeight: 0, distance: 0, rate: 1, pauses: [] };
@@ -299,7 +305,7 @@ function measureScrollGeometry(viewport: HTMLElement, content: HTMLElement): Scr
   const pauses = Array.from(content.querySelectorAll<HTMLElement>('[data-scroll-pause]')).map((el) => {
     const y = el.getBoundingClientRect().top - contentRect.top + contentTop;
     const trigger = y * rate;
-    return { value: el.dataset.scrollPause ?? '', trigger, fires: trigger <= distance };
+    return { value: el.dataset.scrollPause ?? '', y, trigger, fires: trigger <= distance };
   });
   return { chartHeight, distance, rate, pauses };
 }
@@ -312,6 +318,63 @@ function sameGeometry(a: ScrollGeometry, b: ScrollGeometry): boolean {
     && a.pauses.every((p, i) => p.value === b.pauses[i].value && p.fires === b.pauses[i].fires
       && Math.abs(p.trigger - b.pauses[i].trigger) < 0.5);
 }
+
+/**
+ * Moves the chart for autoscroll. scrollTop rounds to whole (device) pixels, and typical speeds
+ * move less than one a frame, which would show as a step every few frames: the leftover fraction
+ * goes into a translateY on the content instead, so the chart glides.
+ */
+function createChartGlider(viewport: HTMLElement, content: HTMLElement | null) {
+  // The scrollTop as the browser took it the last time: anything else moved the scroll since.
+  let written = viewport.scrollTop;
+  let applied = '';
+  const shift = (px: number) => {
+    applied = px > 0.01 ? `translateY(${-px}px)` : '';
+    if (content) content.style.transform = applied;
+  };
+  if (content) content.style.willChange = 'transform';
+  return {
+    scrollTo(target: number) {
+      const dpr = window.devicePixelRatio || 1;
+      viewport.scrollTop = Math.floor(Math.max(0, target) * dpr) / dpr;
+      written = viewport.scrollTop;
+      // Past the end scrollTop stops short; never shift the chart further than a pixel.
+      shift(Math.min(1, Math.max(0, target - written)));
+    },
+    /** How far something else (a drag, its momentum, the wheel, a button) moved the scroll. */
+    movedBy: () => Math.abs(viewport.scrollTop - written),
+    /** Takes the scroll as it is now, and returns it. */
+    follow() {
+      shift(0);
+      written = viewport.scrollTop;
+      return written;
+    },
+    // Stopped: the fraction is dropped (under a pixel), back to plain scrolling. Only our own
+    // shift is cleared: switching to pages has already put the page's transform there.
+    stop() {
+      if (!content) return;
+      if (content.style.transform === applied) content.style.transform = '';
+      content.style.willChange = '';
+    },
+  };
+}
+
+/** The song's lines in chart order, and its {hold} markers placed among them: the chart's
+ * timeline for a screen that turns pages (columns have no single way down). */
+function chartLineHolds(content: HTMLElement): { lineIds: number[]; holds: number[] } {
+  const lineIds: number[] = [];
+  const holds: number[] = [];
+  content.querySelectorAll<HTMLElement>('.chord-display [data-line-id], .chord-display [data-scroll-pause]').forEach((el) => {
+    if (el.dataset.scrollPause !== undefined) holds.push(lineIds.length);
+    if (el.dataset.lineId !== undefined) lineIds.push(Number(el.dataset.lineId));
+  });
+  return { lineIds, holds };
+}
+
+// Following: how long a chart moved by hand is left alone before it goes back to the band.
+const HAND_SCROLL_REST_MS = 3000;
+// How fast the chart glides to the band's place when it's off it.
+const CATCH_UP_S = 0.25;
 
 const FONT_SCALE_KEY = 'gigboy.concert.fontScale';
 const CHORD_SCALE_KEY = 'gigboy.concert.chordScale';
@@ -562,7 +625,7 @@ export default function ConcertModeView({
   const scrollAdjustUnsaved = adjustedScrollSeconds !== null && Math.round(adjustedScrollSeconds) !== storedScrollSeconds;
 
   const changeScrollSpeed = (px: number, done: boolean) => {
-    if (!activeSong || scrollDistance <= 0) return;
+    if (speedIsLeaders || !activeSong || scrollDistance <= 0) return;
     const seconds = pxToScrollSeconds(px);
     setScrollAdjust({ songId: activeSong.id, seconds: done ? clampScrollSeconds(seconds) : seconds });
     setScrollSaveState({ saving: false, error: null });
@@ -666,6 +729,10 @@ export default function ConcertModeView({
     setCurrentPageInSong(targetPageRef.current);
     targetPageRef.current = 0;
     setScrolling(false);
+    setOwnPlayback(null);
+    setLeftBand(false);
+    activePauseRef.current = null;
+    setActivePause(null);
     setActiveChord(null);
     // An unsaved speed change belongs to the song it was made on.
     setScrollAdjust(null);
@@ -678,6 +745,100 @@ export default function ConcertModeView({
   // Leading or following: the metronome keeps the band's beat, on the server's clock.
   const sharedClock = useServerClockOffset(sessionMode !== 'solo');
 
+  // The band's scroll and count-in. Leading, it's set here and sent out; following, it's the
+  // leader's; alone, only the count-in is used. Its times are on `bandClock`.
+  const bandClock = sessionMode === 'solo' ? 0 : sharedClock;
+  const leadsBand = sessionMode === 'lead' && bandClock !== null;
+  const [ownPlayback, setOwnPlayback] = useState<SessionPlayback | null>(null);
+  const anyPlayback = sessionMode === 'follow' ? sessionState?.playback ?? null : ownPlayback;
+  const playback = bandClock !== null && anyPlayback?.songIndex === currentIndex ? anyPlayback : null;
+  const playbackRef = useRef(playback);
+  playbackRef.current = playback;
+  const sendToBand = session?.push;
+  const publishPlayback = useCallback((next: SessionPlayback | null) => {
+    playbackRef.current = next;
+    setOwnPlayback(next);
+    // With its song, which the server matches it against.
+    if (sessionMode === 'lead') sendToBand?.(next ? { songIndex: next.songIndex, playback: next } : { playback: null });
+  }, [sessionMode, sendToBand]);
+  // Following, but stopped here by a tap; another tap goes back to the band.
+  const [leftBand, setLeftBand] = useState(false);
+  const scrollsWithBand = sessionMode !== 'solo' && Boolean(playback?.running) && !leftBand && autoscroll && continuous;
+
+  // Taking or handing over the lead starts afresh.
+  useEffect(() => {
+    setOwnPlayback(null);
+    setLeftBand(false);
+  }, [sessionMode]);
+  // The band setting off (again) takes everyone along.
+  const bandRunning = sessionMode !== 'solo' && Boolean(playback?.running);
+  useEffect(() => {
+    setLeftBand(false);
+    if (bandRunning) setScrolling(false);
+  }, [bandRunning, playback?.downbeatAt]);
+
+  // This screen's chart against the song's time: the leader's time for the song, if they sent one.
+  const bandDuration = (sessionMode === 'follow' ? playback?.duration : null)
+    ?? scrollSeconds
+    ?? scrollGeometry.chartHeight / legacyScrollSpeed + scrollPauseTotal;
+  const bandTimeline = useMemo(
+    () => makeTimeline(scrollGeometry.chartHeight, bandDuration, scrollGeometry.pauses.map((p, i) => ({ at: p.y, seconds: scrollPauseSeconds[i] ?? null }))),
+    [scrollGeometry, bandDuration, scrollPauseSeconds],
+  );
+  const bandTimelineRef = useRef<ScrollTimeline | null>(bandTimeline);
+  // What to send along when leading. A song without a scroll time gets this screen's pace, if
+  // it scrolls here at all.
+  const leaderDuration = scrollSeconds ?? (continuous ? shownScrollSeconds : null);
+  // Leading, a change of speed: the band stays at the same place, at the new pace from there.
+  useLayoutEffect(() => {
+    const before = bandTimelineRef.current;
+    bandTimelineRef.current = bandTimeline;
+    const current = playbackRef.current;
+    if (!leadsBand || bandClock === null || !current || !before || current.duration === leaderDuration) return;
+    const now = performance.now() + bandClock;
+    const place = placeAt(before, playbackSeconds(current, now));
+    publishPlayback({
+      ...current,
+      seconds: secondsAt(bandTimeline, place.at),
+      at: Math.max(current.at, now),
+      duration: leaderDuration,
+    });
+  }, [bandTimeline, leaderDuration, leadsBand, bandClock, publishPlayback]);
+
+  // Leading: once the song is over (with some time to spare, as the chart scrolls on to the
+  // next song's cue), so is its playback.
+  useEffect(() => {
+    if (!leadsBand || bandClock === null || !ownPlayback?.running || ownPlayback.duration === null) return;
+    const endsAt = ownPlayback.at - bandClock + (ownPlayback.duration - ownPlayback.seconds + 10) * 1000;
+    const timer = window.setTimeout(() => publishPlayback(null), Math.max(0, endsAt - performance.now()));
+    return () => window.clearTimeout(timer);
+  }, [leadsBand, bandClock, ownPlayback, publishPlayback]);
+
+  // Alone: the count-in only decides when this screen's own autoscroll starts.
+  const scrollsBySelf = autoscroll && continuous;
+  useEffect(() => {
+    if (sessionMode !== 'solo' || !ownPlayback) return;
+    const timer = window.setTimeout(() => {
+      setOwnPlayback(null);
+      if (scrollsBySelf) setScrolling(true);
+    }, Math.max(0, ownPlayback.at - performance.now()));
+    return () => window.clearTimeout(timer);
+  }, [sessionMode, ownPlayback, scrollsBySelf]);
+
+  // The metronome counts its bars from the last count-in in this song, also once it's paused or
+  // done, so the beat stays where the drummer put it.
+  const barStartRef = useRef<{ songIndex: number; mode: string; at: number } | null>(null);
+  if (barStartRef.current && (barStartRef.current.songIndex !== currentIndex || barStartRef.current.mode !== sessionMode)) barStartRef.current = null;
+  const countInFrom = playback && playback.bpm !== null ? countInStart(playback) : null;
+  if (countInFrom !== null) barStartRef.current = { songIndex: currentIndex, mode: sessionMode, at: countInFrom };
+  const barStart = barStartRef.current?.at;
+
+  // What the autoscroll button shows: the band's scroll while with it, else this screen's own.
+  const shownScrolling = bandRunning ? !leftBand
+    : scrolling || (leadsBand && activePause !== null && activePause.endsAt === null);
+  // The speed is the leader's to change while the band scrolls.
+  const speedIsLeaders = sessionMode === 'follow' && bandRunning;
+
   // Seed the transpose from this member's own saved value for the song. Skipped while
   // following — there the leader's transpose is applied to everyone (see the effect below),
   // and it's restored from personal prefs once the session ends and the mode flips back.
@@ -687,7 +848,14 @@ export default function ConcertModeView({
     setTranspose(personal ?? activeSong?.preferredTranspose ?? 0);
   }, [activeSong?.id, activeSong?.preferredTranspose, activeSong, transposeBySongId, sessionMode]);
 
-  // Follow mode: the leader's position — and transpose — drive this screen.
+  // Follow mode: the leader's position — and transpose — drive this screen. Run when they move
+  // or count in, not on every update of the band's scroll: that would take back a page turned here.
+  const lastCountInRef = useRef<number | null>(null);
+  if (sessionState?.playback?.downbeatAt) lastCountInRef.current = sessionState.playback.downbeatAt;
+  const leaderPositionKey = sessionState && [
+    sessionState.songIndex, sessionState.pageIndex, sessionState.lineId, sessionState.lastLineId, sessionState.transpose,
+    lastCountInRef.current,
+  ].join('|');
   useEffect(() => {
     if (sessionMode !== 'follow' || !sessionState) return;
     const songIndex = Math.min(Math.max(sessionState.songIndex, 0), Math.max(0, songs.length - 1));
@@ -704,7 +872,8 @@ export default function ConcertModeView({
     // is resolved once it's measured (see the pagination layout effect).
     const content = contentRef.current;
     if (content && songIndex === currentIndexRef.current) resolveFollowAnchor(content, pageOffsetsRef.current);
-  }, [sessionMode, sessionState, songs.length, resolveFollowAnchor]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- leaderPositionKey stands for sessionState
+  }, [sessionMode, leaderPositionKey, songs.length, resolveFollowAnchor]);
 
   useEffect(() => {
     if (sessionMode !== 'follow') {
@@ -947,58 +1116,104 @@ export default function ConcertModeView({
     setActivePause(pause);
   }, []);
 
+  // The place this screen shows, as a time into the song: where a start or count-in begins.
+  const secondsHere = useCallback((): number => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    const timeline = bandTimelineRef.current;
+    if (continuous) {
+      if (!viewport || !timeline) return 0;
+      const rate = scrollRateRef.current;
+      const y = rate > 0 ? viewport.scrollTop / rate : 0;
+      // Not moved since it was paused: exactly there, not to the pixel (or it would run into
+      // the same hold again).
+      const paused = playbackRef.current;
+      if (paused && !paused.running && Math.abs(placeAt(timeline, paused.seconds).at - y) < 3) return paused.seconds;
+      return viewport.scrollTop < 1 ? 0 : secondsAt(timeline, y);
+    }
+    const pageTop = pageOffsetsRef.current[currentPageRef.current];
+    if (!content || !pageTop || storedScrollSeconds === null) return 0;
+    const { lineIds, holds } = chartLineHolds(content);
+    const first = pageLineRange(content, pageTop, pageOffsetsRef.current[currentPageRef.current + 1])?.first;
+    const line = first === undefined ? -1 : lineIds.indexOf(first);
+    if (line <= 0) return 0;
+    return secondsAt(
+      makeTimeline(lineIds.length, storedScrollSeconds, holds.map((at, i) => ({ at, seconds: scrollPauseSeconds[i] ?? null }))),
+      line,
+    );
+  }, [continuous, storedScrollSeconds, scrollPauseSeconds]);
+
   // Start/pause autoscroll. Holding at a scroll pause, it ends the pause instead and scrolls on.
+  // Leading, it does so for the band; following, it only stops this screen (and lets it rejoin).
   const toggleScrolling = useCallback(() => {
+    const current = playbackRef.current;
+    const now = performance.now() + (bandClock ?? 0);
+    if (current && countInAt(current, now)) {
+      if (sessionMode !== 'follow') publishPlayback(null);
+      return;
+    }
+    if (sessionMode === 'follow' && current?.running) {
+      setLeftBand((left) => !left);
+      return;
+    }
+    if (leadsBand && bandClock !== null && !scrolling) {
+      startPause(null);
+      if (current?.running) {
+        const seconds = playbackSeconds(current, now);
+        const hold = bandTimelineRef.current ? placeAt(bandTimelineRef.current, seconds).hold : null;
+        if (hold && scrollPausesRef.current[hold.index]?.fires) publishPlayback({ ...current, seconds: seconds + hold.left, at: now });
+        else publishPlayback({ ...current, seconds, at: now, running: false });
+        return;
+      }
+      publishPlayback({
+        downbeatAt: null, countInBeats: 0, bpm: null, beatsPerBar: 4,
+        ...current,
+        songIndex: currentIndex, seconds: secondsHere(), at: now, running: true, duration: leaderDuration,
+      });
+      return;
+    }
     if (activePauseRef.current) {
       startPause(null);
       return;
     }
     setScrolling((v) => !v);
-  }, [startPause]);
+  }, [startPause, sessionMode, leadsBand, bandClock, scrolling, publishPlayback, secondsHere, currentIndex, leaderDuration]);
 
-  // Autoscroll loop. scrollTop rounds to whole (device) pixels, so keep the fractional position
-  // ourselves; slow speeds would otherwise never advance. Typical speeds move less than a pixel
-  // a frame, which scrollTop alone shows as a step every few frames: the leftover fraction goes
-  // into a translateY on the content instead, so the chart glides. While the user scrolls by hand
-  // (a finger down, or the scroll still moving from a drag, wheel or button), it holds
-  // still and then carries on from wherever that left it.
+  // Count in, then start: everyone's screen when leading, just this one when playing alone.
+  const startCountIn = useCallback(() => {
+    if (!activeSong || bandClock === null || sessionMode === 'follow') return;
+    const plan = planCountIn(activeSong.tempo, activeSong.timeSignature, performance.now() + bandClock);
+    startPause(null);
+    const seconds = secondsHere();
+    setScrolling(false);
+    publishPlayback({ songIndex: currentIndex, seconds, at: plan.downbeatAt!, running: true, duration: leaderDuration, ...plan });
+  }, [activeSong, bandClock, sessionMode, startPause, secondsHere, publishPlayback, currentIndex, leaderDuration]);
+
+  // Autoscroll loop. scrollTop rounds to whole pixels, so keep the fractional position ourselves; slow
+  // speeds would otherwise never advance. While the user scrolls by hand (a finger down, or the
+  // scroll still moving from a drag, wheel or button), it holds still and then carries on from
+  // wherever that left it. In a session with the band's scroll running, the loop below takes over.
   // `pos` moves at the play position's speed × the geometry's rate (see ScrollGeometry).
   // Scrolling down past a {hold} marker's trigger holds still there for the pause's length
   // (or until tapped). Scrolling by hand or rewinding cancels a pause; one that was scrolled
   // past by hand doesn't fire, and one scrolled back above fires again.
   useEffect(() => {
     const viewport = viewportRef.current;
-    if ((!scrolling && !rewinding) || !autoscroll || !continuous || !viewport) return;
-    const content = contentRef.current;
+    if ((!scrolling && !rewinding) || scrollsWithBand || !autoscroll || !continuous || !viewport) return;
+    const glider = createChartGlider(viewport, contentRef.current);
     let raf = 0;
     let last = performance.now();
     // At the top of the song: a hair before it, so a pause marker on the very first line fires too.
     let pos = viewport.scrollTop >= 0.5 ? viewport.scrollTop : -0.01;
-    // The scrollTop as the browser took it the last time this loop set it: anything else moved
-    // the scroll since.
-    let written = viewport.scrollTop;
     let movedByOthersAt = -Infinity;
-    let applied = '';
-    const shift = (px: number) => {
-      applied = px > 0.01 ? `translateY(${-px}px)` : '';
-      if (content) content.style.transform = applied;
-    };
-    const scrollTo = (target: number) => {
-      const dpr = window.devicePixelRatio || 1;
-      viewport.scrollTop = Math.floor(Math.max(0, target) * dpr) / dpr;
-      written = viewport.scrollTop;
-      // Past the end scrollTop stops short; never shift the chart further than a pixel.
-      shift(Math.min(1, Math.max(0, target - written)));
-    };
-    if (content) content.style.willChange = 'transform';
     const tick = (now: number) => {
       const dt = Math.min(now - last, 100) / 1000;
       last = now;
       if (rewindRef.current > 0) {
         if (activePauseRef.current) startPause(null);
-        if (Math.abs(viewport.scrollTop - written) > 2) pos = viewport.scrollTop;
+        if (glider.movedBy() > 2) pos = viewport.scrollTop;
         if (pos > 0) pos = Math.max(0, pos - rewindRef.current * dt);
-        scrollTo(pos);
+        glider.scrollTo(pos);
         raf = requestAnimationFrame(tick);
         return;
       }
@@ -1006,12 +1221,10 @@ export default function ConcertModeView({
       // Something else moved the scroll (a drag, its momentum, the wheel, a button). While
       // already holding, even a slow drift counts, so it's followed to the very end.
       const holding = touchingRef.current || now - movedByOthersAt < 250;
-      if (Math.abs(viewport.scrollTop - written) > (holding ? 0.5 : 2)) movedByOthersAt = now;
+      if (glider.movedBy() > (holding ? 0.5 : 2)) movedByOthersAt = now;
       if (touchingRef.current || now - movedByOthersAt < 250) {
         if (activePauseRef.current) startPause(null);
-        shift(0);
-        pos = viewport.scrollTop;
-        written = pos;
+        pos = glider.follow();
         raf = requestAnimationFrame(tick);
         return;
       }
@@ -1031,7 +1244,7 @@ export default function ConcertModeView({
         startPause({ index: hit, endsAt: seconds === null ? null : now + seconds * 1000 });
       }
       pos = next;
-      scrollTo(pos);
+      glider.scrollTo(pos);
       if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1) {
         setScrolling(false);
         return;
@@ -1041,15 +1254,128 @@ export default function ConcertModeView({
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      // Stopped: the fraction is dropped (under a pixel), back to plain scrolling. Only our own
-      // shift is cleared: switching to pages has already put the page's transform there.
-      if (content) {
-        if (content.style.transform === applied) content.style.transform = '';
-        content.style.willChange = '';
-      }
+      glider.stop();
       if (activePauseRef.current) startPause(null);
     };
-  }, [scrolling, rewinding, autoscroll, continuous, startPause]);
+  }, [scrolling, rewinding, scrollsWithBand, autoscroll, continuous, startPause]);
+
+  // The band's scroll (leading or following, see SessionPlayback): the chart goes to where the
+  // shared song time is on this screen, rather than keeping a pace of its own. The leader's
+  // hand moves the band: scrolled by hand or rewound, the song time follows to that place. A
+  // follower's only moves their own chart, which goes back to the band after a few seconds.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!scrollsWithBand || bandClock === null || !viewport) return;
+    const glider = createChartGlider(viewport, contentRef.current);
+    let raf = 0;
+    let last = performance.now();
+    let pos = viewport.scrollTop;
+    // How far the chart is off the band's place, shrinking to nothing: it glides there.
+    let offBy = 0;
+    let tracked: { playback: SessionPlayback; timeline: ScrollTimeline } | null = null;
+    let movedByOthersAt = -Infinity;
+    let byHand = false;
+    let lastSeconds = -1;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(now - last, 100) / 1000;
+      last = now;
+      const current = playbackRef.current;
+      const timeline = bandTimelineRef.current;
+      const rate = scrollRateRef.current;
+      if (!current || !timeline) return;
+
+      if (rewindRef.current > 0) {
+        if (activePauseRef.current) startPause(null);
+        pos = Math.max(0, (glider.movedBy() > 2 ? viewport.scrollTop : pos) - rewindRef.current * dt);
+        glider.scrollTo(pos);
+        byHand = true;
+        movedByOthersAt = now - 250; // nothing left moving once it's let go of
+        return;
+      }
+      const moving = touchingRef.current || now - movedByOthersAt < 250;
+      if (glider.movedBy() > (moving ? 0.5 : 2)) movedByOthersAt = now;
+      if (touchingRef.current || now - movedByOthersAt < 250) {
+        if (activePauseRef.current) startPause(null);
+        pos = glider.follow();
+        byHand = true;
+        return;
+      }
+      if (byHand && leadsBand) {
+        byHand = false;
+        lastSeconds = -1;
+        publishPlayback({ ...current, seconds: secondsAt(timeline, rate > 0 ? pos / rate : 0), at: Math.max(current.at, now + bandClock) });
+        return;
+      }
+      if (byHand && now - movedByOthersAt < HAND_SCROLL_REST_MS) return;
+
+      const seconds = playbackSeconds(current, now + bandClock);
+      const openHold = leadsBand && lastSeconds >= 0 ? openHoldBetween(timeline, lastSeconds, seconds) : null;
+      lastSeconds = seconds;
+      if (openHold && scrollPausesRef.current[openHold.index]?.fires) {
+        // A hold that waits for a tap: the whole band stops there, until the leader taps.
+        startPause({ index: openHold.index, endsAt: null });
+        publishPlayback({ ...current, seconds: openHold.seconds, running: false });
+        return;
+      }
+      const place = placeAt(timeline, seconds);
+      const target = Math.min(place.at * rate, Math.max(0, viewport.scrollHeight - viewport.clientHeight));
+      if (byHand || tracked?.playback !== current || tracked.timeline !== timeline) {
+        byHand = false;
+        tracked = { playback: current, timeline };
+        offBy = pos - target;
+      }
+      offBy = Math.abs(offBy) < 0.5 ? 0 : offBy * Math.exp(-dt / CATCH_UP_S);
+      pos = target + offBy;
+      glider.scrollTo(pos);
+
+      const hold = place.hold && scrollPausesRef.current[place.hold.index]?.fires ? place.hold : null;
+      if (hold && activePauseRef.current?.index !== hold.index) startPause({ index: hold.index, endsAt: now + hold.left * 1000 });
+      else if (!hold && activePauseRef.current) startPause(null);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      glider.stop();
+      if (activePauseRef.current && activePauseRef.current.endsAt !== null) startPause(null);
+    };
+  }, [scrollsWithBand, bandClock, leadsBand, publishPlayback, startPause]);
+
+  // Paused, a follower (who may just have joined) goes to where the band stopped, once.
+  const pausedPlayback = sessionMode === 'follow' && autoscroll && continuous && playback && !playback.running ? playback : null;
+  const chartMeasured = scrollGeometry.chartHeight > 0;
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const timeline = bandTimelineRef.current;
+    if (!pausedPlayback || !chartMeasured || !viewport || !timeline) return;
+    viewport.scrollTop = placeAt(timeline, pausedPlayback.seconds).at * scrollRateRef.current;
+  }, [pausedPlayback, chartMeasured]);
+
+  // Following on a screen that shows pages: turn them as the band's scroll gets there, a line
+  // ahead of time. A leader who turns pages too is followed page by page instead (see above).
+  const turnsWithBand = sessionMode === 'follow' && playback !== null && !continuous && sessionState?.lineId == null;
+  useEffect(() => {
+    if (!turnsWithBand || bandClock === null) return;
+    let shown = -1;
+    const turn = () => {
+      const content = contentRef.current;
+      const current = playbackRef.current;
+      if (!content || !current) return;
+      const { lineIds, holds } = chartLineHolds(content);
+      const duration = current.duration ?? storedScrollSeconds;
+      if (lineIds.length === 0 || duration === null) return;
+      const timeline = makeTimeline(lineIds.length, duration, holds.map((at, i) => ({ at, seconds: scrollPauseSeconds[i] ?? null })));
+      const line = Math.floor(placeAt(timeline, playbackSeconds(current, performance.now() + bandClock)).at);
+      const page = pageOfLineId(content, pageOffsetsRef.current, lineIds[Math.min(lineIds.length - 1, line === 0 ? 0 : line + 1)]);
+      // Only when it changes: a page turned here by hand stays until the band moves on.
+      if (page === null || page === shown) return;
+      shown = page;
+      setCurrentPageInSong(page);
+    };
+    turn();
+    const timer = window.setInterval(turn, 200);
+    return () => window.clearInterval(timer);
+  }, [turnsWithBand, bandClock, storedScrollSeconds, scrollPauseSeconds]);
 
   // The unsaved-speed bar's height, to lift the floating footer clear of it.
   const scrollSaveBarRef = useRef<HTMLDivElement>(null);
@@ -1699,6 +2025,14 @@ export default function ConcertModeView({
         return;
       }
 
+      // While counting in, Esc or Space calls it off.
+      const counting = playbackRef.current && countInAt(playbackRef.current, performance.now() + (bandClock ?? 0));
+      if (counting && sessionMode !== 'follow' && (event.key === 'Escape' || event.key === ' ')) {
+        event.preventDefault();
+        publishPlayback(null);
+        return;
+      }
+
       if (event.key === 'Escape') {
         if (event.defaultPrevented || quickMenu || showTuner || activeChord || showIntro) return;
         if (showSongNavigator) setShowSongNavigator(false);
@@ -1736,6 +2070,13 @@ export default function ConcertModeView({
         setShowSongNavigator((value) => !value);
       }
 
+      // C: count in.
+      if (event.key.toLowerCase() === 'c' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !breakOpen) {
+        event.preventDefault();
+        setQuickMenu(false);
+        startCountIn();
+      }
+
       // M: the quick-actions menu (the keyboard twin of a two-finger tap), centred.
       if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
@@ -1746,8 +2087,9 @@ export default function ConcertModeView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
-    goToNextPage, goToPrevPage, toggleScrolling, isMultiSong, autoscroll, continuous,
+    goToNextPage, goToPrevPage, toggleScrolling, startCountIn, isMultiSong, autoscroll, continuous,
     quickMenu, showTuner, activeChord, showIntro, showSongNavigator, navigate, backRoute, backState, breakOpen,
+    bandClock, sessionMode, publishPlayback,
   ]);
 
   const changeFontScale = useCallback((delta: number) => {
@@ -1911,7 +2253,16 @@ export default function ConcertModeView({
           audioContext={clickSound ? clickAudio : null}
           downbeatColor={downbeatColorCss(user?.preferences?.concertDownbeatColor)}
           downbeatColorName={user?.preferences?.concertDownbeatColor ?? DEFAULT_DOWNBEAT_COLOR}
-          sharedClock={sharedClock}
+          sharedClock={sharedClock ?? (sessionMode === 'solo' && barStart !== undefined ? 0 : null)}
+          barStart={barStart}
+        />
+      )}
+      {playback && bandClock !== null && (
+        <ConcertCountIn
+          playback={playback}
+          clock={bandClock}
+          songTitle={currentSong.title}
+          onCancel={sessionMode === 'follow' ? undefined : () => publishPlayback(null)}
         />
       )}
 
@@ -2109,7 +2460,7 @@ export default function ConcertModeView({
 
           {autoscroll && continuous && (
             <ConcertAutoscrollButton
-              scrolling={scrolling}
+              scrolling={shownScrolling}
               speed={Math.min(SCROLL_SPEED_MAX, Math.max(SCROLL_SPEED_MIN, Math.round(scrollPxPerSecond)))}
               speedLabel={shownScrollSeconds !== null ? formatDuration(shownScrollSeconds) : undefined}
               countdown={activePause && activePause.endsAt !== null
@@ -2177,6 +2528,22 @@ export default function ConcertModeView({
           </aside>
         )}
       </div>
+
+      {/* Leading: the count-in is one tap away, and so is stopping it where autoscroll's own
+          button isn't there to do it. */}
+      {leadsBand && !breakOpen && (!bandRunning || !(autoscroll && continuous)) && (
+        <button
+          type="button"
+          className="concert-count-in-btn"
+          style={scrollSaveBarHeight ? { bottom: `calc(.95rem + ${scrollSaveBarHeight}px)` } : undefined}
+          onClick={() => (bandRunning ? publishPlayback(null) : startCountIn())}
+          aria-label={bandRunning ? t('concert.stopBandScroll') : t('concert.countInTitle')}
+          title={bandRunning ? t('concert.stopBandScroll') : t('concert.countInTitle')}
+        >
+          {bandRunning ? <Square size={16} fill="currentColor" /> : <Timer size={18} />}
+          <span>{bandRunning ? t('concert.pause') : t('concert.countIn')}</span>
+        </button>
+      )}
 
       {/* Previous / next page. Text size lives in the menu. */}
       {showNavButtons && (
@@ -2335,11 +2702,22 @@ export default function ConcertModeView({
             {autoscroll && continuous && (
               <button
                 type="button"
-                className={`concert-quick-tile${scrolling ? ' is-on' : ''}`}
-                onClick={() => { setScrolling(!scrolling); setQuickMenu(false); }}
+                className={`concert-quick-tile${shownScrolling ? ' is-on' : ''}`}
+                onClick={() => { toggleScrolling(); setQuickMenu(false); }}
               >
-                {scrolling ? <Pause size={20} /> : <Play size={20} style={{ transform: 'rotate(90deg)' }} />}
-                <span>{scrolling ? t('concert.pause') : t('concert.autoscroll')}</span>
+                {shownScrolling ? <Pause size={20} /> : <Play size={20} style={{ transform: 'rotate(90deg)' }} />}
+                <span>{shownScrolling ? t('concert.pause') : t('concert.autoscroll')}</span>
+              </button>
+            )}
+            {sessionMode !== 'follow' && (
+              <button
+                type="button"
+                className="concert-quick-tile"
+                disabled={bandClock === null}
+                title={t('concert.countInTitle')}
+                onClick={() => { setQuickMenu(false); startCountIn(); }}
+              >
+                <Timer size={20} /><span>{t('concert.countIn')}</span>
               </button>
             )}
             {canEditSongs && (
@@ -2436,7 +2814,7 @@ export default function ConcertModeView({
                   <button
                     type="button"
                     onClick={() => stepScrollSpeed(false)}
-                    disabled={!canScrollSlower}
+                    disabled={speedIsLeaders || !canScrollSlower}
                     aria-label={t('concert.scrollSlower')}
                   >
                     <Minus size={14} />
@@ -2451,7 +2829,7 @@ export default function ConcertModeView({
                   <button
                     type="button"
                     onClick={() => stepScrollSpeed(true)}
-                    disabled={!canScrollFaster}
+                    disabled={speedIsLeaders || !canScrollFaster}
                     aria-label={t('concert.scrollFaster')}
                   >
                     <Plus size={14} />

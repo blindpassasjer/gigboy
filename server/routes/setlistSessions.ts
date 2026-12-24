@@ -15,6 +15,8 @@ interface Room {
   subs: Set<Subscriber>;
   hostUserId: string | null;
   host: SessionHost | null;
+  /** The leader's autoscroll or count-in. Only means something while it runs, so not stored. */
+  playback: SessionPlayback | null;
 }
 
 /** In-process per-setlist rooms. Fine for a single self-host container; not shared across replicas. */
@@ -23,7 +25,7 @@ const rooms = new Map<string, Room>();
 function getRoom(setlistId: string): Room {
   let room = rooms.get(setlistId);
   if (!room) {
-    room = { subs: new Set(), hostUserId: null, host: null };
+    room = { subs: new Set(), hostUserId: null, host: null, playback: null };
     rooms.set(setlistId, room);
   }
   return room;
@@ -35,8 +37,50 @@ interface SessionState {
   lineId: number | null;
   lastLineId: number | null;
   transpose: number;
+  playback: SessionPlayback | null;
   hostUserId: string | null;
   host: SessionHost | null;
+}
+
+/** Where the band is in the song; the client's src/utils/bandPlayback.ts explains the fields. */
+interface SessionPlayback {
+  songIndex: number;
+  seconds: number;
+  at: number;
+  running: boolean;
+  duration: number | null;
+  downbeatAt: number | null;
+  countInBeats: number;
+  bpm: number | null;
+  beatsPerBar: number;
+}
+
+/** The playback in a request body, or null when there's none or it makes no sense. */
+function parsePlayback(value: unknown): SessionPlayback | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const body = value as Record<string, unknown>;
+  const within = (key: string, min: number, max: number): number | null => {
+    const n = body[key];
+    return typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max ? n : null;
+  };
+  // A time on this server's clock, give or take a day.
+  const DAY_MS = 86_400_000;
+  const time = (key: string) => within(key, Date.now() - DAY_MS, Date.now() + DAY_MS);
+  const songIndex = within('songIndex', 0, 9999);
+  const seconds = within('seconds', 0, 86_400);
+  const at = time('at');
+  if (songIndex === null || seconds === null || at === null) return null;
+  return {
+    songIndex,
+    seconds,
+    at,
+    running: body.running === true,
+    duration: within('duration', 1, 86_400),
+    downbeatAt: time('downbeatAt'),
+    countInBeats: within('countInBeats', 0, 64) ?? 0,
+    bpm: within('bpm', 1, 1000),
+    beatsPerBar: within('beatsPerBar', 1, 12) ?? 4,
+  };
 }
 
 interface SessionHost {
@@ -70,6 +114,8 @@ async function loadState(setlistId: string, hostUserId: string | null): Promise<
     transpose: row?.transpose ?? 0,
     hostUserId,
     host: await loadHost(hostUserId),
+    // Read last, after the waiting above, so it's the latest.
+    playback: rooms.get(setlistId)?.playback ?? null,
   };
 }
 
@@ -159,6 +205,7 @@ bandSetlistSessionRouter.post('/claim', async (req, res) => {
     });
     return;
   }
+  if (room.hostUserId !== req.userId) room.playback = null; // the last leader's, if they dropped out
   room.hostUserId = req.userId!;
   room.host = await loadHost(room.hostUserId);
   const state = await loadState(setlistId, room.hostUserId);
@@ -173,6 +220,7 @@ bandSetlistSessionRouter.post('/release', async (req, res) => {
   if (room.hostUserId === req.userId) {
     room.hostUserId = null;
     room.host = null;
+    room.playback = null;
     broadcast(setlistId, await loadState(setlistId, null));
   }
   res.json({});
@@ -207,12 +255,19 @@ bandSetlistSessionRouter.post('/', async (req, res) => {
     transpose: 'transpose' in body ? clampInt(body.transpose, -11, 11, current.transpose) : current.transpose,
   };
 
-  await db
-    .insert(setlistSessions)
-    .values({ setlistId, bandId, ...next, updatedAt: new Date() })
-    .onConflictDoUpdate({ target: setlistSessions.setlistId, set: { ...next, updatedAt: new Date() } });
+  if ('playback' in body) room.playback = parsePlayback(body.playback);
+  // It belongs to its song: moving on ends it.
+  if (room.playback && room.playback.songIndex !== next.songIndex) room.playback = null;
 
-  const state: SessionState = { ...next, hostUserId: room.hostUserId, host: room.host };
+  // Playback alone changes nothing that's stored.
+  if (Object.keys(body).some((key) => key !== 'playback')) {
+    await db
+      .insert(setlistSessions)
+      .values({ setlistId, bandId, ...next, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: setlistSessions.setlistId, set: { ...next, updatedAt: new Date() } });
+  }
+
+  const state: SessionState = { ...next, playback: room.playback, hostUserId: room.hostUserId, host: room.host };
   broadcast(setlistId, state);
   res.json(state);
 });

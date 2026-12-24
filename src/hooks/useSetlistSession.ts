@@ -42,11 +42,22 @@ export function useSetlistSession({ bandId, setlistId, currentUserId }: Params) 
     return unsubscribe;
   }, [enabled, bandId, setlistId]);
 
+  // While leading: the claim under way or done (updates sent before it are refused), and
+  // everything sent since, to send again should the lead have to be claimed back.
+  const claimRef = useRef<Promise<unknown> | null>(null);
+  const claimedRef = useRef(false);
+  const sentRef = useRef<SessionPatch>({});
+
   // Claim / release host when entering / leaving lead mode.
   useEffect(() => {
     if (mode !== 'lead' || !bandId || !setlistId) return;
-    claimSetlistHost(bandId, setlistId)
-      .then((s) => setState(s))
+    claimedRef.current = false;
+    sentRef.current = {};
+    claimRef.current = claimSetlistHost(bandId, setlistId)
+      .then((s) => {
+        claimedRef.current = true;
+        setState(s);
+      })
       .catch((err) => {
         setError(err instanceof Error ? err.message : i18n.t('concert.leadFailed'));
         setModeState('follow');
@@ -60,13 +71,40 @@ export function useSetlistSession({ bandId, setlistId, currentUserId }: Params) 
     && state?.hostUserId != null
     && (isDemoMode ? state.hostUserId === DEMO_SESSION_HOST_ID : state.hostUserId === currentUserId);
 
+  // One update at a time, so they arrive in order; what comes in meanwhile goes out together.
+  const pendingPatchRef = useRef<SessionPatch | null>(null);
+  const pushingRef = useRef(false);
   const push = useCallback(
     (patch: SessionPatch) => {
       if (modeRef.current !== 'lead' || !bandId || !setlistId) return;
-      void pushSetlistSession(bandId, setlistId, patch).catch(() => {});
+      pendingPatchRef.current = { ...pendingPatchRef.current, ...patch };
+      sentRef.current = { ...sentRef.current, ...patch };
+      if (pushingRef.current) return;
+      pushingRef.current = true;
+      void (async () => {
+        while (pendingPatchRef.current) {
+          const next = pendingPatchRef.current;
+          pendingPatchRef.current = null;
+          await claimRef.current;
+          if (modeRef.current === 'lead') await pushSetlistSession(bandId, setlistId, next).catch(() => {});
+        }
+        pushingRef.current = false;
+      })();
     },
     [bandId, setlistId],
   );
+
+  // The connection dropped for a moment, and the server gave up the lead: take it back.
+  const lostLead = mode === 'lead' && state !== null && state.hostUserId === null;
+  useEffect(() => {
+    if (!lostLead || !claimedRef.current || !bandId || !setlistId) return;
+    claimSetlistHost(bandId, setlistId)
+      .then((s) => {
+        setState(s);
+        push(sentRef.current);
+      })
+      .catch(() => {}); // someone else has it now, or still offline
+  }, [lostLead, bandId, setlistId, push]);
 
   const setMode = useCallback((next: SessionMode) => {
     setError(null);

@@ -219,6 +219,42 @@ describe('solo / follow lead', () => {
     watcher.close();
   });
 
+  it('followers get the leader\'s count-in and scroll, until the next song', async () => {
+    const leader = openStream('s2', 'leader');
+    const follower = openStream('s2', 'follower');
+    await Promise.all([leader.response(), follower.response()]);
+    await follower.next();
+    await post('s2', '/claim', 'leader');
+    await follower.next();
+    await post('s2', '/', 'leader', { songIndex: 1 });
+    await follower.next();
+
+    const playback = {
+      songIndex: 1, seconds: 0, at: Date.now() + 2700, running: true, duration: 180,
+      downbeatAt: Date.now() + 2700, countInBeats: 4, bpm: 120, beatsPerBar: 4,
+    };
+    await post('s2', '/', 'leader', { playback });
+    expect(await follower.next()).toMatchObject({ songIndex: 1, playback });
+
+    // Someone joining halfway through gets it too.
+    const late = openStream('s2', 'follower');
+    await late.response();
+    expect(await late.next()).toMatchObject({ playback });
+
+    // Turning a page keeps it running; another song ends it.
+    await post('s2', '/', 'leader', { pageIndex: 1 });
+    expect(await follower.next()).toMatchObject({ pageIndex: 1, playback });
+    await post('s2', '/', 'leader', { songIndex: 2 });
+    expect(await follower.next()).toMatchObject({ songIndex: 2, playback: null });
+
+    // Nonsense is dropped, and followers can't start one.
+    await post('s2', '/', 'leader', { playback: { songIndex: 2, seconds: 'x', at: 5 } });
+    expect(await follower.next()).toMatchObject({ playback: null });
+    expect((await post('s2', '/', 'follower', { playback })).status).toBe(403);
+
+    [leader, follower, late].forEach((s) => s.close());
+  });
+
   it('outsiders (non band members) are refused', async () => {
     expect((await fetch(url('s6', '/'), { headers: { 'x-user-id': 'outsider' } })).status).toBe(403);
     expect((await post('s6', '/claim', 'outsider')).status).toBe(403);

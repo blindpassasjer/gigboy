@@ -107,12 +107,22 @@ Aperte o botão de lista para abrir o painel **Músicas do setlist** e pular dir
 Quando você está tocando um setlist, a engrenagem também mostra **Sozinho / Seguir / Liderar**:
 
 - **Sozinho**: você navega por conta própria.
-- **Liderar**: a sua navegação guia todo mundo: música, página e transposição.
+- **Liderar**: a sua navegação guia todo mundo: música, página, transposição, contagem e rolagem automática.
 - **Seguir**: a sua tela acompanha quem estiver liderando.
 
 Uma pessoa (o vocalista, por exemplo) escolhe **Liderar** e todos os outros escolhem **Seguir**. O painel mostra quem está liderando no momento.
 
-Enquanto você lidera ou segue, o piscar e o clique marcam o mesmo pulso em todos os aparelhos da sessão, com o primeiro tempo do compasso caindo junto. Cada aparelho só precisa estar on-line, no Wi-Fi ou nos dados móveis. Eles se alinham o quanto a conexão permite: normalmente com uns 10 ms de diferença, e algumas dezenas de ms no pior caso numa conexão móvel lenta. O pulso compartilhado roda num relógio próprio, então não dá para começar com uma contagem e ele não acompanha um baterista que acelera ou desacelera. (Uma caixa de som ou fones Bluetooth acrescentam o próprio atraso ao clique.)
+Enquanto você lidera ou segue, o piscar e o clique marcam o mesmo pulso em todos os aparelhos da sessão, com o primeiro tempo do compasso caindo junto. Cada aparelho só precisa estar on-line, no Wi-Fi ou nos dados móveis. Eles se alinham o quanto a conexão permite: normalmente com uns 10 ms de diferença, e algumas dezenas de ms no pior caso numa conexão móvel lenta. Os compassos são contados a partir da última contagem na música (veja abaixo). O pulso não acompanha um baterista que acelera ou desacelera. (Uma caixa de som ou fones Bluetooth acrescentam o próprio atraso ao clique.)
+
+### Contagem para a banda
+
+Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado; também está no menu rápido). Aperte e todas as telas da sessão mostram um número enorme por batida, no BPM e na fórmula de compasso da música: um compasso, ou dois ou mais se a música for rápida. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM ganha uma contagem regressiva, 3-2-1, em segundos. Toque no número para cancelar.
+
+- **A rolagem automática segue quem lidera.** Quando quem lidera inicia, pausa, volta, rola com a mão ou muda a velocidade, todo mundo vai junto. Cada tela mostra o mesmo ponto da música, seja qual for o tamanho dela e do texto.
+- **Com páginas**, as de quem segue viram sozinhas quando a rolagem de quem lidera chega lá. Se quem lidera também usa páginas, os outros seguem as viradas dele, como antes.
+- **Seguindo, você pode olhar em volta.** Role com a mão e a sua tela volta para a banda depois de três segundos. Toque para parar só a sua tela e toque de novo para voltar.
+- **No meio de uma música**, a contagem começa onde está a tela de quem lidera, prático para repetir a partir do refrão.
+- **Por conta própria**, com **Solo** ou uma única música, **Contagem** no menu rápido conta só nesta tela.
 
 ## Encerrando
 

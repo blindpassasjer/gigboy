@@ -1084,6 +1084,10 @@
     "plusBreaks": "+ {{minutes}} min break"
   },
   "concert": {
+    "countIn": "Count in",
+    "countInTitle": "Count in, then start together (C)",
+    "countInCancel": "Tap to cancel",
+    "stopBandScroll": "Stop the band's autoscroll",
     "noSongs": "No songs to display.",
     "goBack": "Go back",
     "loadFailed": "Could not load song for concert mode.",

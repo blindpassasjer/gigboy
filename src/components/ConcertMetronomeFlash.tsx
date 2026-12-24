@@ -26,6 +26,8 @@ interface Props {
    * with the same song keeps the same beat. null/undefined = this device's own beat.
    */
   sharedClock?: number | null;
+  /** When a bar starts on that clock, to count the bars from: the first beat of a count-in. */
+  barStart?: number;
 }
 
 // How far ahead beats are queued. The scheduler wakes once per beat, just as the next one
@@ -72,7 +74,7 @@ function scheduleClick(ctx: AudioContext, at: number, isDownbeat: boolean): Osci
  * Given a shared clock (in a setlist session), the grid is laid on it instead, so the band's
  * devices flash and click together without sending the beat around.
  */
-export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, audioContext, downbeatColor, downbeatColorName, sharedClock }: Props) {
+export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, audioContext, downbeatColor, downbeatColorName, sharedClock, barStart = 0 }: Props) {
   const bpm = typeof tempo === 'number' && Number.isFinite(tempo) && tempo > 0
     ? Math.round(tempo)
     : null;
@@ -86,7 +88,7 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
   // still to be flashed. Kept while the metronome runs, so switching the click on or off
   // carries on in the same bar; the parent remounts this per song for a fresh one. On a
   // shared clock it's laid out from that clock, and again whenever the reading of it changes.
-  const gridRef = useRef<{ anchor: number; nextFlash: number; clock: number | null } | null>(null);
+  const gridRef = useRef<{ anchor: number; nextFlash: number; clock: number | null; barStart: number } | null>(null);
   const clock = sharedClock ?? null;
 
   useEffect(() => {
@@ -97,8 +99,8 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
     }
     const ctx = audioContext;
     const beatMs = Math.max(80, 60000 / bpm);
-    if (gridRef.current && gridRef.current.clock !== clock) {
-      // A new reading of the shared clock moves the beat (a little): drop the flashes queued
+    if (gridRef.current && (gridRef.current.clock !== clock || gridRef.current.barStart !== barStart)) {
+      // A new reading of the shared clock moves the beat (a little), a count-in restarts it: drop the flashes queued
       // on the old one, or they'd show next to the moved ones.
       gridRef.current = null;
       layerRef.current?.replaceChildren();
@@ -107,11 +109,13 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
       const now = performance.now();
       if (clock === null) {
         // Starting: beat one a moment from now, so it can be queued ahead like the rest.
-        gridRef.current = { anchor: now + 50, nextFlash: 0, clock };
+        gridRef.current = { anchor: now + 50, nextFlash: 0, clock, barStart };
       } else {
-        // The bar under way on the shared clock, counted from its zero: the same on every device.
+        // The bar under way on the shared clock, counted from its zero or the last count-in: the
+        // same on every device. A count-in about to start is waited for in silence.
         const barMs = beatMs * beatsPerBar;
-        gridRef.current = { anchor: Math.floor((now + clock) / barMs) * barMs - clock, nextFlash: 0, clock };
+        const bars = Math.max(0, Math.floor((now + clock - barStart) / barMs));
+        gridRef.current = { anchor: barStart + bars * barMs - clock, nextFlash: 0, clock, barStart };
       }
     }
     const grid = gridRef.current;
@@ -183,7 +187,7 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
         try { osc.disconnect(); } catch { /* already gone */ }
       });
     };
-  }, [bpm, beatsPerBar, running, audioContext, clock]);
+  }, [bpm, beatsPerBar, running, audioContext, clock, barStart]);
 
   if (!bpm) return null;
 

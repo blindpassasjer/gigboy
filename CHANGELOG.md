@@ -8,6 +8,22 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Count in the band.** Whoever leads a setlist in concert mode gets a **Count in** button (or press
+  **C**). Every screen shows one huge number per beat at the song's tempo, and autoscroll starts for
+  everyone on the downbeat. Songs without a BPM get a 3-2-1 countdown. Playing alone, it's in the
+  quick menu.
+- **Autoscroll in sync.** Followers' charts scroll with the leader's, at the same place in the song on
+  any screen or text size, through pauses, rewinds and speed changes. Followers who use pages have
+  them turned.
+
+### Changed
+- In a setlist session, the beat flash and click count their bars from the last count-in.
+
+### Fixed
+- Followers see where the leader is as soon as someone picks **Lead**, not only once they move on.
+- A leader whose connection drops for a moment gets the lead back by itself.
+
 ## [0.7.1] - 2026-12-23
 
 ### Changed
