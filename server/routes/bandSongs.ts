@@ -2,7 +2,7 @@ import { songs } from '../db/schema.js';
 import { buildBandCrudRouter } from './bandResources.js';
 import { removeNullish } from '../lib/serialize.js';
 import { recordSongRevision } from '../lib/songRevisions.js';
-import { deleteSongFiles } from '../lib/songFiles.js';
+import { collectSongBelongings } from '../lib/songBelongings.js';
 import { httpUrlOrNull } from '../lib/safeUrl.js';
 
 type SongRow = typeof songs.$inferSelect;
@@ -78,9 +78,6 @@ export const bandSongsRouter = buildBandCrudRouter({
       editorUserId: req.userId ?? null,
     });
   },
-  // song_recordings/attachments cascade-delete their DB rows with the song; their files don't
-  // clean up on their own (see deleteSongFiles). Query them before the row — and its cascade — is gone.
-  beforeDelete: async ({ row }) => {
-    await deleteSongFiles((row as SongRow).id);
-  },
+  // The database deletes these along with the song, so they wait in the trash with it.
+  trashExtras: async (row) => ({ belongings: await collectSongBelongings((row as SongRow).id) }),
 });

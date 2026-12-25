@@ -10,6 +10,8 @@ interface Band {
   name: string;
   description?: string;
   icon?: string;
+  /** Where its chosen logo (see routes/bandLogos.ts) can be downloaded. */
+  logo?: string;
   ownerId: string;
   /** Who may create invite links that let newcomers sign up; see server/lib/bandSignup.ts. */
   memberSignup: string;
@@ -64,6 +66,7 @@ export async function toBandApi(row: BandRow): Promise<Band> {
     name: row.name,
     description: row.description ?? undefined,
     icon: row.icon ?? undefined,
+    logo: row.logo ?? undefined,
     ownerId: row.ownerId,
     memberSignup: row.memberSignup,
     memberIds,

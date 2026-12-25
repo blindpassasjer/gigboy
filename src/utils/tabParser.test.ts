@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stripStringLabel, parseTabLines, extractTabBlocks, fretToMidi, transposeTabLines } from './tabParser';
+import { stripStringLabel, parseTabLines, extractTabBlocks, fretToMidi, replaceNthTabBlock, transposeTabLines } from './tabParser';
 
 describe('stripStringLabel', () => {
   it('removes leading string label and pipe', () => {
@@ -189,5 +189,19 @@ describe('extractTabBlocks', () => {
     ].join('\n');
     const blocks = extractTabBlocks(chordpro);
     expect(blocks[0]).toContain('');
+  });
+});
+
+describe('replaceNthTabBlock', () => {
+  const song = '{sot}\ne|--0--|\n{eot}\n{start_of_tab}\n{end_of_tab}\nla\n{start_of_tab: Solo}\ne|--2--|\n{end_of_tab}\nla';
+
+  it('finds the same tabs as the list of tabs to edit', () => {
+    expect(extractTabBlocks(song)).toEqual([['e|--0--|'], ['e|--2--|']]);
+    expect(extractTabBlocks(replaceNthTabBlock(song, 0, ['e|--5--|']))).toEqual([['e|--5--|'], ['e|--2--|']]);
+    expect(extractTabBlocks(replaceNthTabBlock(song, 1, ['e|--5--|']))).toEqual([['e|--0--|'], ['e|--5--|']]);
+  });
+  it('changes nothing but the lines of that tab', () => {
+    expect(replaceNthTabBlock(song, 1, ['e|--5--|', 'B|--5--|'])).toBe(song.replace('e|--2--|', 'e|--5--|\nB|--5--|'));
+    expect(replaceNthTabBlock(song, 2, ['e|--5--|'])).toBe(song);
   });
 });

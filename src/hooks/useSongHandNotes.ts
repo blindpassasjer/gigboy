@@ -127,8 +127,9 @@ export function useSongHandNotes(params: {
   }, [enabled, bandId, songId, userId]);
 
   useEffect(() => {
+    // Another song's notes don't belong here, however long this song's take to load.
+    setNotes([]);
     if (!enabled || !bandId) {
-      setNotes([]);
       setLoading(false);
       return;
     }

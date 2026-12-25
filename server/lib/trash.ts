@@ -19,6 +19,7 @@ import { sanitizeSetlistBreaks } from './setlistBreaks.js';
 import { isUniqueViolation } from './pgErrors.js';
 import { httpUrlOrNull } from './safeUrl.js';
 import { upgradeLegacySongFields } from './legacySongFields.js';
+import { belongingsStorageKeys, restoreSongBelongings, type SongBelongings } from './songBelongings.js';
 
 /** Matches TrashListItem['itemType'] in src/components/TrashView.tsx, minus the not-built-in-self-host variants. */
 export type TrashItemType =
@@ -80,23 +81,17 @@ export function trashRowToListItem(row: TrashRow) {
   };
 }
 
-/** Permanently deletes one trash row; for attachments/press-kit images this also removes the underlying stored file(s). */
+/** The stored files that only a trashed item still refers to. */
+export function trashStorageKeys(row: Pick<TrashRow, 'itemType' | 'payload'>): string[] {
+  const payload = (row.payload ?? {}) as { storageKey?: string; thumbStorageKey?: string; belongings?: SongBelongings };
+  if (row.itemType === 'song') return belongingsStorageKeys(payload.belongings);
+  if (row.itemType !== 'attachment' && row.itemType !== 'pressKitImage') return [];
+  return [payload.storageKey, payload.thumbStorageKey].filter((key): key is string => Boolean(key));
+}
+
+/** Permanently deletes one trash row, along with the files it kept. */
 export async function permanentlyDeleteTrashRow(row: TrashRow): Promise<void> {
-  if (row.itemType === 'attachment') {
-    const payload = row.payload as { storageKey?: string };
-    if (payload.storageKey) {
-      await localStorageAdapter.delete(payload.storageKey);
-    }
-  }
-  if (row.itemType === 'pressKitImage') {
-    const payload = row.payload as { storageKey?: string; thumbStorageKey?: string };
-    if (payload.storageKey) {
-      await localStorageAdapter.delete(payload.storageKey);
-    }
-    if (payload.thumbStorageKey) {
-      await localStorageAdapter.delete(payload.thumbStorageKey);
-    }
-  }
+  await Promise.all(trashStorageKeys(row).map((key) => localStorageAdapter.delete(key)));
   await db.delete(trashItems).where(eq(trashItems.id, row.id));
 }
 
@@ -173,29 +168,32 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
       const song = upgradeLegacySongFields(payload);
       const whereCond = eq(songs.bandId, row.bandId!);
       const sortOrder = await nextSortOrder(songs, whereCond);
-      await db.insert(songs).values({
-        id: (payload.id as string) ?? randomUUID(),
-        bandId: row.bandId!,
-        title: (payload.title as string) ?? '',
-        artist: (payload.artist as string | undefined) ?? null,
-        composer: (song.composer as string | undefined) ?? null,
-        lyricist: (song.lyricist as string | undefined) ?? null,
-        playbackUrl: httpUrlOrNull(payload.playbackUrl),
-        language: (payload.language as string) ?? 'en',
-        secondaryLanguages: (payload.secondaryLanguages as string[] | undefined) ?? null,
-        tags: (payload.tags as string[] | undefined) ?? null,
-        chordpro: (payload.chordpro as string) ?? '',
-        capo: (payload.capo as number | undefined) ?? null,
-        key: (payload.key as string | undefined) ?? null,
-        preferredTranspose: (payload.preferredTranspose as number | undefined) ?? null,
-        tempo: (payload.tempo as number | undefined) ?? null,
-        timeSignature: (payload.timeSignature as string | undefined) ?? null,
-        date: (payload.date as string | undefined) ?? null,
-        durationSeconds: (payload.durationSeconds as number | undefined) ?? null,
-        scrollSeconds: (payload.scrollSeconds as number | undefined) ?? null,
-        sortOrder,
-        createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
-        updatedAt: new Date(),
+      await db.transaction(async (tx) => {
+        await tx.insert(songs).values({
+          id: (payload.id as string) ?? randomUUID(),
+          bandId: row.bandId!,
+          title: (payload.title as string) ?? '',
+          artist: (payload.artist as string | undefined) ?? null,
+          composer: (song.composer as string | undefined) ?? null,
+          lyricist: (song.lyricist as string | undefined) ?? null,
+          playbackUrl: httpUrlOrNull(payload.playbackUrl),
+          language: (payload.language as string) ?? 'en',
+          secondaryLanguages: (payload.secondaryLanguages as string[] | undefined) ?? null,
+          tags: (payload.tags as string[] | undefined) ?? null,
+          chordpro: (payload.chordpro as string) ?? '',
+          capo: (payload.capo as number | undefined) ?? null,
+          key: (payload.key as string | undefined) ?? null,
+          preferredTranspose: (payload.preferredTranspose as number | undefined) ?? null,
+          tempo: (payload.tempo as number | undefined) ?? null,
+          timeSignature: (payload.timeSignature as string | undefined) ?? null,
+          date: (payload.date as string | undefined) ?? null,
+          durationSeconds: (payload.durationSeconds as number | undefined) ?? null,
+          scrollSeconds: (payload.scrollSeconds as number | undefined) ?? null,
+          sortOrder,
+          createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
+          updatedAt: new Date(),
+        });
+        await restoreSongBelongings(tx, (payload.belongings as SongBelongings | undefined) ?? {});
       });
       return { ok: true };
     }

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import multer from 'multer';
 import type { songRecordings } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from '../storage/sendStream.js';
 import { removeNullish } from './serialize.js';
 
 /** Mirrors the recorder in SongRecorder.tsx — MediaRecorder output is webm/ogg; mp3/m4a cover imported files. */
@@ -147,7 +148,7 @@ export async function streamSongRecording(
     res.status(206);
     res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
     res.setHeader('Content-Length', String(range.end - range.start + 1));
-    slice.stream.pipe(res);
+    sendStream(slice.stream, res);
     return;
   }
 
@@ -157,5 +158,5 @@ export async function streamSongRecording(
     return;
   }
   res.setHeader('Content-Length', String(size));
-  full.stream.pipe(res);
+  sendStream(full.stream, res);
 }

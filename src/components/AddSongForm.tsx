@@ -16,7 +16,7 @@ import { LANGUAGE_NAMES } from '../utils/languages';
 import { parsePastedSong } from '../utils/chordFormatParser';
 import { transposeChord } from '../utils/chordParser';
 import { normalizeKey } from '../utils/songFilters';
-import { extractTabBlocks } from '../utils/tabParser';
+import { extractTabBlocks, replaceNthTabBlock } from '../utils/tabParser';
 import StrumEditorModal from './StrumEditorModal';
 import StrumDisplay from './StrumDisplay';
 import { extractStrumBlocks, replaceNthStrumBlock, serializeStrumBar, uniqueChords, type StrumBlock } from '../utils/strumParser';
@@ -141,16 +141,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     if (editingStrumIdx === null) return;
     setChordpro(prev => replaceNthStrumBlock(prev, editingStrumIdx, block));
     setEditingStrumIdx(null);
-  }
-
-  function replaceNthTabBlock(source: string, index: number, newTabLines: string[]): string {
-    let count = 0;
-    return source.replace(
-      /\{start_of_tab\}([\s\S]*?)\{end_of_tab\}/gi,
-      (match) => count++ === index
-        ? `{start_of_tab}\n${newTabLines.join('\n')}\n{end_of_tab}`
-        : match,
-    );
   }
 
   function handleEditTabInsert(newTabLines: string[]) {

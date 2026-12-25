@@ -22,17 +22,19 @@ export function useSongRecordings({ bandId, songId }: Params) {
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!songId || !bandId) {
-      setRecordings([]);
-      return;
-    }
+    // Another song's recordings don't belong here, however long this song's take to load.
+    setRecordings([]);
+    if (!songId || !bandId) return;
     let cancelled = false;
     setLoading(true);
     loadSongRecordings(bandId, songId)
-      .then((takes) => { if (!cancelled) setRecordings(takes); })
+      .then((found) => { if (!cancelled) setRecordings(found); })
       .catch((err) => console.error('Failed to load recordings', err))
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      setLoading(false);
+    };
   }, [bandId, songId]);
 
   const uploadRecording = useCallback(

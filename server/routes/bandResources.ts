@@ -33,12 +33,8 @@ interface BandCrudConfig<Row extends Record<string, unknown>, Api> {
     prevRow: Row | null;
     req: Request;
   }) => Promise<void>;
-  /**
-   * Optional side effect run before a row is deleted (e.g. clean up child files that a DB-level
-   * cascade would otherwise strand on disk). Runs after the row is snapshotted to trash but
-   * before the delete itself; a failure is logged but never blocks the delete.
-   */
-  beforeDelete?: (ctx: { row: Row; req: Request }) => Promise<void>;
+  /** Optional: what else to keep in the trash with a deleted row, for when it is restored. */
+  trashExtras?: (row: Row) => Promise<Record<string, unknown>>;
 }
 
 async function runAfterWrite<Row extends Record<string, unknown>>(
@@ -61,7 +57,7 @@ async function runAfterWrite<Row extends Record<string, unknown>>(
 export function buildBandCrudRouter<Row extends { bandId: string | null }, Api>(
   config: BandCrudConfig<Row, Api>,
 ) {
-  const { table, idColumn, bandIdColumn, resourceKey, pluralKey, itemType, toApi, fromBody, afterWrite, beforeDelete, partialUpdates } =
+  const { table, idColumn, bandIdColumn, resourceKey, pluralKey, itemType, toApi, fromBody, afterWrite, trashExtras, partialUpdates } =
     config;
   const router = Router({ mergeParams: true });
   router.use(requireAuth);
@@ -177,14 +173,10 @@ export function buildBandCrudRouter<Row extends { bandId: string | null }, Api>(
         res.status(404).json({ error: `${resourceKey} not found.` });
         return;
       }
-      await insertTrashItem({ bandId: req.params.bandId }, itemType, toApi(existing[0]));
-      if (beforeDelete) {
-        try {
-          await beforeDelete({ row: existing[0], req });
-        } catch (err) {
-          console.error(`beforeDelete hook failed for band ${resourceKey}:`, err);
-        }
-      }
+      await insertTrashItem({ bandId: req.params.bandId }, itemType, {
+        ...toApi(existing[0]),
+        ...(trashExtras ? await trashExtras(existing[0]) : {}),
+      });
       await db.delete(table).where(eq(idColumn, req.params.id));
       res.json({});
     } catch (err) {

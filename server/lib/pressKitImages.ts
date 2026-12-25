@@ -2,6 +2,7 @@ import type { Response } from 'express';
 import multer from 'multer';
 import type { pressKitImages } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from '../storage/sendStream.js';
 import { removeNullish } from './serialize.js';
 
 /** Client generates the thumbnail (see src/utils/imageThumbnail.ts's createWebpThumbnail) — no server-side resizing. */
@@ -90,5 +91,5 @@ export async function streamPressKitImageFile(
   res.setHeader('Content-Disposition', 'inline');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Length', String(file.sizeBytes));
-  file.stream.pipe(res);
+  sendStream(file.stream, res);
 }

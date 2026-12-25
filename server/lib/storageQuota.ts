@@ -6,8 +6,10 @@ import {
   pressKitImages,
   songRecordings,
   songs,
+  trashItems,
   users,
 } from '../db/schema.js';
+import { trashStorageKeys } from './trash.js';
 
 // Self-host has no plan tiers; this is the old Firestore-hosted SaaS `crew` tier's figure,
 // used whenever a user has no admin-assigned quota (users.storageQuotaBytes is null).
@@ -65,21 +67,22 @@ export async function getBandStorageUsageBytes(bandId: string): Promise<number> 
 
 /**
  * Every storage key physically backing a band's files: song attachments, recordings, press kit
- * images (+ thumbs), and band logos (+ thumbs). Used to clean up disk when a band's owner is
- * deleted (see adminUsers.ts) — the DB rows disappear via FK cascade, but the underlying files
+ * images (+ thumbs), band logos (+ thumbs), and what waits in the trash. Used to clean up disk when a band or its
+ * owner is deleted (see bands.ts, adminUsers.ts) — the DB rows disappear via FK cascade, but the underlying files
  * in ATTACHMENTS_DIR don't unless explicitly removed.
  */
 export async function getBandStorageKeys(bandId: string): Promise<string[]> {
   const bandSongRows = await db.select({ id: songs.id }).from(songs).where(eq(songs.bandId, bandId));
   const bandSongIds = bandSongRows.map((row) => row.id);
 
-  const [recordingRows, attachmentRows, imageRows, logoRows] = await Promise.all([
+  const [recordingRows, attachmentRows, imageRows, logoRows, trashRows] = await Promise.all([
     db.select({ storageKey: songRecordings.storageKey }).from(songRecordings).where(eq(songRecordings.bandId, bandId)),
     bandSongIds.length
       ? db.select({ storageKey: attachments.storageKey }).from(attachments).where(inArray(attachments.songId, bandSongIds))
       : Promise.resolve([]),
     db.select({ storageKey: pressKitImages.storageKey, thumbStorageKey: pressKitImages.thumbStorageKey }).from(pressKitImages).where(eq(pressKitImages.bandId, bandId)),
     db.select({ storageKey: bandLogos.storageKey, thumbStorageKey: bandLogos.thumbStorageKey }).from(bandLogos).where(eq(bandLogos.bandId, bandId)),
+    db.select({ itemType: trashItems.itemType, payload: trashItems.payload }).from(trashItems).where(eq(trashItems.bandId, bandId)),
   ]);
 
   return [
@@ -87,6 +90,7 @@ export async function getBandStorageKeys(bandId: string): Promise<string[]> {
     ...attachmentRows.map((r) => r.storageKey),
     ...imageRows.flatMap((r) => [r.storageKey, r.thumbStorageKey]),
     ...logoRows.flatMap((r) => [r.storageKey, r.thumbStorageKey]),
+    ...trashRows.flatMap(trashStorageKeys),
   ];
 }
 

@@ -9,6 +9,34 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Fixed
+- **Deleting a song no longer throws away its recordings.** Recordings, comments, PDFs, notes, edit
+  history and members' capos now wait in the trash with the song and come back when it's restored.
+  They used to be gone for good the moment the song was deleted.
+- A recording, PDF or picture deleted at the very moment someone opened it could stop the whole server.
+- Deleting a band also removes its recordings, PDFs and pictures from the server's disk.
+- Following or leading a setlist on a poor connection could end in "Too many open sessions for this
+  setlist": connections given up on while opening were never forgotten by the server.
+- Going back to Solo right after tapping Lead could put you in Follow, or leave the band with a
+  leader who had left.
+- Cancelling an offline save just as it finished left its files on the device, taking up space
+  without being listed.
+- Band Settings showed no logo as the current one, even right after choosing it.
+- Chord diagrams that showed wrong notes: C#7, C#maj7, D#maj7, C#6, Esus2 and Gsus2 on guitar, and
+  F#m, D#maj7, A6, Am6, Asus2, Bsus2 and Bsus4 on ukulele (also under their flat names).
+- The piano diagram showed CM and CM7 as minor, left out the third in chords such as Cm7b5 and C7#5,
+  and had nothing for chords written with ♭.
+- Chords written with ♭ or ♯ signs transposed to names that don't exist.
+- Chord suggestions while writing a song know flats: typing Bb finds Bb, Bbm and so on, and the
+  chords for keys such as F and Gm are written with Bb instead of A#.
+- Sections written the short way in ChordPro files from other apps, such as {soc} and {eoc}, are
+  shown as sections instead of as text. Tabs with a name, {start_of_tab: Solo}, are shown as tabs.
+- Editing a tab in a song with several could change the wrong one, or none.
+- Songs of an hour or more no longer lose their duration when edited.
+- Moving a song to another songlist on its edit page showed it in both until the page was reloaded.
+- A song could show the notes of the song before it, in concert mode without a connection for one.
+- Recordings and PDFs of one song could show up on the next one opened.
+- Logging out, or renaming or deleting a PDF, says so when it doesn't work.
+- "Next" in concert mode showed the key of a transposed song in H untransposed.
 - **Disabling a rider's public link** now really turns it off. It said "Public link disabled" while the
   page stayed open to anyone with the link. If you turned one off earlier, do it once more.
 - Bandmates no longer undo each other's changes. Adding a song to a setlist or songlist, editing a

@@ -2,6 +2,7 @@ import type { Response } from 'express';
 import multer from 'multer';
 import { attachments } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from '../storage/sendStream.js';
 
 /** Mirrors src/lib/songAttachments.ts's ATTACHMENT_MAX_SIZE_BYTES / ATTACHMENT_ACCEPTED_MIME_TYPE. */
 export const ATTACHMENT_MAX_SIZE_BYTES = 20 * 1024 * 1024;
@@ -82,5 +83,5 @@ export async function streamAttachment(
   res.setHeader('Content-Type', row.mimeType);
   res.setHeader('Content-Disposition', attachmentContentDisposition(row.name));
   res.setHeader('Content-Length', String(file.sizeBytes));
-  file.stream.pipe(res);
+  sendStream(file.stream, res);
 }

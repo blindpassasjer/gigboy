@@ -3,6 +3,7 @@ import multer from 'multer';
 import sharp from 'sharp';
 import type { bandLogos } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from '../storage/sendStream.js';
 import { removeNullish } from './serialize.js';
 
 export const BAND_LOGO_MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -78,5 +79,5 @@ export async function streamBandLogoFile(
   res.setHeader('Content-Disposition', 'inline');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Length', String(file.sizeBytes));
-  file.stream.pipe(res);
+  sendStream(file.stream, res);
 }
