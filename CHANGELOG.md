@@ -8,6 +8,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- Following or leading a setlist on a poor connection could end in "Too many open sessions for this
+  setlist": connections given up on while opening were never forgotten by the server.
+- Going back to Solo right after tapping Lead could put you in Follow, or leave the band with a
+  leader who had left.
+- Cancelling an offline save just as it finished left its files on the device, taking up space
+  without being listed.
+
 ## [0.7.2] - 2026-12-24
 
 ### Added

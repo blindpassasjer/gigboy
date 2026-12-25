@@ -212,6 +212,8 @@ npm run dev
 Tests: `npm test` runs the unit and server tests; `npm run test:e2e` runs browser smoke tests
 (library, song tools, concert mode, user guide) against the demo build, on a desktop and a phone
 screen. The first time, install the browser with `npx playwright install chromium`. CI runs both.
+`npm run test:e2e:server` runs browser tests on the real server, for a band on several devices and for
+going offline. It needs a Postgres database of its own, given in `E2E_DATABASE_URL`.
 
 Open [http://localhost:5173](http://localhost:5173) for the frontend. The API server runs
 separately — see the "Development (without Docker)" section of [SELFHOSTING.md](SELFHOSTING.md)
