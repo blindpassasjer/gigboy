@@ -1204,6 +1204,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Fjerne {{name}} fra {{band}}? De trenger en ny invitasjonslenke for å komme tilbake.",
+    "leaveConfirm": "Forlate {{band}}? Du trenger en ny invitasjonslenke for å komme tilbake.",
+    "linkLabel": "Invitasjonslenke (del den med så mange bandmedlemmer du vil)",
+    "linkLabelSignup": "Invitasjonslenke (del den med så mange bandmedlemmer du vil; alle som har den, kan opprette en konto på denne serveren)",
     "removed": "Medlemmet er fjernet.",
     "signInForInvite": "Du må være logget inn for å lage invitasjonslenker.",
     "inviteCopied": "Invitasjonslenken er kopiert.",

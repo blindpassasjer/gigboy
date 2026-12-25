@@ -50,6 +50,7 @@ vi.mock('../lib/dataClient', () => {
           id: 'band-1', name: 'Band', ownerId: 'user-1', memberIds: ['user-1'], memberRoles: { 'user-1': 'editor' },
           memberEmails: {}, memberUsernames: {}, memberFullNames: {}, memberAvatars: {}, createdAt: '2026-01-01T00:00:00.000Z',
         }],
+        removeMember: async () => {},
       },
       bandSongs: crud('songs'),
       bandSongLists: crud('songLists'),
@@ -254,4 +255,12 @@ describe('press kits', () => {
     await run(() => api.restoreBandTrashItem('band-1', 'trash-1'));
     expect(api.bandPressKitsByBandId['band-1']).toHaveLength(1);
   });
+});
+
+it('forgets a band as soon as you leave it', async () => {
+  server.rows.songs = [{ id: 'a', title: 'Song' }];
+  await ready();
+  expect(await run(() => api.leaveBand('band-1'))).toBeNull();
+  expect(api.bands).toEqual([]);
+  expect(api.bandSongsByBandId['band-1']).toBeUndefined();
 });

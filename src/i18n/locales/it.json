@@ -1239,6 +1239,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Rimuovere {{name}} da {{band}}? Per tornare servirà un nuovo link di invito.",
+    "leaveConfirm": "Lasciare {{band}}? Per tornare ti servirà un nuovo link di invito.",
+    "linkLabel": "Link di invito (condividilo con tutti i compagni di band che vuoi)",
+    "linkLabelSignup": "Link di invito (condividilo con tutti i compagni di band che vuoi; chi lo ha può creare un account su questo server)",
     "removed": "Membro rimosso.",
     "signInForInvite": "Devi aver effettuato l'accesso per creare link di invito.",
     "inviteCopied": "Link di invito copiato.",

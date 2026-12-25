@@ -41,9 +41,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   names in the input list can be read on a phone.
 - **Export as ZIP** keeps everything when setlists, songlists, riders, press kits or bands share a name:
   one used to replace the other. The export now stops with a message if something can't be loaded, rather
-  than leaving it out. Make a new export if you rely on an old one.
+  than leaving it out, and importing brings back items that share a name. Make a new export if you rely
+  on an old one.
 - A band name or bio typed just before leaving the settings is saved, and printing a setlist uses the
   band's latest version.
+- Leaving a band and removing a bandmate ask first, and a band you leave goes away at once.
 
 ## [0.7.2] - 2026-12-24
 

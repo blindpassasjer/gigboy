@@ -1238,6 +1238,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Remover {{name}} de {{band}}? A pessoa vai precisar de um novo link de convite para voltar.",
+    "leaveConfirm": "Sair de {{band}}? Você vai precisar de um novo link de convite para voltar.",
+    "linkLabel": "Link de convite (compartilhe com quantos colegas de banda quiser)",
+    "linkLabelSignup": "Link de convite (compartilhe com quantos colegas de banda quiser; quem tiver o link pode criar uma conta neste servidor)",
     "removed": "Integrante removido.",
     "signInForInvite": "Você precisa estar conectado para criar links de convite.",
     "inviteCopied": "Link de convite copiado.",

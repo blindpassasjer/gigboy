@@ -1382,6 +1382,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Remove {{name}} from {{band}}? They need a new invite link to come back.",
+    "leaveConfirm": "Leave {{band}}? You need a new invite link to come back.",
+    "linkLabel": "Invite link (share with as many bandmates as you like)",
+    "linkLabelSignup": "Invite link (share with as many bandmates as you like; anyone with it can create an account on this server)",
     "removed": "Member removed.",
     "signInForInvite": "You need to be signed in to create invite links.",
     "inviteCopied": "Invite link copied to clipboard.",

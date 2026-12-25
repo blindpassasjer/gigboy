@@ -1238,6 +1238,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "¿Quitar a {{name}} de {{band}}? Necesitará un nuevo enlace de invitación para volver.",
+    "leaveConfirm": "¿Salir de {{band}}? Necesitarás un nuevo enlace de invitación para volver.",
+    "linkLabel": "Enlace de invitación (compártelo con todos los compañeros que quieras)",
+    "linkLabelSignup": "Enlace de invitación (compártelo con todos los compañeros que quieras; quien lo tenga puede crear una cuenta en este servidor)",
     "removed": "Miembro eliminado.",
     "signInForInvite": "Tienes que iniciar sesión para crear enlaces de invitación.",
     "inviteCopied": "Enlace de invitación copiado.",

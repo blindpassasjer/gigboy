@@ -136,6 +136,26 @@ describe('songbook import', () => {
     expect(store.songs).toHaveLength(2);
   });
 
+  it('brings back items that share a name, and links to the first', async () => {
+    const plan = await readSongbookExport(await exportZip());
+    const [b] = plan.bands;
+    const twice = {
+      ...b,
+      songs: [...b.songs, b.songs[0]], songLists: [...b.songLists, b.songLists[0]], setlists: [...b.setlists, b.setlists[0]],
+      riders: [...b.riders, b.riders[0]], pressKits: [...b.pressKits, b.pressKits[0]], tours: [...b.tours, b.tours[0]],
+      gigs: [...b.gigs, b.gigs[0]],
+    };
+    const { api, store } = fakeApi();
+    const result = await importBandIntoBand(api, 'target', 'The Lakesiders', twice);
+    expect(result.added).toMatchObject({ songs: 3, songLists: 2, setlists: 2, riders: 2, pressKits: 2, tours: 2, gigs: 3 });
+    expect(Object.values(result.skipped).every((n) => n === 0)).toBe(true);
+    expect(store.setlists.map((s) => s.sortOrder)).toEqual([0, 1]);
+    expect(store.gigs[0].setlistId).toBe(store.setlists[0].id);
+
+    const again = await importBandIntoBand(api, 'target', 'The Lakesiders', twice);
+    expect(Object.values(again.added).every((n) => n === 0)).toBe(true);
+  });
+
   it('turns away a ZIP that is not a gigboy export', async () => {
     const zip = new JSZip();
     zip.file('song.cho', '{title: Hi}');

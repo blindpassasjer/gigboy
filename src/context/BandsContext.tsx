@@ -571,6 +571,19 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     }
   }, [refreshBands, userId]);
 
+  /** Drops a band that is deleted or left, and everything loaded for it. */
+  const forgetBand = useCallback((bandId: string) => {
+    setBands((prev) => prev.filter((entry) => entry.id !== bandId));
+    setBandSongsByBandId((prev) => withoutBand(prev, bandId));
+    setBandSongListsByBandId((prev) => withoutBand(prev, bandId));
+    setBandSetlistsByBandId((prev) => withoutBand(prev, bandId));
+    setBandInputListsByBandId((prev) => withoutBand(prev, bandId));
+    setBandPressKitsByBandId((prev) => withoutBand(prev, bandId));
+    setBandToursByBandId((prev) => withoutBand(prev, bandId));
+    setBandGigsByBandId((prev) => withoutBand(prev, bandId));
+    setBandTrashByBandId((prev) => withoutBand(prev, bandId));
+  }, [setBandInputListsByBandId, setBandPressKitsByBandId, setBandSetlistsByBandId, setBandSongListsByBandId, setBandSongsByBandId, setBandToursByBandId]);
+
   const deleteBand = useCallback(async (bandId: string) => {
     if (!userId) {
       return i18n.t('bandErrors.bandsRequireASignedInAccount');
@@ -583,20 +596,12 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     try {
       await dataClient.bands.remove(bandId);
-      setBands((prev) => prev.filter((entry) => entry.id !== bandId));
-      setBandSongsByBandId((prev) => withoutBand(prev, bandId));
-      setBandSongListsByBandId((prev) => withoutBand(prev, bandId));
-      setBandSetlistsByBandId((prev) => withoutBand(prev, bandId));
-      setBandInputListsByBandId((prev) => withoutBand(prev, bandId));
-      setBandPressKitsByBandId((prev) => withoutBand(prev, bandId));
-      setBandToursByBandId((prev) => withoutBand(prev, bandId));
-      setBandGigsByBandId((prev) => withoutBand(prev, bandId));
-      setBandTrashByBandId((prev) => withoutBand(prev, bandId));
+      forgetBand(bandId);
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBand');
     }
-  }, [bands, setBandInputListsByBandId, setBandPressKitsByBandId, setBandSetlistsByBandId, setBandSongListsByBandId, setBandSongsByBandId, setBandToursByBandId, userId]);
+  }, [bands, forgetBand, userId]);
 
   const renameBand = useCallback(async (bandId: string, name: string) => {
     if (!userId) {
@@ -750,6 +755,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     try {
       await dataClient.bands.removeMember(bandId, memberId);
+      if (memberId === userId) {
+        forgetBand(bandId);
+        return null;
+      }
       setBands((prev) => prev.map((band) => {
         if (band.id !== bandId) return band;
         const nextMemberIds = band.memberIds.filter((entry) => entry !== memberId);
@@ -778,7 +787,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRemoveBandMember');
     }
-  }, [userId]);
+  }, [forgetBand, userId]);
 
   const leaveBand = useCallback(async (bandId: string) => {
     if (!userId) {
