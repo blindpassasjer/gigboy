@@ -8,6 +8,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Tuner** has a tuning fork icon, on the song page and in concert mode.
+
 ## [0.7.3] - 2026-12-25
 
 ### Changed
