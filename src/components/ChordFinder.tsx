@@ -682,7 +682,7 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
       </div>
       {hasOffChord && (
         <span className="chord-finder-hint">
-          <span className="chord-finder-off-chord-swatch" aria-hidden="true" /> Not in {primary.name}
+          <span className="chord-finder-off-chord-swatch" aria-hidden="true" /> {t('chords.notInChord', { chord: primary.name })}
         </span>
       )}
     </div>

@@ -8,6 +8,20 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Chords** marks notes you play that aren't part of the chord it finds: they turn orange, with a
+  "Not in C" note under the result.
+
+### Changed
+- The piano chord diagram shows the whole chord, not just the triad: G7 is G B D F. It draws only the
+  octaves the chord uses.
+- **Chords** opens on the instrument picked under **Songs → Chord diagrams** in your preferences, and
+  has its own icon.
+- The piano in **Chords** has two octaves, so wide chords fit.
+
+### Fixed
+- The piano in **Chords** names inversions from the lowest key pressed: E G C is C/E.
+
 ## [0.7.3] - 2026-12-25
 
 ### Changed

@@ -46,7 +46,7 @@ Allega dei PDF a un brano: spartiti scansionati, un foglio con il testo, un arra
 
 ![Lo strumento Accordi.](tool-chord-finder)
 
-Cerca la posizione di un accordo per chitarra, ukulele o pianoforte. Se la tua band suona un accordo in modo diverso dal diagramma integrato, fissa la tua diteggiatura: sostituisce il diagramma integrato ovunque, anche in [modalità concerto](/help/concert-mode).
+Cerca la posizione di un accordo per chitarra, ukulele o pianoforte. Si apre sullo strumento che hai scelto in **Brani → Diagrammi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze), o sulla chitarra se non ne hai scelto nessuno. Le note che suoni che non fanno parte dell'accordo trovato sono mostrate in arancione. Se la tua band suona un accordo in modo diverso dal diagramma integrato, fissa la tua diteggiatura: sostituisce il diagramma integrato ovunque, anche in [modalità concerto](/help/concert-mode).
 
 ## Tablature e schemi ritmici
 
