@@ -216,12 +216,12 @@ export function BandsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [bands, setBands] = useState<Band[]>([]);
-  const { byBandId: bandSongsByBandId, set: setBandSongsByBandId, get: getSongs, edit: editSong } = useBandItems(dataClient.bandSongs);
-  const { byBandId: bandSongListsByBandId, set: setBandSongListsByBandId, get: getSongLists, edit: editSongList } = useBandItems(dataClient.bandSongLists);
-  const { byBandId: bandSetlistsByBandId, set: setBandSetlistsByBandId, get: getSetlists, edit: editSetlist } = useBandItems(dataClient.bandSetlists);
-  const { byBandId: bandInputListsByBandId, set: setBandInputListsByBandId, get: getRiders, edit: editRider } = useBandItems(dataClient.bandRiders);
-  const { byBandId: bandPressKitsByBandId, set: setBandPressKitsByBandId, get: getPressKits, edit: editPressKit } = useBandItems(dataClient.bandPressKits);
-  const { byBandId: bandToursByBandId, set: setBandToursByBandId, get: getTours, edit: editTour } = useBandItems(dataClient.bandTours);
+  const { byBandId: bandSongsByBandId, set: setBandSongsByBandId, load: loadSongs, get: getSongs, edit: editSong } = useBandItems(dataClient.bandSongs);
+  const { byBandId: bandSongListsByBandId, set: setBandSongListsByBandId, load: loadSongLists, get: getSongLists, edit: editSongList } = useBandItems(dataClient.bandSongLists);
+  const { byBandId: bandSetlistsByBandId, set: setBandSetlistsByBandId, load: loadSetlists, get: getSetlists, edit: editSetlist } = useBandItems(dataClient.bandSetlists);
+  const { byBandId: bandInputListsByBandId, set: setBandInputListsByBandId, load: loadRiders, get: getRiders, edit: editRider } = useBandItems(dataClient.bandRiders);
+  const { byBandId: bandPressKitsByBandId, set: setBandPressKitsByBandId, load: loadPressKits, get: getPressKits, edit: editPressKit } = useBandItems(dataClient.bandPressKits);
+  const { byBandId: bandToursByBandId, set: setBandToursByBandId, load: loadTours, get: getTours, edit: editTour } = useBandItems(dataClient.bandTours);
   const [bandGigsByBandId, setBandGigsByBandId] = useState<Record<string, Gig[]>>({});
   const [bandTrashByBandId, setBandTrashByBandId] = useState<Record<string, TrashListItem[]>>({});
   const [fetching, setFetching] = useState(false);
@@ -288,60 +288,48 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     const songs = sortBandSongs(await dataClient.bandSongs.list(bandId));
 
-    setBandSongsByBandId((prev) => ({
-      ...prev,
-      [bandId]: songs,
-    }));
-  }, [setBandSongsByBandId, userId]);
+    loadSongs(bandId, songs);
+  }, [loadSongs, userId]);
 
   const refreshBandSongLists = useCallback(async (bandId: string) => {
     if (!userId) return;
 
     const songLists = sortBandSongLists(await dataClient.bandSongLists.list(bandId));
 
-    setBandSongListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: songLists,
-    }));
-  }, [setBandSongListsByBandId, userId]);
+    loadSongLists(bandId, songLists);
+  }, [loadSongLists, userId]);
 
   const refreshBandSetlists = useCallback(async (bandId: string) => {
     if (!userId) return;
 
     const setlists = sortBandSetlists(await dataClient.bandSetlists.list(bandId));
 
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: setlists,
-    }));
-  }, [setBandSetlistsByBandId, userId]);
+    loadSetlists(bandId, setlists);
+  }, [loadSetlists, userId]);
 
   const refreshBandInputLists = useCallback(async (bandId: string) => {
     if (!userId) return;
 
     const riders = sortInputLists(await dataClient.bandRiders.list(bandId));
 
-    setBandInputListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: riders,
-    }));
-  }, [setBandInputListsByBandId, userId]);
+    loadRiders(bandId, riders);
+  }, [loadRiders, userId]);
 
   const refreshBandPressKits = useCallback(async (bandId: string) => {
     if (!userId) return;
 
     const kits = await dataClient.bandPressKits.list(bandId);
 
-    setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: kits }));
-  }, [setBandPressKitsByBandId, userId]);
+    loadPressKits(bandId, kits);
+  }, [loadPressKits, userId]);
 
   const refreshBandTours = useCallback(async (bandId: string) => {
     if (!userId) return;
 
     const tours = await dataClient.bandTours.list(bandId);
 
-    setBandToursByBandId((prev) => ({ ...prev, [bandId]: tours }));
-  }, [setBandToursByBandId, userId]);
+    loadTours(bandId, tours);
+  }, [loadTours, userId]);
 
   const refreshBandGigs = useCallback(async (bandId: string) => {
     if (!userId) return;

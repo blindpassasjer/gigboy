@@ -15,6 +15,17 @@ export function nextSortOrder(items: Array<{ sortOrder?: number }>): number {
   return items.reduce((highest, item) => Math.max(highest, item.sortOrder ?? -1), -1) + 1;
 }
 
+/** `next`, but reusing the objects in `prev` that are the same, so what shows them needn't render again. */
+function keepUnchanged<T extends { id: string }>(prev: T[] | undefined, next: T[]): T[] {
+  if (!prev) return next;
+  const before = new Map(prev.map((item) => [item.id, item]));
+  const kept = next.map((item) => {
+    const old = before.get(item.id);
+    return old && JSON.stringify(old) === JSON.stringify(item) ? old : item;
+  });
+  return kept.length === prev.length && kept.every((item, index) => item === prev[index]) ? prev : kept;
+}
+
 /**
  * One kind of band-owned item (setlists, songs, …), cached per band, with saves that survive two
  * bandmates editing at once.
@@ -29,6 +40,12 @@ export function useBandItems<T extends { id: string }>(client: BandScopedCrudCli
     latest.current = typeof next === 'function' ? next(latest.current) : next;
     setByBandId(latest.current);
   }, []);
+
+  /** Caches a band's items as just fetched. */
+  const load = useCallback((bandId: string, items: T[]) => set((prev) => {
+    const kept = keepUnchanged(prev[bandId], items);
+    return kept === prev[bandId] ? prev : { ...prev, [bandId]: kept };
+  }), [set]);
 
   const get = useCallback((bandId: string) => latest.current[bandId] ?? [], []);
 
@@ -91,5 +108,5 @@ export function useBandItems<T extends { id: string }>(client: BandScopedCrudCli
     return save;
   }, [client, get, set]);
 
-  return useMemo(() => ({ byBandId, set, get, edit }), [byBandId, set, get, edit]);
+  return useMemo(() => ({ byBandId, set, load, get, edit }), [byBandId, set, load, get, edit]);
 }

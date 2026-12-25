@@ -135,6 +135,23 @@ describe('editing a list a bandmate has changed since it was loaded', () => {
   });
 });
 
+describe('loading a band again', () => {
+  it('keeps what did not change, so the page showing it is left alone', async () => {
+    server.rows.setlists = [{ id: 's1', name: 'One', songIds: ['a'] }, { id: 's2', name: 'Two', songIds: [] }];
+    await ready();
+    const [one, two] = api.bandSetlistsByBandId['band-1'];
+    server.rows.setlists = [{ id: 's1', name: 'One', songIds: ['a', 'b'] }, { id: 's2', name: 'Two', songIds: [] }];
+    await act(async () => { await api.refreshBandSetlists('band-1'); });
+    const again = api.bandSetlistsByBandId['band-1'];
+    expect(again[0]).not.toBe(one);
+    expect(again[0].songIds).toEqual(['a', 'b']);
+    expect(again[1]).toBe(two);
+
+    await act(async () => { await api.refreshBandSetlists('band-1'); });
+    expect(api.bandSetlistsByBandId['band-1']).toBe(again);
+  });
+});
+
 describe('deleting', () => {
   it.each([
     ['setlists', () => api.deleteBandSetlist('band-1', 'x1')],

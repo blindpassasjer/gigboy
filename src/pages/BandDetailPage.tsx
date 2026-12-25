@@ -20,6 +20,7 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { expandSongImportSelection, SONG_IMPORT_ACCEPT } from '../utils/songImport';
 import { parseImportedSongListFile, SONGLIST_JSON_IMPORT_ACCEPT } from '../utils/songListImport';
 import { parseImportedSetlistFile, SETLIST_JSON_IMPORT_ACCEPT } from '../utils/setlistImport';
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
 import { buildSetlistEntries } from '../lib/setlistBreaks';
@@ -191,6 +192,13 @@ export default function BandDetailPage() {
       console.error('Failed to load band press kits.', error);
     });
   }, [band, id, refreshBandPressKits]);
+
+  useRefreshOnReturn(() => {
+    if (!id || !band) return;
+    void Promise.all([
+      refreshBandSongs(id), refreshBandSongLists(id), refreshBandSetlists(id), refreshBandInputLists(id), refreshBandPressKits(id),
+    ]).catch(() => {}); // What is on screen stays as it was.
+  });
 
   if (loading && !band) {
     return <p className="bands-status">{t('bandDetail.loading')}</p>;

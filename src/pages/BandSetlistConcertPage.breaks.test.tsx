@@ -24,12 +24,16 @@ const songs: Song[] = [
   { id: 'song-1', title: 'Opener', language: 'en', chordpro: '[G]One' },
   { id: 'song-2', title: 'Second Set Opener', language: 'en', chordpro: '[C]Two', key: 'D' },
 ];
-const setlist: Setlist = {
+const twoSets: Setlist = {
   id: 'setlist-1',
   name: 'Two sets',
   songIds: ['song-1', 'break:b1', 'song-2'],
   breaks: { 'break:b1': { minutes: 15 } },
 };
+
+let setlist = twoSets;
+const refreshBandSetlists = vi.fn(async () => {});
+const refreshBandSongs = vi.fn(async () => {});
 
 vi.mock('../context/BandsContext', () => ({
   useBands: () => ({
@@ -47,8 +51,8 @@ vi.mock('../context/BandsContext', () => ({
     }],
     bandSetlistsByBandId: { 'band-1': [setlist] },
     bandSongsByBandId: { 'band-1': songs },
-    refreshBandSetlists: vi.fn(),
-    refreshBandSongs: vi.fn(),
+    refreshBandSetlists,
+    refreshBandSongs,
     updateBandSong: vi.fn(),
   }),
 }));
@@ -101,5 +105,31 @@ describe('BandSetlistConcertPage set breaks', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: /Break/ })).toBeNull();
     expect(screen.getByRole('heading', { name: /Opener/ })).toBeInTheDocument();
+  });
+});
+
+describe('BandSetlistConcertPage when the setlist is changed elsewhere', () => {
+  afterEach(() => {
+    cleanup();
+    setlist = twoSets;
+  });
+
+  it('fetches the setlist on opening, even when an older copy is at hand', () => {
+    refreshBandSetlists.mockClear();
+    refreshBandSongs.mockClear();
+    render(<BandSetlistConcertPage />);
+    expect(refreshBandSetlists).toHaveBeenCalledWith('band-1');
+    expect(refreshBandSongs).toHaveBeenCalledWith('band-1');
+  });
+
+  it('stays on the song being played when it gets another place in the list', async () => {
+    const { rerender } = render(<BandSetlistConcertPage />);
+    expect(await screen.findByRole('heading', { name: /^(?!.*Second).*Opener/ })).toBeInTheDocument();
+
+    setlist = { ...twoSets, songIds: ['song-2', 'song-1'], breaks: undefined };
+    rerender(<BandSetlistConcertPage />);
+
+    expect(await screen.findByRole('heading', { name: /^(?!.*Second).*Opener/ })).toBeInTheDocument();
+    expect(screen.getAllByText('2/2').length).toBeGreaterThan(0);
   });
 });

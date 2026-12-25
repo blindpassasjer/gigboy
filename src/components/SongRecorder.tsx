@@ -752,7 +752,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     songId: song.id,
   });
   const storageQuotaBytes = user.storageQuotaBytes;
-  const { usedBytes } = useStorageUsage(user.id);
+  const { usedBytes } = useStorageUsage(user.id, storageQuotaBytes, bandId);
   // The recorder's onstop handler is created when recording starts, so read
   // values that can change meanwhile through refs.
   const usedBytesRef = useRef(usedBytes);
