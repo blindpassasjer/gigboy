@@ -75,8 +75,10 @@ export function songRevisionToApi(row: RevisionRow, prevSnapshot: SongSnapshot |
 export async function recordSongRevision(params: {
   songRow: SongRow;
   editorUserId: string | null;
+  /** Going back to an earlier version: the one gone back from stays, however fresh. */
+  isRestore?: boolean;
 }): Promise<void> {
-  const { songRow, editorUserId } = params;
+  const { songRow, editorUserId, isRestore = false } = params;
   const snapshot = snapshotFromSongRow(songRow);
 
   const [latest] = await db
@@ -97,7 +99,8 @@ export async function recordSongRevision(params: {
   }
 
   const now = new Date();
-  const canCoalesce = latest
+  const canCoalesce = !isRestore
+    && latest
     && latest.editorUserId === editorUserId
     && latest.createdAt
     && now.getTime() - latest.createdAt.getTime() < COALESCE_WINDOW_MS;

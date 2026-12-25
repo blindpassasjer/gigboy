@@ -82,7 +82,7 @@ bandSongRevisionsRouter.post('/:id/restore', requireBandEditor, async (req, res)
       .where(eq(songs.id, scope.song.id))
       .returning();
 
-    await recordSongRevision({ songRow: updated, editorUserId: req.userId ?? null });
+    await recordSongRevision({ songRow: updated, editorUserId: req.userId ?? null, isRestore: true });
 
     res.json({
       song: updated,

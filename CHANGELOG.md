@@ -15,6 +15,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   leader who had left.
 - Cancelling an offline save just as it finished left its files on the device, taking up space
   without being listed.
+- Band Settings showed no logo as the current one, even right after choosing it.
+- A song restored from the trash comes back with its date, duration and autoscroll time.
+- Going back to an earlier version of a song within 10 minutes of editing it no longer drops the
+  version you go back from. It stays in the history.
 
 ## [0.7.2] - 2026-12-24
 
