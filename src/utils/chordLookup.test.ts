@@ -13,6 +13,10 @@ describe('normalizeChordForLookup', () => {
     expect(normalizeChordForLookup('GMaj7')).toBe('Gmaj7');
   });
 
+  it('knows the spellings that share a white key', () => {
+    expect(['Cb', 'Fbm', 'E#m', 'B#7'].map(normalizeChordForLookup)).toEqual(['B', 'Em', 'Fm', 'C7']);
+  });
+
   it('is stable for names already canonical', () => {
     expect(normalizeChordForLookup('F#m')).toBe('F#m');
     expect(normalizeChordForLookup('Dsus4')).toBe('Dsus4');

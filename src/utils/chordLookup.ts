@@ -12,6 +12,7 @@ const ROOT_LOOKUP_ALIAS: Record<string, string> = {
   G: 'G', 'G#': 'G#', Ab: 'G#',
   A: 'A', 'A#': 'A#', Bb: 'A#',
   B: 'B',
+  Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C',
 };
 
 function normalizeQualityForLookup(suffix: string): string {

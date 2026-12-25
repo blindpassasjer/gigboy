@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { GUITAR_CHORDS } from '../data/guitarChords';
 import { UKULELE_CHORDS } from '../data/ukuleleChords';
 import { normalizeChordForLookup, normalizeChordBassForLookup } from '../utils/chordLookup';
+import { parseChordModel } from '../utils/chordIntervals';
 import { checkVoicingAgainstChordName } from '../utils/chordVoicingCheck';
 import { convertChordNotation, type ChordNotation } from '../utils/chordParser';
 import { useTranslation } from 'react-i18next';
@@ -93,124 +94,6 @@ function VoicingEditor({
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const ROOT_MAP: Record<string, number> = {
-  C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4,
-  F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11,
-};
-
-interface ChordModel {
-  rootPc: number;
-  triadIntervals: number[];
-  fullIntervals: number[];
-}
-
-function normalizeInterval(value: number): number {
-  return ((value % 12) + 12) % 12;
-}
-
-function uniqSorted(intervals: number[]): number[] {
-  return Array.from(new Set(intervals.map(normalizeInterval))).sort((a, b) => a - b);
-}
-
-function containsStandaloneNumber(text: string, n: number): boolean {
-  const re = new RegExp(`(^|[^0-9])${n}($|[^0-9])`);
-  return re.test(text);
-}
-
-function getTriadIntervals(suffix: string): number[] {
-  const s = suffix.toLowerCase();
-  const startsMinor = (s.startsWith('m') && !s.startsWith('maj')) || s.startsWith('min') || s.startsWith('-');
-  const startsDim = s.startsWith('dim') || s.startsWith('o') || s.includes('dim');
-  const startsAug = s.startsWith('aug') || s.startsWith('+') || s.includes('aug');
-  const hasSus2 = s.includes('sus2');
-  const hasSus4 = s.includes('sus4') || (s.includes('sus') && !hasSus2);
-
-  let triad = [0, 4, 7];
-  if (startsDim) triad = [0, 3, 6];
-  else if (startsAug) triad = [0, 4, 8];
-  else if (startsMinor) triad = [0, 3, 7];
-
-  if (hasSus2) triad = [0, 2, 7];
-  else if (hasSus4) triad = [0, 5, 7];
-
-  if (containsStandaloneNumber(s, 5) && !s.includes('sus')) {
-    triad = [0, 7];
-  }
-
-  if (s.includes('b5')) triad = triad.map((n) => (n === 7 ? 6 : n));
-  if (s.includes('#5') || s.includes('+5')) triad = triad.map((n) => (n === 7 ? 8 : n));
-
-  if (s.includes('no3')) {
-    triad = triad.filter((n) => n !== 3 && n !== 4 && n !== 2 && n !== 5);
-  }
-  if (s.includes('no5')) {
-    triad = triad.filter((n) => n !== 6 && n !== 7 && n !== 8);
-  }
-
-  return uniqSorted(triad);
-}
-
-function getFullIntervals(suffix: string): number[] {
-  const s = suffix.toLowerCase();
-  const intervals = [...getTriadIntervals(suffix)];
-  const add = (n: number) => intervals.push(normalizeInterval(n));
-  const remove = (n: number) => {
-    const pc = normalizeInterval(n);
-    const idx = intervals.findIndex((x) => normalizeInterval(x) === pc);
-    if (idx >= 0) intervals.splice(idx, 1);
-  };
-
-  const hasMajorFamily = /maj(7|9|11|13)|ma(7|9|11|13)/.test(s);
-  const hasDim7 = s.includes('dim7') || s.includes('o7');
-  const hasAny7 = containsStandaloneNumber(s, 7) || containsStandaloneNumber(s, 9) || containsStandaloneNumber(s, 11) || containsStandaloneNumber(s, 13);
-
-  if (hasDim7) add(9);
-  else if (hasMajorFamily || s.includes('maj7') || s.includes('ma7')) add(11);
-  else if (hasAny7) add(10);
-  else if (containsStandaloneNumber(s, 6) || s.includes('add6') || s.includes('add13')) add(9);
-
-  if (containsStandaloneNumber(s, 9) || s.includes('add9') || s.includes('add2')) add(2);
-  if (containsStandaloneNumber(s, 11) || s.includes('add11') || s.includes('add4')) add(5);
-  if (containsStandaloneNumber(s, 13) || s.includes('add13') || s.includes('add6')) add(9);
-
-  const alterationRe = /([b#])(5|9|11|13)/g;
-  let match = alterationRe.exec(s);
-  while (match) {
-    const accidental = match[1];
-    const degree = Number(match[2]);
-    const baseInterval = degree === 5 ? 7 : degree === 9 ? 2 : degree === 11 ? 5 : 9;
-    remove(baseInterval);
-    add(accidental === 'b' ? baseInterval - 1 : baseInterval + 1);
-    match = alterationRe.exec(s);
-  }
-
-  if (s.includes('no3')) {
-    remove(3);
-    remove(4);
-  }
-  if (s.includes('no5')) {
-    remove(6);
-    remove(7);
-    remove(8);
-  }
-
-  return uniqSorted(intervals);
-}
-
-function parseChordModel(chord: string): ChordModel | null {
-  const base = chord.split('/')[0];
-  const m = base.match(/^([A-G][#b]?)(.*)$/);
-  if (!m) return null;
-  const rootPc = ROOT_MAP[m[1]];
-  if (rootPc === undefined) return null;
-  const suffix = m[2] ?? '';
-  return {
-    rootPc,
-    triadIntervals: getTriadIntervals(suffix),
-    fullIntervals: getFullIntervals(suffix),
-  };
-}
 
 function inversionLabel(index: number): string {
   if (index === 0) return i18n.t('chords.root');

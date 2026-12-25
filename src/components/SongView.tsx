@@ -831,7 +831,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                       <span className="song-toolbar-tool-card-title">{t('songView.recorder')}</span>
                       <button className="floating-tool-close" onClick={() => setShowRecorder(false)} aria-label={t('songView.closeRecorder')}><X size={14} /></button>
                     </div>
-                    <SongRecorder song={song} user={user} bandId={bandId} />
+                    <SongRecorder key={song.id} song={song} user={user} bandId={bandId} />
                   </div>
                 )}
 

@@ -9,6 +9,7 @@ import {
   trashItems,
   users,
 } from '../db/schema.js';
+import { trashStorageKeys } from './trash.js';
 
 // Self-host has no plan tiers; this is the old Firestore-hosted SaaS `crew` tier's figure,
 // used whenever a user has no admin-assigned quota (users.storageQuotaBytes is null).
@@ -66,8 +67,8 @@ export async function getBandStorageUsageBytes(bandId: string): Promise<number> 
 
 /**
  * Every storage key physically backing a band's files: song attachments, recordings, press kit
- * images (+ thumbs), and band logos (+ thumbs), and the files of trashed items. Used to clean up
- * disk when a band or its owner is deleted (see bands.ts, adminUsers.ts) — the DB rows disappear via FK cascade, but the underlying files
+ * images (+ thumbs), band logos (+ thumbs), and what waits in the trash. Used to clean up disk when a band or its
+ * owner is deleted (see bands.ts, adminUsers.ts) — the DB rows disappear via FK cascade, but the underlying files
  * in ATTACHMENTS_DIR don't unless explicitly removed.
  */
 export async function getBandStorageKeys(bandId: string): Promise<string[]> {
@@ -81,7 +82,7 @@ export async function getBandStorageKeys(bandId: string): Promise<string[]> {
       : Promise.resolve([]),
     db.select({ storageKey: pressKitImages.storageKey, thumbStorageKey: pressKitImages.thumbStorageKey }).from(pressKitImages).where(eq(pressKitImages.bandId, bandId)),
     db.select({ storageKey: bandLogos.storageKey, thumbStorageKey: bandLogos.thumbStorageKey }).from(bandLogos).where(eq(bandLogos.bandId, bandId)),
-    db.select({ payload: trashItems.payload }).from(trashItems).where(eq(trashItems.bandId, bandId)),
+    db.select({ itemType: trashItems.itemType, payload: trashItems.payload }).from(trashItems).where(eq(trashItems.bandId, bandId)),
   ]);
 
   return [
@@ -89,10 +90,7 @@ export async function getBandStorageKeys(bandId: string): Promise<string[]> {
     ...attachmentRows.map((r) => r.storageKey),
     ...imageRows.flatMap((r) => [r.storageKey, r.thumbStorageKey]),
     ...logoRows.flatMap((r) => [r.storageKey, r.thumbStorageKey]),
-    ...trashRows.flatMap((r) => {
-      const { storageKey, thumbStorageKey } = (r.payload ?? {}) as { storageKey?: string; thumbStorageKey?: string };
-      return [storageKey, thumbStorageKey].filter((key): key is string => Boolean(key));
-    }),
+    ...trashRows.flatMap(trashStorageKeys),
   ];
 }
 

@@ -1,10 +1,16 @@
 import { GUITAR_CHORDS } from '../data/guitarChords';
 import { UKULELE_CHORDS } from '../data/ukuleleChords';
+import { CHORD_TOKEN_RE } from './chordGrammar';
 
-// Union of every chord name we have a diagram for, used to power typeahead
+const FLAT_NAMES: Record<string, string> = { 'C#': 'Db', 'D#': 'Eb', 'F#': 'Gb', 'G#': 'Ab', 'A#': 'Bb' };
+
+// Union of every chord name we have a diagram for, also under its flat name, used to power typeahead
 // suggestions in the ChordPro editor toolbar.
 const ALL_CHORD_NAMES: string[] = Array.from(
-  new Set([...Object.keys(GUITAR_CHORDS), ...Object.keys(UKULELE_CHORDS)]),
+  new Set([...Object.keys(GUITAR_CHORDS), ...Object.keys(UKULELE_CHORDS)].flatMap((name) => {
+    const flat = name.replace(/[A-G]#/g, (note) => FLAT_NAMES[note] ?? note);
+    return [name, flat];
+  })),
 ).sort((a, b) => a.localeCompare(b));
 
 // Ranks a startsWith match: exact match first, then natural-note continuations
@@ -17,13 +23,14 @@ function rank(name: string, q: string): number {
   return next === '#' || next === 'b' ? 2 : 1;
 }
 
-const CHORD_TOKEN_RE = /\[([^\]\s]+)\]/g;
+const BRACKET_RE = /\[([^\]\s]+)\]/g;
 
 /** Chords already used in a song's ChordPro text, most-frequent first, for one-tap re-entry. */
 export function extractRecentChords(value: string, limit = 8): string[] {
   const counts = new Map<string, number>();
-  for (const match of value.matchAll(CHORD_TOKEN_RE)) {
+  for (const match of value.matchAll(BRACKET_RE)) {
     const chord = match[1];
+    if (!CHORD_TOKEN_RE.test(chord)) continue;
     counts.set(chord, (counts.get(chord) ?? 0) + 1);
   }
   return Array.from(counts.entries())

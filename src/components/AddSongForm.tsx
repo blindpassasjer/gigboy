@@ -16,7 +16,7 @@ import { LANGUAGE_NAMES } from '../utils/languages';
 import { parsePastedSong } from '../utils/chordFormatParser';
 import { transposeChord } from '../utils/chordParser';
 import { normalizeKey } from '../utils/songFilters';
-import { extractTabBlocks } from '../utils/tabParser';
+import { extractTabBlocks, replaceNthTabBlock } from '../utils/tabParser';
 import StrumEditorModal from './StrumEditorModal';
 import StrumDisplay from './StrumDisplay';
 import { extractStrumBlocks, replaceNthStrumBlock, serializeStrumBar, uniqueChords, type StrumBlock } from '../utils/strumParser';
@@ -26,7 +26,8 @@ import { formatDuration, parseDuration } from '../utils/duration';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
-  onSave: (song: Song) => Promise<string | null>;
+  /** `base` is the song as it was last saved, so the caller can tell which fields this save changes. */
+  onSave: (song: Song, base?: Song) => Promise<string | null>;
   initialSong?: Song;
   mode?: 'add' | 'edit';
   songListOptions?: Array<{ id: string; label: string }>;
@@ -126,6 +127,10 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   const importInputRef = useRef<HTMLInputElement>(null);
   const autosaveTimerRef = useRef<number | null>(null);
   const saveGenerationRef = useRef(0);
+  /** Settles when the save now on its way does. */
+  const lastSaveRef = useRef<Promise<unknown>>(Promise.resolve());
+  /** A new song keeps its id when a failed save is tried again, so it can't end up in the library twice. */
+  const [newSongId] = useState(generateId);
   const tabBlocks = useMemo(() => extractTabBlocks(chordpro), [chordpro]);
   const [editingTabIdx, setEditingTabIdx] = useState<number | null>(null);
   const strumBlocks = useMemo(() => extractStrumBlocks(chordpro), [chordpro]);
@@ -136,16 +141,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     if (editingStrumIdx === null) return;
     setChordpro(prev => replaceNthStrumBlock(prev, editingStrumIdx, block));
     setEditingStrumIdx(null);
-  }
-
-  function replaceNthTabBlock(source: string, index: number, newTabLines: string[]): string {
-    let count = 0;
-    return source.replace(
-      /\{start_of_tab\}([\s\S]*?)\{end_of_tab\}/gi,
-      (match) => count++ === index
-        ? `{start_of_tab}\n${newTabLines.join('\n')}\n{end_of_tab}`
-        : match,
-    );
   }
 
   function handleEditTabInsert(newTabLines: string[]) {
@@ -194,6 +189,11 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   ]);
 
   const [lastSavedValues, setLastSavedValues] = useState<SongFormValues>(initialValues);
+  const lastSavedValuesRef = useRef(lastSavedValues);
+  const markSaved = useCallback((values: SongFormValues) => {
+    lastSavedValuesRef.current = values;
+    setLastSavedValues(values);
+  }, []);
   const historyRef = useRef<SongFormValues[]>([initialValues]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const skipHistoryRef = useRef(false);
@@ -240,12 +240,20 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   // back through `initialSong` on every save, which would otherwise wipe the
   // history stack seconds after the user starts typing.
   useEffect(() => {
-    setLastSavedValues(initialValues);
+    markSaved(initialValues);
     setSaveState('idle');
     historyRef.current = [initialValues];
     setHistoryIndex(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSong?.id]);
+
+  // Opened directly on the edit page, the songlists arrive after the form does.
+  useEffect(() => {
+    const saved = lastSavedValuesRef.current;
+    if (!initialSongListId || saved.songListId) return;
+    markSaved({ ...saved, songListId: initialSongListId });
+    setSongListId((current) => current || initialSongListId);
+  }, [initialSongListId, markSaved]);
 
   const isDirty = useMemo(() => {
     return formValues.title !== lastSavedValues.title
@@ -298,7 +306,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
 
   const buildSong = useCallback((values: SongFormValues): Song => {
     return {
-      id: initialSong?.id ?? generateId(),
+      id: initialSong?.id ?? newSongId,
       title: values.title.trim(),
       artist: values.artist.trim() || undefined,
       composer: values.composer.trim() || undefined,
@@ -319,7 +327,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       createdAt: initialSong?.createdAt ?? new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-  }, [initialSong?.id, initialSong?.createdAt, initialSong?.secondaryLanguages]);
+  }, [initialSong?.id, initialSong?.createdAt, initialSong?.secondaryLanguages, newSongId]);
 
   function applyParsedSong(rawText: string, source: 'manual' | 'paste') {
     const parsed = parsePastedSong(rawText);
@@ -387,6 +395,11 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
   function handleChordproPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
     const pastedText = event.clipboardData.getData('text/plain');
     if (!pastedText.trim()) {
+      return;
+    }
+    // A word or a line added to a chart has nothing to parse, and replacing the whole text would
+    // send the cursor to the end and lose undo.
+    if (chordpro.trim() && !/[\r\n]/.test(pastedText.trim())) {
       return;
     }
 
@@ -537,38 +550,46 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     };
   }, [mode, editingTabIdx, editingStrumIdx, handleCancel]);
 
-  const performSave = useCallback(async (valuesToSave: SongFormValues, previousSongListId: string) => {
+  const performSave = useCallback((valuesToSave: SongFormValues) => {
     const generation = ++saveGenerationRef.current;
-    const song = buildSong(valuesToSave);
+    const isNewest = () => generation === saveGenerationRef.current;
     setSaveState('saving');
 
-    try {
-      const saveError = await onSave(song);
-      if (generation !== saveGenerationRef.current) return saveError;
+    // One save at a time: what this one changes depends on whether the one before it got through.
+    const save = lastSaveRef.current.then(async () => {
+      const base = lastSavedValuesRef.current;
+      const song = buildSong(valuesToSave);
+      let saveError: string | null;
+      try {
+        saveError = await onSave(song, buildSong(base));
+      } catch (error: unknown) {
+        saveError = error instanceof Error ? error.message : String(error);
+      }
+
       if (saveError) {
-        setErrors([i18n.t('songForm.saveFailed', { error: saveError })]);
-        setSaveState('error');
+        if (isNewest()) {
+          setErrors([i18n.t('songForm.saveFailed', { error: saveError })]);
+          setSaveState('error');
+        }
         return saveError;
       }
 
-      if (valuesToSave.songListId !== previousSongListId) {
-        onSongListChange?.(valuesToSave.songListId, previousSongListId, song.id);
+      if (valuesToSave.songListId !== base.songListId) {
+        onSongListChange?.(valuesToSave.songListId, base.songListId, song.id);
       }
 
-      setLastSavedValues(valuesToSave);
-      setSaveState('saved');
-      window.setTimeout(() => {
-        setSaveState((current) => (current === 'saved' ? 'idle' : current));
-      }, 1200);
+      markSaved(valuesToSave);
+      if (isNewest()) {
+        setSaveState('saved');
+        window.setTimeout(() => {
+          setSaveState((current) => (current === 'saved' ? 'idle' : current));
+        }, 1200);
+      }
       return null;
-    } catch (error: unknown) {
-      if (generation !== saveGenerationRef.current) return null;
-      const message = error instanceof Error ? error.message : String(error);
-      setErrors([i18n.t('songForm.saveFailed', { error: message })]);
-      setSaveState('error');
-      return message;
-    }
-  }, [onSave, onSongListChange, buildSong]);
+    });
+    lastSaveRef.current = save;
+    return save;
+  }, [onSave, onSongListChange, buildSong, markSaved]);
 
   useEffect(() => {
     if (mode !== 'edit') return;
@@ -601,7 +622,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
           setSaveState('error');
           return;
         }
-        void performSave({ ...formValues }, lastSavedValues.songListId).then((saveError) => {
+        void performSave({ ...formValues }).then((saveError) => {
           if (saveError) {
             toast.error(i18n.t('songForm.unsavedChanges'));
             return;
@@ -641,7 +662,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
 
     setErrors([]);
     autosaveTimerRef.current = window.setTimeout(() => {
-      void performSave({ ...formValues }, lastSavedValues.songListId);
+      void performSave({ ...formValues });
     }, AUTOSAVE_DELAY_MS);
 
     return () => {

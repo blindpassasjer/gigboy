@@ -111,7 +111,11 @@ bandLogosRouter.post(
         return;
       }
 
-      const thumbBuffer = await createLogoThumbnail(file.buffer);
+      const thumbBuffer = await createLogoThumbnail(file.buffer).catch(() => null);
+      if (!thumbBuffer) {
+        res.status(400).json({ error: 'File contents do not match a supported image format.' });
+        return;
+      }
 
       const id = crypto.randomUUID();
       const ext = extensionForImageMimeType(file.mimetype);

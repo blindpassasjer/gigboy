@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import toast from '../utils/anchoredToast';
 import { useCallback, useEffect, useState } from 'react';
 import {
   deleteSongRecording,
@@ -21,15 +22,19 @@ export function useSongRecordings({ bandId, songId }: Params) {
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!songId || !bandId) {
-      setRecordings([]);
-      return;
-    }
+    // Another song's recordings don't belong here, however long this song's take to load.
+    setRecordings([]);
+    if (!songId || !bandId) return;
+    let cancelled = false;
     setLoading(true);
     loadSongRecordings(bandId, songId)
-      .then(setRecordings)
+      .then((found) => { if (!cancelled) setRecordings(found); })
       .catch((err) => console.error('Failed to load recordings', err))
-      .finally(() => setLoading(false));
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => {
+      cancelled = true;
+      setLoading(false);
+    };
   }, [bandId, songId]);
 
   const uploadRecording = useCallback(
@@ -60,7 +65,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
           prev.map((r) => (r.id === recording.id ? { ...r, name: newName } : r)),
         );
       } catch (err) {
-        console.error('Failed to rename recording', err);
+        toast.error(err instanceof Error ? err.message : i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'));
       }
     },
     [bandId, songId],
@@ -72,7 +77,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
         await deleteSongRecording(bandId, songId, recording);
         setRecordings((prev) => prev.filter((r) => r.id !== recording.id));
       } catch (err) {
-        console.error('Failed to delete recording', err);
+        toast.error(err instanceof Error ? err.message : i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'));
       }
     },
     [bandId, songId],

@@ -8,7 +8,6 @@ import { requireBandMember } from '../middleware/bandAccess.js';
 import { localStorageAdapter } from '../storage/localStorageAdapter.js';
 import {
   extensionForAudioMimeType,
-  RECORDING_ACCEPTED_MIME_TYPES,
   recordingUpload,
   songRecordingToApi,
   streamSongRecording,
@@ -101,10 +100,6 @@ function buildRecordingsRouter(
         const file = req.file;
         if (!file) {
           res.status(400).json({ error: 'No file was uploaded.' });
-          return;
-        }
-        if (!RECORDING_ACCEPTED_MIME_TYPES.includes(file.mimetype)) {
-          res.status(400).json({ error: 'Only audio recordings (webm, ogg, mp3, m4a, wav) are accepted.' });
           return;
         }
 
