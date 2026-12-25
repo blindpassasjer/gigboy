@@ -328,6 +328,7 @@ async function fetchItem(
       });
     });
 
+    signal.throwIfAborted(); // cancelled while the last file was being stored: clean up below
     return { ...target, name: resolved.name, rehearsal: resolved.rehearsal, songCount: resolved.songIds.length, files: job.files };
   } catch (error) {
     job.stopped = true;
