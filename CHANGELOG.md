@@ -20,6 +20,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - On phones, a song opened from far down the library starts at the top, and going back returns to
   where you were in the list.
 - On touch screens, the search field, sort, filter and view buttons in the library are the same height.
+- On touch screens, **Flash** and **Click** in the concert menu no longer look lit right after you turn
+  them off.
 
 ## [0.7.3] - 2026-12-25
 
