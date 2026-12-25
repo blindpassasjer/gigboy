@@ -8,6 +8,19 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- On phones, the library and setlists show each song as a compact row: title, artist and key, with
+  the actions at the right.
+- On phones, the song page and the song form use the full width instead of a card frame, and the
+  chart starts higher up.
+- On phones, the ChordPro toolbar is one row you swipe sideways.
+- On phones, the login page shows the sign-in card above the feature list.
+
+### Fixed
+- On phones, a song opened from far down the library starts at the top, and going back returns to
+  where you were in the list.
+- On touch screens, the search field, sort, filter and view buttons in the library are the same height.
+
 ## [0.7.3] - 2026-12-25
 
 ### Changed
