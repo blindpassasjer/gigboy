@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-25
+
 ### Changed
 - **One blue.** Band pages had their own darker blue. The whole app now uses the logo's blue, with a
   lighter version in dark mode, so links, chords and tags on band pages are easier to read there. In
