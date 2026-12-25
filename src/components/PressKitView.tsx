@@ -1154,10 +1154,10 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') document.getElementById('pk-img-input')?.click(); }}
                   onClick={() => document.getElementById('pk-img-input')?.click()}
                   style={{
-                    border: dropActive ? '2px solid var(--bands-hue)' : '2px dashed var(--bands-hue)',
+                    border: dropActive ? '2px solid var(--accent)' : '2px dashed var(--accent)',
                     borderRadius: 'var(--radius)',
                     padding: '0.75rem',
-                    background: dropActive ? 'var(--bands-hue-soft)' : 'color-mix(in srgb, var(--bands-hue) 8%, var(--surface))',
+                    background: dropActive ? 'var(--chord-bg)' : 'color-mix(in srgb, var(--accent) 8%, var(--surface))',
                     cursor: 'pointer',
                     marginBottom: '0.75rem',
                   }}
@@ -1282,7 +1282,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                             checked={attached}
                             disabled={!canEdit}
                             onChange={(e) => void toggleKitImage(img.id, e.target.checked)}
-                            style={{ accentColor: 'var(--bands-hue)' }}
+                            style={{ accentColor: 'var(--accent)' }}
                           />
                         </label>
                       )}
@@ -1423,7 +1423,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                                 checked={selected}
                                 disabled={!canEdit}
                                 onChange={(e) => { void toggleVideoSelection(url, e.target.checked); }}
-                                style={{ accentColor: 'var(--bands-hue)' }}
+                                style={{ accentColor: 'var(--accent)' }}
                               />
                             </label>
                           </div>
