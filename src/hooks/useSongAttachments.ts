@@ -1,5 +1,6 @@
 import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
+import toast from '../utils/anchoredToast';
 import { dataClient } from '../lib/dataClient';
 import type { SongAttachment } from '../lib/songAttachments';
 
@@ -15,15 +16,19 @@ export function useSongAttachments({ bandId, songId }: Params) {
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!songId || !bandId) {
-      setAttachments([]);
-      return;
-    }
+    // Another song's attachments don't belong here, however long this song's take to load.
+    setAttachments([]);
+    if (!songId || !bandId) return;
+    let cancelled = false;
     setLoading(true);
     dataClient.bandAttachments.list(bandId, songId)
-      .then(setAttachments)
+      .then((found) => { if (!cancelled) setAttachments(found); })
       .catch((err) => console.error('Failed to load attachments', err))
-      .finally(() => setLoading(false));
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => {
+      cancelled = true;
+      setLoading(false);
+    };
   }, [bandId, songId]);
 
   const uploadAttachment = useCallback(
@@ -54,6 +59,7 @@ export function useSongAttachments({ bandId, songId }: Params) {
         );
       } catch (err) {
         console.error('Failed to rename attachment', err);
+        toast.error(i18n.t('attachments.renameFailed', { name: attachment.name }));
       }
     },
     [bandId, songId],
@@ -66,6 +72,7 @@ export function useSongAttachments({ bandId, songId }: Params) {
         setAttachments((prev) => prev.filter((a) => a.id !== attachment.id));
       } catch (err) {
         console.error('Failed to move attachment to trash', err);
+        toast.error(i18n.t('attachments.deleteFailed', { name: attachment.name }));
       }
     },
     [bandId, songId],

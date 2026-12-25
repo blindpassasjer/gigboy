@@ -1,5 +1,6 @@
 import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
+import toast from '../utils/anchoredToast';
 import {
   deleteSongRecording,
   loadSongRecordings,
@@ -21,15 +22,19 @@ export function useSongRecordings({ bandId, songId }: Params) {
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!songId || !bandId) {
-      setRecordings([]);
-      return;
-    }
+    // Another song's recordings don't belong here, however long this song's take to load.
+    setRecordings([]);
+    if (!songId || !bandId) return;
+    let cancelled = false;
     setLoading(true);
     loadSongRecordings(bandId, songId)
-      .then(setRecordings)
+      .then((found) => { if (!cancelled) setRecordings(found); })
       .catch((err) => console.error('Failed to load recordings', err))
-      .finally(() => setLoading(false));
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => {
+      cancelled = true;
+      setLoading(false);
+    };
   }, [bandId, songId]);
 
   const uploadRecording = useCallback(
@@ -61,6 +66,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
         );
       } catch (err) {
         console.error('Failed to rename recording', err);
+        toast.error(i18n.t('attachments.renameFailed', { name: recording.name }));
       }
     },
     [bandId, songId],
@@ -73,6 +79,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
         setRecordings((prev) => prev.filter((r) => r.id !== recording.id));
       } catch (err) {
         console.error('Failed to delete recording', err);
+        toast.error(i18n.t('attachments.deleteFailed', { name: recording.name }));
       }
     },
     [bandId, songId],

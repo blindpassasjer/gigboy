@@ -170,6 +170,8 @@ export default function ProfilePage() {
     setBusyLogout(true);
     try {
       await logout();
+    } catch {
+      toast.error(t('profile.logOutFailed'));
     } finally {
       setBusyLogout(false);
     }

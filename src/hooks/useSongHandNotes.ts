@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '../context/AuthContext';
 import {
   deleteSongHandNote,
+  loadSongHandNotes,
   saveSongHandNote,
   subscribeToSongHandNotes,
 } from '../lib/songHandNotes';
@@ -33,6 +34,8 @@ export function useSongHandNotes(params: {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [visibleAuthorIds, setVisibleAuthorIds] = useState<string[]>([]);
   const hasManualVisibilitySelectionRef = useRef(false);
+  /** Whether `notes` holds what the server has, and not just what was written here. */
+  const loadedRef = useRef(false);
 
   useEffect(() => {
     if (!enabled) {
@@ -52,14 +55,17 @@ export function useSongHandNotes(params: {
   }, [enabled, bandId, songId, userId]);
 
   useEffect(() => {
+    // Another song's notes don't belong here, however long this song's take to load.
+    setNotes([]);
+    loadedRef.current = false;
     if (!enabled || !bandId) {
-      setNotes([]);
       setLoading(false);
       return;
     }
 
     setLoading(true);
     const unsubscribe = subscribeToSongHandNotes(bandId, songId, (loaded) => {
+      loadedRef.current = true;
       setNotes(loaded);
       setLoading(false);
     });
@@ -146,7 +152,16 @@ export function useSongHandNotes(params: {
 
     setSaveState('saving');
     try {
-      await saveSongHandNote({ bandId, songId, note: nextNote });
+      let toSave = nextNote;
+      if (!loadedRef.current) {
+        // Saving replaces all of your notes on the song, so bring along the ones not seen yet.
+        const stored = (await loadSongHandNotes(bandId, songId)).find((entry) => entry.authorUid === userId);
+        const written = new Set(textNotes.map((entry) => entry.id));
+        const allTextNotes = [...(stored?.textNotes ?? []).filter((entry) => !written.has(entry.id)), ...textNotes];
+        toSave = { ...nextNote, strokes: stored?.strokes ?? [], textNotes: allTextNotes };
+        setNotes((prev) => prev.map((entry) => (entry === nextNote ? toSave : entry)));
+      }
+      await saveSongHandNote({ bandId, songId, note: toSave });
       setSaveState('saved');
       window.setTimeout(() => {
         setSaveState((current) => (current === 'saved' ? 'idle' : current));
