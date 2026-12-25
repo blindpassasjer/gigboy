@@ -116,7 +116,7 @@ Enquanto você lidera ou segue, o piscar e o clique marcam o mesmo pulso em todo
 
 ### Contagem para a banda
 
-Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado; também está no menu rápido). Aperte e todas as telas da sessão mostram um número enorme por batida, no BPM e na fórmula de compasso da música: um compasso, ou dois ou mais se a música for rápida. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM ganha uma contagem regressiva, 3-2-1, em segundos. Toque no número para cancelar.
+Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado; também está no menu rápido). Aperte e todas as telas da sessão mostram um número grande por batida, no BPM e na fórmula de compasso da música: um compasso inteiro, ou seja, 1-2-3-4 em 4/4. O número fica na parte de baixo da tela, ou ao lado da letra quando há espaço, para você ler as primeiras linhas durante a contagem. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM é contada a uma batida por segundo. Toque no número para cancelar.
 
 - **A rolagem automática segue quem lidera.** Quando quem lidera inicia, pausa, volta, rola com a mão ou muda a velocidade, todo mundo vai junto. Cada tela mostra o mesmo ponto da música, seja qual for o tamanho dela e do texto.
 - **Com páginas**, as de quem segue viram sozinhas quando a rolagem de quem lidera chega lá. Se quem lidera também usa páginas, os outros seguem as viradas dele, como antes.

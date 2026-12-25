@@ -116,7 +116,7 @@ Mientras diriges o sigues, el destello y el clic marcan el mismo pulso en todos 
 
 ### Cuenta de entrada para la banda
 
-Cuando diriges, el botón **Cuenta** está en la parte inferior de la pantalla (**C** en un teclado; también está en el menú rápido). Púlsalo y todas las pantallas de la sesión muestran un número enorme por pulso, con los BPM y el compás de la canción: un compás, o dos o más si la canción es rápida. En el primer pulso después, el desplazamiento automático arranca a la vez para todos. Una canción sin BPM tiene en su lugar una cuenta atrás, 3-2-1, en segundos. Toca el número para cancelarla.
+Cuando diriges, el botón **Cuenta** está en la parte inferior de la pantalla (**C** en un teclado; también está en el menú rápido). Púlsalo y todas las pantallas de la sesión muestran un número grande por pulso, con los BPM y el compás de la canción: un compás entero, es decir, 1-2-3-4 en 4/4. El número aparece en la parte inferior de la pantalla, o junto a la letra si hay sitio, para que puedas leer las primeras líneas mientras cuenta. En el primer pulso después, el desplazamiento automático arranca a la vez para todos. Una canción sin BPM se cuenta a un pulso por segundo. Toca el número para cancelarla.
 
 - **El desplazamiento automático sigue a quien dirige.** Cuando quien dirige lo inicia, lo pausa, retrocede, desplaza a mano o cambia la velocidad, todos van con él. Cada pantalla muestra el mismo punto de la canción, sea cual sea su tamaño y el del texto.
 - **Con páginas**, las de quien sigue pasan solas cuando llega ahí el desplazamiento de quien dirige. Si quien dirige también usa páginas, los demás siguen sus cambios de página, como antes.

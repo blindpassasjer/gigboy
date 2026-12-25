@@ -2300,7 +2300,7 @@ export default function ConcertModeView({
         <ConcertCountIn
           playback={playback}
           clock={bandClock}
-          songTitle={currentSong.title}
+          chart={contentRef}
           onCancel={sessionMode === 'follow' ? undefined : () => publishPlayback(null)}
         />
       )}

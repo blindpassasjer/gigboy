@@ -17,9 +17,9 @@ describe('playbackSeconds', () => {
 });
 
 describe('count-in', () => {
-  it('counts one bar at a medium tempo and two on a fast song', () => {
-    expect(planCountIn(120, '4/4', 0).countInBeats).toBe(4);
-    expect(planCountIn(200, '4/4', 0).countInBeats).toBe(8);
+  it('counts one bar at any tempo', () => {
+    expect(planCountIn(60, '4/4', 0).countInBeats).toBe(4);
+    expect(planCountIn(200, '4/4', 0).countInBeats).toBe(4);
     expect(planCountIn(90, '3/4', 0).countInBeats).toBe(3);
   });
 
@@ -40,15 +40,11 @@ describe('count-in', () => {
     expect(start(60_000)).toBe(3000);
   });
 
-  it('starts again from 1 in each bar', () => {
-    const p = playback(planCountIn(240, '4/4', 0));
-    expect(countInAt(p, countInStart(p)! + 4 * 250)?.label).toBe(1);
-  });
-
-  it('counts down in seconds without a tempo', () => {
+  it('counts a song without a tempo from 1 to 4 too, a beat a second', () => {
     const p = playback(planCountIn(undefined, undefined, 0));
     const start = countInStart(p)!;
-    expect([0, 1000, 2000].map((ms) => countInAt(p, start + ms)?.label)).toEqual([3, 2, 1]);
+    expect([0, 1000, 2000, 3000].map((ms) => countInAt(p, start + ms)?.label)).toEqual([1, 2, 3, 4]);
+    expect(countInAt(p, start + 4000)).toBeNull();
   });
 });
 

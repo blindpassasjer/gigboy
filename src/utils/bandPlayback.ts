@@ -19,7 +19,7 @@ export interface SessionPlayback {
    * the metronome counts its bars from it. */
   downbeatAt: number | null;
   countInBeats: number;
-  /** The tempo counted in; null for a song without one, which gets a countdown in seconds. */
+  /** The tempo counted in; null for a song without one, which is counted in a beat a second. */
   bpm: number | null;
   beatsPerBar: number;
 }
@@ -28,9 +28,6 @@ export interface SessionPlayback {
 // a slow connection, who also has to hear back that it got through.
 export const COUNT_IN_LEAD_MS = 700;
 const COUNT_IN_LEAD_MAX_MS = 3000;
-// Whole bars, at least this long together: one bar at most tempos, two or more on a fast song.
-const COUNT_IN_MIN_MS = 2000;
-const COUNTDOWN_SECONDS = 3;
 
 export function playbackSeconds(playback: SessionPlayback, now: number): number {
   return playback.running ? playback.seconds + Math.max(0, now - playback.at) / 1000 : playback.seconds;
@@ -51,9 +48,7 @@ export function planCountIn(
   // Rounded like the metronome's own beat, so the two stay together.
   const bpm = typeof tempo === 'number' && Number.isFinite(tempo) && Math.round(tempo) > 0 ? Math.round(tempo) : null;
   const beatsPerBar = parseBeatsPerBar(timeSignature);
-  const countInBeats = bpm === null
-    ? COUNTDOWN_SECONDS
-    : beatsPerBar * Math.ceil(COUNT_IN_MIN_MS / (beatsPerBar * beatMs(bpm)));
+  const countInBeats = beatsPerBar; // one bar, whatever the tempo
   const leadMs = Math.min(COUNT_IN_LEAD_MAX_MS, Math.max(COUNT_IN_LEAD_MS, roundTrip * 2 + 200));
   return { downbeatAt: now + leadMs + countInBeats * beatMs(bpm), countInBeats, bpm, beatsPerBar };
 }
@@ -66,7 +61,7 @@ export function countInStart(playback: Pick<SessionPlayback, 'downbeatAt' | 'cou
 export interface CountInStep {
   /** Beats counted so far, from 0; -1 just before the first. */
   beat: number;
-  /** What to show: 1 2 3 4 for a count-in, 3 2 1 for a countdown; null before the first beat. */
+  /** What to show, counting up: 1 2 3 4 in 4/4; null before the first beat. */
   label: number | null;
 }
 
@@ -76,7 +71,7 @@ export function countInAt(playback: SessionPlayback, now: number): CountInStep |
   if (start === null || !playback.running || playback.countInBeats <= 0 || now >= playback.downbeatAt!) return null;
   const beat = Math.min(playback.countInBeats - 1, Math.floor((now - start) / beatMs(playback.bpm)));
   if (beat < 0) return { beat: -1, label: null };
-  return { beat, label: playback.bpm === null ? playback.countInBeats - beat : (beat % playback.beatsPerBar) + 1 };
+  return { beat, label: (beat % playback.beatsPerBar) + 1 };
 }
 
 /**
