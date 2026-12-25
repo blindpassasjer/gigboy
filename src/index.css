@@ -13360,6 +13360,21 @@ input.stageplot-legend-number:focus {
   /* Only a badge or two fits on a phone row, so it shows just the key. */
   :is(.song-card-meta, .setlist-song-meta) > :not(.song-meta-badge--key) { display: none; }
 
+  /* Song page: the header drops its card frame too, and its section captions go (the
+     controls say what they are). */
+  .song-view-header {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: var(--space-lg);
+  }
+
+  .song-toolbar-section-head {
+    display: none;
+  }
+
   /* A scrolling row would clip the chord search dropdown. While it's open (Chord is the
      first button, so the row is at its start) the row stops scrolling, and the field
      clips sideways instead so the rest of the row can't widen the page. */
