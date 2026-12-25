@@ -318,6 +318,19 @@ describe('server invites', () => {
     const listed = (await call('GET', '/api/admin/users', 'admin')).json.users.find((u: { id: string }) => u.id === ok.json.user.id);
     expect(listed.invitedById).toBe('admin');
   });
+
+  it('stop working once the admin who made them is no longer an admin', async () => {
+    const id = await newInvite({ role: 'admin' });
+    try {
+      await h.exec("UPDATE users SET role = 'member' WHERE id = 'admin'");
+      expect((await call('GET', `/api/invites/${id}`)).status).toBe(410);
+      const refused = await call('POST', `/api/invites/${id}/accept`, undefined, { username: 'backdoor', password: 'password1', email: 'backdoor@x.com' });
+      expect(refused.status).toBe(410);
+    } finally {
+      await h.exec("UPDATE users SET role = 'admin' WHERE id = 'admin'");
+    }
+    expect((await call('GET', `/api/invites/${id}`)).status).toBe(200);
+  });
 });
 
 describe('band invite links after someone leaves', () => {

@@ -2,6 +2,8 @@ import type { Response } from 'express';
 import multer from 'multer';
 import type { pressKitImages } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from './sendFile.js';
+import { UPLOAD_FORM_LIMITS } from './uploadLimits.js';
 import { removeNullish } from './serialize.js';
 
 /** Client generates the thumbnail (see src/utils/imageThumbnail.ts's createWebpThumbnail) — no server-side resizing. */
@@ -23,7 +25,7 @@ type PressKitImageRow = typeof pressKitImages.$inferSelect;
 /** multer config: two fields (`file` + `thumb`), memory storage, mime-type validated per field below. */
 export const pressKitImageUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: PRESS_KIT_IMAGE_MAX_SIZE_BYTES },
+  limits: { ...UPLOAD_FORM_LIMITS, fileSize: PRESS_KIT_IMAGE_MAX_SIZE_BYTES },
   fileFilter: (_req, file, cb) => {
     if (file.fieldname === 'file') {
       if (!PRESS_KIT_IMAGE_ACCEPTED_MIME_TYPES.includes(file.mimetype)) {
@@ -90,5 +92,5 @@ export async function streamPressKitImageFile(
   res.setHeader('Content-Disposition', 'inline');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Length', String(file.sizeBytes));
-  file.stream.pipe(res);
+  sendStream(file.stream, res);
 }

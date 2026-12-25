@@ -44,6 +44,10 @@ function handleUploadErrors(err: unknown, res: Response): boolean {
     res.status(400).json({ error: 'Thumbnail must be a WebP, PNG, or JPEG image.' });
     return true;
   }
+  if (asAny.code?.startsWith('LIMIT_')) {
+    res.status(400).json({ error: 'Something went wrong. Please try again.' });
+    return true;
+  }
   console.error('Press kit image upload failed:', err);
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
   return true;

@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { setlistSessions, setlists, users } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
-import { requireBandMember } from '../middleware/bandAccess.js';
+import { lookupRole, requireBandMember } from '../middleware/bandAccess.js';
 
 interface Subscriber {
   res: Response;
@@ -120,7 +120,8 @@ async function loadState(setlistId: string, hostUserId: string | null): Promise<
 }
 
 function send(sub: Subscriber, state: SessionState): void {
-  sub.res.write(`data: ${JSON.stringify(state)}\n\n`);
+  // Writing to a stream that has been ended is an error nobody catches, which ends the process.
+  if (!sub.res.writableEnded) sub.res.write(`data: ${JSON.stringify(state)}\n\n`);
 }
 
 function broadcast(setlistId: string, state: SessionState): void {
@@ -143,19 +144,34 @@ async function verifySetlist(req: Request, res: Response): Promise<boolean> {
   return true;
 }
 
+/** Answers 500 when a handler fails. Express 4 leaves a rejected promise alone, and that ends the process. */
+function handle(handler: (req: Request, res: Response) => Promise<void>) {
+  return (req: Request, res: Response): void => {
+    handler(req, res).catch((err) => {
+      console.error('Setlist session request failed:', err);
+      if (res.headersSent) res.end();
+      else res.status(500).json({ error: 'Something went wrong. Please try again.' });
+    });
+  };
+}
+
+function hasStream(room: Room, userId: string): boolean {
+  return [...room.subs].some((sub) => sub.userId === userId);
+}
+
 export const bandSetlistSessionRouter = Router({ mergeParams: true });
 bandSetlistSessionRouter.use(requireAuth, requireBandMember);
 
-bandSetlistSessionRouter.get('/', async (req, res) => {
+bandSetlistSessionRouter.get('/', handle(async (req, res) => {
   if (!(await verifySetlist(req, res))) return;
   const { setlistId } = routeParams(req);
   const room = getRoom(setlistId);
   res.json(await loadState(setlistId, room.hostUserId));
-});
+}));
 
-bandSetlistSessionRouter.get('/stream', async (req, res) => {
+bandSetlistSessionRouter.get('/stream', handle(async (req, res) => {
   if (!(await verifySetlist(req, res))) return;
-  const { setlistId } = routeParams(req);
+  const { bandId, setlistId } = routeParams(req);
 
   const room = getRoom(setlistId);
 
@@ -175,30 +191,43 @@ bandSetlistSessionRouter.get('/stream', async (req, res) => {
   });
   res.flushHeaders?.();
 
+  if (res.destroyed) return; // closed during the lookups above, so 'close' won't come any more
   const sub: Subscriber = { res, userId: req.userId! };
   room.subs.add(sub);
 
-  send(sub, await loadState(setlistId, room.hostUserId));
+  const keepAlive = setInterval(() => {
+    if (res.writableEnded) return;
+    res.write(': keepalive\n\n');
+    // Membership was checked when the stream opened, which can be hours ago.
+    lookupRole(bandId, sub.userId).then(
+      (role) => { if (!role) res.end(); },
+      (err) => console.error('Setlist session membership check failed:', err),
+    );
+  }, 25000);
 
-  const keepAlive = setInterval(() => res.write(': keepalive\n\n'), 25000);
-
-  req.on('close', () => {
+  res.on('close', () => {
     clearInterval(keepAlive);
     room.subs.delete(sub);
-    if (room.hostUserId === sub.userId && ![...room.subs].some((s) => s.userId === sub.userId)) {
+    if (room.hostUserId === sub.userId && !hasStream(room, sub.userId)) {
       room.hostUserId = null;
       room.host = null;
-      void loadState(setlistId, null).then((state) => broadcast(setlistId, state));
+      loadState(setlistId, null).then(
+        (state) => broadcast(setlistId, state),
+        (err) => console.error('Failed to announce that the leader left:', err),
+      );
     }
     if (room.subs.size === 0) rooms.delete(setlistId);
   });
-});
 
-bandSetlistSessionRouter.post('/claim', async (req, res) => {
+  send(sub, await loadState(setlistId, room.hostUserId));
+}));
+
+bandSetlistSessionRouter.post('/claim', handle(async (req, res) => {
   if (!(await verifySetlist(req, res))) return;
   const { setlistId } = routeParams(req);
   const room = getRoom(setlistId);
-  if (room.hostUserId && room.hostUserId !== req.userId) {
+  // Leading takes an open screen: a leader without one can't hold the lead against the band.
+  if (room.hostUserId && room.hostUserId !== req.userId && hasStream(room, room.hostUserId)) {
     const host = await loadHost(room.hostUserId);
     res.status(409).json({
       error: host ? `${host.name} is already leading this setlist.` : 'Someone else is already leading this setlist.',
@@ -211,9 +240,9 @@ bandSetlistSessionRouter.post('/claim', async (req, res) => {
   const state = await loadState(setlistId, room.hostUserId);
   broadcast(setlistId, state);
   res.json(state);
-});
+}));
 
-bandSetlistSessionRouter.post('/release', async (req, res) => {
+bandSetlistSessionRouter.post('/release', handle(async (req, res) => {
   if (!(await verifySetlist(req, res))) return;
   const { setlistId } = routeParams(req);
   const room = getRoom(setlistId);
@@ -224,9 +253,9 @@ bandSetlistSessionRouter.post('/release', async (req, res) => {
     broadcast(setlistId, await loadState(setlistId, null));
   }
   res.json({});
-});
+}));
 
-bandSetlistSessionRouter.post('/', async (req, res) => {
+bandSetlistSessionRouter.post('/', handle(async (req, res) => {
   if (!(await verifySetlist(req, res))) return;
   const { bandId, setlistId } = routeParams(req);
   const room = getRoom(setlistId);
@@ -270,4 +299,4 @@ bandSetlistSessionRouter.post('/', async (req, res) => {
   const state: SessionState = { ...next, playback: room.playback, hostUserId: room.hostUserId, host: room.host };
   broadcast(setlistId, state);
   res.json(state);
-});
+}));

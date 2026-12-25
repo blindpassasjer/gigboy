@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { handNotes } from '../db/schema.js';
+import { handNotes, users } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandMember } from '../middleware/bandAccess.js';
 import { handNoteToApi } from '../lib/handNotes.js';
@@ -35,6 +35,14 @@ function buildHandNotesRouter(loadScope: (req: Request, res: Response) => Promis
       const body = (req.body ?? {}) as Record<string, unknown>;
       const strokes = Array.isArray(body.strokes) ? body.strokes : [];
       const textNotes = Array.isArray(body.textNotes) ? body.textNotes : undefined;
+      // The name bandmates see on the note is the account's, not one the request picks.
+      const [author] = await db
+        .select({ username: users.username, fullName: users.fullName, avatar: users.avatar })
+        .from(users)
+        .where(eq(users.id, req.userId!))
+        .limit(1);
+      const authorName = author ? author.fullName?.trim() || author.username : null;
+      const authorAvatar = author?.avatar ?? null;
 
       const [row] = await db
         .insert(handNotes)
@@ -43,8 +51,8 @@ function buildHandNotesRouter(loadScope: (req: Request, res: Response) => Promis
           songId: scope.song.id,
           bandId: scope.bandId,
           authorUserId: req.userId!,
-          authorName: typeof body.authorName === 'string' ? body.authorName : null,
-          authorAvatar: typeof body.authorAvatar === 'string' ? body.authorAvatar : null,
+          authorName,
+          authorAvatar,
           strokes,
           textNotes: textNotes ?? null,
           updatedAt: new Date(),
@@ -52,8 +60,8 @@ function buildHandNotesRouter(loadScope: (req: Request, res: Response) => Promis
         .onConflictDoUpdate({
           target: [handNotes.songId, handNotes.authorUserId],
           set: {
-            authorName: typeof body.authorName === 'string' ? body.authorName : null,
-            authorAvatar: typeof body.authorAvatar === 'string' ? body.authorAvatar : null,
+            authorName,
+            authorAvatar,
             strokes,
             textNotes: textNotes ?? null,
             updatedAt: new Date(),

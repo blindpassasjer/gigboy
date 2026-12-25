@@ -40,4 +40,10 @@ describe('buildIcs', () => {
     expect(ics).toContain('STATUS:CANCELLED');
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
+
+  it('keeps line breaks in ids and lone carriage returns from starting new calendar lines', () => {
+    const ics = buildIcs('Band', [{ ...base, uid: 'x\r\nATTACH:evil@gigboy', title: 'a\rATTENDEE:evil' }]);
+    expect(ics).toContain('UID:xATTACH:evil@gigboy\r\n');
+    expect(ics.split(/\r\n|\r|\n/).filter((line) => /^(ATTACH|ATTENDEE)/.test(line))).toEqual([]);
+  });
 });

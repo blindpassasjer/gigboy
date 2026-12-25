@@ -5,6 +5,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { attachSession, startSessionCleanup } from './middleware/session.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { errorHandler } from './middleware/errorHandler.js';
 import { requireSameOriginWrites } from './middleware/sameOrigin.js';
 import { resolveOrigin } from './lib/http.js';
 import { serveBuiltApp } from './lib/staticFiles.js';
@@ -188,11 +189,7 @@ app.get('/public/press-kit/:token', async (req, res, next) => {
 
 serveBuiltApp(app, DIST_DIR);
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('Unhandled error:', err);
-  res.status(500).json({ error: 'Something went wrong. Please try again.' });
-});
+app.use(errorHandler);
 
 startSessionCleanup();
 

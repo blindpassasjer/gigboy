@@ -1,0 +1,13 @@
+# Kept out of the image build: secrets, the server's own data, and anything the build makes itself.
+.env
+.env.*
+*.local
+data
+.pgdata
+.attachments
+.git
+node_modules
+dist
+dist-*
+test-results
+playwright-report

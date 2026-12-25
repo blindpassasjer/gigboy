@@ -83,6 +83,16 @@ adminInvitesRouter.delete('/:id', async (req, res) => {
   }
 });
 
+/**
+ * Whether the person who made an invite is still an admin. Like a band's invite links, a server
+ * invite only works while its maker could still make it, so a former admin can't use one they kept
+ * to get back in (possibly as an admin).
+ */
+async function inviterIsAdmin(inviterId: string): Promise<boolean> {
+  const [inviter] = await db.select({ role: users.role }).from(users).where(eq(users.id, inviterId)).limit(1);
+  return inviter?.role === 'admin';
+}
+
 /** Public invite lookup + acceptance, mounted at /api/invites. */
 export const publicInvitesRouter = Router();
 
@@ -104,6 +114,10 @@ publicInvitesRouter.get('/:token', async (req, res) => {
     }
     if (invite.expiresAt.getTime() < Date.now()) {
       res.status(410).json({ error: 'This invite has expired.' });
+      return;
+    }
+    if (!(await inviterIsAdmin(invite.inviterId))) {
+      res.status(410).json({ error: 'This invite has been revoked.' });
       return;
     }
     res.json({
@@ -131,6 +145,10 @@ publicInvitesRouter.post('/:token/accept', async (req, res) => {
     }
     if (invite.expiresAt.getTime() < Date.now()) {
       res.status(410).json({ error: 'This invite has expired.' });
+      return;
+    }
+    if (!(await inviterIsAdmin(invite.inviterId))) {
+      res.status(410).json({ error: 'This invite has been revoked.' });
       return;
     }
 
@@ -170,7 +188,8 @@ publicInvitesRouter.post('/:token/accept', async (req, res) => {
       await db
         .update(userInvites)
         .set({ status: 'pending', acceptedUserId: null })
-        .where(eq(userInvites.id, invite.id));
+        // Unless an admin revoked it in the meantime.
+        .where(and(eq(userInvites.id, invite.id), eq(userInvites.status, 'accepted')));
       if (isUniqueViolation(insertErr)) {
         res.json({ user: null, error: DUPLICATE_ACCOUNT_ERROR });
         return;

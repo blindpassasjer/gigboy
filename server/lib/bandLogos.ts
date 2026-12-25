@@ -3,6 +3,8 @@ import multer from 'multer';
 import sharp from 'sharp';
 import type { bandLogos } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from './sendFile.js';
+import { UPLOAD_FORM_LIMITS } from './uploadLimits.js';
 import { removeNullish } from './serialize.js';
 
 export const BAND_LOGO_MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -15,7 +17,7 @@ type BandLogoRow = typeof bandLogos.$inferSelect;
 /** multer config: single `file` field, memory storage — thumbnail is generated server-side via sharp. */
 export const bandLogoUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: BAND_LOGO_MAX_SIZE_BYTES },
+  limits: { ...UPLOAD_FORM_LIMITS, fileSize: BAND_LOGO_MAX_SIZE_BYTES },
   fileFilter: (_req, file, cb) => {
     if (!BAND_LOGO_ACCEPTED_MIME_TYPES.includes(file.mimetype)) {
       cb(new Error('INVALID_FILE_TYPE'));
@@ -78,5 +80,5 @@ export async function streamBandLogoFile(
   res.setHeader('Content-Disposition', 'inline');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Length', String(file.sizeBytes));
-  file.stream.pipe(res);
+  sendStream(file.stream, res);
 }
