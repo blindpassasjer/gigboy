@@ -8,6 +8,15 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- A line of only chords shows its bars and repeat count, such as `| (x4)`, in the chord row instead of
+  on a lyric row below it.
+
+### Fixed
+- Text with Ultimate Guitar's own markup puts its chords in the lyric lines instead of in tab blocks.
+- Scandinavian and German chord sheets, where B is written H, import with their chords: Hm becomes Bm.
+- Pasted chord-only lines keep their bars and repeat counts, and `[Bridge] (x2)` is read as a section.
+
 ## [0.7.3] - 2026-12-25
 
 ### Changed
@@ -275,11 +284,6 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [0.6.3] - 2026-12-20
 
 ### Changed
-- Imported chord sheets that use Scandinavian/German chord names read H as B (`Hm` → `Bm`,
-  `G/H` → `G/B`), so they transpose and show diagrams like any other chord.
-- Ultimate Guitar chord sheets import with each chord placed in its lyric line. UG wraps each
-  chord line and lyric line in a tab block, which used to come out as separate tab blocks; real
-  tablature also no longer gets wrapped twice.
 - **Faster first load.** A first visit now downloads about 213 kB instead of 1,338 kB. Only your
   own language is loaded (the others come when you switch), the user guide loads only its current
   language, demo data is left out of normal builds, and an unused Radix stylesheet is gone. Pages
