@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import type { StorageAdapter } from './StorageAdapter.js';
@@ -42,18 +41,19 @@ export const localStorageAdapter: StorageAdapter = {
 
   async read(key, range) {
     const filePath = resolveKeyPath(key);
-    let stat: fs.Stats;
+    // Opened before anything is promised: a file deleted from here on can still be read to the end.
+    let file: fsp.FileHandle;
     try {
-      stat = await fsp.stat(filePath);
-    } catch {
-      return null;
+      file = await fsp.open(filePath);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw err;
     }
+    const { size } = await file.stat();
     return {
-      stream: range
-        ? fs.createReadStream(filePath, { start: range.start, end: range.end })
-        : fs.createReadStream(filePath),
+      stream: file.createReadStream(range ? { start: range.start, end: range.end } : {}),
       contentType: guessContentType(key),
-      sizeBytes: stat.size,
+      sizeBytes: size,
     };
   },
 

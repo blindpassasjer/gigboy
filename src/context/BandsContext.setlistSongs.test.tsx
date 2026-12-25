@@ -27,10 +27,10 @@ vi.mock('../lib/dataClient', () => ({
     },
     bandSetlists: {
       list: vi.fn(async () => store.setlists.map((s) => ({ ...s }))),
-      update: vi.fn(async (_bandId: string, item: Setlist) => {
-        const idx = store.setlists.findIndex((s) => s.id === item.id);
-        store.setlists[idx] = { ...item };
-        return { ...item };
+      patch: vi.fn(async (_bandId: string, id: string, changes: Partial<Setlist>) => {
+        const idx = store.setlists.findIndex((s) => s.id === id);
+        store.setlists[idx] = { ...store.setlists[idx], ...changes };
+        return { ...store.setlists[idx] };
       }),
     },
   },
@@ -61,13 +61,12 @@ describe('adding a whole songlist to a band setlist', () => {
     expect(api.bandSetlistsByBandId['band-1'][0].songIds).toEqual(['a', 'b', 'c', 'd']);
   });
 
-  it('reproduces the old bug: sequential single adds from stale state lose all but the last', async () => {
+  it('keeps every song when they are added one after another from the same render', async () => {
     render(<BandsProvider><Probe /></BandsProvider>);
     await waitFor(() => expect(api.bands).toHaveLength(1));
     await act(async () => { await api.refreshBandSetlists('band-1'); });
 
-    // Simulate SetlistsView's old loop: the handler reference is captured once
-    // (stale bandSetlistsByBandId) and awaited in sequence.
+    // Importing a setlist file does this: one captured handler, awaited in a loop.
     const staleAdd = api.addSongToBandSetlist;
     await act(async () => {
       for (const songId of ['b', 'c', 'd']) {
@@ -75,7 +74,7 @@ describe('adding a whole songlist to a band setlist', () => {
       }
     });
 
-    expect(store.setlists[0].songIds).toEqual(['a', 'd']);
+    expect(store.setlists[0].songIds).toEqual(['a', 'b', 'c', 'd']);
   });
 });
 

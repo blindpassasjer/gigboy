@@ -5,8 +5,8 @@ import type { Song } from '../types';
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
-  refreshBandSetlists: vi.fn(),
-  refreshBandSongs: vi.fn(),
+  refreshBandSetlists: vi.fn(async () => {}),
+  refreshBandSongs: vi.fn(async () => {}),
   updateBandSong: vi.fn(),
   overlayProps: null as null | {
     visible: boolean;
@@ -124,8 +124,8 @@ describe('BandSetlistConcertPage notes visibility', () => {
 
   beforeEach(() => {
     mocks.navigate.mockReset();
-    mocks.refreshBandSetlists.mockReset();
-    mocks.refreshBandSongs.mockReset();
+    mocks.refreshBandSetlists.mockClear();
+    mocks.refreshBandSongs.mockClear();
     mocks.updateBandSong.mockReset();
     mocks.overlayProps = null;
   });

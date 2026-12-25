@@ -37,4 +37,5 @@ export const bandSongListsRouter = buildBandCrudRouter({
   itemType: 'songlist',
   toApi,
   fromBody,
+  partialUpdates: true,
 });

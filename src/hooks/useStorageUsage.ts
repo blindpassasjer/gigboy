@@ -26,9 +26,9 @@ interface StorageUsageResponse {
   quotaBytes: number;
 }
 
-async function fetchStorageUsage(bandId?: string | null): Promise<StorageUsageResponse> {
+async function fetchStorageUsage(bandId: string): Promise<StorageUsageResponse> {
   if (isDemoMode) return getStorageUsage();
-  const url = bandId ? `/api/storage-usage?bandId=${encodeURIComponent(bandId)}` : '/api/storage-usage';
+  const url = `/api/storage-usage?bandId=${encodeURIComponent(bandId)}`;
   const response = await fetch(url, { credentials: 'include' });
   if (!response.ok) {
     throw new Error(i18n.t('serverErrors.requestFailed', { status: response.status }));
@@ -42,7 +42,7 @@ async function fetchStorageUsage(bandId?: string | null): Promise<StorageUsageRe
  * client-side. Self-host has no realtime subscriptions, so this polls instead of using
  * `onSnapshot` (matching src/lib/songHandNotes.ts's precedent).
  */
-export function useStorageUsage(userId: string | null | undefined, planQuotaBytes?: number, bandId?: string | null) {
+export function useStorageUsage(userId: string | null | undefined, planQuotaBytes: number | undefined, bandId: string | null) {
   const [state, setState] = useState<UsageState>({
     usedBytes: 0,
     recordingBytes: 0,
@@ -53,7 +53,7 @@ export function useStorageUsage(userId: string | null | undefined, planQuotaByte
   });
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || !bandId) {
       setState({
         usedBytes: 0,
         recordingBytes: 0,
@@ -66,12 +66,11 @@ export function useStorageUsage(userId: string | null | undefined, planQuotaByte
     }
 
     let cancelled = false;
-    const currentBandId = bandId ?? null;
 
     const poll = async () => {
       setState((current) => ({ ...current, loading: true }));
       try {
-        const usage = await fetchStorageUsage(currentBandId);
+        const usage = await fetchStorageUsage(bandId);
         if (cancelled) return;
         const quotaBytes = planQuotaBytes !== undefined ? Math.max(usage.quotaBytes, planQuotaBytes) : usage.quotaBytes;
         setState({

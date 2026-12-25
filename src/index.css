@@ -2062,9 +2062,9 @@ input, select, textarea { font: inherit; color: var(--text); }
 @container (max-width: 480px) {
   .song-tools-steppers,
   .song-tools-icons { flex-basis: 100%; }
-  .song-tools-steppers .song-tool { flex: 1; align-items: stretch; }
+  .song-tools-steppers .song-tool { flex: 1; min-width: 0; align-items: stretch; }
   .song-tools-steppers .key-stepper { width: 100%; }
-  .song-tools-steppers .key-stepper-value { flex: 1; }
+  .song-tools-steppers .key-stepper-value { flex: 1; min-width: 0; }
   .song-tools-steppers .song-tool-caption { align-self: center; }
   .song-tools-icons { grid-auto-columns: 1fr; }
   .song-tool { min-width: 0; }
@@ -11153,6 +11153,22 @@ input.stageplot-legend-number:focus {
   color: var(--text);
 }
 
+/* Beside the channel and the buttons a phone has room for four letters of the name. */
+@media (max-width: 600px) {
+  .stageplot-legend-row-main {
+    flex-wrap: wrap;
+  }
+
+  .stageplot-legend-input--label {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .stageplot-legend-remove {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 600px) {
   .stageplot-stage {
     --stage-max-width: 100%;
@@ -11694,12 +11710,13 @@ input.stageplot-legend-number:focus {
 .gigs-item-line,
 .gigs-item-notes {
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+.gigs-item-line svg {
+  vertical-align: -2px;
 }
 
 .gigs-item-notes {

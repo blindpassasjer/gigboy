@@ -44,3 +44,35 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  e2e-server:
+    # Browser tests of the production build on the real server (see playwright.server.config.ts).
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: only-for-tests
+          POSTGRES_DB: gigboy_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      E2E_DATABASE_URL: postgres://postgres:only-for-tests@localhost:5432/gigboy_e2e
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:server
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-server-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

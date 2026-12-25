@@ -1,4 +1,5 @@
 import i18n from '../../i18n';
+import { serverFetch } from '../serverFetch';
 import { translateServerError } from '../../i18n/serverErrors';
 import type { Band, Gig, GigAvailability, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type { User } from '../../context/AuthContext';
@@ -52,7 +53,7 @@ function translateErrorField(data: unknown): unknown {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await serverFetch(`${API_BASE}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
@@ -78,11 +79,14 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 function createBandScopedCrudClient<T extends { id: string }>(
   resource: string,
   singularKey: string,
-  pluralKey: string
+  pluralKey: string,
+  // Riders and press kits only ever had a partial save, under PUT.
+  patchMethod: 'PATCH' | 'PUT' = 'PATCH',
 ): BandScopedCrudClient<T> {
   return {
-    async list(bandId) {
-      const data = await apiFetch<Record<string, T[]>>(`/bands/${bandId}/${resource}`);
+    async list(bandId, { fresh } = {}) {
+      // `no-store` makes the service worker step aside.
+      const data = await apiFetch<Record<string, T[]>>(`/bands/${bandId}/${resource}`, fresh ? { cache: 'no-store' } : undefined);
       return data[pluralKey] ?? [];
     },
     async create(bandId, item) {
@@ -96,6 +100,16 @@ function createBandScopedCrudClient<T extends { id: string }>(
       const data = await apiFetch<Record<string, T>>(`/bands/${bandId}/${resource}/${item.id}`, {
         method: 'PUT',
         body: JSON.stringify(item),
+      });
+      return data[singularKey];
+    },
+    async patch(bandId, id, changes) {
+      const data = await apiFetch<Record<string, T>>(`/bands/${bandId}/${resource}/${id}`, {
+        method: patchMethod,
+        // JSON drops undefined, and the server leaves fields it isn't sent alone: say "clear it" with null.
+        body: JSON.stringify(Object.fromEntries(
+          Object.entries(changes).map(([field, value]) => [field, value === undefined ? null : value]),
+        )),
       });
       return data[singularKey];
     },
@@ -162,7 +176,7 @@ const bandsClient: BandsClient = {
 
 const publicRidersClient: PublicRidersClient = {
   async get(bandId, riderId) {
-    const response = await fetch(`${API_BASE}/public/bands/${bandId}/riders/${riderId}`);
+    const response = await serverFetch(`${API_BASE}/public/bands/${bandId}/riders/${riderId}`);
     if (response.status === 404) return null;
 
     if (!response.ok) {
@@ -182,7 +196,7 @@ const publicRidersClient: PublicRidersClient = {
 
 const publicPressKitsClient: PublicPressKitsClient = {
   async get(token) {
-    const response = await fetch(`${API_BASE}/public/press-kits/${token}`);
+    const response = await serverFetch(`${API_BASE}/public/press-kits/${token}`);
     if (response.status === 404) return null;
 
     if (!response.ok) {
@@ -267,7 +281,7 @@ const bandPressKitSharesClient: PressKitSharesClient = {
  * deliberately omits a `Content-Type` header so the browser sets the multipart boundary.
  */
 async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await serverFetch(`${API_BASE}${path}`, {
     method: 'POST',
     credentials: 'include',
     body: formData,
@@ -542,7 +556,7 @@ export const apiClient: DataClient = {
   bandSongs: createBandScopedCrudClient<Song>('songs', 'song', 'songs'),
   bandSongLists: createBandScopedCrudClient<SongList>('song-lists', 'songList', 'songLists'),
   bandSetlists: createBandScopedCrudClient<Setlist>('setlists', 'setlist', 'setlists'),
-  bandRiders: createBandScopedCrudClient<InputList>('riders', 'rider', 'riders'),
+  bandRiders: createBandScopedCrudClient<InputList>('riders', 'rider', 'riders', 'PUT'),
   bandTours: createBandScopedCrudClient<Tour>('tours', 'tour', 'tours'),
   bandGigs: createBandScopedCrudClient<Gig>('gigs', 'gig', 'gigs'),
   gigAvailability: gigAvailabilityClient,
@@ -550,7 +564,7 @@ export const apiClient: DataClient = {
   publicRiders: publicRidersClient,
   bandAttachments: bandAttachmentsClient,
   bandTrash: bandTrashClient,
-  bandPressKits: createBandScopedCrudClient<PressKit>('press-kits', 'pressKit', 'pressKits'),
+  bandPressKits: createBandScopedCrudClient<PressKit>('press-kits', 'pressKit', 'pressKits', 'PUT'),
   bandPressKitImages: bandPressKitImagesClient,
   bandPressKitShares: bandPressKitSharesClient,
   publicPressKits: publicPressKitsClient,

@@ -51,19 +51,25 @@ export function useSetlistSession({ bandId, setlistId, currentUserId }: Params) 
   // Claim / release host when entering / leaving lead mode.
   useEffect(() => {
     if (mode !== 'lead' || !bandId || !setlistId) return;
+    let left = false;
     claimedRef.current = false;
     sentRef.current = {};
-    claimRef.current = claimSetlistHost(bandId, setlistId)
+    const claim = claimSetlistHost(bandId, setlistId)
       .then((s) => {
+        if (left) return;
         claimedRef.current = true;
         setState(s);
       })
       .catch((err) => {
+        if (left) return; // solo by now, or in another setlist: nothing to say any more
         setError(err instanceof Error ? err.message : i18n.t('concert.leadFailed'));
         setModeState('follow');
       });
+    claimRef.current = claim;
     return () => {
-      void releaseSetlistHost(bandId, setlistId).catch(() => {});
+      left = true;
+      // After the claim: arriving before it, the release would leave the lead with someone gone.
+      void claim.then(() => releaseSetlistHost(bandId, setlistId)).catch(() => {});
     };
   }, [mode, bandId, setlistId]);
 

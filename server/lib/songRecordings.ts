@@ -2,18 +2,26 @@ import type { Request, Response } from 'express';
 import multer from 'multer';
 import type { songRecordings } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { sendStream } from '../storage/sendStream.js';
 import { removeNullish } from './serialize.js';
 
 /** Mirrors the recorder in SongRecorder.tsx — MediaRecorder output is webm/ogg; mp3/m4a cover imported files. */
 export const RECORDING_MAX_SIZE_BYTES = 50 * 1024 * 1024;
-export const RECORDING_ACCEPTED_MIME_TYPES = [
-  'audio/webm',
-  'audio/ogg',
-  'audio/mpeg',
-  'audio/mp4',
-  'audio/wav',
-  'audio/x-wav',
-];
+/** Browsers and systems name the same formats differently (an iPhone voice memo is `audio/x-m4a`); each maps to the type it is stored as. */
+const RECORDING_MIME_TYPES: Record<string, string> = {
+  'audio/webm': 'audio/webm',
+  'audio/ogg': 'audio/ogg',
+  'audio/mpeg': 'audio/mpeg',
+  'audio/mp3': 'audio/mpeg',
+  'audio/mp4': 'audio/mp4',
+  'audio/m4a': 'audio/mp4',
+  'audio/x-m4a': 'audio/mp4',
+  'audio/aac': 'audio/aac',
+  'audio/wav': 'audio/wav',
+  'audio/x-wav': 'audio/wav',
+  'audio/wave': 'audio/wav',
+  'audio/vnd.wave': 'audio/wav',
+};
 
 type SongRecordingRow = typeof songRecordings.$inferSelect;
 
@@ -21,10 +29,11 @@ export const recordingUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: RECORDING_MAX_SIZE_BYTES },
   fileFilter: (_req, file, cb) => {
-    if (!RECORDING_ACCEPTED_MIME_TYPES.includes(file.mimetype)) {
+    if (!Object.hasOwn(RECORDING_MIME_TYPES, file.mimetype)) {
       cb(new Error('INVALID_FILE_TYPE'));
       return;
     }
+    file.mimetype = RECORDING_MIME_TYPES[file.mimetype];
     cb(null, true);
   },
 });
@@ -40,6 +49,8 @@ export function extensionForAudioMimeType(mimeType: string): string {
       return 'mp3';
     case 'audio/mp4':
       return 'm4a';
+    case 'audio/aac':
+      return 'aac';
     case 'audio/wav':
     case 'audio/x-wav':
       return 'wav';
@@ -137,7 +148,7 @@ export async function streamSongRecording(
     res.status(206);
     res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
     res.setHeader('Content-Length', String(range.end - range.start + 1));
-    slice.stream.pipe(res);
+    sendStream(slice.stream, res);
     return;
   }
 
@@ -147,5 +158,5 @@ export async function streamSongRecording(
     return;
   }
   res.setHeader('Content-Length', String(size));
-  full.stream.pipe(res);
+  sendStream(full.stream, res);
 }

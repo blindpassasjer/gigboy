@@ -15,6 +15,74 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **One font.** Text now uses the bundled Inter font on every device, instead of whatever font the
   phone or computer has. Chord sheets keep their own font.
 
+### Fixed
+- **Deleting a song no longer throws away its recordings.** Recordings, comments, PDFs, notes, edit
+  history and members' capos now wait in the trash with the song and come back when it's restored.
+  They used to be gone for good the moment the song was deleted.
+- A recording, PDF or picture deleted at the very moment someone opened it could stop the whole server.
+- Deleting a band also removes its recordings, PDFs and pictures from the server's disk.
+- Following or leading a setlist on a poor connection could end in "Too many open sessions for this
+  setlist": connections given up on while opening were never forgotten by the server.
+- Going back to Solo right after tapping Lead could put you in Follow, or leave the band with a
+  leader who had left.
+- Cancelling an offline save just as it finished left its files on the device, taking up space
+  without being listed.
+- Band Settings showed no logo as the current one, even right after choosing it.
+- Chord diagrams that showed wrong notes: C#7, C#maj7, D#maj7, C#6, Esus2 and Gsus2 on guitar, and
+  F#m, D#maj7, A6, Am6, Asus2, Bsus2 and Bsus4 on ukulele (also under their flat names).
+- The piano diagram showed CM and CM7 as minor, left out the third in chords such as Cm7b5 and C7#5,
+  and had nothing for chords written with ♭.
+- Chords written with ♭ or ♯ signs transposed to names that don't exist.
+- Chord suggestions while writing a song know flats: typing Bb finds Bb, Bbm and so on, and the
+  chords for keys such as F and Gm are written with Bb instead of A#.
+- Sections written the short way in ChordPro files from other apps, such as {soc} and {eoc}, are
+  shown as sections instead of as text. Tabs with a name, {start_of_tab: Solo}, are shown as tabs.
+- Editing a tab in a song with several could change the wrong one, or none.
+- Songs of an hour or more no longer lose their duration when edited.
+- Moving a song to another songlist on its edit page showed it in both until the page was reloaded.
+- A song could show the notes of the song before it, in concert mode without a connection for one.
+- Recordings and PDFs of one song could show up on the next one opened.
+- Logging out, or renaming or deleting a PDF, says so when it doesn't work.
+- "Next" in concert mode showed the key of a transposed song in H untransposed.
+- **Disabling a rider's public link** now really turns it off. It said "Public link disabled" while the
+  page stayed open to anyone with the link. If you turned one off earlier, do it once more.
+- Bandmates no longer undo each other's changes. Adding a song to a setlist or songlist, editing a
+  song, or deleting a setlist, songlist or rider used to put back your copy of everything else in it.
+- Importing a setlist or songlist file into an existing one keeps every song and note, not just the last.
+- Press kits: adding a video, picture or date no longer brings back the text from before your last
+  edit.
+- Text typed just before leaving a press kit or rider is saved, and so are rider notes you clear.
+- Adding a song from another band works again, from the library and by dragging it.
+- Restoring from the trash: press kits show up straight away, gigs keep their tour, setlist, rider and
+  press kit, songs keep their date, length and scroll speed, and files come back even when whoever
+  uploaded them has left.
+- Restoring an old version of a song keeps the version you replaced in its history, and the first edit
+  of an older song keeps the original.
+- Concert mode always opens with the band's latest setlist, looks for changes at each song when playing
+  together, and stays on the song you're playing if the list changes.
+- Followers reconnect by themselves after the server has been restarted.
+- Pages show what bandmates have changed when you come back to the app after a while.
+- The check for storage space on recordings and files counts what the band already uses.
+- When the server can't be reached, messages say so in your language instead of "Failed to fetch".
+- The key and capo buttons stay inside the song card on small phones.
+- Gigs: a date field no longer goes blank while you type the year, editing a gig keeps what a bandmate
+  changed on it meanwhile, and opening another gig asks before throwing away what you typed.
+- Recorder: iPhone voice memos and other .m4a files can be uploaded. Closing the recorder or going to
+  another song while recording saves the take instead of losing it, and closing the tab asks first.
+  Renames, deletes and comments that don't go through now say so.
+- Notes on lyrics: writing one before the old ones have loaded no longer erases them, quick edits are
+  saved in order, and hidden notes stay hidden.
+- Stage plots: tapping an item selects it without moving it, dragging doesn't make it jump, and the
+  names in the input list can be read on a phone.
+- **Export as ZIP** keeps everything when setlists, songlists, riders, press kits or bands share a name:
+  one used to replace the other. The export now stops with a message if something can't be loaded, rather
+  than leaving it out, and importing brings back items that share a name. Make a new export if you rely
+  on an old one.
+- A band name or bio typed just before leaving the settings is saved, and printing a setlist uses the
+  band's latest version.
+- Leaving a band and removing a bandmate ask first, and a band you leave goes away at once.
+- Pasting a word or a line into a chart leaves the cursor where it was, and can be undone.
+
 ## [0.7.2] - 2026-12-24
 
 ### Added

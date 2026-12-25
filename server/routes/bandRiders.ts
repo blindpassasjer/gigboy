@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { and, count, eq } from 'drizzle-orm';
+import { and, eq, max } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { bandRiders } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
@@ -48,8 +48,8 @@ bandRidersRouter.post('/', requireBandEditor, async (req, res) => {
     const name = typeof body.name === 'string' ? body.name : '';
     const bandId = req.params.bandId;
 
-    const [{ value: riderCount }] = await db
-      .select({ value: count() })
+    const [{ value: lastSortOrder }] = await db
+      .select({ value: max(bandRiders.sortOrder) })
       .from(bandRiders)
       .where(eq(bandRiders.bandId, bandId));
 
@@ -63,7 +63,7 @@ bandRidersRouter.post('/', requireBandEditor, async (req, res) => {
         items: [],
         drawingLayers: [],
         publicShareEnabled: false,
-        sortOrder: riderCount,
+        sortOrder: (lastSortOrder ?? -1) + 1,
       })
       .returning();
 

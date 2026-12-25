@@ -7,6 +7,9 @@ const MAJOR_QUALITIES = ['', 'm', 'm', '', '', 'm', 'dim'];
 const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10];
 const MINOR_QUALITIES = ['m', 'dim', '', 'm', 'm', '', ''];
 
+// Keys whose own name has no flat, but whose scale does.
+const FLAT_KEYS = new Set(['F', 'Dm', 'Gm', 'Cm', 'Fm']);
+
 /**
  * Diatonic triads for a song key like "G", "F#", "Am", "Bbm" (or German "H" for B).
  * Returns them in scale-degree order (I..VII), root position only.
@@ -20,7 +23,7 @@ export function diatonicChords(key: string): string[] {
   const [, letter, accidental, minorMarker] = match;
   const isMinor = !!minorMarker;
   const noteName = letter.toUpperCase().replace('H', 'B') + accidental;
-  const scale = accidental === 'b' ? FLAT_NOTES : SHARP_NOTES;
+  const scale = accidental === 'b' || FLAT_KEYS.has(noteName + (isMinor ? 'm' : '')) ? FLAT_NOTES : SHARP_NOTES;
   const rootIdx = scale.indexOf(noteName);
   if (rootIdx === -1) return [];
 

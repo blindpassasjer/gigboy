@@ -15,6 +15,7 @@ import { saveBlob } from '../lib/download';
 import { createWebpThumbnail, toUploadableImage } from '../utils/imageThumbnail';
 import { copyText } from '../utils/copyText';
 import type { Gig, PressKit } from '../types';
+import { useDelayedSave } from '../hooks/useDelayedSave';
 import { useBands } from '../context/BandsContext';
 import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +62,7 @@ interface Props {
 
 export default function PressKitView({ bandId, bandName, kit, canEdit, userId, userEmail, onDelete, onRename, onUpdateIcon, onCreateNew }: Props) {
   const { t } = useTranslation();
-  const { deleteBandPressKit, refreshBandPressKits, refreshBandTrash, updateBandLogo, bandToursByBandId, refreshBandTours } = useBands();
+  const { deleteBandPressKit, updateBandPressKit, refreshBandPressKits, refreshBandTrash, updateBandLogo, bandToursByBandId, refreshBandTours } = useBands();
 
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(kit.name);
@@ -75,8 +76,14 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     setIsRenaming(false);
   };
 
+  /** Saves only the given parts, so saving one can't put back an old version of another. */
+  const saveKit = async (changes: Partial<PressKit>) => {
+    const error = await updateBandPressKit(bandId, kit.id, changes);
+    if (error) throw new Error(error);
+  };
+
   // ── Rich text ────────────────────────────────────────────────────────────
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textAutosave = useDelayedSave(1200);
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -84,10 +91,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     editable: canEdit,
     onUpdate: ({ editor: ed }) => {
       if (!canEdit) return;
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        void saveRichText(ed.getHTML());
-      }, 1200);
+      const html = ed.getHTML();
+      textAutosave.schedule(() => void saveRichText(html));
     },
   });
 
@@ -112,6 +117,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   // Sync content when kit changes (e.g. navigating between kits)
   useEffect(() => {
+    textAutosave.flush();
     if (!editor) return;
     const current = editor.getHTML();
     if (current !== kit.richText) {
@@ -125,15 +131,9 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     editor.setEditable(canEdit);
   }, [canEdit, editor]);
 
-  useEffect(() => {
-    return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    };
-  }, []);
-
   const saveRichText = async (html: string) => {
     try {
-      await dataClient.bandPressKits.update(bandId, { ...kit, richText: html });
+      await saveKit({ richText: html });
     } catch {
       toast.error(t('pressKit.saveTextFailed'));
     }
@@ -152,8 +152,9 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   // Sync kitImageIds when kit prop changes
   useEffect(() => {
     setKitImageIds(kit.imageIds ?? []);
-    setImagePage(1);
   }, [kit.id, kit.imageIds]);
+
+  useEffect(() => { setImagePage(1); }, [kit.id]);
 
   // ── Attached image reordering (mouse, touch, and pen via Pointer Events) ──
   const [draggingImageId, setDraggingImageId] = useState<string | null>(null);
@@ -161,7 +162,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   const persistImageOrder = async (order: string[]) => {
     try {
-      await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: order });
+      await saveKit({ imageIds: order });
     } catch {
       toast.error(t('pressKit.saveOrderFailed'));
     }
@@ -265,7 +266,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       const newIds = uploaded.map((u) => u.id);
       const nextIds = [...new Set([...kitImageIds, ...newIds])];
       setKitImageIds(nextIds);
-      await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: nextIds });
+      await saveKit({ imageIds: nextIds });
       toast.success(t('pressKit.uploaded', { count: uploaded.length }));
     } catch {
       toast.error(t('pressKit.uploadFailed'));
@@ -274,17 +275,22 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     }
   };
 
-  const toggleKitImage = async (imageId: string, attached: boolean) => {
-    const next = attached ? [...kitImageIds, imageId] : kitImageIds.filter((id) => id !== imageId);
+  const saveAttachedImages = async (next: string[]) => {
+    const previous = kitImageIds;
     setKitImageIds(next);
-    await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: next });
+    try {
+      await saveKit({ imageIds: next });
+    } catch (error) {
+      setKitImageIds(previous);
+      toast.error(error instanceof Error ? error.message : t('pressKit.saveOrderFailed'));
+    }
   };
 
-  const toggleAllImages = async (attachAll: boolean) => {
-    const next = attachAll ? imageAssets.map((a) => a.id) : [];
-    setKitImageIds(next);
-    await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: next });
-  };
+  const toggleKitImage = (imageId: string, attached: boolean) => saveAttachedImages(
+    attached ? [...kitImageIds, imageId] : kitImageIds.filter((id) => id !== imageId),
+  );
+
+  const toggleAllImages = (attachAll: boolean) => saveAttachedImages(attachAll ? imageAssets.map((a) => a.id) : []);
 
   const removeImageAsset = async (asset: PressKitImageAsset) => {
     if (!canEdit) return;
@@ -382,8 +388,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     }
 
     try {
-      await dataClient.bandPressKits.update(bandId, {
-        ...kit,
+      await saveKit({
         videoUrls: validUrls,
         selectedVideoUrls: validSelected,
       });
@@ -491,9 +496,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     const previous = gigIds;
     setGigIds(next);
     try {
-      await dataClient.bandPressKits.update(bandId, { ...kit, gigIds: next });
-      // Refresh so later saves (which spread `kit`) don't write back the old list.
-      await refreshBandPressKits(bandId);
+      await saveKit({ gigIds: next });
     } catch {
       setGigIds(previous);
       toast.error(t('pressKit.saveTourDatesFailed'));
@@ -538,22 +541,21 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   useEffect(() => {
     setPresaveReleaseName(kit.presaveReleaseName ?? '');
     setPresaveReleaseDate(kit.presaveReleaseDate ?? '');
+  }, [kit.id, kit.presaveReleaseName, kit.presaveReleaseDate]);
+
+  useEffect(() => {
     const nextPresaveUrls = kit.presaveUrls ?? [];
     const nextSelected = kit.selectedPresaveUrls ?? nextPresaveUrls;
     setPresaveUrls(nextPresaveUrls);
     setSelectedPresaveUrls(nextSelected.filter((url) => nextPresaveUrls.includes(url)));
-  }, [kit.id, kit.presaveReleaseName, kit.presaveReleaseDate, kit.presaveUrls, kit.selectedPresaveUrls]);
+  }, [kit.id, kit.presaveUrls, kit.selectedPresaveUrls]);
 
   const savePresaveMeta = async (nextName: string, nextDate: string) => {
     if (!canEdit) return;
     try {
-      // Explicit `null` (not `undefined`, which JSON.stringify would drop) so an emptied field
-      // actually clears server-side — see the `'presaveReleaseName' in body` check in
-      // server/routes/bandPressKits.ts.
-      await dataClient.bandPressKits.update(bandId, {
-        ...kit,
-        presaveReleaseName: (nextName.trim() || null) as unknown as string | undefined,
-        presaveReleaseDate: (nextDate || null) as unknown as string | undefined,
+      await saveKit({
+        presaveReleaseName: nextName.trim() || undefined,
+        presaveReleaseDate: nextDate || undefined,
       });
     } catch {
       toast.error(t('pressKit.saveReleaseFailed'));
@@ -573,8 +575,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     }
 
     try {
-      await dataClient.bandPressKits.update(bandId, {
-        ...kit,
+      await saveKit({
         presaveUrls: validUrls,
         selectedPresaveUrls: validSelected,
       });
@@ -657,7 +658,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         const nextImageIds = [...new Set([...kitImageIds, ...newIds])];
         setImageAssets((current) => [...uploadedAssets, ...current.filter((a) => !newIds.includes(a.id))]);
         setKitImageIds(nextImageIds);
-        await dataClient.bandPressKits.update(bandId, { ...kit, imageIds: nextImageIds });
+        await saveKit({ imageIds: nextImageIds });
       }
 
       if (draft.videoUrls.length > 0) {

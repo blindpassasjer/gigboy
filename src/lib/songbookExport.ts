@@ -26,6 +26,24 @@ export interface SongbookExportInput {
   bandRecordingsBySongId: Record<string, Record<string, SongRecording[]>>;
 }
 
+/** A file or folder name for each item, by id. Items with the same name get -2, -3… so none replaces another. */
+function uniqueFileNames<T extends { id: string }>(items: T[], nameOf: (item: T) => string): Map<string, string> {
+  const used = new Set<string>();
+  return new Map(items.map((item) => {
+    const base = sanitizeFileName(nameOf(item));
+    let name = base;
+    for (let counter = 2; used.has(name); counter += 1) name = `${base}-${counter}`;
+    used.add(name);
+    return [item.id, name];
+  }));
+}
+
+/** Each image's file name in images/, by image id. */
+function imageFileNames(images: PressKitImageAsset[]): Map<string, string> {
+  const names = uniqueFileNames(images, (image) => image.title);
+  return new Map(images.map((image) => [image.id, `${names.get(image.id)}.${extensionFromImageMimeType(image.mimeType)}`]));
+}
+
 function songToChordPro(song: Song): string {
   const directives: string[] = [];
   directives.push(`{title: ${song.title}}`);
@@ -129,6 +147,7 @@ function riderToJson(rider: InputList, generatedAt: string): string {
 function pressKitToJson(
   kit: PressKit,
   imagesById: Map<string, PressKitImageAsset>,
+  imageFileNameById: Map<string, string>,
   gigs: Gig[],
   generatedAt: string,
 ): string {
@@ -141,7 +160,7 @@ function pressKitToJson(
     .filter((img): img is PressKitImageAsset => Boolean(img))
     .map((img) => ({
       title: img.title,
-      filename: `${sanitizeFileName(img.title)}.${extensionFromImageMimeType(img.mimeType)}`,
+      filename: imageFileNameById.get(img.id),
     }));
   return JSON.stringify({
     type: 'gigboy.pressKit',
@@ -250,21 +269,11 @@ function addGigsFolder(
 
 /** Writes one .cho per song and returns each song's file name, so band.json can point at it. */
 function addSongsFolder(zip: JSZip, songs: Song[]): Map<string, string> {
-  const fileNameBySongId = new Map<string, string>();
+  const names = uniqueFileNames(songs, (song) => song.title);
+  const fileNameBySongId = new Map(songs.map((song) => [song.id, `${names.get(song.id)}.cho`]));
   if (songs.length === 0) return fileNameBySongId;
   const folder = zip.folder('songs');
-  const usedNames = new Set<string>();
-  songs.forEach((song) => {
-    let fileName = `${sanitizeFileName(song.title)}.cho`;
-    let counter = 2;
-    while (usedNames.has(fileName)) {
-      fileName = `${sanitizeFileName(song.title)}-${counter}.cho`;
-      counter += 1;
-    }
-    usedNames.add(fileName);
-    fileNameBySongId.set(song.id, fileName);
-    folder?.file(fileName, songToChordPro(song));
-  });
+  songs.forEach((song) => folder?.file(fileNameBySongId.get(song.id)!, songToChordPro(song)));
   return fileNameBySongId;
 }
 
@@ -274,6 +283,7 @@ function addSongsFolder(zip: JSZip, songs: Song[]): Map<string, string> {
  * "Import" reads it to restore songs as they were; without it the .cho files still import.
  */
 function bandToJson(band: Band, songs: Song[], fileNameBySongId: Map<string, string>, generatedAt: string): string {
+  const recordingsFolders = uniqueFileNames(songs, (song) => song.title);
   return JSON.stringify({
     type: 'gigboy.band',
     version: 1,
@@ -284,7 +294,7 @@ function bandToJson(band: Band, songs: Song[], fileNameBySongId: Map<string, str
     color: band.color ?? null,
     songs: songs.map((song) => ({
       file: fileNameBySongId.get(song.id) ?? null,
-      recordingsFolder: sanitizeFileName(song.title),
+      recordingsFolder: recordingsFolders.get(song.id),
       title: song.title,
       artist: song.artist ?? null,
       composer: song.composer ?? null,
@@ -308,8 +318,9 @@ function bandToJson(band: Band, songs: Song[], fileNameBySongId: Map<string, str
 function addSongListsFolder(zip: JSZip, songLists: SongList[], songs: Song[], generatedAt: string) {
   if (songLists.length === 0) return;
   const folder = zip.folder('songlists');
+  const names = uniqueFileNames(songLists, (list) => list.name);
   songLists.forEach((list) => {
-    const baseName = sanitizeFileName(list.name);
+    const baseName = names.get(list.id);
     folder?.file(`${baseName}.txt`, songListToManifest(list, songs));
     folder?.file(`${baseName}.json`, songListToJson(list, songs, generatedAt));
   });
@@ -318,8 +329,9 @@ function addSongListsFolder(zip: JSZip, songLists: SongList[], songs: Song[], ge
 function addSetlistsFolder(zip: JSZip, setlists: Setlist[], songs: Song[], generatedAt: string) {
   if (setlists.length === 0) return;
   const folder = zip.folder('setlists');
+  const names = uniqueFileNames(setlists, (setlist) => setlist.name);
   setlists.forEach((setlist) => {
-    const baseName = sanitizeFileName(setlist.name);
+    const baseName = names.get(setlist.id);
     folder?.file(`${baseName}.txt`, setlistToManifest(setlist, songs));
     folder?.file(`${baseName}.json`, setlistToJson(setlist, songs, generatedAt));
   });
@@ -328,33 +340,25 @@ function addSetlistsFolder(zip: JSZip, setlists: Setlist[], songs: Song[], gener
 function addInputListsFolder(zip: JSZip, riders: InputList[], generatedAt: string) {
   if (riders.length === 0) return;
   const folder = zip.folder('technical-riders');
+  const names = uniqueFileNames(riders, (rider) => rider.name);
   riders.forEach((rider) => {
-    const baseName = sanitizeFileName(rider.name);
+    const baseName = names.get(rider.id);
     folder?.file(`${baseName}.txt`, riderAsText(rider));
     folder?.file(`${baseName}.json`, riderToJson(rider, generatedAt));
   });
 }
 
-async function addPressKitImagesFolder(zip: JSZip, images: PressKitImageAsset[]) {
+async function addPressKitImagesFolder(zip: JSZip, images: PressKitImageAsset[], fileNameById: Map<string, string>) {
   if (images.length === 0) return;
   const folder = zip.folder('images');
   const failedDownloads: string[] = [];
-  const usedNames = new Set<string>();
 
   await Promise.all(images.map(async (image) => {
     try {
       const response = await fetch(image.url);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const bytes = await response.arrayBuffer();
-      const extension = extensionFromImageMimeType(image.mimeType);
-      let fileName = `${sanitizeFileName(image.title)}.${extension}`;
-      let counter = 2;
-      while (usedNames.has(fileName)) {
-        fileName = `${sanitizeFileName(image.title)}-${counter}.${extension}`;
-        counter += 1;
-      }
-      usedNames.add(fileName);
-      folder?.file(fileName, bytes);
+      folder?.file(fileNameById.get(image.id)!, bytes);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       failedDownloads.push(`${image.title}: ${image.url} (${message})`);
@@ -370,16 +374,18 @@ function addPressKitsFolder(
   zip: JSZip,
   kits: PressKit[],
   imagesById: Map<string, PressKitImageAsset>,
+  imageFileNameById: Map<string, string>,
   gigs: Gig[],
   generatedAt: string,
 ) {
   if (kits.length === 0) return;
   const folder = zip.folder('press-kits');
+  const names = uniqueFileNames(kits, (kit) => kit.name);
   kits.forEach((kit) => {
-    const kitFolder = folder?.folder(sanitizeFileName(kit.name));
+    const kitFolder = folder?.folder(names.get(kit.id)!);
     if (!kitFolder) return;
     if (kit.richText) kitFolder.file('content.html', kit.richText);
-    kitFolder.file('kit.json', pressKitToJson(kit, imagesById, gigs, generatedAt));
+    kitFolder.file('kit.json', pressKitToJson(kit, imagesById, imageFileNameById, gigs, generatedAt));
     const attachedImageNames = kit.imageIds
       .map((id) => imagesById.get(id)?.title)
       .filter((title): title is string => Boolean(title));
@@ -424,11 +430,12 @@ async function addRecordingsFolder(
   if (entries.length === 0) return;
 
   const folder = zip.folder('recordings');
+  const folderNames = uniqueFileNames(songs, (song) => song.title);
   const failedDownloads: string[] = [];
 
   await Promise.all(entries.map(async ({ song, recordings }) => {
-    const songFolder = folder?.folder(sanitizeFileName(song.title));
-    const usedNames = new Set<string>();
+    const songFolder = folder?.folder(folderNames.get(song.id)!);
+    const names = uniqueFileNames(recordings, (recording) => recording.name);
     await Promise.all(recordings.map(async (recording) => {
       if (!recording.downloadUrl) {
         failedDownloads.push(`${song.title} / ${recording.name}: missing download URL`);
@@ -438,15 +445,7 @@ async function addRecordingsFolder(
         const response = await fetch(recording.downloadUrl);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const bytes = await response.arrayBuffer();
-        const extension = extensionFromMimeType(recording.mimeType);
-        let fileName = `${sanitizeFileName(recording.name)}.${extension}`;
-        let counter = 2;
-        while (usedNames.has(fileName)) {
-          fileName = `${sanitizeFileName(recording.name)}-${counter}.${extension}`;
-          counter += 1;
-        }
-        usedNames.add(fileName);
-        songFolder?.file(fileName, bytes);
+        songFolder?.file(`${names.get(recording.id)}.${extensionFromMimeType(recording.mimeType)}`, bytes);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
         failedDownloads.push(`${song.title} / ${recording.name}: ${message}`);
@@ -468,6 +467,8 @@ async function addRecordingsFolder(
 export async function buildSongbookExportZip(input: SongbookExportInput): Promise<Blob> {
   const zip = new JSZip();
   const generatedAt = new Date().toISOString();
+
+  const bandFolderNames = uniqueFileNames(input.bands, (band) => band.name);
 
   await Promise.all(input.bands.map(async (band) => {
     const bandSongs = input.bandSongsByBandId[band.id] ?? [];
@@ -491,7 +492,7 @@ export async function buildSongbookExportZip(input: SongbookExportInput): Promis
       && Object.keys(bandRecordings).length === 0;
     if (isEmpty) return;
 
-    const bandFolder = zip.folder(`bands/${sanitizeFileName(band.name)}`);
+    const bandFolder = zip.folder(`bands/${bandFolderNames.get(band.id)}`);
     if (!bandFolder) return;
     const fileNameBySongId = addSongsFolder(bandFolder, bandSongs);
     bandFolder.file('band.json', bandToJson(band, bandSongs, fileNameBySongId, generatedAt));
@@ -499,9 +500,10 @@ export async function buildSongbookExportZip(input: SongbookExportInput): Promis
     addSetlistsFolder(bandFolder, bandSetlists, bandSongs, generatedAt);
     addInputListsFolder(bandFolder, bandRiders, generatedAt);
     const imagesById = new Map(bandImages.map((img) => [img.id, img]));
-    addPressKitsFolder(bandFolder, bandPressKits, imagesById, bandGigs, generatedAt);
+    const imageFileNameById = imageFileNames(bandImages);
+    addPressKitsFolder(bandFolder, bandPressKits, imagesById, imageFileNameById, bandGigs, generatedAt);
     addGigsFolder(bandFolder, bandGigs, bandTours, bandSetlists, bandRiders, bandPressKits, bandSongs, bandSongLists, generatedAt);
-    await addPressKitImagesFolder(bandFolder, bandImages);
+    await addPressKitImagesFolder(bandFolder, bandImages, imageFileNameById);
     await addRecordingsFolder(bandFolder, bandSongs, bandRecordings);
   }));
 

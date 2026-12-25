@@ -197,6 +197,7 @@
     "createWorkspace": "Criar espaço de trabalho",
     "signingOut": "Saindo…",
     "logOut": "Sair",
+    "logOutFailed": "Não foi possível sair. Confira a conexão e tente de novo.",
     "accountInfoTitle": "Informações da conta",
     "accountInfoDescription": "Mantenha seu perfil público e seus dados de acesso atualizados.",
     "fullName": "Nome completo",
@@ -575,6 +576,8 @@
     "moveToTrashConfirm": "Mover \"{{name}}\" para a lixeira?",
     "openName": "Abrir {{name}}",
     "renameAttachment": "Renomear arquivo",
+    "renameFailed": "Não foi possível renomear \"{{name}}\". Tente de novo.",
+    "deleteFailed": "Não foi possível excluir \"{{name}}\". Tente de novo.",
     "open": "Abrir",
     "confirmRename": "Confirmar novo nome",
     "cancelRename": "Cancelar renomeação",
@@ -690,6 +693,8 @@
     "silent": "mudo"
   },
   "recorder": {
+    "closedTakeSaved": "Sua gravação de \"{{title}}\" foi salva.",
+    "closedTakeFailed": "Sua gravação de \"{{title}}\" não foi salva. {{error}}",
     "deleteConfirm": "Excluir a gravação \"{{name}}\"? Isso não pode ser desfeito.",
     "pause": "Pausar",
     "play": "Reproduzir",
@@ -1236,6 +1241,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Remover {{name}} de {{band}}? A pessoa vai precisar de um novo link de convite para voltar.",
+    "leaveConfirm": "Sair de {{band}}? Você vai precisar de um novo link de convite para voltar.",
+    "linkLabel": "Link de convite (compartilhe com quantos colegas de banda quiser)",
+    "linkLabelSignup": "Link de convite (compartilhe com quantos colegas de banda quiser; quem tiver o link pode criar uma conta neste servidor)",
     "removed": "Integrante removido.",
     "signInForInvite": "Você precisa estar conectado para criar links de convite.",
     "inviteCopied": "Link de convite copiado.",
@@ -1392,6 +1401,7 @@
     "itemLabel": "Rótulo do item",
     "untitled": "Item sem título",
     "removeItem": "Remover item",
+    "addDetails": "+ Pedestal / descrição",
     "standPlaceholder": "Pedestal (ex.: girafa curta)",
     "itemStand": "Pedestal do item",
     "descriptionPlaceholder": "Descrição (ex.: modelo do microfone)",
@@ -1732,6 +1742,7 @@
     "failedToDeleteAccount": "Falha ao excluir a conta."
   },
   "dataErrors": {
+    "noConnection": "Sem conexão com o servidor. Verifique sua conexão e tente novamente.",
     "lookUpInvite": "Falha ao consultar o convite.",
     "createAccount": "Falha ao criar a conta.",
     "restoreItem": "Falha ao restaurar o item.",

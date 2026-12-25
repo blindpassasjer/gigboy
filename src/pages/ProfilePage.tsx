@@ -10,13 +10,13 @@ import ProfilePreferences from '../components/ProfilePreferences';
 import OfflineSettings from '../components/OfflineSettings';
 import { normalizeUsername, validateUsername } from '../lib/userProfiles';
 import { dataClient } from '../lib/dataClient';
-import { loadSongRecordings, uploadSongRecording, type SongRecording } from '../lib/songRecordings';
+import { uploadSongRecording } from '../lib/songRecordings';
 import { importBandIntoBand, readSongbookExport, SongbookImportError, type SongbookImportApi, type SongbookImportPlan } from '../lib/songbookImport';
 import DataImportModal, { NEW_BAND, SKIP_BAND, type DataImportOutcome, type DataImportRun } from '../components/DataImportModal';
 import { createWebpThumbnail } from '../utils/imageThumbnail';
-import { buildSongbookExportZip, triggerSongbookExportDownload, type PressKitImageAsset } from '../lib/songbookExport';
+import { buildSongbookExportZip, triggerSongbookExportDownload } from '../lib/songbookExport';
+import { loadSongbookExport } from '../lib/songbookExportData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import type { Gig, Tour } from '../types';
 import { writeStoredString } from '../lib/safeStorage';
 import { Trans, useTranslation } from 'react-i18next';
 import LanguagePicker from '../components/LanguagePicker';
@@ -32,11 +32,6 @@ export default function ProfilePage() {
     bands,
     loading: bandsLoading,
     createBand,
-    bandSongsByBandId,
-    bandSongListsByBandId,
-    bandSetlistsByBandId,
-    bandInputListsByBandId,
-    bandPressKitsByBandId,
     refreshBands,
     refreshBandSongs,
     refreshBandSongLists,
@@ -170,6 +165,8 @@ export default function ProfilePage() {
     setBusyLogout(true);
     try {
       await logout();
+    } catch {
+      toast.error(t('profile.logOutFailed'));
     } finally {
       setBusyLogout(false);
     }
@@ -298,55 +295,7 @@ export default function ProfilePage() {
   const handleExportData = async () => {
     setBusyExport(true);
     try {
-      const bandRecordingsBySongId: Record<string, Record<string, SongRecording[]>> = {};
-      const bandPressKitImagesByBandId: Record<string, PressKitImageAsset[]> = {};
-      const bandToursByBandId: Record<string, Tour[]> = {};
-      const bandGigsByBandId: Record<string, Gig[]> = {};
-      await Promise.all(bands.map(async (band) => {
-        const bandSongs = bandSongsByBandId[band.id] ?? [];
-        const recordingsBySongId: Record<string, SongRecording[]> = {};
-        await Promise.all(bandSongs.map(async (song) => {
-          try {
-            recordingsBySongId[song.id] = await loadSongRecordings(band.id, song.id);
-          } catch {
-            recordingsBySongId[song.id] = [];
-          }
-        }));
-        bandRecordingsBySongId[band.id] = recordingsBySongId;
-
-        // Gigs and tours aren't cached for every band (only the ones opened this session), so fetch them here.
-        try {
-          [bandToursByBandId[band.id], bandGigsByBandId[band.id]] = await Promise.all([
-            dataClient.bandTours.list(band.id),
-            dataClient.bandGigs.list(band.id),
-          ]);
-        } catch {
-          bandToursByBandId[band.id] = [];
-          bandGigsByBandId[band.id] = [];
-        }
-
-        try {
-          const images = await dataClient.bandPressKitImages.list(band.id);
-          bandPressKitImagesByBandId[band.id] = images
-            .map((image) => ({ id: image.id, title: image.title, url: image.url, mimeType: image.mimeType }))
-            .filter((image) => image.url.length > 0);
-        } catch {
-          bandPressKitImagesByBandId[band.id] = [];
-        }
-      }));
-
-      const blob = await buildSongbookExportZip({
-        bands,
-        bandSongsByBandId,
-        bandSongListsByBandId,
-        bandSetlistsByBandId,
-        bandInputListsByBandId,
-        bandPressKitsByBandId,
-        bandToursByBandId,
-        bandGigsByBandId,
-        bandPressKitImagesByBandId,
-        bandRecordingsBySongId,
-      });
+      const blob = await buildSongbookExportZip(await loadSongbookExport(bands));
       triggerSongbookExportDownload(blob);
     } catch (error) {
       const message = error instanceof Error ? error.message : t('profile.exportFailed');
