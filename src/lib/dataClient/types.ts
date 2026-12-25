@@ -207,7 +207,10 @@ export interface BandsClient {
 export interface BandScopedCrudClient<T extends { id: string }> {
   list(bandId: string): Promise<T[]>;
   create(bandId: string, item: T): Promise<T>;
+  /** Replaces the whole item. For something bandmates may be editing too, use `patch`. */
   update(bandId: string, item: T): Promise<T>;
+  /** Changes only the given fields; one given as undefined is cleared. Not available for gigs. */
+  patch(bandId: string, id: string, changes: Partial<T>): Promise<T>;
   remove(bandId: string, id: string): Promise<void>;
 }
 

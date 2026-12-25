@@ -35,4 +35,5 @@ export const bandToursRouter = buildBandCrudRouter({
   itemType: 'tour',
   toApi,
   fromBody,
+  partialUpdates: true,
 });

@@ -78,7 +78,9 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 function createBandScopedCrudClient<T extends { id: string }>(
   resource: string,
   singularKey: string,
-  pluralKey: string
+  pluralKey: string,
+  // Riders and press kits only ever had a partial save, under PUT.
+  patchMethod: 'PATCH' | 'PUT' = 'PATCH',
 ): BandScopedCrudClient<T> {
   return {
     async list(bandId) {
@@ -96,6 +98,16 @@ function createBandScopedCrudClient<T extends { id: string }>(
       const data = await apiFetch<Record<string, T>>(`/bands/${bandId}/${resource}/${item.id}`, {
         method: 'PUT',
         body: JSON.stringify(item),
+      });
+      return data[singularKey];
+    },
+    async patch(bandId, id, changes) {
+      const data = await apiFetch<Record<string, T>>(`/bands/${bandId}/${resource}/${id}`, {
+        method: patchMethod,
+        // JSON drops undefined, and the server leaves fields it isn't sent alone: say "clear it" with null.
+        body: JSON.stringify(Object.fromEntries(
+          Object.entries(changes).map(([field, value]) => [field, value === undefined ? null : value]),
+        )),
       });
       return data[singularKey];
     },
@@ -542,7 +554,7 @@ export const apiClient: DataClient = {
   bandSongs: createBandScopedCrudClient<Song>('songs', 'song', 'songs'),
   bandSongLists: createBandScopedCrudClient<SongList>('song-lists', 'songList', 'songLists'),
   bandSetlists: createBandScopedCrudClient<Setlist>('setlists', 'setlist', 'setlists'),
-  bandRiders: createBandScopedCrudClient<InputList>('riders', 'rider', 'riders'),
+  bandRiders: createBandScopedCrudClient<InputList>('riders', 'rider', 'riders', 'PUT'),
   bandTours: createBandScopedCrudClient<Tour>('tours', 'tour', 'tours'),
   bandGigs: createBandScopedCrudClient<Gig>('gigs', 'gig', 'gigs'),
   gigAvailability: gigAvailabilityClient,
@@ -550,7 +562,7 @@ export const apiClient: DataClient = {
   publicRiders: publicRidersClient,
   bandAttachments: bandAttachmentsClient,
   bandTrash: bandTrashClient,
-  bandPressKits: createBandScopedCrudClient<PressKit>('press-kits', 'pressKit', 'pressKits'),
+  bandPressKits: createBandScopedCrudClient<PressKit>('press-kits', 'pressKit', 'pressKits', 'PUT'),
   bandPressKitImages: bandPressKitImagesClient,
   bandPressKitShares: bandPressKitSharesClient,
   publicPressKits: publicPressKitsClient,

@@ -23,9 +23,9 @@ import {
 } from '../lib/trash';
 import {
   sortInputLists,
-  withSequentialInputListSortOrder,
 } from '../lib/inputLists';
 import { useAuth } from './AuthContext';
+import { nextSortOrder, useBandItems } from './useBandItems';
 import { moveIdBefore } from '../utils/arrayUtils';
 import { newBreakId, sanitizeBreaks } from '../lib/setlistBreaks';
 import { dataClient } from '../lib/dataClient';
@@ -74,36 +74,30 @@ function sortBandSetlists(setlists: Setlist[]) {  return [...setlists].sort((a, 
   });
 }
 
-function moveSongInArray(songs: Song[], songId: string, beforeSongId: string | null) {
-  const currentIndex = songs.findIndex((song) => song.id === songId);
-  if (currentIndex < 0) return songs;
-
-  const nextSongs = [...songs];
-  const [movingSong] = nextSongs.splice(currentIndex, 1);
-  if (!movingSong) return songs;
-
-  if (beforeSongId === null) {
-    nextSongs.push(movingSong);
-    return nextSongs;
-  }
-
-  const targetIndex = nextSongs.findIndex((song) => song.id === beforeSongId);
-  if (targetIndex < 0) return songs;
-
-  nextSongs.splice(targetIndex, 0, movingSong);
-  return nextSongs;
+function withoutBand<V>(byBandId: Record<string, V>, bandId: string): Record<string, V> {
+  return Object.fromEntries(Object.entries(byBandId).filter(([id]) => id !== bandId));
 }
 
-function withSequentialSortOrder(songs: Song[]) {
-  return songs.map((song, index) => ({ ...song, sortOrder: index }));
+/** `record` without one key, or undefined when that leaves it empty. */
+function withoutKey<V>(record: Record<string, V> | undefined, key: string): Record<string, V> | undefined {
+  const rest = { ...record };
+  delete rest[key];
+  return Object.keys(rest).length > 0 ? rest : undefined;
 }
 
-function withSequentialSongListSortOrder(songLists: SongList[]) {
-  return songLists.map((songList, index) => ({ ...songList, sortOrder: index }));
-}
+/** Not part of a song edit: saved on their own, or kept by the server. */
+const NOT_SONG_EDITS = new Set(['id', 'createdAt', 'updatedAt', 'scrollSeconds']);
 
-function withSequentialSetlistSortOrder(setlists: Setlist[]) {
-  return setlists.map((setlist, index) => ({ ...setlist, sortOrder: index }));
+/** The fields of `song` that differ from `base`; one missing from `song` is given as undefined. */
+function changedSongFields(base: Song, song: Song): Partial<Song> {
+  const before = base as unknown as Record<string, unknown>;
+  const after = song as unknown as Record<string, unknown>;
+  const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+  return Object.fromEntries(
+    fields
+      .filter((field) => !NOT_SONG_EDITS.has(field) && JSON.stringify(before[field]) !== JSON.stringify(after[field]))
+      .map((field) => [field, after[field]]),
+  );
 }
 
 interface BandsContextValue {
@@ -135,13 +129,18 @@ interface BandsContextValue {
   updateBandGigsCache: (bandId: string, update: (gigs: Gig[]) => Gig[]) => void;
   refreshBandTrash: (bandId: string) => Promise<void>;
   addSongToBandLibrary: (bandId: string, song: Song) => Promise<string | null>;
-  updateBandSong: (bandId: string, song: Song) => Promise<string | null>;
+  /** Copies a song from another band. The copy is a song of its own, with a new id. */
+  copySongToBandLibrary: (bandId: string, song: Song) => Promise<{ songId: string | null; error: string | null }>;
+  /**
+   * Saves what was edited in `song`: the fields that differ from `base`, the song as it was when
+   * editing began (default: the cached one). Fields a bandmate changed meanwhile are left alone.
+   */
+  updateBandSong: (bandId: string, song: Song, base?: Song) => Promise<string | null>;
   /** Saves a song's autoscroll time for the band (editors only). Not a song edit: no revision. */
   saveBandSongScrollSeconds: (bandId: string, songId: string, scrollSeconds: number) => Promise<string | null>;
   /** Saves the key the whole band sees a song in (editors only). Not a song edit: no revision. */
   saveBandSongTranspose: (bandId: string, songId: string, transpose: number) => Promise<string | null>;
   removeSongFromBandLibrary: (bandId: string, songId: string) => Promise<string | null>;
-  moveBandSong: (bandId: string, songId: string, beforeSongId: string | null) => Promise<string | null>;
   addBandSongList: (
     bandId: string,
     name: string,
@@ -177,6 +176,8 @@ interface BandsContextValue {
   addBandPressKit: (bandId: string, name: string) => Promise<{ kitId: string | null; error: string | null }>;
   deleteBandPressKit: (bandId: string, kitId: string) => Promise<string | null>;
   renameBandPressKit: (bandId: string, kitId: string, name: string) => Promise<string | null>;
+  /** Saves only the given parts of a press kit, leaving the rest as the server has it. */
+  updateBandPressKit: (bandId: string, kitId: string, changes: Partial<PressKit>) => Promise<string | null>;
   updateBandPressKitIcon: (bandId: string, kitId: string, icon?: string) => Promise<string | null>;
   addBandInputList: (
     bandId: string,
@@ -215,12 +216,12 @@ export function BandsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [bands, setBands] = useState<Band[]>([]);
-  const [bandSongsByBandId, setBandSongsByBandId] = useState<Record<string, Song[]>>({});
-  const [bandSongListsByBandId, setBandSongListsByBandId] = useState<Record<string, SongList[]>>({});
-  const [bandSetlistsByBandId, setBandSetlistsByBandId] = useState<Record<string, Setlist[]>>({});
-  const [bandInputListsByBandId, setBandInputListsByBandId] = useState<Record<string, InputList[]>>({});
-  const [bandPressKitsByBandId, setBandPressKitsByBandId] = useState<Record<string, PressKit[]>>({});
-  const [bandToursByBandId, setBandToursByBandId] = useState<Record<string, Tour[]>>({});
+  const { byBandId: bandSongsByBandId, set: setBandSongsByBandId, get: getSongs, edit: editSong } = useBandItems(dataClient.bandSongs);
+  const { byBandId: bandSongListsByBandId, set: setBandSongListsByBandId, get: getSongLists, edit: editSongList } = useBandItems(dataClient.bandSongLists);
+  const { byBandId: bandSetlistsByBandId, set: setBandSetlistsByBandId, get: getSetlists, edit: editSetlist } = useBandItems(dataClient.bandSetlists);
+  const { byBandId: bandInputListsByBandId, set: setBandInputListsByBandId, get: getRiders, edit: editRider } = useBandItems(dataClient.bandRiders);
+  const { byBandId: bandPressKitsByBandId, set: setBandPressKitsByBandId, get: getPressKits, edit: editPressKit } = useBandItems(dataClient.bandPressKits);
+  const { byBandId: bandToursByBandId, set: setBandToursByBandId, get: getTours, edit: editTour } = useBandItems(dataClient.bandTours);
   const [bandGigsByBandId, setBandGigsByBandId] = useState<Record<string, Gig[]>>({});
   const [bandTrashByBandId, setBandTrashByBandId] = useState<Record<string, TrashListItem[]>>({});
   const [fetching, setFetching] = useState(false);
@@ -229,6 +230,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
   // the root redirect sees "no bands" and lands on the profile page.
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const loading = fetching || (Boolean(userId) && loadedUserId !== userId);
+
+  /** Why the signed-in member may not do this in the band, or null when they may. */
+  const whyNot = useCallback((
+    bandId: string,
+    role: 'member' | 'editor',
+    signedOutKey: string,
+    refusedKey: string = 'bandErrors.noPermissionBand',
+  ): string | null => {
+    if (!userId) return i18n.t(signedOutKey);
+    const band = bands.find((entry) => entry.id === bandId);
+    if (!band) return i18n.t('serverErrors.bandNotFound');
+    const allowed = role === 'editor' ? canEditBandLibrary(band, userId) : band.memberIds.includes(userId);
+    return allowed ? null : i18n.t(refusedKey);
+  }, [bands, userId]);
 
   const refreshBands = useCallback(async () => {
     if (!userId) {
@@ -266,7 +281,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       setFetching(false);
       setLoadedUserId(userId);
     });
-  }, [refreshBands, userId]);
+  }, [refreshBands, setBandInputListsByBandId, setBandPressKitsByBandId, setBandSetlistsByBandId, setBandSongListsByBandId, setBandSongsByBandId, setBandToursByBandId, userId]);
 
   const refreshBandSongs = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -277,7 +292,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       ...prev,
       [bandId]: songs,
     }));
-  }, [userId]);
+  }, [setBandSongsByBandId, userId]);
 
   const refreshBandSongLists = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -288,7 +303,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       ...prev,
       [bandId]: songLists,
     }));
-  }, [userId]);
+  }, [setBandSongListsByBandId, userId]);
 
   const refreshBandSetlists = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -299,7 +314,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       ...prev,
       [bandId]: setlists,
     }));
-  }, [userId]);
+  }, [setBandSetlistsByBandId, userId]);
 
   const refreshBandInputLists = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -310,7 +325,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       ...prev,
       [bandId]: riders,
     }));
-  }, [userId]);
+  }, [setBandInputListsByBandId, userId]);
 
   const refreshBandPressKits = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -318,7 +333,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const kits = await dataClient.bandPressKits.list(bandId);
 
     setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: kits }));
-  }, [userId]);
+  }, [setBandPressKitsByBandId, userId]);
 
   const refreshBandTours = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -326,7 +341,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const tours = await dataClient.bandTours.list(bandId);
 
     setBandToursByBandId((prev) => ({ ...prev, [bandId]: tours }));
-  }, [userId]);
+  }, [setBandToursByBandId, userId]);
 
   const refreshBandGigs = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -353,43 +368,31 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     if (!trimmed) return { tourId: null, error: i18n.t('bandErrors.tourNameIsRequired') };
 
     try {
-      const existing = bandToursByBandId[bandId] ?? [];
+      const existing = getTours(bandId);
       const newTour = await dataClient.bandTours.create(bandId, {
         id: generateId(),
         name: trimmed,
-        sortOrder: existing.length,
+        sortOrder: nextSortOrder(existing),
       });
       setBandToursByBandId((prev) => ({ ...prev, [bandId]: [...(prev[bandId] ?? []), newTour] }));
       return { tourId: newTour.id, error: null };
     } catch (error) {
       return { tourId: null, error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateTour') };
     }
-  }, [bandToursByBandId, bands, userId]);
+  }, [bands, getTours, setBandToursByBandId, userId]);
 
-  const renameBandTour = useCallback(async (bandId: string, tourId: string, name: string): Promise<string | null> => {
-    if (!userId) return i18n.t('bandErrors.notSignedIn');
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-    const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
-    const trimmed = name.trim();
-    if (!trimmed) return i18n.t('bandErrors.tourNameIsRequired');
-    const previousTours = bandToursByBandId[bandId] ?? [];
-    const target = previousTours.find((tour) => tour.id === tourId);
-    if (!target) return i18n.t('bandErrors.tourNotFound');
-    const nextTour: Tour = { ...target, name: trimmed };
-    setBandToursByBandId((prev) => ({
-      ...prev,
-      [bandId]: (prev[bandId] ?? []).map((t) => (t.id === tourId ? nextTour : t)),
-    }));
-    try {
-      await dataClient.bandTours.update(bandId, nextTour);
-      return null;
-    } catch (error) {
-      setBandToursByBandId((prev) => ({ ...prev, [bandId]: previousTours }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameTour');
-    }
-  }, [bandToursByBandId, bands, userId]);
+  const renameBandTour = useCallback(async (bandId: string, tourId: string, name: string) => {
+    const refused = whyNot(bandId, 'editor', 'bandErrors.notSignedIn');
+    if (refused) return refused;
+
+    const trimmedName = name.trim();
+    if (!trimmedName) return i18n.t('bandErrors.tourNameIsRequired');
+
+    return editTour(bandId, tourId, { name: trimmedName }, {
+      missing: i18n.t('bandErrors.tourNotFound'),
+      failed: i18n.t('bandErrors.failedToRenameTour'),
+    });
+  }, [editTour, whyNot]);
 
   const deleteBandTour = useCallback(async (bandId: string, tourId: string): Promise<string | null> => {
     if (!userId) return i18n.t('bandErrors.notSignedIn');
@@ -400,7 +403,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
     if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
-    const previousTours = bandToursByBandId[bandId] ?? [];
+    const previousTours = getTours(bandId);
     const tourToDelete = previousTours.find((entry) => entry.id === tourId);
     if (!tourToDelete) return null;
 
@@ -436,7 +439,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToMoveTourToTrash');
     }
-  }, [bandToursByBandId, bands, userId]);
+  }, [bands, getTours, setBandToursByBandId, userId]);
 
   const addBandPressKit = useCallback(async (bandId: string, name: string): Promise<{ kitId: string | null; error: string | null }> => {
     if (!userId || !user?.email) return { kitId: null, error: i18n.t('bandErrors.notSignedIn') };
@@ -465,7 +468,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return { kitId: null, error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreatePressKit') };
     }
-  }, [bands, userId, user?.email]);
+  }, [userId, user?.email, bands, setBandPressKitsByBandId]);
 
   const deleteBandPressKit = useCallback(async (bandId: string, kitId: string): Promise<string | null> => {
     if (!userId) return i18n.t('bandErrors.notSignedIn');
@@ -476,7 +479,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
     if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
-    const previousKits = bandPressKitsByBandId[bandId] ?? [];
+    const previousKits = getPressKits(bandId);
     const kitToDelete = previousKits.find((entry) => entry.id === kitId);
     if (!kitToDelete) return null;
 
@@ -517,53 +520,33 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToMovePressKitTo');
     }
-  }, [bandPressKitsByBandId, bands, userId]);
+  }, [bands, getPressKits, setBandPressKitsByBandId, userId]);
 
-  const renameBandPressKit = useCallback(async (bandId: string, kitId: string, name: string): Promise<string | null> => {
-    if (!userId) return i18n.t('bandErrors.bandPressKitsRequireCloudSync');
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-    if (!band.memberIds.includes(userId)) return i18n.t('bandErrors.noPermissionBand');
-    const trimmed = name.trim();
-    if (!trimmed) return i18n.t('bandErrors.pressKitNameIsRequired');
-    const previousKits = bandPressKitsByBandId[bandId] ?? [];
-    const target = previousKits.find((kit) => kit.id === kitId);
-    if (!target) return i18n.t('serverErrors.pressKitNotFound');
-    const nextKit: PressKit = { ...target, name: trimmed };
-    setBandPressKitsByBandId((prev) => ({
-      ...prev,
-      [bandId]: (prev[bandId] ?? []).map((k) => k.id === kitId ? nextKit : k),
-    }));
-    try {
-      await dataClient.bandPressKits.update(bandId, nextKit);
-      return null;
-    } catch (error) {
-      setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: previousKits }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenamePressKit');
-    }
-  }, [bandPressKitsByBandId, bands, userId]);
+  const renameBandPressKit = useCallback(async (bandId: string, kitId: string, name: string) => {
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandPressKitsRequireCloudSync');
+    if (refused) return refused;
 
-  const updateBandPressKitIcon = useCallback(async (bandId: string, kitId: string, icon?: string): Promise<string | null> => {
-    if (!userId) return i18n.t('bandErrors.bandPressKitsRequireCloudSync');
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-    if (!band.memberIds.includes(userId)) return i18n.t('bandErrors.noPermissionBand');
-    const previousKits = bandPressKitsByBandId[bandId] ?? [];
-    const target = previousKits.find((kit) => kit.id === kitId);
-    if (!target) return i18n.t('serverErrors.pressKitNotFound');
-    const nextKit: PressKit = { ...target, icon };
-    setBandPressKitsByBandId((prev) => ({
-      ...prev,
-      [bandId]: (prev[bandId] ?? []).map((k) => k.id === kitId ? nextKit : k),
-    }));
-    try {
-      await dataClient.bandPressKits.update(bandId, nextKit);
-      return null;
-    } catch (error) {
-      setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: previousKits }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdatePressKitIcon');
-    }
-  }, [bandPressKitsByBandId, bands, userId]);
+    const trimmedName = name.trim();
+    if (!trimmedName) return i18n.t('bandErrors.pressKitNameIsRequired');
+
+    return editPressKit(bandId, kitId, { name: trimmedName }, {
+      missing: i18n.t('serverErrors.pressKitNotFound'),
+      failed: i18n.t('bandErrors.failedToRenamePressKit'),
+    });
+  }, [editPressKit, whyNot]);
+
+  const updateBandPressKit = useCallback(async (bandId: string, kitId: string, changes: Partial<PressKit>) => {
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandPressKitsRequireCloudSync');
+    if (refused) return refused;
+    return editPressKit(bandId, kitId, changes, {
+      missing: i18n.t('serverErrors.pressKitNotFound'),
+      failed: i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'),
+    });
+  }, [editPressKit, whyNot]);
+
+  const updateBandPressKitIcon = useCallback((bandId: string, kitId: string, icon?: string) => (
+    updateBandPressKit(bandId, kitId, { icon })
+  ), [updateBandPressKit]);
 
   const refreshBandTrash = useCallback(async (bandId: string) => {
     if (!userId) return;
@@ -613,31 +596,19 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     try {
       await dataClient.bands.remove(bandId);
       setBands((prev) => prev.filter((entry) => entry.id !== bandId));
-      setBandSongsByBandId((prev) => {
-        const next = { ...prev };
-        delete next[bandId];
-        return next;
-      });
-      setBandSongListsByBandId((prev) => {
-        const next = { ...prev };
-        delete next[bandId];
-        return next;
-      });
-      setBandSetlistsByBandId((prev) => {
-        const next = { ...prev };
-        delete next[bandId];
-        return next;
-      });
-      setBandTrashByBandId((prev) => {
-        const next = { ...prev };
-        delete next[bandId];
-        return next;
-      });
+      setBandSongsByBandId((prev) => withoutBand(prev, bandId));
+      setBandSongListsByBandId((prev) => withoutBand(prev, bandId));
+      setBandSetlistsByBandId((prev) => withoutBand(prev, bandId));
+      setBandInputListsByBandId((prev) => withoutBand(prev, bandId));
+      setBandPressKitsByBandId((prev) => withoutBand(prev, bandId));
+      setBandToursByBandId((prev) => withoutBand(prev, bandId));
+      setBandGigsByBandId((prev) => withoutBand(prev, bandId));
+      setBandTrashByBandId((prev) => withoutBand(prev, bandId));
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBand');
     }
-  }, [bands, userId]);
+  }, [bands, setBandInputListsByBandId, setBandPressKitsByBandId, setBandSetlistsByBandId, setBandSongListsByBandId, setBandSongsByBandId, setBandToursByBandId, userId]);
 
   const renameBand = useCallback(async (bandId: string, name: string) => {
     if (!userId) {
@@ -843,7 +814,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return i18n.t('bandErrors.noPermissionLibrary');
     }
 
-    const currentBandSongs = bandSongsByBandId[bandId] ?? [];
+    const currentBandSongs = getSongs(bandId);
 
     const songId = song.id || generateId();
     const nextSortOrder = currentBandSongs.reduce((max, entry) => {
@@ -864,55 +835,26 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToAddSongToBand');
     }
-  }, [bandSongsByBandId, bands, refreshBandSongs, userId]);
+  }, [bands, getSongs, refreshBandSongs, userId]);
 
-  const updateBandSong = useCallback(async (bandId: string, song: Song) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandLibrariesRequireASignedIn');
-    }
+  const copySongToBandLibrary = useCallback(async (bandId: string, song: Song) => {
+    const songId = generateId();
+    const error = await addSongToBandLibrary(bandId, { ...song, id: songId });
+    return error ? { songId: null, error } : { songId, error: null };
+  }, [addSongToBandLibrary]);
 
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) {
-      return i18n.t('serverErrors.bandNotFound');
-    }
+  const updateBandSong = useCallback(async (bandId: string, song: Song, base?: Song) => {
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandLibrariesRequireASignedIn', 'bandErrors.noPermissionLibrary');
+    if (refused) return refused;
 
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) {
-      return i18n.t('bandErrors.noPermissionLibrary');
-    }
+    const missing = i18n.t('bandErrors.songNotFoundInThisBand');
+    const editedFrom = base ?? getSongs(bandId).find((entry) => entry.id === song.id);
+    if (!editedFrom) return missing;
+    const changes = changedSongFields(editedFrom, song);
+    if (Object.keys(changes).length === 0) return null;
 
-    const previousSongs = bandSongsByBandId[bandId] ?? [];
-    const existingSong = previousSongs.find((entry) => entry.id === song.id);
-    if (!existingSong) {
-      return i18n.t('bandErrors.songNotFoundInThisBand');
-    }
-
-    const nextSong: Song = {
-      ...song,
-      // Saved separately (saveBandSongScrollSeconds); the song form never touches it.
-      scrollSeconds: existingSong.scrollSeconds,
-      sortOrder: song.sortOrder ?? existingSong.sortOrder,
-      createdAt: existingSong.createdAt ?? song.createdAt,
-      updatedAt: new Date().toISOString(),
-    };
-
-    const nextSongs = previousSongs.map((entry) => (entry.id === nextSong.id ? nextSong : entry));
-    setBandSongsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongs,
-    }));
-
-    try {
-      await dataClient.bandSongs.update(bandId, nextSong);
-      return null;
-    } catch (error) {
-      setBandSongsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongs,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSong');
-    }
-  }, [bandSongsByBandId, bands, userId]);
+    return editSong(bandId, song.id, changes, { missing, failed: i18n.t('bandErrors.failedToUpdateBandSong') });
+  }, [editSong, getSongs, whyNot]);
 
   const saveBandSongScrollSeconds = useCallback(async (bandId: string, songId: string, scrollSeconds: number) => {
     try {
@@ -925,7 +867,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return error instanceof Error ? error.message : i18n.t('dataErrors.saveScrollSpeed');
     }
-  }, []);
+  }, [setBandSongsByBandId]);
 
   const saveBandSongTranspose = useCallback((bandId: string, songId: string, transpose: number) => saveLatest({
     key: `transpose:${songId}`,
@@ -938,7 +880,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         entry.id === songId ? { ...entry, preferredTranspose: value || undefined } : entry
       )),
     })),
-  }), [bandSongsByBandId]);
+  }), [bandSongsByBandId, setBandSongsByBandId]);
 
   const removeSongFromBandLibrary = useCallback(async (bandId: string, songId: string) => {
     if (!userId) {
@@ -955,7 +897,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return i18n.t('bandErrors.noPermissionLibrary');
     }
 
-    const previousSongs = bandSongsByBandId[bandId] ?? [];
+    const previousSongs = getSongs(bandId);
     const songToDelete = previousSongs.find((song) => song.id === songId);
     if (!songToDelete) {
       return null;
@@ -997,47 +939,9 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRemoveSongFromBand');
     }
-  }, [bandSongsByBandId, bands, userId]);
+  }, [bands, getSongs, setBandSongsByBandId, userId]);
 
-  const moveBandSong = useCallback(async (bandId: string, songId: string, beforeSongId: string | null) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandLibrariesRequireASignedIn');
-    }
 
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) {
-      return i18n.t('serverErrors.bandNotFound');
-    }
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) {
-      return i18n.t('bandErrors.noPermissionLibrary');
-    }
-
-    const previousSongs = bandSongsByBandId[bandId] ?? [];
-    const reorderedSongs = moveSongInArray(previousSongs, songId, beforeSongId);
-    if (reorderedSongs === previousSongs) {
-      return null;
-    }
-
-    const nextSongs = withSequentialSortOrder(reorderedSongs);
-
-    setBandSongsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongs,
-    }));
-
-    try {
-      await Promise.all(nextSongs.map((song) => dataClient.bandSongs.update(bandId, song)));
-      return null;
-    } catch (error) {
-      setBandSongsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongs,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderSongsInBand');
-    }
-  }, [bandSongsByBandId, bands, userId]);
 
   const addBandSongList = useCallback(async (
     bandId: string,
@@ -1064,13 +968,13 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     }
 
     const songListId = generateId();
-    const currentSongLists = bandSongListsByBandId[bandId] ?? [];
+    const currentSongLists = getSongLists(bandId);
     const nextSongList: SongList = {
       id: songListId,
       name: trimmedName,
       songIds: initial?.songIds ?? [],
       icon: initial?.icon,
-      sortOrder: currentSongLists.length,
+      sortOrder: nextSortOrder(currentSongLists),
     };
 
     try {
@@ -1083,88 +987,29 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBandSonglist'),
       };
     }
-  }, [bandSongListsByBandId, bands, refreshBandSongLists, userId]);
+  }, [bands, getSongLists, refreshBandSongLists, userId]);
 
   const renameBandSongList = useCallback(async (bandId: string, songListId: string, name: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) {
-      return i18n.t('bandErrors.noPermissionBand');
-    }
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSonglistsRequireASignedIn');
+    if (refused) return refused;
 
     const trimmedName = name.trim();
-    if (!trimmedName) {
-      return i18n.t('bandErrors.songlistNameIsRequired');
-    }
+    if (!trimmedName) return i18n.t('bandErrors.songlistNameIsRequired');
 
-    const previousSongLists = bandSongListsByBandId[bandId] ?? [];
-    const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList) return i18n.t('bandErrors.songlistNotFound');
-    const nextSongList = { ...targetSongList, name: trimmedName };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
-
-    setBandSongListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongLists,
-    }));
-
-    try {
-      await dataClient.bandSongLists.update(bandId, nextSongList);
-      return null;
-    } catch (error) {
-      setBandSongListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongLists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBandSonglist');
-    }
-  }, [bandSongListsByBandId, bands, userId]);
+    return editSongList(bandId, songListId, { name: trimmedName }, {
+      missing: i18n.t('bandErrors.songlistNotFound'),
+      failed: i18n.t('bandErrors.failedToRenameBandSonglist'),
+    });
+  }, [editSongList, whyNot]);
 
   const updateBandSongListIcon = useCallback(async (bandId: string, songListId: string, icon?: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) {
-      return i18n.t('bandErrors.noPermissionBand');
-    }
-
-    const previousSongLists = bandSongListsByBandId[bandId] ?? [];
-    const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList) return i18n.t('bandErrors.songlistNotFound');
-    const nextSongList = { ...targetSongList, icon };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
-
-    setBandSongListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongLists,
-    }));
-
-    try {
-      await dataClient.bandSongLists.update(bandId, nextSongList);
-      return null;
-    } catch (error) {
-      setBandSongListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongLists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglistIcon');
-    }
-  }, [bandSongListsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSonglistsRequireASignedIn');
+    if (refused) return refused;
+    return editSongList(bandId, songListId, { icon }, {
+      missing: i18n.t('bandErrors.songlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSonglistIcon'),
+    });
+  }, [editSongList, whyNot]);
 
   const deleteBandSongList = useCallback(async (bandId: string, songListId: string) => {
     if (!userId) {
@@ -1179,7 +1024,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return i18n.t('bandErrors.noPermissionBand');
     }
 
-    const previousSongLists = bandSongListsByBandId[bandId] ?? [];
+    const previousSongLists = getSongLists(bandId);
     const songListToDelete = previousSongLists.find((songList) => songList.id === songListId);
     if (!songListToDelete) {
       return null;
@@ -1187,9 +1032,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     const { deletedAt, purgeAt } = createTrashTimestamps();
     const trashId = generateId();
-    const nextSongLists = withSequentialSongListSortOrder(
-      previousSongLists.filter((songList) => songList.id !== songListId)
-    );
+    const nextSongLists = previousSongLists.filter((songList) => songList.id !== songListId);
 
     setBandSongListsByBandId((prev) => ({
       ...prev,
@@ -1211,10 +1054,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     try {
       // The server writes the trash record as part of this call.
-      await Promise.all([
-        dataClient.bandSongLists.remove(bandId, songListId),
-        ...nextSongLists.map((songList) => dataClient.bandSongLists.update(bandId, songList)),
-      ]);
+      await dataClient.bandSongLists.remove(bandId, songListId);
       return null;
     } catch (error) {
       setBandSongListsByBandId((prev) => ({
@@ -1227,128 +1067,41 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBandSonglist');
     }
-  }, [bandSongListsByBandId, bands, userId]);
+  }, [bands, getSongLists, setBandSongListsByBandId, userId]);
 
   const addSongToBandSongList = useCallback(async (bandId: string, songListId: string, songId: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSongLists = bandSongListsByBandId[bandId] ?? [];
-    const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList || targetSongList.songIds.includes(songId)) {
-      return null;
-    }
-
-    const nextSongList = { ...targetSongList, songIds: [...targetSongList.songIds, songId] };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
-
-    setBandSongListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongLists,
-    }));
-
-    try {
-      await dataClient.bandSongLists.update(bandId, nextSongList);
-      return null;
-    } catch (error) {
-      setBandSongListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongLists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglist');
-    }
-  }, [bandSongListsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSonglistsRequireASignedIn');
+    if (refused) return refused;
+    return editSongList(bandId, songListId, (songList) => (
+      songList.songIds.includes(songId) ? null : { songIds: [...songList.songIds, songId] }
+    ), {
+      missing: i18n.t('bandErrors.songlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSonglist'),
+    });
+  }, [editSongList, whyNot]);
 
   const removeSongFromBandSongList = useCallback(async (bandId: string, songListId: string, songId: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSongLists = bandSongListsByBandId[bandId] ?? [];
-    const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList) return null;
-
-    const nextSongList = {
-      ...targetSongList,
-      songIds: targetSongList.songIds.filter((entry) => entry !== songId),
-    };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
-
-    setBandSongListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongLists,
-    }));
-
-    try {
-      await dataClient.bandSongLists.update(bandId, nextSongList);
-      return null;
-    } catch (error) {
-      setBandSongListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongLists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglist');
-    }
-  }, [bandSongListsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSonglistsRequireASignedIn');
+    if (refused) return refused;
+    return editSongList(bandId, songListId, (songList) => (
+      songList.songIds.includes(songId) ? { songIds: songList.songIds.filter((entry) => entry !== songId) } : null
+    ), {
+      missing: i18n.t('bandErrors.songlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSonglist'),
+    });
+  }, [editSongList, whyNot]);
 
   const moveSongInBandSongList = useCallback(async (bandId: string, songListId: string, songId: string, beforeSongId: string | null) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSonglistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSongLists = bandSongListsByBandId[bandId] ?? [];
-    const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
-    if (!targetSongList) return null;
-
-    const nextSongIds = moveIdBefore(targetSongList.songIds, songId, beforeSongId);
-    if (nextSongIds === targetSongList.songIds) {
-      return null;
-    }
-
-    const nextSongList = { ...targetSongList, songIds: nextSongIds };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
-
-    setBandSongListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSongLists,
-    }));
-
-    try {
-      await dataClient.bandSongLists.update(bandId, nextSongList);
-      return null;
-    } catch (error) {
-      setBandSongListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSongLists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderBandSonglist');
-    }
-  }, [bandSongListsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSonglistsRequireASignedIn');
+    if (refused) return refused;
+    return editSongList(bandId, songListId, (songList) => {
+      const songIds = moveIdBefore(songList.songIds, songId, beforeSongId);
+      return songIds === songList.songIds ? null : { songIds };
+    }, {
+      missing: i18n.t('bandErrors.songlistNotFound'),
+      failed: i18n.t('bandErrors.failedToReorderBandSonglist'),
+    });
+  }, [editSongList, whyNot]);
 
   const addBandSetlist = useCallback(async (
     bandId: string,
@@ -1375,7 +1128,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     }
 
     const now = new Date().toISOString();
-    const currentSetlists = bandSetlistsByBandId[bandId] ?? [];
+    const currentSetlists = getSetlists(bandId);
 
     const setlistId = generateId();
     const nextSetlist: Setlist = {
@@ -1384,7 +1137,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       icon: initial?.icon,
       songIds: initial?.songIds ?? [],
       songNotes: initial?.songNotes,
-      sortOrder: currentSetlists.length,
+      sortOrder: nextSortOrder(currentSetlists),
       createdAt: now,
       updatedAt: now,
     };
@@ -1399,84 +1152,29 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBandSetlist'),
       };
     }
-  }, [bandSetlistsByBandId, bands, refreshBandSetlists, userId]);
+  }, [bands, getSetlists, refreshBandSetlists, userId]);
 
   const renameBandSetlist = useCallback(async (bandId: string, setlistId: string, name: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
 
     const trimmedName = name.trim();
     if (!trimmedName) return i18n.t('bandErrors.setlistNameIsRequired');
 
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
-    const now = new Date().toISOString();
-    const nextSetlist = { ...targetSetlist, name: trimmedName, updatedAt: now };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBandSetlist');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
+    return editSetlist(bandId, setlistId, { name: trimmedName }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToRenameBandSetlist'),
+    });
+  }, [editSetlist, whyNot]);
 
   const updateBandSetlistIcon = useCallback(async (bandId: string, setlistId: string, icon?: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
-    const now = new Date().toISOString();
-    const nextSetlist = { ...targetSetlist, icon, updatedAt: now };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistIcon');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
+    return editSetlist(bandId, setlistId, { icon }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSetlistIcon'),
+    });
+  }, [editSetlist, whyNot]);
 
   const deleteBandSetlist = useCallback(async (bandId: string, setlistId: string) => {
     if (!userId) {
@@ -1491,7 +1189,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       return i18n.t('bandErrors.noPermissionBand');
     }
 
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
+    const previousSetlists = getSetlists(bandId);
     const setlistToDelete = previousSetlists.find((setlist) => setlist.id === setlistId);
     if (!setlistToDelete) {
       return null;
@@ -1499,9 +1197,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     const { deletedAt, purgeAt } = createTrashTimestamps();
     const trashId = generateId();
-    const nextSetlists = withSequentialSetlistSortOrder(
-      previousSetlists.filter((setlist) => setlist.id !== setlistId)
-    );
+    const nextSetlists = previousSetlists.filter((setlist) => setlist.id !== setlistId);
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
@@ -1523,10 +1219,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     try {
       // The server writes the trash record as part of this call.
-      await Promise.all([
-        dataClient.bandSetlists.remove(bandId, setlistId),
-        ...nextSetlists.map((setlist) => dataClient.bandSetlists.update(bandId, setlist)),
-      ]);
+      await dataClient.bandSetlists.remove(bandId, setlistId);
       return null;
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
@@ -1539,328 +1232,116 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToDeleteBandSetlist');
     }
-  }, [bandSetlistsByBandId, bands, userId]);
+  }, [bands, getSetlists, setBandSetlistsByBandId, userId]);
 
-  const addSongToBandSetlist = useCallback(async (bandId: string, setlistId: string, songId: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
 
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const now = new Date().toISOString();
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist || targetSetlist.songIds.includes(songId)) return null;
-
-    const nextSongIds = [...targetSetlist.songIds, songId];
-    const nextSetlist = {
-      ...targetSetlist,
-      songIds: nextSongIds,
-      updatedAt: now,
-    };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
 
   const addSongsToBandSetlist = useCallback(async (bandId: string, setlistId: string, songIds: string[]) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
+    return editSetlist(bandId, setlistId, (setlist) => {
+      const additions = [...new Set(songIds)].filter((songId) => !setlist.songIds.includes(songId));
+      return additions.length > 0 ? { songIds: [...setlist.songIds, ...additions] } : null;
+    }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSetlist'),
+    });
+  }, [editSetlist, whyNot]);
 
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const now = new Date().toISOString();
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
-
-    const existing = new Set(targetSetlist.songIds);
-    const additions: string[] = [];
-    for (const songId of songIds) {
-      if (existing.has(songId)) continue;
-      existing.add(songId);
-      additions.push(songId);
-    }
-    if (additions.length === 0) return null;
-
-    const nextSetlist = {
-      ...targetSetlist,
-      songIds: [...targetSetlist.songIds, ...additions],
-      updatedAt: now,
-    };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
+  const addSongToBandSetlist = useCallback((bandId: string, setlistId: string, songId: string) => (
+    addSongsToBandSetlist(bandId, setlistId, [songId])
+  ), [addSongsToBandSetlist]);
 
   const removeSongFromBandSetlist = useCallback(async (bandId: string, setlistId: string, songId: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return null;
-
-    const now = new Date().toISOString();
-    const nextSongIds = targetSetlist.songIds.filter((entry) => entry !== songId);
-    const nextSongNotes = { ...(targetSetlist.songNotes ?? {}) };
-    delete nextSongNotes[songId];
-    const nextBreaks = { ...(targetSetlist.breaks ?? {}) };
-    delete nextBreaks[songId];
-    const nextSetlist = {
-      ...targetSetlist,
-      songIds: nextSongIds,
-      songNotes: Object.keys(nextSongNotes).length > 0 ? nextSongNotes : undefined,
-      breaks: Object.keys(nextBreaks).length > 0 ? nextBreaks : undefined,
-      updatedAt: now,
-    };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
+    return editSetlist(bandId, setlistId, (setlist) => {
+      if (!setlist.songIds.includes(songId)) return null;
+      return {
+        songIds: setlist.songIds.filter((entry) => entry !== songId),
+        songNotes: withoutKey(setlist.songNotes, songId),
+        breaks: withoutKey(setlist.breaks, songId),
+      };
+    }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSetlist'),
+    });
+  }, [editSetlist, whyNot]);
 
   const moveSongInBandSetlist = useCallback(async (bandId: string, setlistId: string, songId: string, beforeSongId: string | null) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return null;
-
-    const nextSongIds = moveIdBefore(targetSetlist.songIds, songId, beforeSongId);
-    if (nextSongIds === targetSetlist.songIds) {
-      return null;
-    }
-
-    const now = new Date().toISOString();
-    const nextSetlist = {
-      ...targetSetlist,
-      songIds: nextSongIds,
-      updatedAt: now,
-    };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderBandSetlist');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
+    return editSetlist(bandId, setlistId, (setlist) => {
+      const songIds = moveIdBefore(setlist.songIds, songId, beforeSongId);
+      return songIds === setlist.songIds ? null : { songIds };
+    }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToReorderBandSetlist'),
+    });
+  }, [editSetlist, whyNot]);
 
   const updateSongNoteInBandSetlist = useCallback(async (
     bandId: string,
     setlistId: string,
     songId: string,
-    note: string
+    note: string,
   ) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isMember = band.memberIds.includes(userId);
-    if (!isMember) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return null;
-    if (!targetSetlist.songIds.includes(songId)) return null;
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
 
     const normalizedNote = note.trim();
-    const previousNote = targetSetlist.songNotes?.[songId] ?? '';
-    if (normalizedNote === previousNote) {
-      return null;
-    }
+    return editSetlist(bandId, setlistId, (setlist) => {
+      if (!setlist.songIds.includes(songId)) return null;
+      if (normalizedNote === (setlist.songNotes?.[songId] ?? '')) return null;
+      return {
+        songNotes: normalizedNote
+          ? { ...setlist.songNotes, [songId]: normalizedNote }
+          : withoutKey(setlist.songNotes, songId),
+      };
+    }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSetlistSong'),
+    });
+  }, [editSetlist, whyNot]);
 
-    const now = new Date().toISOString();
-    const nextSongNotes = { ...(targetSetlist.songNotes ?? {}) };
-    if (normalizedNote) {
-      nextSongNotes[songId] = normalizedNote;
-    } else {
-      delete nextSongNotes[songId];
-    }
-
-    const nextSetlist = {
-      ...targetSetlist,
-      songNotes: Object.keys(nextSongNotes).length > 0 ? nextSongNotes : undefined,
-      updatedAt: now,
-    };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistSong');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
-
-  /** Optimistically replaces one band setlist, rolling back if the save fails. */
-  const saveBandSetlistChange = useCallback(async (
-    bandId: string,
-    setlistId: string,
-    change: (setlist: Setlist) => Setlist | null,
-  ) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandSetlistsRequireASignedIn');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-    if (!band.memberIds.includes(userId)) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousSetlists = bandSetlistsByBandId[bandId] ?? [];
-    const targetSetlist = previousSetlists.find((setlist) => setlist.id === setlistId);
-    if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
-
-    const changed = change(targetSetlist);
-    if (!changed) return null;
-    const nextSetlist = { ...changed, updatedAt: new Date().toISOString() };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
-
-    setBandSetlistsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextSetlists,
-    }));
-
-    try {
-      await dataClient.bandSetlists.update(bandId, nextSetlist);
-      return null;
-    } catch (error) {
-      setBandSetlistsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousSetlists,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
-    }
-  }, [bandSetlistsByBandId, bands, userId]);
-
-  const addBreakToBandSetlist = useCallback((
+  const addBreakToBandSetlist = useCallback(async (
     bandId: string,
     setlistId: string,
     afterId: string | null,
     info: SetlistBreak = {},
-  ) => saveBandSetlistChange(bandId, setlistId, (setlist) => {
-    const breakId = newBreakId();
-    const songIds = [...setlist.songIds];
-    const afterIndex = afterId === null ? -1 : songIds.indexOf(afterId);
-    if (afterIndex >= 0) {
-      songIds.splice(afterIndex + 1, 0, breakId);
-    } else {
-      songIds.push(breakId);
-    }
-    return { ...setlist, songIds, breaks: { ...(setlist.breaks ?? {}), [breakId]: info } };
-  }), [saveBandSetlistChange]);
+  ) => {
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
 
-  const updateBreakInBandSetlist = useCallback((
+    const breakId = newBreakId();
+    return editSetlist(bandId, setlistId, (setlist) => {
+      const songIds = [...setlist.songIds];
+      const afterIndex = afterId === null ? -1 : songIds.indexOf(afterId);
+      songIds.splice(afterIndex >= 0 ? afterIndex + 1 : songIds.length, 0, breakId);
+      return { songIds, breaks: { ...setlist.breaks, [breakId]: info } };
+    }, {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSetlist'),
+    });
+  }, [editSetlist, whyNot]);
+
+  const updateBreakInBandSetlist = useCallback(async (
     bandId: string,
     setlistId: string,
     breakId: string,
     info: SetlistBreak,
-  ) => saveBandSetlistChange(bandId, setlistId, (setlist) => {
-    if (!setlist.songIds.includes(breakId)) return null;
+  ) => {
+    const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');
+    if (refused) return refused;
+
     const cleaned = sanitizeBreaks({ [breakId]: info })?.[breakId] ?? {};
-    return { ...setlist, breaks: { ...(setlist.breaks ?? {}), [breakId]: cleaned } };
-  }), [saveBandSetlistChange]);
+    return editSetlist(bandId, setlistId, (setlist) => (
+      setlist.songIds.includes(breakId) ? { breaks: { ...setlist.breaks, [breakId]: cleaned } } : null
+    ), {
+      missing: i18n.t('serverErrors.setlistNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateBandSetlist'),
+    });
+  }, [editSetlist, whyNot]);
 
   const addBandInputList = useCallback(async (
     bandId: string,
@@ -1883,7 +1364,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const isMember = band.memberIds.includes(userId);
     if (!isMember) return { riderId: null, error: i18n.t('bandErrors.noPermissionBand') };
 
-    const currentRiders = bandInputListsByBandId[bandId] ?? [];
+    const currentRiders = getRiders(bandId);
 
     const trimmed = name.trim();
     if (!trimmed) return { riderId: null, error: i18n.t('bandErrors.riderNameIsRequired') };
@@ -1898,7 +1379,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       logisticsNotes: initial?.logisticsNotes,
       items: initial?.items,
       drawingLayers: initial?.drawingLayers,
-      sortOrder: currentRiders.length,
+      sortOrder: nextSortOrder(currentRiders),
       createdAt: now,
       updatedAt: now,
     };
@@ -1915,226 +1396,73 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return { riderId: null, error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateTechnicalRider') };
     }
-  }, [bands, bandInputListsByBandId, userId, user?.email]);
+  }, [userId, user?.email, bands, getRiders, setBandInputListsByBandId]);
 
   const renameBandInputList = useCallback(async (bandId: string, riderId: string, name: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandRidersRequireCloudSync');
-    }
+    const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
+    if (refused) return refused;
 
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
+    const trimmedName = name.trim();
+    if (!trimmedName) return i18n.t('bandErrors.riderNameIsRequired');
 
-    const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
-
-    const trimmed = name.trim();
-    if (!trimmed) return i18n.t('bandErrors.riderNameIsRequired');
-
-    const previousRiders = bandInputListsByBandId[bandId] ?? [];
-    const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return i18n.t('bandErrors.inputListNotFound');
-
-    const now = new Date().toISOString();
-    const nextRider: InputList = { ...target, name: trimmed, updatedAt: now };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
-
-    setBandInputListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextRiders,
-    }));
-
-    try {
-      await dataClient.bandRiders.update(bandId, nextRider);
-      return null;
-    } catch (error) {
-      setBandInputListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousRiders,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameInputList');
-    }
-  }, [bandInputListsByBandId, bands, userId]);
+    return editRider(bandId, riderId, { name: trimmedName }, {
+      missing: i18n.t('bandErrors.inputListNotFound'),
+      failed: i18n.t('bandErrors.failedToRenameInputList'),
+    });
+  }, [editRider, whyNot]);
 
   const updateBandInputListIcon = useCallback(async (bandId: string, riderId: string, icon?: string) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandRidersRequireCloudSync');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousRiders = bandInputListsByBandId[bandId] ?? [];
-    const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return i18n.t('bandErrors.inputListNotFound');
-
-    const now = new Date().toISOString();
-    const nextRider: InputList = { ...target, icon, updatedAt: now };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
-
-    setBandInputListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextRiders,
-    }));
-
-    try {
-      await dataClient.bandRiders.update(bandId, nextRider);
-      return null;
-    } catch (error) {
-      setBandInputListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousRiders,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputListIcon');
-    }
-  }, [bandInputListsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
+    if (refused) return refused;
+    return editRider(bandId, riderId, { icon }, {
+      missing: i18n.t('bandErrors.inputListNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateInputListIcon'),
+    });
+  }, [editRider, whyNot]);
 
   const setBandInputListPublicShare = useCallback(async (bandId: string, riderId: string, enabled: boolean) => {
-    if (!userId) {
-      return i18n.t('bandErrors.bandRidersRequireCloudSync');
-    }
+    const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
+    if (refused) return refused;
+    return editRider(bandId, riderId, { publicShareEnabled: enabled }, {
+      missing: i18n.t('bandErrors.inputListNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateInputListSharing'),
+    });
+  }, [editRider, whyNot]);
 
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousRiders = bandInputListsByBandId[bandId] ?? [];
-    const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return i18n.t('bandErrors.inputListNotFound');
-
-    const now = new Date().toISOString();
-    const nextRider: InputList = {
-      ...target,
-      publicShareEnabled: enabled || undefined,
-      bandName: enabled ? band.name : undefined,
-      updatedAt: now,
-    };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
-
-    setBandInputListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextRiders,
-    }));
-
-    try {
-      await dataClient.bandRiders.update(bandId, nextRider);
-      return null;
-    } catch (error) {
-      setBandInputListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousRiders,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputListSharing');
-    }
-  }, [bandInputListsByBandId, bands, userId]);
-
-  const updateBandInputListContent = useCallback(async (params: {
+  const updateBandInputListContent = useCallback(async ({ bandId, riderId, hospitalityNotes, logisticsNotes }: {
     bandId: string;
     riderId: string;
     hospitalityNotes: string;
     logisticsNotes: string;
   }) => {
-    const { bandId, riderId, hospitalityNotes, logisticsNotes } = params;
+    const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
+    if (refused) return refused;
+    return editRider(bandId, riderId, { hospitalityNotes, logisticsNotes }, {
+      missing: i18n.t('bandErrors.inputListNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateInputList'),
+    });
+  }, [editRider, whyNot]);
 
-    if (!userId) {
-      return i18n.t('bandErrors.bandRidersRequireCloudSync');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousRiders = bandInputListsByBandId[bandId] ?? [];
-    const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return i18n.t('bandErrors.inputListNotFound');
-
-    const now = new Date().toISOString();
-    const nextRider: InputList = {
-      ...target,
-      hospitalityNotes: hospitalityNotes || undefined,
-      logisticsNotes: logisticsNotes || undefined,
-      updatedAt: now,
-    };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
-
-    setBandInputListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextRiders,
-    }));
-
-    try {
-      await dataClient.bandRiders.update(bandId, nextRider);
-      return null;
-    } catch (error) {
-      setBandInputListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousRiders,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputList');
-    }
-  }, [bandInputListsByBandId, bands, userId]);
-
-  const updateBandInputListStageplotContent = useCallback(async (params: {
+  const updateBandInputListStageplotContent = useCallback(async ({ bandId, riderId, items, drawingLayers }: {
     bandId: string;
     riderId: string;
     items: StageplotItem[];
     drawingLayers: SongHandNoteDocument[];
   }) => {
-    const { bandId, riderId, items, drawingLayers } = params;
-
-    if (!userId) {
-      return i18n.t('bandErrors.bandRidersRequireCloudSync');
-    }
-
-    const band = bands.find((entry) => entry.id === bandId);
-    if (!band) return i18n.t('serverErrors.bandNotFound');
-
-    const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
-    if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
-
-    const previousRiders = bandInputListsByBandId[bandId] ?? [];
-    const target = previousRiders.find((rider) => rider.id === riderId);
-    if (!target) return i18n.t('bandErrors.technicalRiderNotFound');
-
-    const now = new Date().toISOString();
-    const sanitizedItems = items.map((item) => stripUndefinedFields(item));
-    const sanitizedDrawingLayers = drawingLayers.map((layer) => ({
-      ...stripUndefinedFields(layer),
-      viewport: stripUndefinedFields(layer.viewport),
-      strokes: layer.strokes.map((stroke) => stripUndefinedFields(stroke)),
-    }));
-
-    const nextRider: InputList = {
-      ...target,
-      items: sanitizedItems,
-      drawingLayers: sanitizedDrawingLayers,
-      updatedAt: now,
-    };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
-
-    setBandInputListsByBandId((prev) => ({
-      ...prev,
-      [bandId]: nextRiders,
-    }));
-
-    try {
-      await dataClient.bandRiders.update(bandId, nextRider);
-      return null;
-    } catch (error) {
-      setBandInputListsByBandId((prev) => ({
-        ...prev,
-        [bandId]: previousRiders,
-      }));
-      return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateStageplotData');
-    }
-  }, [bandInputListsByBandId, bands, userId]);
+    const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
+    if (refused) return refused;
+    return editRider(bandId, riderId, {
+      items: items.map((item) => stripUndefinedFields(item)),
+      drawingLayers: drawingLayers.map((layer) => ({
+        ...stripUndefinedFields(layer),
+        viewport: stripUndefinedFields(layer.viewport),
+        strokes: layer.strokes.map((stroke) => stripUndefinedFields(stroke)),
+      })),
+    }, {
+      missing: i18n.t('bandErrors.technicalRiderNotFound'),
+      failed: i18n.t('bandErrors.failedToUpdateStageplotData'),
+    });
+  }, [editRider, whyNot]);
 
   const deleteBandInputList = useCallback(async (bandId: string, riderId: string) => {
     if (!userId) {
@@ -2147,7 +1475,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const isEditor = band.ownerId === userId || band.memberRoles[userId] === 'editor';
     if (!isEditor) return i18n.t('bandErrors.noPermissionBand');
 
-    const previousRiders = bandInputListsByBandId[bandId] ?? [];
+    const previousRiders = getRiders(bandId);
     const riderToDelete = previousRiders.find((rider) => rider.id === riderId);
     if (!riderToDelete) {
       return null;
@@ -2155,9 +1483,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     const { deletedAt, purgeAt } = createTrashTimestamps();
     const trashId = generateId();
-    const nextRiders = withSequentialInputListSortOrder(sortInputLists(
-      previousRiders.filter((rider) => rider.id !== riderId)
-    ));
+    const nextRiders = previousRiders.filter((rider) => rider.id !== riderId);
 
     setBandInputListsByBandId((prev) => ({
       ...prev,
@@ -2179,10 +1505,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     try {
       // The server writes the trash record as part of this call.
-      await Promise.all([
-        dataClient.bandRiders.remove(bandId, riderId),
-        ...nextRiders.map((rider) => dataClient.bandRiders.update(bandId, rider)),
-      ]);
+      await dataClient.bandRiders.remove(bandId, riderId);
       return null;
     } catch (error) {
       setBandInputListsByBandId((prev) => ({
@@ -2195,7 +1518,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToMoveInputListTo');
     }
-  }, [bandInputListsByBandId, bands, userId]);
+  }, [bands, getRiders, setBandInputListsByBandId, userId]);
 
   /**
    * Restores a trashed band item via `dataClient.bandTrash` (the self-host Express/Postgres
@@ -2225,6 +1548,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       refreshBandSongLists(bandId),
       refreshBandSetlists(bandId),
       refreshBandInputLists(bandId),
+      refreshBandPressKits(bandId),
       refreshBandTours(bandId),
       refreshBandGigs(bandId),
       refreshBandTrash(bandId),
@@ -2233,7 +1557,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     });
 
     return null;
-  }, [bands, refreshBandInputLists, refreshBandSetlists, refreshBandSongLists, refreshBandSongs, refreshBandTours, refreshBandGigs, refreshBandTrash, userId]);
+  }, [bands, refreshBandInputLists, refreshBandPressKits, refreshBandSetlists, refreshBandSongLists, refreshBandSongs, refreshBandTours, refreshBandGigs, refreshBandTrash, userId]);
 
   const deleteBandTrashItemPermanently = useCallback(async (bandId: string, trashId: string): Promise<string | null> => {
     if (!userId) {
@@ -2289,13 +1613,13 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     deleteBandTour,
     refreshBandTrash,
     addSongToBandLibrary,
+    copySongToBandLibrary,
     updateBandSong,
     saveBandSongScrollSeconds,
     saveBandSongTranspose,
     removeSongFromBandLibrary,
     updateBandLibraryAppearance,
     updateBandLogo,
-    moveBandSong,
     addBandSongList,
     renameBandSongList,
     updateBandSongListIcon,
@@ -2317,6 +1641,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     addBandPressKit,
     deleteBandPressKit,
     renameBandPressKit,
+    updateBandPressKit,
     updateBandPressKitIcon,
     addBandInputList,
     renameBandInputList,
@@ -2336,6 +1661,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     addSongsToBandSetlist,
     addSongToBandSongList,
     addSongToBandLibrary,
+    copySongToBandLibrary,
     updateBandSong,
     saveBandSongScrollSeconds,
     saveBandSongTranspose,
@@ -2358,7 +1684,6 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     addBreakToBandSetlist,
     updateBreakInBandSetlist,
     moveSongInBandSongList,
-    moveBandSong,
     refreshBandSetlists,
     refreshBandSongLists,
     refreshBandInputLists,
@@ -2385,6 +1710,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     addBandPressKit,
     deleteBandPressKit,
     renameBandPressKit,
+    updateBandPressKit,
     updateBandPressKitIcon,
     refreshBandPressKits,
     bandPressKitsByBandId,

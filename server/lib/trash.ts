@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, count, eq, lt } from 'drizzle-orm';
+import { and, eq, lt, max } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import {
   attachments,
@@ -12,6 +12,7 @@ import {
   songs,
   tours,
   trashItems,
+  users,
 } from '../db/schema.js';
 import { localStorageAdapter } from '../storage/localStorageAdapter.js';
 import { sanitizeSetlistBreaks } from './setlistBreaks.js';
@@ -117,8 +118,30 @@ async function nextSortOrder(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   whereCond: any,
 ): Promise<number> {
-  const [row] = await db.select({ value: count() }).from(table).where(whereCond);
-  return row?.value ?? 0;
+  const [row] = await db.select({ value: max(table.sortOrder) }).from(table).where(whereCond);
+  return typeof row?.value === 'number' ? row.value + 1 : 0;
+}
+
+/** `id` if the band still has that row, else null, so a restored link to it can't break the foreign key. */
+async function stillInBand(
+  table: typeof tours | typeof setlists | typeof pressKits | typeof bandRiders,
+  id: unknown,
+  bandId: string,
+): Promise<string | null> {
+  if (typeof id !== 'string') return null;
+  const [found] = await db
+    .select({ id: table.id })
+    .from(table)
+    .where(and(eq(table.id, id), eq(table.bandId, bandId)))
+    .limit(1);
+  return found?.id ?? null;
+}
+
+/** `userId` if that account still exists, else null (the person may have left the server since). */
+async function stillAUser(userId: unknown): Promise<string | null> {
+  if (typeof userId !== 'string') return null;
+  const [found] = await db.select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
+  return found?.id ?? null;
 }
 
 export type RestoreResult = { ok: true } | { ok: false; status: number; error: string };
@@ -126,8 +149,7 @@ export type RestoreResult = { ok: true } | { ok: false; status: number; error: s
 
 /**
  * Re-inserts a trashed row into its live table from `row.payload`, appending to the end of its
- * scope's sort order (recomputing nothing else — siblings are assumed already contiguous, matching
- * how every existing create handler assigns sortOrder=count). Does NOT delete the trash row itself;
+ * scope's sort order (after the highest one; deleting leaves gaps). Does NOT delete the trash row itself;
  * callers do that once this returns ok so a failed restore leaves the trash row intact.
  */
 export async function restoreTrashRow(row: TrashRow): Promise<RestoreResult> {
@@ -168,6 +190,9 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         preferredTranspose: (payload.preferredTranspose as number | undefined) ?? null,
         tempo: (payload.tempo as number | undefined) ?? null,
         timeSignature: (payload.timeSignature as string | undefined) ?? null,
+        date: (payload.date as string | undefined) ?? null,
+        durationSeconds: (payload.durationSeconds as number | undefined) ?? null,
+        scrollSeconds: (payload.scrollSeconds as number | undefined) ?? null,
         sortOrder,
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
@@ -223,8 +248,8 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
       await db.insert(gigs).values({
         id: (payload.id as string) ?? randomUUID(),
         bandId: row.bandId!,
-        // The tour may have been deleted since; the gig comes back ungrouped rather than failing the FK.
-        tourId: null,
+        // Any of these may have been deleted since; the gig then comes back without it.
+        tourId: await stillInBand(tours, payload.tourId, row.bandId!),
         kind: payload.kind === 'rehearsal' ? 'rehearsal' : 'gig',
         // Loose ids; a song or list deleted since is simply skipped when shown.
         songIds: Array.isArray(payload.songIds) ? (payload.songIds as string[]) : null,
@@ -241,10 +266,9 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         contactPhone: (payload.contactPhone as string | undefined) ?? null,
         contactEmail: (payload.contactEmail as string | undefined) ?? null,
         notes: (payload.notes as string | undefined) ?? null,
-        // Attachments may have been deleted since, and an FK to a missing row would fail the restore.
-        setlistId: null,
-        pressKitId: null,
-        riderId: null,
+        setlistId: await stillInBand(setlists, payload.setlistId, row.bandId!),
+        pressKitId: await stillInBand(pressKits, payload.pressKitId, row.bandId!),
+        riderId: await stillInBand(bandRiders, payload.riderId, row.bandId!),
         status: (payload.status as string) ?? 'confirmed',
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
@@ -310,7 +334,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         sizeBytes: a.sizeBytes ?? 0,
         mimeType: a.mimeType ?? 'application/pdf',
         createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
-        uploaderUserId: a.uploader?.userId ?? null,
+        uploaderUserId: await stillAUser(a.uploader?.userId),
         uploaderDisplayName: a.uploader?.displayName ?? null,
         uploaderAvatar: a.uploader?.avatar ?? null,
       });
@@ -338,7 +362,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         // Gigs may have been deleted since; the ids are just a filter, not an FK.
         gigIds: Array.isArray(payload.gigIds) ? (payload.gigIds as string[]) : [],
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
-        createdBy: (payload.createdBy as string | undefined) ?? null,
+        createdBy: await stillAUser(payload.createdBy),
       });
       return { ok: true };
     }
@@ -357,7 +381,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         sizeBytes: (payload.sizeBytes as number) ?? 0,
         thumbSizeBytes: (payload.thumbSizeBytes as number) ?? 0,
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
-        createdBy: (payload.createdBy as string | undefined) ?? null,
+        createdBy: await stillAUser(payload.createdBy),
       });
 
       const linkedPressKitIds = Array.isArray(payload.linkedPressKitIds)
