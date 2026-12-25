@@ -53,6 +53,7 @@ const { bandAttachmentsRouter } = await import('./bandAttachments.js');
 const { bandSongRecordingsRouter } = await import('./songRecordings.js');
 const { bandSongHandNotesRouter } = await import('./songHandNotes.js');
 const { recordingCommentsRouter } = await import('./recordingComments.js');
+const { bandsRouter } = await import('./bands.js');
 
 let base: string;
 let server: ReturnType<express.Express['listen']>;
@@ -92,6 +93,7 @@ beforeAll(async () => {
   app.use('/api/bands/:bandId/songs/:songId/hand-notes', bandSongHandNotesRouter);
   app.use('/api/bands/:bandId/songs/:songId/recordings/:recordingId/comments', recordingCommentsRouter);
   app.use('/api/bands/:bandId/songs/:songId/recordings', bandSongRecordingsRouter);
+  app.use('/api/bands', bandsRouter);
   await new Promise<void>((resolve) => { server = app.listen(0, resolve); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -219,6 +221,13 @@ describe('hand notes', () => {
     expect((await call('DELETE', `${N}/me`, 'editor')).status).toBe(200);
     expect((await call('GET', N, 'editor')).json.notes).toHaveLength(0);
   });
+
+  it('are signed with the author\'s own name, whatever the request says', async () => {
+    const saved = await call('PUT', `${N}/me`, 'viewer', { strokes: [], authorName: 'editor', authorAvatar: '👑' });
+    expect(saved.json.note).toMatchObject({ authorUid: 'viewer', authorName: 'viewer' });
+    expect(saved.json.note.authorAvatar).toBeUndefined();
+    await call('DELETE', `${N}/me`, 'viewer');
+  });
 });
 
 describe('download file names', () => {
@@ -246,5 +255,38 @@ describe('recording comments', () => {
     expect((await call('PATCH', `${C}/${id}`, 'viewer', { body: 'nicer take' })).json.comment.body).toBe('nicer take');
     // An editor can still remove someone else's comment.
     expect((await call('DELETE', `${C}/${id}`, 'editor')).status).toBe(200);
+  });
+});
+
+describe('deleting a band', () => {
+  it('deletes its files too, including those in its trash', async () => {
+    await h.exec(`
+      INSERT INTO bands (id, name, owner_id) VALUES ('b3', 'Short-lived', 'editor');
+      INSERT INTO band_members (band_id, user_id, role) VALUES ('b3', 'editor', 'editor');
+      INSERT INTO songs (id, band_id, title, language, chordpro) VALUES ('song3', 'b3', 'Song', 'en', '');
+    `);
+    const files = '/api/bands/b3/songs/song3';
+    const recording = await call('POST', `${files}/recordings`, 'editor', upload(Buffer.from('webm'), 'audio/webm', 'a.webm'));
+    const kept = await call('POST', `${files}/attachments`, 'editor', upload(pdf, 'application/pdf', 'kept.pdf'));
+    const trashed = await call('POST', `${files}/attachments`, 'editor', upload(pdf, 'application/pdf', 'trashed.pdf'));
+    await call('DELETE', `${files}/attachments/${trashed.json.attachment.id}`, 'editor');
+    const paths = [
+      join(filesDir, 'song3', 'recordings', `${recording.json.recording.id}.webm`),
+      ...[kept, trashed].map((r) => join(filesDir, 'song3', `${r.json.attachment.id}.pdf`)),
+    ];
+    expect(paths.map((path) => existsSync(path))).toEqual([true, true, true]);
+
+    expect((await call('DELETE', '/api/bands/b3', 'viewer')).status).toBe(403);
+    expect(paths.map((path) => existsSync(path))).toEqual([true, true, true]);
+    expect((await call('DELETE', '/api/bands/b3', 'editor')).status).toBe(200);
+    expect(paths.map((path) => existsSync(path))).toEqual([false, false, false]);
+  });
+});
+
+describe('upload forms', () => {
+  it('refuses a form stuffed with extra fields', async () => {
+    const extra = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`f${i}`, 'x']));
+    expect((await call('POST', R, 'editor', upload(Buffer.from('webm'), 'audio/webm', 'a.webm', extra))).status).toBe(400);
+    expect((await call('POST', A, 'editor', upload(pdf, 'application/pdf', 'a.pdf', extra))).status).toBe(400);
   });
 });

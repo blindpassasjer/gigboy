@@ -97,11 +97,13 @@ bandsRouter.delete('/:id', async (req, res) => {
       res.status(403).json({ error: 'Only the band owner can delete the band.' });
       return;
     }
-    // ON DELETE CASCADE removes band_members, band_invites, and any songs/song_lists/setlists with this band_id,
-    // but not the band's files, which can't be found any more once those are gone.
-    const files = await getBandStorageKeys(req.params.id);
+    // ON DELETE CASCADE removes band_members, band_invites, and any songs/song_lists/setlists with this band_id.
+    // The files behind them have to be found before that, and deleted separately.
+    const keys = await getBandStorageKeys(req.params.id);
     await db.delete(bands).where(eq(bands.id, req.params.id));
-    await Promise.all(files.map((key) => localStorageAdapter.delete(key)));
+    const results = await Promise.allSettled(keys.map((key) => localStorageAdapter.delete(key)));
+    const failed = results.filter((result) => result.status === 'rejected').length;
+    if (failed > 0) console.error(`Failed to delete ${failed} of a deleted band's ${keys.length} files.`);
     res.json({});
   } catch (err) {
     console.error('Failed to delete band:', err);

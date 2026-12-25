@@ -9,6 +9,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Fixed
+- YouTube, Vimeo, Spotify and SoundCloud players show again on song pages and shared press kits. The
+  app's own security policy blocked them.
+- If a setlist's leader has no screen open, someone else can take the lead.
 - **Deleting a song no longer throws away its recordings.** Recordings, comments, PDFs, notes, edit
   history and members' capos now wait in the trash with the song and come back when it's restored.
   They used to be gone for good the moment the song was deleted.
@@ -75,6 +78,21 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   band's latest version.
 - Leaving a band and removing a bandmate ask first, and a band you leave goes away at once.
 - Pasting a word or a line into a chart leaves the cursor where it was, and can be undone.
+
+### Security
+- A malformed setlist address from a signed-in member, or a moment without the database, could stop the
+  whole server. It now answers with an error and carries on.
+- Downloads that are broken off (closing a picture, skipping in a recording) no longer leave the file open
+  on the server, which could in time make it refuse new requests.
+- A shared press kit no longer sends the video and pre-save links you left unticked, or the ids of the
+  gigs picked for it. The page never showed them, but they were in the data behind it.
+- Someone removed from a band stops receiving a setlist session they had open, within half a minute.
+- An invite link from an admin stops working when that person is no longer an admin.
+- Deleting a band or an account also deletes the files in its trash from the server's disk.
+- Notes on a song always carry the name of the account that wrote them.
+- Sign-in attempts from one IPv6 network are counted together, upload forms and calendar feeds are
+  stricter about odd input, and malformed requests no longer end up in the server log.
+- Building the Docker image yourself no longer copies `.env` and the `data` folder into the build.
 
 ## [0.7.2] - 2026-12-24
 

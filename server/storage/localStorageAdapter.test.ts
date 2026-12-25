@@ -7,7 +7,7 @@ import type { Response } from 'express';
 
 const dir = vi.hoisted(() => (process.env.ATTACHMENTS_DIR = `/tmp/gigboy-storage-${process.pid}`));
 const { localStorageAdapter: storage } = await import('./localStorageAdapter.js');
-const { sendStream } = await import('./sendStream.js');
+const { sendStream } = await import('../lib/sendFile.js');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const save = (key: string) => storage.save(key, Buffer.from('0123456789'), 'audio/wav');

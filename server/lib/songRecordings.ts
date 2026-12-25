@@ -2,7 +2,8 @@ import type { Request, Response } from 'express';
 import multer from 'multer';
 import type { songRecordings } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
-import { sendStream } from '../storage/sendStream.js';
+import { sendStream } from './sendFile.js';
+import { UPLOAD_FORM_LIMITS } from './uploadLimits.js';
 import { removeNullish } from './serialize.js';
 
 /** Mirrors the recorder in SongRecorder.tsx — MediaRecorder output is webm/ogg; mp3/m4a cover imported files. */
@@ -27,7 +28,7 @@ type SongRecordingRow = typeof songRecordings.$inferSelect;
 
 export const recordingUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: RECORDING_MAX_SIZE_BYTES },
+  limits: { ...UPLOAD_FORM_LIMITS, fileSize: RECORDING_MAX_SIZE_BYTES },
   fileFilter: (_req, file, cb) => {
     if (!Object.hasOwn(RECORDING_MIME_TYPES, file.mimetype)) {
       cb(new Error('INVALID_FILE_TYPE'));

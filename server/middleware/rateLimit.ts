@@ -17,8 +17,26 @@ setInterval(() => {
   }
 }, WINDOW_MS).unref();
 
+/**
+ * What requests are counted by: the address, or for IPv6 its /64 network. One home or server gets a
+ * whole /64, so counting single addresses would hand out a fresh allowance for each of them.
+ */
+export function rateLimitKey(ip: string | undefined): string {
+  if (!ip) return 'unknown';
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  if (!ip.includes(':')) return ip;
+  const [start, end] = ip.split('%')[0].split('::');
+  const groups = start ? start.split(':') : [];
+  // Only the first four groups count, and "::" stands for as many zeros as are missing.
+  const missing = end === undefined ? 0 : 8 - groups.length - (end ? end.split(':').length : 0);
+  for (let i = 0; i < missing; i++) groups.push('0');
+  if (end) groups.push(...end.split(':'));
+  return `${groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(':')}::/64`;
+}
+
 export function authRateLimit(req: Request, res: Response, next: NextFunction): void {
-  const key = req.ip ?? 'unknown';
+  const key = rateLimitKey(req.ip);
   const now = Date.now();
   const bucket = buckets.get(key);
 

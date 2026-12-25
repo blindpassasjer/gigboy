@@ -18,7 +18,7 @@ function utc(d: Date): string {
 }
 
 function escapeText(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n?|\n/g, '\\n');
 }
 
 /** RFC 5545 §3.1: lines max 75 octets, continuation lines start with a single space. */
@@ -55,7 +55,8 @@ export function buildIcs(calendarName: string, events: IcsEvent[]): string {
     const end = e.endsAt ?? new Date(e.startsAt.getTime() + DEFAULT_DURATION_MS);
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${e.uid}`,
+      // Ids come from the app that made the gig, so a line break in one mustn't start a new line here.
+      `UID:${e.uid.replace(/[\r\n]/g, '')}`,
       `DTSTAMP:${utc(e.updatedAt)}`,
       `LAST-MODIFIED:${utc(e.updatedAt)}`,
       `SEQUENCE:${Math.floor(e.updatedAt.getTime() / 1000)}`,

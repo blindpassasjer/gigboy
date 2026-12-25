@@ -17,7 +17,8 @@ function bandIdParam(req: Request): string | undefined {
   return req.params.bandId ?? req.params.id;
 }
 
-async function lookupRole(bandId: string, userId: string): Promise<string | null> {
+/** The user's role in the band, or null when they aren't in it. */
+export async function lookupRole(bandId: string, userId: string): Promise<string | null> {
   const rows = await db
     .select({ role: bandMembers.role })
     .from(bandMembers)

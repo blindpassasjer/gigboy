@@ -46,6 +46,8 @@ export function securityHeaders(indexHtml: string | null) {
     "font-src 'self' data:",
     // 'self' plus https: so an optionally-configured Sentry DSN (VITE_SENTRY_DSN) can report.
     "connect-src 'self' https:",
+    // The players for song and press kit links (src/utils/songMedia.ts, src/utils/pressKitMedia.ts).
+    'frame-src https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://w.soundcloud.com',
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

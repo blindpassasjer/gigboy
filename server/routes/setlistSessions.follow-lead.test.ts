@@ -360,3 +360,70 @@ describe('solo / follow lead', () => {
     expect((await post('nope', '/claim', 'leader')).status).toBe(404);
   });
 });
+
+describe('robustness', () => {
+  it('answers 500 when the database refuses a request, instead of leaving it to crash the server', async () => {
+    // Postgres can't hold a NUL character, so looking this setlist up throws. Unhandled, that ends the process.
+    const signal = AbortSignal.timeout(2000);
+    for (const path of ['/', '/stream']) {
+      expect((await fetch(url('%00', path), { headers: { 'x-user-id': 'leader' }, signal })).status).toBe(500);
+    }
+    for (const path of ['/claim', '/release', '/']) {
+      expect((await fetch(url('%00', path), { method: 'POST', headers: { 'x-user-id': 'leader' }, signal })).status).toBe(500);
+    }
+  });
+
+  it('forgets a stream that is closed while it is still opening', async () => {
+    // Slow down the last lookup before a stream is up: the saved position, the only one without a column list.
+    const real = h.db.select.bind(h.db) as (...args: unknown[]) => unknown;
+    const slowRows = async () => { await new Promise((resolve) => setTimeout(resolve, 60)); return []; };
+    const select = vi.spyOn(h.db, 'select').mockImplementation(((...args: unknown[]) => (
+      args.length ? real(...args) : { from: () => ({ where: () => ({ limit: slowRows }) }) }
+    )) as never);
+    try {
+      // One more than a member may have open at a time.
+      for (let i = 0; i < 6; i++) {
+        const stream = openStream('s1', 'follower');
+        expect((await stream.response()).status).toBe(200);
+        stream.close();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    } finally {
+      select.mockRestore();
+    }
+  });
+
+  it('lets someone else lead when the leader has no screen open', async () => {
+    expect((await post('s4', '/claim', 'leader')).status).toBe(200);
+    expect((await post('s4', '/claim', 'follower')).status).toBe(200);
+  });
+
+  it('ends the stream of someone who is no longer in the band, and frees their lead', async () => {
+    const interval = vi.spyOn(globalThis, 'setInterval');
+    const leader = openStream('s3', 'leader');
+    const follower = openStream('s3', 'follower');
+    try {
+      await Promise.all([leader.response(), follower.response()]);
+      await Promise.all([leader.next(), follower.next()]);
+      const ticks = interval.mock.calls.filter(([, ms]) => ms === 25_000).map(([tick]) => tick as () => void);
+      expect(ticks).toHaveLength(2);
+      await post('s3', '/claim', 'leader');
+      await follower.next();
+
+      // Still a member: the periodic check changes nothing.
+      ticks.forEach((tick) => tick());
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect((await post('s3', '/claim', 'follower')).status).toBe(409);
+
+      await h.db.execute("DELETE FROM band_members WHERE user_id = 'leader'");
+      ticks.forEach((tick) => tick());
+      expect(await follower.next()).toMatchObject({ hostUserId: null, host: null });
+      expect((await post('s3', '/claim', 'follower')).status).toBe(200);
+    } finally {
+      interval.mockRestore();
+      await h.db.execute("INSERT INTO band_members (band_id, user_id) VALUES ('b1', 'leader') ON CONFLICT DO NOTHING");
+      leader.close();
+      follower.close();
+    }
+  });
+});

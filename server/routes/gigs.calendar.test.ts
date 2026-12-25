@@ -367,3 +367,31 @@ describe('rehearsals', () => {
     expect(await ids()).toEqual([]);
   });
 });
+
+describe('what a shared press kit gives away', () => {
+  it('leaves out links that are not shown, the gigs picked and who uploaded', async () => {
+    const kitId = (await call('POST', '/api/bands/b1/press-kits', 'editor', { name: 'Kit 3' })).json.pressKit.id;
+    const share = (await call('POST', `/api/bands/b1/press-kits/${kitId}/share`, 'editor')).json.share.token;
+    await h.exec(`INSERT INTO press_kit_images (id, band_id, title, storage_key, thumb_storage_key, mime_type, size_bytes, thumb_size_bytes, created_by)
+      VALUES ('shared-img', 'b1', 'Photo', 'k.jpg', 'k-t.jpg', 'image/jpeg', 1, 1, 'editor')`);
+    await call('PUT', `/api/bands/b1/press-kits/${kitId}`, 'editor', {
+      imageIds: ['shared-img', 'deleted-img'],
+      videoUrls: ['https://youtu.be/shown-video', 'https://youtu.be/hidden-draft'],
+      selectedVideoUrls: ['https://youtu.be/shown-video'],
+      presaveUrls: ['https://ffm.to/shown', 'https://ffm.to/hidden-draft'],
+      selectedPresaveUrls: ['https://ffm.to/shown'],
+      gigIds: ['g1'],
+    });
+    const { kit, images } = (await call('GET', `/api/public/press-kits/${share}`)).json;
+    expect(kit).toMatchObject({
+      videoUrls: ['https://youtu.be/shown-video'],
+      selectedVideoUrls: ['https://youtu.be/shown-video'],
+      presaveUrls: ['https://ffm.to/shown'],
+      selectedPresaveUrls: ['https://ffm.to/shown'],
+      gigIds: [],
+      imageIds: ['shared-img'],
+    });
+    expect(images).toHaveLength(1);
+    expect(images[0]).not.toHaveProperty('createdBy');
+  });
+});

@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { httpUrlList, httpUrlOrNull } from './safeUrl.js';
 import { renderPressKitOgHtml } from './pressKitOg.js';
-import { inlineScriptHashes } from '../middleware/securityHeaders.js';
+import { inlineScriptHashes, securityHeaders } from '../middleware/securityHeaders.js';
+import { rateLimitKey } from '../middleware/rateLimit.js';
+import { parsePressKitMedia } from '../../src/utils/pressKitMedia.js';
 import { requireSameOriginWrites } from '../middleware/sameOrigin.js';
 import type { NextFunction, Request, Response } from 'express';
 import type { PublicPressKitData } from '../routes/publicPressKits.js';
@@ -78,5 +80,38 @@ describe('same-origin writes', () => {
     expect(run('POST', 'cross-site')).toBe(403);
     expect(run('DELETE', 'same-site')).toBe(403);
     expect(run('PATCH', 'same-site')).toBe(403);
+  });
+});
+
+describe('CSP frames', () => {
+  const policy = (() => {
+    let value = '';
+    const res = { setHeader: (name: string, v: string) => { if (name === 'Content-Security-Policy') value = v; } };
+    securityHeaders(null)({} as Request, res as unknown as Response, (() => undefined) as NextFunction);
+    return value;
+  })();
+
+  it('allows the players the app embeds and no other sites', () => {
+    const allowed = policy.split('; ').find((directive) => directive.startsWith('frame-src '))?.split(' ').slice(1) ?? [];
+    const players = [
+      'https://www.youtube.com/watch?v=abcdefghijk',
+      'https://www.vevo.com/watch/abcdefghijk',
+      'https://vimeo.com/123',
+      'https://open.spotify.com/track/abc123',
+      'https://soundcloud.com/band/song',
+    ].map((url) => new URL(parsePressKitMedia(url)!.embedUrl).origin);
+    expect([...allowed].sort()).toEqual([...new Set(players)].sort());
+  });
+});
+
+describe('rate limit key', () => {
+  it('counts an IPv6 network as one address, and IPv4 addresses one by one', () => {
+    expect(rateLimitKey('2001:db8:1:2:aaaa::1')).toBe(rateLimitKey('2001:db8:1:2:ffff:1:2:3'));
+    expect(rateLimitKey('2001:db8:1:2::1')).not.toBe(rateLimitKey('2001:db8:1:3::1'));
+    expect(rateLimitKey('2001:db8::1')).toBe(rateLimitKey('2001:db8:0:0:5::'));
+    expect(rateLimitKey('::ffff:10.0.0.1')).toBe('10.0.0.1');
+    expect(rateLimitKey('10.0.0.1')).not.toBe(rateLimitKey('10.0.0.2'));
+    expect(rateLimitKey('fe80::1%eth0')).toBe(rateLimitKey('fe80::2%eth0'));
+    expect(rateLimitKey(undefined)).toBe('unknown');
   });
 });

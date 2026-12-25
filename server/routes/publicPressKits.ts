@@ -62,7 +62,7 @@ export async function getPublicPressKitData(token: string): Promise<PublicPressK
     images = imageIds
       .map((id) => byId.get(id))
       .filter((imgRow): imgRow is (typeof imageRows)[number] => Boolean(imgRow))
-      .map((imgRow) => pressKitImageToApi(imgRow, downloadUrlBase));
+      .map((imgRow) => pressKitImageToApi({ ...imgRow, createdBy: null }, downloadUrlBase));
   }
 
   const gigIds = Array.isArray(row.kit.gigIds) ? row.kit.gigIds : [];
@@ -98,7 +98,15 @@ export async function getPublicPressKitData(token: string): Promise<PublicPressK
   }
 
   return {
-    kit: pressKitToApi(row.kit),
+    // The page shows only the links picked for it. The rest (drafts, unlisted videos), the ids of
+    // the gigs picked (some may be tentative) and of deleted pictures stay in the band.
+    kit: {
+      ...pressKitToApi(row.kit),
+      videoUrls: row.kit.selectedVideoUrls,
+      presaveUrls: row.kit.selectedPresaveUrls,
+      gigIds: [],
+      imageIds: images.map((image) => image.id),
+    },
     bandName: row.bandName,
     bandLogo: publicBandLogoUrl(row.kit.bandId, row.bandLogo),
     images,
