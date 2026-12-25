@@ -32,6 +32,7 @@ const twoSets: Setlist = {
 };
 
 let setlist = twoSets;
+let session: { mode: string; state: { songIndex: number } | null } = { mode: 'solo', state: null };
 const refreshBandSetlists = vi.fn(async () => {});
 const refreshBandSongs = vi.fn(async () => {});
 
@@ -57,6 +58,7 @@ vi.mock('../context/BandsContext', () => ({
   }),
 }));
 
+vi.mock('../hooks/useSetlistSession', () => ({ useSetlistSession: () => session }));
 vi.mock('../hooks/useSongHandNotes', () => ({
   useSongHandNotes: () => ({
     visibleNotes: [], saveState: 'idle',
@@ -112,6 +114,7 @@ describe('BandSetlistConcertPage when the setlist is changed elsewhere', () => {
   afterEach(() => {
     cleanup();
     setlist = twoSets;
+    session = { mode: 'solo', state: null };
   });
 
   it('fetches the setlist on opening, even when an older copy is at hand', () => {
@@ -131,5 +134,25 @@ describe('BandSetlistConcertPage when the setlist is changed elsewhere', () => {
 
     expect(await screen.findByRole('heading', { name: /^(?!.*Second).*Opener/ })).toBeInTheDocument();
     expect(screen.getAllByText('2/2').length).toBeGreaterThan(0);
+  });
+
+  it('checks the setlist again at each song while playing with the band', () => {
+    // jsdom has no animations; the page turn asks for one.
+    Element.prototype.animate ??= vi.fn(() => ({ cancel: vi.fn(), finished: Promise.resolve() }) as unknown as Animation);
+    session = { mode: 'follow', state: { songIndex: 0 } };
+    const { rerender } = render(<BandSetlistConcertPage />);
+    refreshBandSetlists.mockClear();
+    session = { mode: 'follow', state: { songIndex: 1 } };
+    rerender(<BandSetlistConcertPage />);
+    expect(refreshBandSetlists).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches a song that was added to the library and the setlist meanwhile', () => {
+    const { rerender } = render(<BandSetlistConcertPage />);
+    refreshBandSongs.mockClear();
+    setlist = { ...twoSets, songIds: [...twoSets.songIds, 'new-song'] };
+    rerender(<BandSetlistConcertPage />);
+    rerender(<BandSetlistConcertPage />);
+    expect(refreshBandSongs).toHaveBeenCalledTimes(1);
   });
 });

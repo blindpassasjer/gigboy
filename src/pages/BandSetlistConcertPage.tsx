@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
-import { breaksAfterSongIndex, buildSetlistEntries, splitIntoSets } from '../lib/setlistBreaks';
+import { breaksAfterSongIndex, buildSetlistEntries, songIdsOnly, splitIntoSets } from '../lib/setlistBreaks';
 import ConcertModeView from '../components/ConcertModeView';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
@@ -59,6 +59,19 @@ export default function BandSetlistConcertPage() {
   const capoBySongId = useBandCapos(bandId);
   const { user } = useAuth();
   const session = useSetlistSession({ bandId, setlistId, currentUserId: user?.id });
+
+  // Playing together, everyone goes by their place in the list, so all must have the same one:
+  // look at each new song whether someone has changed it.
+  const bandSongIndex = session.state?.songIndex;
+  useEffect(() => {
+    if (bandId && bandSongIndex !== undefined) void refreshBandSetlists(bandId).catch(() => {});
+  }, [bandId, bandSongIndex, refreshBandSetlists]);
+
+  // A song that is new to the library as well isn't here yet, and would be left out of the list.
+  const unknownSongIds = songIdsOnly(setlist?.songIds ?? []).filter((id) => !songsById.has(id)).join();
+  useEffect(() => {
+    if (bandId && unknownSongIds) void refreshBandSongs(bandId).catch(() => {});
+  }, [bandId, unknownSongIds, refreshBandSongs]);
 
   useDocumentTitle(setlist ? t('setlistPages.concertDocTitle', { name: setlist.name }) : t('setlistPages.concertMode'));
 

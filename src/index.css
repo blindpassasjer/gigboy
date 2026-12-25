@@ -2107,9 +2107,9 @@ input, select, textarea { font: inherit; color: var(--text); }
 @container (max-width: 480px) {
   .song-tools-steppers,
   .song-tools-icons { flex-basis: 100%; }
-  .song-tools-steppers .song-tool { flex: 1; align-items: stretch; }
+  .song-tools-steppers .song-tool { flex: 1; min-width: 0; align-items: stretch; }
   .song-tools-steppers .key-stepper { width: 100%; }
-  .song-tools-steppers .key-stepper-value { flex: 1; }
+  .song-tools-steppers .key-stepper-value { flex: 1; min-width: 0; }
   .song-tools-steppers .song-tool-caption { align-self: center; }
   .song-tools-icons { grid-auto-columns: 1fr; }
   .song-tool { min-width: 0; }

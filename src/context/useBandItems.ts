@@ -43,9 +43,20 @@ export function useBandItems<T extends { id: string }>(client: BandScopedCrudCli
 
   /** Caches a band's items as just fetched. */
   const load = useCallback((bandId: string, items: T[]) => set((prev) => {
-    const kept = keepUnchanged(prev[bandId], items);
+    // One with a save under way may have been fetched from before it; what is shown is newer.
+    const shown = new Map(prev[bandId]?.map((item) => [item.id, item]));
+    const current = items.map((item) => (queues.current.has(`${bandId}/${item.id}`) && shown.get(item.id)) || item);
+    const kept = keepUnchanged(prev[bandId], current);
     return kept === prev[bandId] ? prev : { ...prev, [bandId]: kept };
   }), [set]);
+
+  /** Shows a newly created item, last. False when the band's items aren't loaded: load them instead. */
+  const add = useCallback((bandId: string, item: T): boolean => {
+    const items = latest.current[bandId];
+    if (!items) return false;
+    set((prev) => ({ ...prev, [bandId]: [...items.filter((entry) => entry.id !== item.id), item] }));
+    return true;
+  }, [set]);
 
   const get = useCallback((bandId: string) => latest.current[bandId] ?? [], []);
 
@@ -86,7 +97,7 @@ export function useBandItems<T extends { id: string }>(client: BandScopedCrudCli
       try {
         let changes: Partial<T> | null = expected;
         if (typeof change === 'function') {
-          queue.saved = (await client.list(bandId)).find((entry) => entry.id === id) ?? null;
+          queue.saved = (await client.list(bandId, { fresh: true })).find((entry) => entry.id === id) ?? null;
           if (!queue.saved) return messages.missing;
           changes = change(queue.saved);
           if (!changes) return null;
@@ -108,5 +119,5 @@ export function useBandItems<T extends { id: string }>(client: BandScopedCrudCli
     return save;
   }, [client, get, set]);
 
-  return useMemo(() => ({ byBandId, set, load, get, edit }), [byBandId, set, load, get, edit]);
+  return useMemo(() => ({ byBandId, set, load, add, get, edit }), [byBandId, set, load, add, get, edit]);
 }

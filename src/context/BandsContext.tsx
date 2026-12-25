@@ -216,9 +216,9 @@ export function BandsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [bands, setBands] = useState<Band[]>([]);
-  const { byBandId: bandSongsByBandId, set: setBandSongsByBandId, load: loadSongs, get: getSongs, edit: editSong } = useBandItems(dataClient.bandSongs);
-  const { byBandId: bandSongListsByBandId, set: setBandSongListsByBandId, load: loadSongLists, get: getSongLists, edit: editSongList } = useBandItems(dataClient.bandSongLists);
-  const { byBandId: bandSetlistsByBandId, set: setBandSetlistsByBandId, load: loadSetlists, get: getSetlists, edit: editSetlist } = useBandItems(dataClient.bandSetlists);
+  const { byBandId: bandSongsByBandId, set: setBandSongsByBandId, load: loadSongs, add: addSong, get: getSongs, edit: editSong } = useBandItems(dataClient.bandSongs);
+  const { byBandId: bandSongListsByBandId, set: setBandSongListsByBandId, load: loadSongLists, add: addSongList, get: getSongLists, edit: editSongList } = useBandItems(dataClient.bandSongLists);
+  const { byBandId: bandSetlistsByBandId, set: setBandSetlistsByBandId, load: loadSetlists, add: addSetlist, get: getSetlists, edit: editSetlist } = useBandItems(dataClient.bandSetlists);
   const { byBandId: bandInputListsByBandId, set: setBandInputListsByBandId, load: loadRiders, get: getRiders, edit: editRider } = useBandItems(dataClient.bandRiders);
   const { byBandId: bandPressKitsByBandId, set: setBandPressKitsByBandId, load: loadPressKits, get: getPressKits, edit: editPressKit } = useBandItems(dataClient.bandPressKits);
   const { byBandId: bandToursByBandId, set: setBandToursByBandId, load: loadTours, get: getTours, edit: editTour } = useBandItems(dataClient.bandTours);
@@ -817,13 +817,13 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     };
 
     try {
-      await dataClient.bandSongs.create(bandId, nextSong);
-      await refreshBandSongs(bandId);
+      const created = await dataClient.bandSongs.create(bandId, nextSong);
+      if (!addSong(bandId, created)) await refreshBandSongs(bandId);
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToAddSongToBand');
     }
-  }, [bands, getSongs, refreshBandSongs, userId]);
+  }, [addSong, bands, getSongs, refreshBandSongs, userId]);
 
   const copySongToBandLibrary = useCallback(async (bandId: string, song: Song) => {
     const songId = generateId();
@@ -966,8 +966,8 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     };
 
     try {
-      await dataClient.bandSongLists.create(bandId, nextSongList);
-      await refreshBandSongLists(bandId);
+      const created = await dataClient.bandSongLists.create(bandId, nextSongList);
+      if (!addSongList(bandId, created)) await refreshBandSongLists(bandId);
       return { songListId, error: null };
     } catch (error) {
       return {
@@ -975,7 +975,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBandSonglist'),
       };
     }
-  }, [bands, getSongLists, refreshBandSongLists, userId]);
+  }, [addSongList, bands, getSongLists, refreshBandSongLists, userId]);
 
   const renameBandSongList = useCallback(async (bandId: string, songListId: string, name: string) => {
     const refused = whyNot(bandId, 'member', 'bandErrors.bandSonglistsRequireASignedIn');
@@ -1131,8 +1131,8 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     };
 
     try {
-      await dataClient.bandSetlists.create(bandId, nextSetlist);
-      await refreshBandSetlists(bandId);
+      const created = await dataClient.bandSetlists.create(bandId, nextSetlist);
+      if (!addSetlist(bandId, created)) await refreshBandSetlists(bandId);
       return { setlistId, error: null };
     } catch (error) {
       return {
@@ -1140,7 +1140,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : i18n.t('bandErrors.failedToCreateBandSetlist'),
       };
     }
-  }, [bands, getSetlists, refreshBandSetlists, userId]);
+  }, [addSetlist, bands, getSetlists, refreshBandSetlists, userId]);
 
   const renameBandSetlist = useCallback(async (bandId: string, setlistId: string, name: string) => {
     const refused = whyNot(bandId, 'member', 'bandErrors.bandSetlistsRequireASignedIn');

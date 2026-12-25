@@ -83,8 +83,9 @@ function createBandScopedCrudClient<T extends { id: string }>(
   patchMethod: 'PATCH' | 'PUT' = 'PATCH',
 ): BandScopedCrudClient<T> {
   return {
-    async list(bandId) {
-      const data = await apiFetch<Record<string, T[]>>(`/bands/${bandId}/${resource}`);
+    async list(bandId, { fresh } = {}) {
+      // `no-store` makes the service worker step aside.
+      const data = await apiFetch<Record<string, T[]>>(`/bands/${bandId}/${resource}`, fresh ? { cache: 'no-store' } : undefined);
       return data[pluralKey] ?? [];
     },
     async create(bandId, item) {

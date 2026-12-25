@@ -205,7 +205,8 @@ export interface BandsClient {
  * band, so every list/create/update/remove call is namespaced under `bands/{bandId}/...`.
  */
 export interface BandScopedCrudClient<T extends { id: string }> {
-  list(bandId: string): Promise<T[]>;
+  /** `fresh` asks for the server's own answer or an error, never a copy kept for offline use. */
+  list(bandId: string, options?: { fresh?: boolean }): Promise<T[]>;
   create(bandId: string, item: T): Promise<T>;
   /** Replaces the whole item. For something bandmates may be editing too, use `patch`. */
   update(bandId: string, item: T): Promise<T>;

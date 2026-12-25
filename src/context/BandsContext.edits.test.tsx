@@ -8,6 +8,7 @@ type Row = { id: string } & Record<string, unknown>;
 const server = vi.hoisted(() => ({
   rows: {} as Record<string, Row[]>,
   writes: [] as unknown[][],
+  lists: [] as string[],
   failPatch: null as string | null,
 }));
 
@@ -17,7 +18,10 @@ vi.mock('./AuthContext', () => ({
 
 vi.mock('../lib/dataClient', () => {
   const crud = (key: string) => ({
-    list: async () => server.rows[key].map((row) => ({ ...row })),
+    list: async () => {
+      server.lists.push(key);
+      return server.rows[key].map((row) => ({ ...row }));
+    },
     create: async (_bandId: string, item: Row) => {
       server.writes.push(['create', key, item]);
       server.rows[key].push({ ...item });
@@ -149,6 +153,25 @@ describe('loading a band again', () => {
 
     await act(async () => { await api.refreshBandSetlists('band-1'); });
     expect(api.bandSetlistsByBandId['band-1']).toBe(again);
+  });
+});
+
+describe('adding', () => {
+  it('shows a new song without loading the whole library again', async () => {
+    server.rows.songs = [{ id: 'old', title: 'Old', chordpro: '', sortOrder: 0 }];
+    await ready();
+    server.lists = [];
+    expect(await run(() => api.addSongToBandLibrary('band-1', { id: 'new', title: 'New', language: 'en', chordpro: '' }))).toBeNull();
+    expect(api.bandSongsByBandId['band-1'].map((song) => song.id)).toEqual(['old', 'new']);
+    expect(server.lists).toEqual([]);
+  });
+
+  it('loads the library when it was not there yet', async () => {
+    server.rows.songs = [{ id: 'old', title: 'Old', chordpro: '', sortOrder: 0 }];
+    render(<BandsProvider><Probe /></BandsProvider>);
+    await waitFor(() => expect(api.bands).toHaveLength(1));
+    await run(() => api.addSongToBandLibrary('band-1', { id: 'new', title: 'New', language: 'en', chordpro: '' }));
+    expect(api.bandSongsByBandId['band-1']).toHaveLength(2);
   });
 });
 
