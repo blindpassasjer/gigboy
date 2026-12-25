@@ -46,6 +46,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - A band name or bio typed just before leaving the settings is saved, and printing a setlist uses the
   band's latest version.
 - Leaving a band and removing a bandmate ask first, and a band you leave goes away at once.
+- Pasting a word or a line into a chart leaves the cursor where it was, and can be undone.
 
 ## [0.7.2] - 2026-12-24
 

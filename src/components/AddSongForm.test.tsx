@@ -136,6 +136,16 @@ describe('AddSongForm', () => {
     expect(screen.getByText('Detected source format: Ultimate Guitar.')).toBeInTheDocument();
   });
 
+  it('leaves a word pasted into a chart to the browser, so the cursor and undo keep working', () => {
+    const { container } = renderAddFromLibrary();
+    const chart = container.querySelector('textarea')!;
+    fireEvent.change(chart, { target: { value: '[G]Amazing\nhow sweet' } });
+    const paste = (text: string) => fireEvent.paste(chart, { clipboardData: { getData: () => text } });
+    // fireEvent returns false when the default (the browser's own paste) was prevented.
+    expect(paste('grace')).toBe(true);
+    expect(paste('G   C\nThat saved')).toBe(false);
+  });
+
   it('hides the parse button in edit mode', () => {
     const onSave = vi.fn().mockResolvedValue(null);
     const initialSong: Song = {

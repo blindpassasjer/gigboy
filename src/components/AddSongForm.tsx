@@ -407,6 +407,11 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     if (!pastedText.trim()) {
       return;
     }
+    // A word or a line added to a chart has nothing to parse, and replacing the whole text would
+    // send the cursor to the end and lose undo.
+    if (chordpro.trim() && !/[\r\n]/.test(pastedText.trim())) {
+      return;
+    }
 
     event.preventDefault();
 
