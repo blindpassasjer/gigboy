@@ -40,13 +40,12 @@ export default function Layout({ children }: Props) {
       return null;
     }
   });
-  const isBandRoute = pathname === '/bands' || pathname.startsWith('/bands/') || Boolean(stateBandId);
   const routeSegments = pathname.split('/').filter(Boolean);
   const routeBandId = routeSegments[0] === 'bands' ? routeSegments[1] ?? null : null;
   const fallbackBandId = persistedBandId && bands.some((entry) => entry.id === persistedBandId)
     ? persistedBandId
     : null;
-  const themedBandId = routeBandId ?? stateBandId ?? fallbackBandId;
+  const activeBandId = routeBandId ?? stateBandId ?? fallbackBandId;
   const wasConcertRouteRef = useRef(isConcertRoute);
   const [isNarrowViewport, setIsNarrowViewport] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -224,30 +223,6 @@ export default function Layout({ children }: Props) {
   }, [routeBandId, stateBandId]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-
-    const rootStyle = document.documentElement.style;
-
-    if (!themedBandId) {
-      rootStyle.removeProperty('--bands-hue');
-      rootStyle.removeProperty('--bands-hue-soft');
-      rootStyle.removeProperty('--bands-hue-contrast');
-      return;
-    }
-
-    // The band blue is the same dark-enough blue in every theme, so its text stays white.
-    const contrast = '#ffffff';
-    const bandColor = '#1565c0';
-
-    rootStyle.setProperty('--bands-hue', bandColor);
-    rootStyle.setProperty(
-      '--bands-hue-soft',
-      `color-mix(in srgb, ${bandColor} ${dark ? '26%' : '16%'}, ${dark ? '#0f0f10' : '#ffffff'})`
-    );
-    rootStyle.setProperty('--bands-hue-contrast', contrast);
-  }, [dark, themedBandId]);
-
-  useEffect(() => {
     if (!coffeeOpen) return;
 
     const handleWindowClick = (event: MouseEvent) => {
@@ -293,7 +268,6 @@ export default function Layout({ children }: Props) {
       ) : null}
       <div
         className="app-shell"
-        data-library-mode={themedBandId ? 'bands' : 'solo'}
         style={
           isDemoMode
             ? isNarrowViewport
@@ -315,7 +289,7 @@ export default function Layout({ children }: Props) {
         >
           <Menu size={20} />
         </button>
-        <Link to={themedBandId ? `/bands/${themedBandId}/library` : '/'} className="topbar-brand">
+        <Link to={activeBandId ? `/bands/${activeBandId}/library` : '/'} className="topbar-brand">
           <BrandLogo size={30} className="topbar-logo" />
           <BrandMark size={29} scale={1} />
         </Link>
@@ -469,7 +443,7 @@ export default function Layout({ children }: Props) {
           id="main-content"
           ref={mainContentRef}
           tabIndex={-1}
-          className={`main-content${isConcertRoute ? ' main-content--concert' : ''}${isBandRoute || (themedBandId && pathname.startsWith('/profile')) ? ' main-content--band' : ''}`}
+          className={`main-content${isConcertRoute ? ' main-content--concert' : ''}`}
         >
           {children}
           <footer className="footer">

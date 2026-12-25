@@ -8,6 +8,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **One blue.** Band pages had their own darker blue. The whole app now uses the logo's blue, with a
+  lighter version in dark mode, so links, chords and tags on band pages are easier to read there. In
+  stage mode, band pages now use yellow like the rest of the app.
+- **One font.** Text now uses the bundled Inter font on every device, instead of whatever font the
+  phone or computer has. Chord sheets keep their own font.
+
 ## [0.7.2] - 2026-12-24
 
 ### Added
