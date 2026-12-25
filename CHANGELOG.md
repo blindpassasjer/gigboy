@@ -39,6 +39,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   saved in order, and hidden notes stay hidden.
 - Stage plots: tapping an item selects it without moving it, dragging doesn't make it jump, and the
   names in the input list can be read on a phone.
+- **Export as ZIP** keeps everything when setlists, songlists, riders, press kits or bands share a name:
+  one used to replace the other. The export now stops with a message if something can't be loaded, rather
+  than leaving it out. Make a new export if you rely on an old one.
+- A band name or bio typed just before leaving the settings is saved, and printing a setlist uses the
+  band's latest version.
 
 ## [0.7.2] - 2026-12-24
 
