@@ -8,6 +8,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- The count-in is always one full bar at the song's tempo, counting up: 1-2-3-4 in 4/4. Fast songs no
+  longer get two bars, and songs without a BPM count up too, one beat a second, instead of 3-2-1.
+- The count-in no longer covers the chart. The number sits at the foot of the screen, or beside
+  the chart where there's room, so you can read the first lines while it counts.
+
 ## [0.7.2] - 2026-12-24
 
 ### Added

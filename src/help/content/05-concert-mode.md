@@ -116,7 +116,7 @@ While you lead or follow, the beat flash and click keep the same beat on every d
 
 ### Count in the band
 
-When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard; it's in the quick menu too). Press it and every screen in the session shows one huge number per beat, at the song's BPM and time signature: one bar, or two or more if the song is fast. On the first beat after it, everyone's autoscroll starts together. A song without a BPM gets a 3-2-1 countdown in seconds instead. Tap the number to call it off.
+When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard; it's in the quick menu too). Press it and every screen in the session shows one big number per beat, at the song's BPM and time signature: one full bar, so 1-2-3-4 in 4/4. The number sits at the foot of the screen, or beside the chart where there's room, so you can read the first lines while it counts. On the first beat after it, everyone's autoscroll starts together. A song without a BPM is counted in at one beat a second. Tap the number to call it off.
 
 - **Autoscroll follows the leader.** When the leader starts, pauses, rewinds, scrolls by hand or changes the speed, everyone comes along. Each screen shows the same place in the song, whatever its size and text size.
 - **On pages**, a follower's pages turn by themselves as the leader's autoscroll gets there. If the leader uses pages too, followers get the leader's page turns, as before.

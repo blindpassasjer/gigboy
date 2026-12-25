@@ -91,9 +91,12 @@ test('concert mode: a count-in starts the leader and a follower together', async
     // Any beat will do: each shows for under a second.
     const number = tab.locator('.concert-count-in-number', { hasText: /^[123]$/ });
     await number.waitFor();
-    // It takes up a good share of the screen.
-    const height = await number.evaluate((el) => el.getBoundingClientRect().height);
-    expect(height).toBeGreaterThan(tab.viewportSize()!.height * 0.4);
+    // Big, but clear of the first lines of the chart.
+    const panel = (await tab.locator('.concert-count-in').boundingBox())!;
+    const line = (await tab.locator('.chord-display [data-line-id]').first().boundingBox())!;
+    expect(await number.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(150);
+    const beside = panel.x >= line.x + line.width || panel.x + panel.width <= line.x;
+    expect(beside || panel.y >= line.y + line.height).toBe(true);
   }));
   for (const tab of [page, follower]) {
     await expect(tab.locator('.concert-count-in')).toHaveCount(0);
