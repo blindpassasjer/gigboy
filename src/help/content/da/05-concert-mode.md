@@ -116,7 +116,7 @@ Mens du leder eller følger, holder taktblinket og klikket samme takt på alle e
 
 ### Tæl bandet ind
 
-Når du leder, ligger knappen **Tæl ind** nederst på skærmen (**C** på et tastatur; den er også i hurtigmenuen). Tryk på den, og alle skærme i sessionen viser ét kæmpestort tal pr. slag, i sangens BPM og taktart: én takt, eller to eller flere hvis sangen er hurtig. På det første slag derefter starter autorulningen samtidig hos alle. En sang uden BPM får i stedet en nedtælling, 3-2-1, i sekunder. Tryk på tallet for at annullere.
+Når du leder, ligger knappen **Tæl ind** nederst på skærmen (**C** på et tastatur; den er også i hurtigmenuen). Tryk på den, og alle skærme i sessionen viser ét stort tal pr. slag, i sangens BPM og taktart: én hel takt, altså 1-2-3-4 i 4/4. Tallet står nederst på skærmen, eller ved siden af teksten, når der er plads, så du kan læse de første linjer, mens der tælles. På det første slag derefter starter autorulningen samtidig hos alle. En sang uden BPM tælles ind med ét slag i sekundet. Tryk på tallet for at annullere.
 
 - **Autorulningen følger lederen.** Når lederen starter, pauser, spoler tilbage, ruller i hånden eller ændrer farten, følger alle med. Hver skærm viser samme sted i sangen, uanset skærmstørrelse og tekststørrelse.
 - **Med sider** vender siderne selv hos den, der følger, når lederens autorulning når dertil. Bruger lederen også sider, følger de andre lederens sideskift, som før.

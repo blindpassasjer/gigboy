@@ -8,12 +8,18 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-25
+
 ### Changed
 - **One blue.** Band pages had their own darker blue. The whole app now uses the logo's blue, with a
   lighter version in dark mode, so links, chords and tags on band pages are easier to read there. In
   stage mode, band pages now use yellow like the rest of the app.
 - **One font.** Text now uses the bundled Inter font on every device, instead of whatever font the
   phone or computer has. Chord sheets keep their own font.
+- The count-in is always one full bar at the song's tempo, counting up: 1-2-3-4 in 4/4. Fast songs no
+  longer get two bars, and songs without a BPM count up too, one beat a second, instead of 3-2-1.
+- The count-in no longer covers the chart. The number sits at the foot of the screen, or beside
+  the chart where there's room, so you can read the first lines while it counts.
 
 ### Fixed
 - YouTube, Vimeo, Spotify and SoundCloud players show again on song pages and shared press kits. The

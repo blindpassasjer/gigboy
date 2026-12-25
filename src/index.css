@@ -7146,22 +7146,43 @@ input, select, textarea { font: inherit; color: var(--text); }
   }
 }
 
-/* The count-in: one number per beat, as big as the screen allows. */
+/* The count-in: one big number per beat, clear of the lines about to be played. Those are at the
+   top of the chart, so it takes the foot of the screen. */
 .concert-count-in {
   position: fixed;
-  inset: 0;
+  inset: auto 0 0;
+  height: 36vh;
+  height: 36dvh;
   z-index: 8900; /* over everything but the beat flash */
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   color: var(--accent);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .16);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Beside the lines, where a wide screen has room (see ConcertCountIn, which sets the width). */
+.concert-count-in[data-side] {
+  inset: 0 0 0 auto;
+  height: auto;
+  border-top: none;
+  border-left: 1px solid var(--border);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, .16);
+}
+
+.concert-count-in[data-side="left"] {
+  inset: 0 auto 0 0;
+  border-left: none;
+  border-right: 1px solid var(--border);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, .16);
 }
 
 .concert-count-in.is-cancellable {
@@ -7169,29 +7190,19 @@ input, select, textarea { font: inherit; color: var(--text); }
   cursor: pointer;
 }
 
-.concert-count-in-song,
 .concert-count-in-hint {
   flex: none;
-  margin: 0;
-  max-width: 100%;
-  color: var(--text);
-  font-size: clamp(1.1rem, 3.5vmin, 2rem);
-  font-weight: 600;
+  margin: .5rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
   text-align: center;
 }
 
-.concert-count-in-hint {
-  margin-top: 2vh;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
-
-/* Digits are about .7em tall and .6em wide: this fills the height, or the width on a phone. */
+/* Digits are about .7em tall and .6em wide: this fills the panel's width, or what the dots and
+   the hint leave of its height. */
 .concert-count-in-number {
   flex: none;
-  font-size: min(92vh, 125vw);
-  font-size: min(92dvh, 125vw);
+  font-size: min((100cqh - 4.5rem) / .82, 135cqw);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: .82;
@@ -7209,7 +7220,9 @@ input, select, textarea { font: inherit; color: var(--text); }
 .concert-count-in-beats {
   flex: none;
   display: flex;
-  gap: clamp(.5rem, 2vmin, 1.25rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(.4rem, 1.6vmin, 1rem);
 }
 
 .concert-count-in-beats span {

@@ -116,7 +116,7 @@ Mentre guidi o segui, il lampeggio e il clic tengono lo stesso tempo su tutti i 
 
 ### Dare il conteggio alla band
 
-Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera; è anche nel menu rapido). Premilo e tutti gli schermi della sessione mostrano un numero enorme per ogni battito, con i BPM e il tempo del brano: una battuta, o due o più se il brano è veloce. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM ha invece un conto alla rovescia, 3-2-1, in secondi. Tocca il numero per annullare.
+Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera; è anche nel menu rapido). Premilo e tutti gli schermi della sessione mostrano un numero grande per ogni battito, con i BPM e il tempo del brano: una battuta intera, cioè 1-2-3-4 in 4/4. Il numero sta in fondo allo schermo, o accanto al testo se c'è spazio, così puoi leggere le prime righe durante il conteggio. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM si conta a un battito al secondo. Tocca il numero per annullare.
 
 - **Lo scorrimento automatico segue chi guida.** Quando chi guida lo avvia, lo mette in pausa, torna indietro, scorre a mano o cambia la velocità, tutti lo seguono. Ogni schermo mostra lo stesso punto del brano, qualunque siano le sue dimensioni e quelle del testo.
 - **Con le pagine**, quelle di chi segue si voltano da sole quando ci arriva lo scorrimento di chi guida. Se anche chi guida usa le pagine, gli altri seguono i suoi cambi di pagina, come prima.
