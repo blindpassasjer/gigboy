@@ -102,6 +102,8 @@ export const test = base.extend<{ band: Band }>({
         return member;
       },
     });
+    // The admin owns every test's band, and the app loads all of an owner's bands.
+    await api.delete(path);
     for (const cleanup of cleanups) await cleanup();
   },
 });

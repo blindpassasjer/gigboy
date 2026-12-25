@@ -28,6 +28,7 @@ test('someone new joins through an invite link, signs out and in again', async (
 
   await page.goto('/profile');
   await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByLabel('Email').fill(`${name}@example.com`);
   await page.getByLabel('Password').fill('not the password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -95,4 +96,24 @@ test("the band's logo is shown as the current one, also after a reload", async (
   await expect(inUse).toBeVisible();
   await page.reload();
   await expect(inUse).toBeVisible();
+});
+
+test('a deleted song comes back with its recording', async ({ band }) => {
+  const { page } = await band.join();
+  await page.goto(`/bands/${band.id}/library`);
+  await page.getByText('Opener').first().click();
+  await expect(chart(page)).toContainText('Opener line 1');
+  await songMenu(page, 'Delete song');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Move to trash' }).click();
+  await expect(page.getByPlaceholder(/Search songs/)).toBeVisible();
+  await page.goto(`/bands/${band.id}/trash`);
+  await page.getByRole('button', { name: /^Restore/ }).first().click();
+  await expect(page.getByText('Trash is empty.')).toBeVisible();
+
+  const get = async (path: string) => (await page.request.get(`/api/bands/${band.id}/${path}`)).json();
+  const opener = (await get('songs')).songs.find((song: { title: string }) => song.title === 'Opener');
+  const [recording] = (await get(`songs/${opener.id}/recordings`)).recordings;
+  expect(recording.name).toBe('First take');
+  const audio = await page.request.get(`/api/bands/${band.id}/songs/${opener.id}/recordings/${recording.id}/download`);
+  expect((await audio.body()).subarray(0, 4).toString()).toBe('RIFF');
 });

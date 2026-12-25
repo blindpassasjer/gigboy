@@ -9,6 +9,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Fixed
+- **Deleting a song no longer throws away its recordings.** Recordings, comments, PDFs, notes, edit
+  history and members' capos now wait in the trash with the song and come back when it's restored.
+  They used to be gone for good the moment the song was deleted.
+- A recording, PDF or picture deleted at the very moment someone opened it could stop the whole server.
+- Deleting a band also removes its recordings, PDFs and pictures from the server's disk.
 - Following or leading a setlist on a poor connection could end in "Too many open sessions for this
   setlist": connections given up on while opening were never forgotten by the server.
 - Going back to Solo right after tapping Lead could put you in Follow, or leave the band with a
@@ -32,6 +37,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - Songs of an hour or more no longer lose their duration when edited.
 - Moving a song to another songlist on its edit page showed it in both until the page was reloaded.
 - When one change could not be saved, other changes made meanwhile disappeared from the screen too.
+- A song could show the notes of the song before it, in concert mode without a connection for one, and
+  a note written before the others had loaded replaced them.
+- Recordings and PDFs of one song could show up on the next one opened.
+- Logging out, or renaming or deleting a recording or PDF, says so when it doesn't work.
 - "Next" in concert mode showed the key of a transposed song in H untransposed.
 
 ## [0.7.2] - 2026-12-24
