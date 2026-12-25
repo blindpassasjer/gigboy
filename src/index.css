@@ -13172,3 +13172,10 @@ input.stageplot-legend-number:focus {
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
 }
+
+/* The chord icon is narrow and left-heavy (noteheads left of the stem), so it reads small
+   and off-centre beside the square Lucide icons: draw it a little larger, nudged right. */
+.song-tool-chord-icon {
+  position: relative;
+  left: 2px;
+}
