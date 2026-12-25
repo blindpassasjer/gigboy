@@ -16,15 +16,15 @@ vi.mock('../utils/anchoredToast', () => ({ default: toast }));
 const file = (id: string) => ({ id, name: id });
 
 describe.each([
-  ['recordings', (props: { songId: string }) => {
+  ['recordings', ['No connection', 'No connection'], (props: { songId: string }) => {
     const { recordings, renameRecording, deleteRecording } = useSongRecordings({ bandId: 'band', ...props });
     return { files: recordings, rename: renameRecording, remove: deleteRecording };
   }],
-  ['attachments', (props: { songId: string }) => {
+  ['attachments', ['Could not rename "one". Try again.', 'Could not delete "one". Try again.'], (props: { songId: string }) => {
     const { attachments, renameAttachment, deleteAttachment } = useSongAttachments({ bandId: 'band', ...props });
     return { files: attachments, rename: renameAttachment, remove: deleteAttachment };
   }],
-] as const)('the %s of a song', (_kind, useFiles) => {
+] as const)('the %s of a song', (_kind, failures, useFiles) => {
   const answers: Record<string, (found: unknown[]) => void> = {};
   const open = () => renderHook(useFiles as (props: { songId: string }) => {
     files: { id: string; name: string }[];
@@ -68,6 +68,6 @@ describe.each([
     await act(() => result.current.rename(file('one') as never, 'Again'));
     await act(() => result.current.remove(file('one') as never));
     await waitFor(() => expect(result.current.files).toEqual([{ id: 'one', name: 'First' }]));
-    expect(toast.error.mock.calls).toEqual([['Could not rename "one". Try again.'], ['Could not delete "one". Try again.']]);
+    expect(toast.error.mock.calls.map(([message]) => message)).toEqual(failures);
   });
 });

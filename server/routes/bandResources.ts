@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Request } from 'express';
+import type { Request, RequestHandler } from 'express';
 import { and, eq } from 'drizzle-orm';
 import type { PgTableWithColumns, PgColumn } from 'drizzle-orm/pg-core';
 import { db } from '../db/client.js';
@@ -18,6 +18,11 @@ interface BandCrudConfig<Row extends Record<string, unknown>, Api> {
   itemType: TrashItemType;
   toApi: (row: Row) => Api;
   fromBody: (body: Record<string, unknown>, id: string, bandId: string) => Record<string, unknown>;
+  /**
+   * Adds `PATCH /:id`. Leave off when a route validates whole bodies before the CRUD handlers
+   * (gigs), since a partial body would slip past that.
+   */
+  partialUpdates?: boolean;
   /**
    * Optional side effect run after a successful create or update (e.g. record a revision
    * snapshot). Failures here are logged but never fail the write.
@@ -52,7 +57,7 @@ async function runAfterWrite<Row extends Record<string, unknown>>(
 export function buildBandCrudRouter<Row extends { bandId: string | null }, Api>(
   config: BandCrudConfig<Row, Api>,
 ) {
-  const { table, idColumn, bandIdColumn, resourceKey, pluralKey, itemType, toApi, fromBody, afterWrite, trashExtras } =
+  const { table, idColumn, bandIdColumn, resourceKey, pluralKey, itemType, toApi, fromBody, afterWrite, trashExtras, partialUpdates } =
     config;
   const router = Router({ mergeParams: true });
   router.use(requireAuth);
@@ -114,30 +119,48 @@ export function buildBandCrudRouter<Row extends { bandId: string | null }, Api>(
     }
   });
 
-  router.put('/:id', requireBandEditor, async (req, res) => {
-    try {
-      const existing = (await db
-        .select()
-        .from(table)
-        .where(and(eq(idColumn, req.params.id), eq(bandIdColumn, req.params.bandId)))
-        .limit(1)) as Row[];
-      if (!existing[0]) {
-        res.status(404).json({ error: `${resourceKey} not found.` });
-        return;
+  /** Saves over an existing row. `valuesFor` turns the request body into the columns to write. */
+  const updateHandler = (valuesFor: (req: Request) => Record<string, unknown>): RequestHandler =>
+    async (req, res) => {
+      try {
+        const existing = (await db
+          .select()
+          .from(table)
+          .where(and(eq(idColumn, req.params.id), eq(bandIdColumn, req.params.bandId)))
+          .limit(1)) as Row[];
+        if (!existing[0]) {
+          res.status(404).json({ error: `${resourceKey} not found.` });
+          return;
+        }
+        const [row] = (await db
+          .update(table)
+          .set(valuesFor(req))
+          .where(eq(idColumn, req.params.id))
+          .returning()) as Row[];
+        res.json({ [resourceKey]: toApi(row) });
+        await runAfterWrite(afterWrite, { kind: 'update', row, prevRow: existing[0], req });
+      } catch (err) {
+        console.error(`Failed to update band ${resourceKey}:`, err);
+        res.status(500).json({ error: 'Something went wrong. Please try again.' });
       }
-      const values = fromBody((req.body ?? {}) as Record<string, unknown>, req.params.id, req.params.bandId);
-      const [row] = (await db
-        .update(table)
-        .set(values)
-        .where(eq(idColumn, req.params.id))
-        .returning()) as Row[];
-      res.json({ [resourceKey]: toApi(row) });
-      await runAfterWrite(afterWrite, { kind: 'update', row, prevRow: existing[0], req });
-    } catch (err) {
-      console.error(`Failed to update band ${resourceKey}:`, err);
-      res.status(500).json({ error: 'Something went wrong. Please try again.' });
-    }
-  });
+    };
+
+  // Replaces the whole row: anything the body leaves out is cleared.
+  router.put('/:id', requireBandEditor, updateHandler((req) => (
+    fromBody((req.body ?? {}) as Record<string, unknown>, req.params.id, req.params.bandId)
+  )));
+
+  if (partialUpdates) {
+    // Changes only the fields in the body (null clears one), so two bandmates editing different
+    // parts of the same thing don't undo each other.
+    router.patch('/:id', requireBandEditor, updateHandler((req) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const values = fromBody(body, req.params.id, req.params.bandId);
+      return Object.fromEntries(
+        Object.entries(values).filter(([key]) => key in body || key === 'id' || key === 'updatedAt'),
+      );
+    }));
+  }
 
   router.delete('/:id', requireBandEditor, async (req, res) => {
     try {

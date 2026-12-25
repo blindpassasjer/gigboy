@@ -1,6 +1,7 @@
 import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '../context/AuthContext';
+import toast from '../utils/anchoredToast';
 import {
   deleteSongHandNote,
   loadSongHandNotes,
@@ -10,11 +11,26 @@ import {
 import type {
   SongHandNoteAuthor,
   LyricNoteDocument,
+  LyricNoteStroke,
   LyricTextNote,
 } from '../types';
 
 function displayNameForUser(user: User) {
   return user.fullName?.trim() || user.username?.trim() || user.email || i18n.t('notes.unknownUser');
+}
+
+/** One song's notes while they are open: what has loaded, and what still has to be saved. */
+interface NotesSession {
+  bandId: string;
+  songId: string;
+  /** False until the band's notes have arrived; saving before that would replace notes not seen yet. */
+  loaded: boolean;
+  saving: boolean;
+  /** The newest notes not saved yet, also after a save that failed. */
+  unsaved: LyricTextNote[] | null;
+  savedAt: number;
+  /** Hand-drawn strokes from older versions are no longer shown, but are kept as stored. */
+  strokes: LyricNoteStroke[];
 }
 
 export function useSongHandNotes(params: {
@@ -34,8 +50,64 @@ export function useSongHandNotes(params: {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [visibleAuthorIds, setVisibleAuthorIds] = useState<string[]>([]);
   const hasManualVisibilitySelectionRef = useRef(false);
-  /** Whether `notes` holds what the server has, and not just what was written here. */
-  const loadedRef = useRef(false);
+  const sessionRef = useRef<NotesSession | null>(null);
+
+  const authorName = user ? displayNameForUser(user) : null;
+  const authorAvatar = user?.avatar ?? null;
+  const author = useMemo(
+    () => (userId && authorName ? { authorUid: userId, authorName, ...(authorAvatar != null ? { authorAvatar } : {}) } : null),
+    [userId, authorName, authorAvatar],
+  );
+
+  const showMine = useCallback((session: NotesSession, textNotes: LyricTextNote[]) => {
+    if (!author || sessionRef.current !== session) return;
+    const mine = { ...author, updatedAt: new Date().toISOString(), strokes: session.strokes, textNotes };
+    setNotes((prev) => [mine, ...prev.filter((entry) => entry.authorUid !== author.authorUid)]);
+  }, [author]);
+
+  /** Sends what is unsaved, one save at a time and the newest last. */
+  const saveUnsaved = useCallback(async (session: NotesSession) => {
+    if (!author || session.saving || !session.unsaved) return;
+    const { bandId, songId } = session;
+    const show = (state: 'saving' | 'saved' | 'error') => {
+      if (sessionRef.current === session) setSaveState(state);
+    };
+
+    session.saving = true;
+    show('saving');
+    let sending: LyricTextNote[] | null = null;
+    try {
+      if (!session.loaded) {
+        const stored = (await loadSongHandNotes(bandId, songId)).find((note) => note.authorUid === author.authorUid);
+        const written: LyricTextNote[] = session.unsaved;
+        const unseen = (stored?.textNotes ?? []).filter((note) => !written.some((mine) => mine.id === note.id));
+        session.loaded = true;
+        session.strokes = stored?.strokes ?? [];
+        session.unsaved = [...unseen, ...written];
+        showMine(session, session.unsaved);
+      }
+      while (session.unsaved) {
+        sending = session.unsaved;
+        session.unsaved = null;
+        await saveSongHandNote({
+          bandId,
+          songId,
+          note: { ...author, updatedAt: new Date().toISOString(), strokes: session.strokes, textNotes: sending },
+        });
+        session.savedAt = Date.now();
+      }
+      show('saved');
+      window.setTimeout(() => {
+        setSaveState((current) => (current === 'saved' ? 'idle' : current));
+      }, 1500);
+    } catch (error) {
+      console.error('Failed to save song text notes.', error);
+      session.unsaved ??= sending;
+      show('error');
+    } finally {
+      session.saving = false;
+    }
+  }, [author, showMine]);
 
   useEffect(() => {
     if (!enabled) {
@@ -57,24 +129,39 @@ export function useSongHandNotes(params: {
   useEffect(() => {
     // Another song's notes don't belong here, however long this song's take to load.
     setNotes([]);
-    loadedRef.current = false;
     if (!enabled || !bandId) {
       setLoading(false);
       return;
     }
 
+    const session: NotesSession = { bandId, songId, loaded: false, saving: false, unsaved: null, savedAt: 0, strokes: [] };
+    sessionRef.current = session;
+    setNotes([]);
     setLoading(true);
-    const unsubscribe = subscribeToSongHandNotes(bandId, songId, (loaded) => {
-      loadedRef.current = true;
-      setNotes(loaded);
+    const unsubscribe = subscribeToSongHandNotes(bandId, songId, (loaded, askedAt) => {
       setLoading(false);
+      if (!session.unsaved && !session.saving && askedAt >= session.savedAt) {
+        session.loaded = true;
+        session.strokes = loaded.find((note) => note.authorUid === userId)?.strokes ?? [];
+        setNotes(loaded);
+        return;
+      }
+      // This answer may be older than what was just written here, so only the others' notes are taken from it.
+      setNotes((prev) => [
+        ...prev.filter((note) => note.authorUid === userId),
+        ...loaded.filter((note) => note.authorUid !== userId),
+      ]);
+      void saveUnsaved(session);
     });
+    const onOnline = () => void saveUnsaved(session);
+    window.addEventListener('online', onOnline);
 
     return () => {
       unsubscribe();
+      window.removeEventListener('online', onOnline);
       setLoading(false);
     };
-  }, [enabled, bandId, songId]);
+  }, [enabled, bandId, songId, userId, saveUnsaved]);
 
   useEffect(() => {
     if (!userId) {
@@ -90,7 +177,7 @@ export function useSongHandNotes(params: {
     }
 
     setVisibleAuthorIds((prev) => {
-      if (authorIds.length === 0) return [];
+      if (authorIds.length === 0 || prev.length === 0) return [];
 
       const validIds = new Set(authorIds);
       const next = prev.filter((authorId) => validIds.has(authorId));
@@ -127,17 +214,8 @@ export function useSongHandNotes(params: {
   }, [notes, userId]);
 
   const saveMyTextNotes = useCallback(async (textNotes: LyricTextNote[]) => {
-    if (!bandId || !userId || !user) return;
-
-    const nextNote: LyricNoteDocument = {
-      authorUid: userId,
-      authorName: displayNameForUser(user),
-      ...(user.avatar != null ? { authorAvatar: user.avatar } : {}),
-      updatedAt: new Date().toISOString(),
-      // Hand-drawn strokes from older versions are no longer shown, but are kept as stored.
-      strokes: myNote?.strokes ?? [],
-      ...(textNotes.length ? { textNotes } : {}),
-    };
+    const session = sessionRef.current;
+    if (!session || !userId) return;
 
     setVisibleAuthorIds((prev) => {
       if (!hasManualVisibilitySelectionRef.current) return prev;
@@ -145,32 +223,10 @@ export function useSongHandNotes(params: {
       return [...prev, userId];
     });
 
-    setNotes((prev) => {
-      const withoutMine = prev.filter((entry) => entry.authorUid !== userId);
-      return [nextNote, ...withoutMine];
-    });
-
-    setSaveState('saving');
-    try {
-      let toSave = nextNote;
-      if (!loadedRef.current) {
-        // Saving replaces all of your notes on the song, so bring along the ones not seen yet.
-        const stored = (await loadSongHandNotes(bandId, songId)).find((entry) => entry.authorUid === userId);
-        const written = new Set(textNotes.map((entry) => entry.id));
-        const allTextNotes = [...(stored?.textNotes ?? []).filter((entry) => !written.has(entry.id)), ...textNotes];
-        toSave = { ...nextNote, strokes: stored?.strokes ?? [], textNotes: allTextNotes };
-        setNotes((prev) => prev.map((entry) => (entry === nextNote ? toSave : entry)));
-      }
-      await saveSongHandNote({ bandId, songId, note: toSave });
-      setSaveState('saved');
-      window.setTimeout(() => {
-        setSaveState((current) => (current === 'saved' ? 'idle' : current));
-      }, 1500);
-    } catch (error) {
-      console.error('Failed to save song text notes.', error);
-      setSaveState('error');
-    }
-  }, [myNote, bandId, songId, user, userId]);
+    session.unsaved = textNotes;
+    showMine(session, textNotes);
+    await saveUnsaved(session);
+  }, [saveUnsaved, showMine, userId]);
 
   const deleteNotesByAuthor = useCallback(async (authorUid: string) => {
     if (!bandId || !isOwner || authorUid === userId) return;
@@ -181,7 +237,7 @@ export function useSongHandNotes(params: {
     try {
       await deleteSongHandNote({ bandId, songId, authorUid });
     } catch (error) {
-      console.error('Failed to delete notes by author.', error);
+      toast.error(error instanceof Error ? error.message : i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'));
       setNotes(previousNotes);
     }
   }, [notes, bandId, songId, isOwner, userId]);

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { copyText } from '../utils/copyText';
 import { Copy, QrCode, Share2, UserPlus } from 'lucide-react';
 import toast from '../utils/anchoredToast';
+import { showConfirmToast } from '../utils/toastDialogs';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
 import UserAvatar from './UserAvatar';
@@ -51,6 +52,12 @@ export default function BandManagementPanel({
   const [showInviteQr, setShowInviteQr] = useState(false);
 
   const handleRemoveMember = async (memberId: string) => {
+    const name = band.memberFullNames[memberId] || band.memberUsernames[memberId] || band.memberEmails[memberId] || memberId;
+    const confirmed = await showConfirmToast(t('bandMembers.removeConfirm', { name, band: band.name }), {
+      confirmLabel: t('bandMembers.remove'),
+    });
+    if (!confirmed) return;
+
     setBusyMemberId(memberId);
     const error = await removeMember(band.id, memberId);
     setBusyMemberId(null);
@@ -111,6 +118,10 @@ export default function BandManagementPanel({
 
   const handleLeaveBand = async () => {
     if (!onLeaveCurrentUser) return;
+    const confirmed = await showConfirmToast(t('bandMembers.leaveConfirm', { band: band.name }), {
+      confirmLabel: t('bandMembers.leave'),
+    });
+    if (!confirmed) return;
 
     setBusyMemberId(user?.id ?? 'self');
     const error = await onLeaveCurrentUser();
@@ -183,8 +194,7 @@ export default function BandManagementPanel({
       {lastInviteLink ? (
         <label className="share-menu-field" style={{ marginTop: '0.75rem' }}>
           <span>
-            Invite link (share with as many bandmates as you like
-            {lastInviteAllowsSignup ? '; anyone with it can create an account on this server' : ''})
+            {t(lastInviteAllowsSignup ? 'bandMembers.linkLabelSignup' : 'bandMembers.linkLabel')}
           </span>
           <div className="share-menu-input-wrap">
             <input type="text" value={lastInviteLink} readOnly />

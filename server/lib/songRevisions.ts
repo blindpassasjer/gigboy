@@ -74,11 +74,13 @@ export function songRevisionToApi(row: RevisionRow, prevSnapshot: SongSnapshot |
  */
 export async function recordSongRevision(params: {
   songRow: SongRow;
+  /** The song before this save. Kept as the first revision when the song has no history yet. */
+  prevSongRow?: SongRow | null;
   editorUserId: string | null;
-  /** Going back to an earlier version: the one gone back from stays, however fresh. */
-  isRestore?: boolean;
+  /** Never replace the newest revision, however recent (a restore must keep what it replaced). */
+  keepLatest?: boolean;
 }): Promise<void> {
-  const { songRow, editorUserId, isRestore = false } = params;
+  const { songRow, prevSongRow, editorUserId, keepLatest } = params;
   const snapshot = snapshotFromSongRow(songRow);
 
   const [latest] = await db
@@ -90,6 +92,18 @@ export async function recordSongRevision(params: {
 
   if (latest && snapshotsEqual(upgradeLegacySongFields(latest.snapshot as SongSnapshot), snapshot)) return;
 
+  if (!latest && prevSongRow) {
+    const original = snapshotFromSongRow(prevSongRow);
+    if (snapshotsEqual(original, snapshot)) return;
+    await db.insert(songRevisions).values({
+      id: crypto.randomUUID(),
+      songId: songRow.id,
+      bandId: songRow.bandId,
+      snapshot: original,
+      createdAt: prevSongRow.updatedAt ?? prevSongRow.createdAt ?? new Date(Date.now() - 1000),
+    });
+  }
+
   let editorDisplayName: string | null = null;
   let editorAvatar: string | null = null;
   if (editorUserId) {
@@ -99,8 +113,8 @@ export async function recordSongRevision(params: {
   }
 
   const now = new Date();
-  const canCoalesce = !isRestore
-    && latest
+  const canCoalesce = latest
+    && !keepLatest
     && latest.editorUserId === editorUserId
     && latest.createdAt
     && now.getTime() - latest.createdAt.getTime() < COALESCE_WINDOW_MS;

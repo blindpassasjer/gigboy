@@ -62,11 +62,12 @@ export default function BandSetlistPrintPage() {
     [setlistSongs],
   );
 
+  // Always, not only when nothing is cached: paper can't be corrected afterwards.
   useEffect(() => {
     if (!bandId) return;
-    if (bandSetlists.length === 0) void refreshBandSetlists(bandId).catch(() => {});
-    if (bandSongs.length === 0) void refreshBandSongs(bandId).catch(() => {});
-  }, [bandId, bandSetlists.length, bandSongs.length, refreshBandSetlists, refreshBandSongs]);
+    void refreshBandSetlists(bandId).catch(() => {});
+    void refreshBandSongs(bandId).catch(() => {});
+  }, [bandId, refreshBandSetlists, refreshBandSongs]);
 
   const backRoute = bandId && setlistId
     ? `/bands/${bandId}/setlists/${setlistId}`

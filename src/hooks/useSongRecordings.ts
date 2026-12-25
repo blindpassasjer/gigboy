@@ -1,6 +1,6 @@
 import i18n from '../i18n';
-import { useCallback, useEffect, useState } from 'react';
 import toast from '../utils/anchoredToast';
+import { useCallback, useEffect, useState } from 'react';
 import {
   deleteSongRecording,
   loadSongRecordings,
@@ -65,8 +65,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
           prev.map((r) => (r.id === recording.id ? { ...r, name: newName } : r)),
         );
       } catch (err) {
-        console.error('Failed to rename recording', err);
-        toast.error(i18n.t('attachments.renameFailed', { name: recording.name }));
+        toast.error(err instanceof Error ? err.message : i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'));
       }
     },
     [bandId, songId],
@@ -78,8 +77,7 @@ export function useSongRecordings({ bandId, songId }: Params) {
         await deleteSongRecording(bandId, songId, recording);
         setRecordings((prev) => prev.filter((r) => r.id !== recording.id));
       } catch (err) {
-        console.error('Failed to delete recording', err);
-        toast.error(i18n.t('attachments.deleteFailed', { name: recording.name }));
+        toast.error(err instanceof Error ? err.message : i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'));
       }
     },
     [bandId, songId],

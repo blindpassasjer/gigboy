@@ -43,4 +43,5 @@ export const bandSetlistsRouter = buildBandCrudRouter({
   itemType: 'setlist',
   toApi,
   fromBody,
+  partialUpdates: true,
 });

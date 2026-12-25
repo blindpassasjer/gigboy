@@ -12,6 +12,7 @@ import SearchClearButton from '../components/SearchClearButton';
 import SetlistsView from '../components/SetlistsView';
 import BandTechRiderPanel from '../components/BandTechRiderPanel';
 import TrashView, { type TrashListItem } from '../components/TrashView';
+import { isSameSong } from '../lib/sameSong';
 import PressKitView from '../components/PressKitView';
 import { dataClient } from '../lib/dataClient';
 import type { Song } from '../types';
@@ -19,6 +20,7 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { expandSongImportSelection, SONG_IMPORT_ACCEPT } from '../utils/songImport';
 import { parseImportedSongListFile, SONGLIST_JSON_IMPORT_ACCEPT } from '../utils/songListImport';
 import { parseImportedSetlistFile, SETLIST_JSON_IMPORT_ACCEPT } from '../utils/setlistImport';
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
 import { buildSetlistEntries } from '../lib/setlistBreaks';
@@ -42,6 +44,7 @@ export default function BandDetailPage() {
     refreshBandSetlists,
     refreshBandInputLists,
     addSongToBandLibrary,
+    copySongToBandLibrary,
     removeSongFromBandLibrary,
     renameBandSongList,
     deleteBandSongList,
@@ -135,10 +138,9 @@ export default function BandDetailPage() {
   const [showBandPicker, setShowBandPicker] = useState(false);
   const [bandPickerQuery, setBandPickerQuery] = useState('');
   const songsById = useMemo(() => new Map(bandSongs.map((song) => [song.id, song])), [bandSongs]);
-  const bandSongIds = useMemo(() => new Set(bandSongs.map((s) => s.id)), [bandSongs]);
   const availableForImport = useMemo(() => {
     const base = allBandsSongs
-      .filter((s) => !bandSongIds.has(s.id))
+      .filter((s) => !bandSongs.some((own) => isSameSong(own, s)))
       .sort((a, b) => a.title.localeCompare(b.title));
     const q = bandPickerQuery.trim().toLowerCase();
     if (!q) return base;
@@ -148,7 +150,7 @@ export default function BandDetailPage() {
         (s.artist ?? '').toLowerCase().includes(q) ||
         (s.tags ?? []).some((t) => t.toLowerCase().includes(q))
     );
-  }, [allBandsSongs, bandSongIds, bandPickerQuery]);
+  }, [allBandsSongs, bandSongs, bandPickerQuery]);
 
   useEffect(() => {
     if (!id || !band) return;
@@ -191,6 +193,13 @@ export default function BandDetailPage() {
     });
   }, [band, id, refreshBandPressKits]);
 
+  useRefreshOnReturn(() => {
+    if (!id || !band) return;
+    void Promise.all([
+      refreshBandSongs(id), refreshBandSongLists(id), refreshBandSetlists(id), refreshBandInputLists(id), refreshBandPressKits(id),
+    ]).catch(() => {}); // What is on screen stays as it was.
+  });
+
   if (loading && !band) {
     return <p className="bands-status">{t('bandDetail.loading')}</p>;
   }
@@ -214,7 +223,7 @@ export default function BandDetailPage() {
       return;
     }
 
-    const error = await addSongToBandLibrary(band.id, selectedSong);
+    const { error } = await copySongToBandLibrary(band.id, selectedSong);
 
     if (error) {
       toast.error(error);
@@ -367,10 +376,7 @@ export default function BandDetailPage() {
       let unmatchedCount = 0;
 
       for (const ref of draft.songs) {
-        const match = bandSongs.find((song) => (
-          song.title.trim().toLowerCase() === ref.title.trim().toLowerCase()
-          && (song.artist ?? '').trim().toLowerCase() === (ref.artist ?? '').trim().toLowerCase()
-        ));
+        const match = bandSongs.find((song) => isSameSong(song, ref));
         if (!match) { unmatchedCount += 1; continue; }
         if (existingIds.has(match.id)) { alreadyPresentCount += 1; continue; }
         const error = await addSongToBandSongList(band.id, activeBandSongList.id, match.id);
@@ -408,10 +414,7 @@ export default function BandDetailPage() {
       let unmatchedCount = 0;
 
       for (const ref of draft.songs) {
-        const match = bandSongs.find((song) => (
-          song.title.trim().toLowerCase() === ref.title.trim().toLowerCase()
-          && (song.artist ?? '').trim().toLowerCase() === (ref.artist ?? '').trim().toLowerCase()
-        ));
+        const match = bandSongs.find((song) => isSameSong(song, ref));
         if (!match) { unmatchedCount += 1; continue; }
         if (existingIds.has(match.id)) { alreadyPresentCount += 1; continue; }
         const error = await addSongToBandSetlist(band.id, activeBandSetlist.id, match.id);
