@@ -32,7 +32,7 @@ vi.mock('../context/BandsContext', () => ({
     }],
     bandSetlistsByBandId: { 'band-1': [{ id: 'setlist-1', name: 'Set', songIds: ['song-1', 'song-2'] }] },
     bandSongsByBandId: { 'band-1': songs },
-    refreshBandSetlists: vi.fn(), refreshBandSongs: vi.fn(), updateBandSong: vi.fn(),
+    refreshBandSetlists: vi.fn(async () => {}), refreshBandSongs: vi.fn(async () => {}), updateBandSong: vi.fn(),
   }),
 }));
 vi.mock('../hooks/useSongHandNotes', () => ({
