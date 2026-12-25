@@ -30,6 +30,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   shown as sections instead of as text. Tabs with a name, {start_of_tab: Solo}, are shown as tabs.
 - Editing a tab in a song with several could change the wrong one, or none.
 - Songs of an hour or more no longer lose their duration when edited.
+- Moving a song to another songlist on its edit page showed it in both until the page was reloaded.
+- When one change could not be saved, other changes made meanwhile disappeared from the screen too.
 - "Next" in concert mode showed the key of a transposed song in H untransposed.
 
 ## [0.7.2] - 2026-12-24

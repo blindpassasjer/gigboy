@@ -209,6 +209,16 @@ interface BandsContextValue {
   deleteBandTrashItemPermanently: (bandId: string, trashId: string) => Promise<string | null>;
 }
 
+/** Swaps in the new version of one item, leaving alone whatever else has changed in the meantime. */
+function replaceById<T extends { id: string }>(items: T[] | undefined, item: T): T[] {
+  return (items ?? []).map((entry) => (entry.id === item.id ? item : entry));
+}
+
+/** Undoes a change that could not be saved, unless the item has been changed again since. */
+function takeBack<T extends { id: string }>(items: T[] | undefined, failed: T, before: T): T[] {
+  return (items ?? []).map((entry) => (entry === failed ? before : entry));
+}
+
 const BandsContext = createContext<BandsContextValue | null>(null);
 
 export function BandsProvider({ children }: { children: ReactNode }) {
@@ -386,7 +396,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       await dataClient.bandTours.update(bandId, nextTour);
       return null;
     } catch (error) {
-      setBandToursByBandId((prev) => ({ ...prev, [bandId]: previousTours }));
+      setBandToursByBandId((prev) => ({ ...prev, [bandId]: takeBack(prev[bandId], nextTour, target) }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameTour');
     }
   }, [bandToursByBandId, bands, userId]);
@@ -538,7 +548,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       await dataClient.bandPressKits.update(bandId, nextKit);
       return null;
     } catch (error) {
-      setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: previousKits }));
+      setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: takeBack(prev[bandId], nextKit, target) }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenamePressKit');
     }
   }, [bandPressKitsByBandId, bands, userId]);
@@ -560,7 +570,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       await dataClient.bandPressKits.update(bandId, nextKit);
       return null;
     } catch (error) {
-      setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: previousKits }));
+      setBandPressKitsByBandId((prev) => ({ ...prev, [bandId]: takeBack(prev[bandId], nextKit, target) }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdatePressKitIcon');
     }
   }, [bandPressKitsByBandId, bands, userId]);
@@ -896,10 +906,9 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     };
 
-    const nextSongs = previousSongs.map((entry) => (entry.id === nextSong.id ? nextSong : entry));
     setBandSongsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSongs,
+      [bandId]: replaceById(prev[bandId], nextSong),
     }));
 
     try {
@@ -908,7 +917,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSongsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSongs,
+        [bandId]: takeBack(prev[bandId], nextSong, existingSong),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSong');
     }
@@ -1107,13 +1116,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
     if (!targetSongList) return i18n.t('bandErrors.songlistNotFound');
     const nextSongList = { ...targetSongList, name: trimmedName };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
 
     setBandSongListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSongLists,
+      [bandId]: replaceById(prev[bandId], nextSongList),
     }));
 
     try {
@@ -1122,7 +1128,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSongListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSongLists,
+        [bandId]: takeBack(prev[bandId], nextSongList, targetSongList),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBandSonglist');
     }
@@ -1145,13 +1151,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const targetSongList = previousSongLists.find((songList) => songList.id === songListId);
     if (!targetSongList) return i18n.t('bandErrors.songlistNotFound');
     const nextSongList = { ...targetSongList, icon };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
 
     setBandSongListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSongLists,
+      [bandId]: replaceById(prev[bandId], nextSongList),
     }));
 
     try {
@@ -1160,7 +1163,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSongListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSongLists,
+        [bandId]: takeBack(prev[bandId], nextSongList, targetSongList),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglistIcon');
     }
@@ -1247,13 +1250,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     }
 
     const nextSongList = { ...targetSongList, songIds: [...targetSongList.songIds, songId] };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
 
     setBandSongListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSongLists,
+      [bandId]: replaceById(prev[bandId], nextSongList),
     }));
 
     try {
@@ -1262,7 +1262,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSongListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSongLists,
+        [bandId]: takeBack(prev[bandId], nextSongList, targetSongList),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglist');
     }
@@ -1287,13 +1287,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       ...targetSongList,
       songIds: targetSongList.songIds.filter((entry) => entry !== songId),
     };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
 
     setBandSongListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSongLists,
+      [bandId]: replaceById(prev[bandId], nextSongList),
     }));
 
     try {
@@ -1302,7 +1299,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSongListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSongLists,
+        [bandId]: takeBack(prev[bandId], nextSongList, targetSongList),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSonglist');
     }
@@ -1329,13 +1326,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     }
 
     const nextSongList = { ...targetSongList, songIds: nextSongIds };
-    const nextSongLists = previousSongLists.map((songList) => (
-      songList.id === songListId ? nextSongList : songList
-    ));
 
     setBandSongListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSongLists,
+      [bandId]: replaceById(prev[bandId], nextSongList),
     }));
 
     try {
@@ -1344,7 +1338,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSongListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSongLists,
+        [bandId]: takeBack(prev[bandId], nextSongList, targetSongList),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderBandSonglist');
     }
@@ -1420,13 +1414,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
     const now = new Date().toISOString();
     const nextSetlist = { ...targetSetlist, name: trimmedName, updatedAt: now };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1435,7 +1426,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameBandSetlist');
     }
@@ -1457,13 +1448,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     if (!targetSetlist) return i18n.t('serverErrors.setlistNotFound');
     const now = new Date().toISOString();
     const nextSetlist = { ...targetSetlist, icon, updatedAt: now };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1472,7 +1460,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistIcon');
     }
@@ -1563,13 +1551,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       songIds: nextSongIds,
       updatedAt: now,
     };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1578,7 +1563,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
@@ -1614,13 +1599,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       songIds: [...targetSetlist.songIds, ...additions],
       updatedAt: now,
     };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1629,7 +1611,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
@@ -1663,13 +1645,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       breaks: Object.keys(nextBreaks).length > 0 ? nextBreaks : undefined,
       updatedAt: now,
     };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1678,7 +1657,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
@@ -1710,13 +1689,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       songIds: nextSongIds,
       updatedAt: now,
     };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1725,7 +1701,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToReorderBandSetlist');
     }
@@ -1771,13 +1747,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       songNotes: Object.keys(nextSongNotes).length > 0 ? nextSongNotes : undefined,
       updatedAt: now,
     };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1786,7 +1759,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlistSong');
     }
@@ -1813,13 +1786,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     const changed = change(targetSetlist);
     if (!changed) return null;
     const nextSetlist = { ...changed, updatedAt: new Date().toISOString() };
-    const nextSetlists = previousSetlists.map((setlist) => (
-      setlist.id === setlistId ? nextSetlist : setlist
-    ));
 
     setBandSetlistsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextSetlists,
+      [bandId]: replaceById(prev[bandId], nextSetlist),
     }));
 
     try {
@@ -1828,7 +1798,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandSetlistsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousSetlists,
+        [bandId]: takeBack(prev[bandId], nextSetlist, targetSetlist),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateBandSetlist');
     }
@@ -1937,11 +1907,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     const now = new Date().toISOString();
     const nextRider: InputList = { ...target, name: trimmed, updatedAt: now };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
 
     setBandInputListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextRiders,
+      [bandId]: replaceById(prev[bandId], nextRider),
     }));
 
     try {
@@ -1950,7 +1919,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandInputListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousRiders,
+        [bandId]: takeBack(prev[bandId], nextRider, target),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToRenameInputList');
     }
@@ -1973,11 +1942,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
 
     const now = new Date().toISOString();
     const nextRider: InputList = { ...target, icon, updatedAt: now };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
 
     setBandInputListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextRiders,
+      [bandId]: replaceById(prev[bandId], nextRider),
     }));
 
     try {
@@ -1986,7 +1954,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandInputListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousRiders,
+        [bandId]: takeBack(prev[bandId], nextRider, target),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputListIcon');
     }
@@ -2014,11 +1982,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       bandName: enabled ? band.name : undefined,
       updatedAt: now,
     };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
 
     setBandInputListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextRiders,
+      [bandId]: replaceById(prev[bandId], nextRider),
     }));
 
     try {
@@ -2027,7 +1994,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandInputListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousRiders,
+        [bandId]: takeBack(prev[bandId], nextRider, target),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputListSharing');
     }
@@ -2062,11 +2029,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       logisticsNotes: logisticsNotes || undefined,
       updatedAt: now,
     };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
 
     setBandInputListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextRiders,
+      [bandId]: replaceById(prev[bandId], nextRider),
     }));
 
     try {
@@ -2075,7 +2041,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandInputListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousRiders,
+        [bandId]: takeBack(prev[bandId], nextRider, target),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateInputList');
     }
@@ -2117,11 +2083,10 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       drawingLayers: sanitizedDrawingLayers,
       updatedAt: now,
     };
-    const nextRiders = previousRiders.map((rider) => (rider.id === riderId ? nextRider : rider));
 
     setBandInputListsByBandId((prev) => ({
       ...prev,
-      [bandId]: nextRiders,
+      [bandId]: replaceById(prev[bandId], nextRider),
     }));
 
     try {
@@ -2130,7 +2095,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       setBandInputListsByBandId((prev) => ({
         ...prev,
-        [bandId]: previousRiders,
+        [bandId]: takeBack(prev[bandId], nextRider, target),
       }));
       return error instanceof Error ? error.message : i18n.t('bandErrors.failedToUpdateStageplotData');
     }
