@@ -11233,6 +11233,22 @@ input.stageplot-legend-number:focus {
   color: var(--text);
 }
 
+/* Beside the channel and the buttons a phone has room for four letters of the name. */
+@media (max-width: 600px) {
+  .stageplot-legend-row-main {
+    flex-wrap: wrap;
+  }
+
+  .stageplot-legend-input--label {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .stageplot-legend-remove {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 600px) {
   .stageplot-stage {
     --stage-max-width: 100%;

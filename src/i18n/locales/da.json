@@ -1359,6 +1359,7 @@
     "itemLabel": "Elementets navn",
     "untitled": "Element uden navn",
     "removeItem": "Fjern element",
+    "addDetails": "+ Stativ / beskrivelse",
     "standPlaceholder": "Stativ (f.eks. kort bom)",
     "itemStand": "Elementets stativ",
     "descriptionPlaceholder": "Beskrivelse (f.eks. mikrofonmodel)",

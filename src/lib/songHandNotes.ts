@@ -50,17 +50,21 @@ export async function loadSongHandNotes(bandId: string, songId: string): Promise
   return data.notes ?? [];
 }
 
-/** Polls the notes list every 4s (matching the realtime feel `onSnapshot` used to give) and reports changes. */
+/**
+ * Polls the notes list every 4s (matching the realtime feel `onSnapshot` used to give) and reports
+ * changes, with the time each answer was asked for.
+ */
 export function subscribeToSongHandNotes(
   bandId: string,
   songId: string,
-  onUpdate: (notes: LyricNoteDocument[]) => void,
+  onUpdate: (notes: LyricNoteDocument[], askedAt: number) => void,
   onError?: (error: Error) => void,
 ): () => void {
   if (isDemoMode) {
     let cancelled = false;
+    const askedAt = Date.now();
     void demoStore.delay(demoStore.listHandNotes(bandId, songId)).then((notes) => {
-      if (!cancelled) onUpdate(notes);
+      if (!cancelled) onUpdate(notes, askedAt);
     });
     return () => {
       cancelled = true;
@@ -71,6 +75,7 @@ export function subscribeToSongHandNotes(
   let lastPayload = '';
 
   const poll = async () => {
+    const askedAt = Date.now();
     try {
       const data = await apiFetch<{ notes: LyricNoteDocument[] }>(notesUrl(bandId, songId));
       if (cancelled) return;
@@ -78,7 +83,7 @@ export function subscribeToSongHandNotes(
       const payload = JSON.stringify(notes);
       if (payload !== lastPayload) {
         lastPayload = payload;
-        onUpdate(notes);
+        onUpdate(notes, askedAt);
       }
     } catch (error) {
       if (cancelled) return;

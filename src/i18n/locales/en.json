@@ -1537,6 +1537,7 @@
     "itemLabel": "Item label",
     "untitled": "Untitled item",
     "removeItem": "Remove item",
+    "addDetails": "+ Stand / description",
     "standPlaceholder": "Stand (e.g. short boom)",
     "itemStand": "Item stand",
     "descriptionPlaceholder": "Description (e.g. mic model)",

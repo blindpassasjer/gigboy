@@ -1395,6 +1395,7 @@
     "itemLabel": "Etichetta dell'elemento",
     "untitled": "Elemento senza titolo",
     "removeItem": "Rimuovi elemento",
+    "addDetails": "+ Asta / descrizione",
     "standPlaceholder": "Asta (ad es. giraffa corta)",
     "itemStand": "Asta dell'elemento",
     "descriptionPlaceholder": "Descrizione (ad es. modello di microfono)",

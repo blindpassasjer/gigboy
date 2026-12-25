@@ -35,6 +35,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - Recorder: iPhone voice memos and other .m4a files can be uploaded. Closing the recorder or going to
   another song while recording saves the take instead of losing it, and closing the tab asks first.
   Renames, deletes and comments that don't go through now say so.
+- Notes on lyrics: writing one before the old ones have loaded no longer erases them, quick edits are
+  saved in order, and hidden notes stay hidden.
+- Stage plots: tapping an item selects it without moving it, dragging doesn't make it jump, and the
+  names in the input list can be read on a phone.
 
 ## [0.7.2] - 2026-12-24
 
