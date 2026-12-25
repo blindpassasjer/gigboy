@@ -14,7 +14,3 @@ function compareBySortOrderThenName<T extends { sortOrder?: number; name?: strin
 export function sortInputLists(riders: InputList[]) {
   return [...riders].sort(compareBySortOrderThenName);
 }
-
-export function withSequentialInputListSortOrder(riders: InputList[]) {
-  return riders.map((rider, index) => ({ ...rider, sortOrder: index }));
-}

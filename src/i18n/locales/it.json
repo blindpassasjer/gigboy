@@ -690,6 +690,8 @@
     "silent": "muto"
   },
   "recorder": {
+    "closedTakeSaved": "La tua registrazione di \"{{title}}\" è stata salvata.",
+    "closedTakeFailed": "La tua registrazione di \"{{title}}\" non è stata salvata. {{error}}",
     "deleteConfirm": "Eliminare la registrazione \"{{name}}\"? L'operazione non può essere annullata.",
     "pause": "Pausa",
     "play": "Riproduci",
@@ -1237,6 +1239,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Rimuovere {{name}} da {{band}}? Per tornare servirà un nuovo link di invito.",
+    "leaveConfirm": "Lasciare {{band}}? Per tornare ti servirà un nuovo link di invito.",
+    "linkLabel": "Link di invito (condividilo con tutti i compagni di band che vuoi)",
+    "linkLabelSignup": "Link di invito (condividilo con tutti i compagni di band che vuoi; chi lo ha può creare un account su questo server)",
     "removed": "Membro rimosso.",
     "signInForInvite": "Devi aver effettuato l'accesso per creare link di invito.",
     "inviteCopied": "Link di invito copiato.",
@@ -1393,6 +1399,7 @@
     "itemLabel": "Etichetta dell'elemento",
     "untitled": "Elemento senza titolo",
     "removeItem": "Rimuovi elemento",
+    "addDetails": "+ Asta / descrizione",
     "standPlaceholder": "Asta (ad es. giraffa corta)",
     "itemStand": "Asta dell'elemento",
     "descriptionPlaceholder": "Descrizione (ad es. modello di microfono)",
@@ -1733,6 +1740,7 @@
     "failedToDeleteAccount": "Impossibile eliminare l'account."
   },
   "dataErrors": {
+    "noConnection": "Nessuna connessione al server. Controlla la connessione e riprova.",
     "lookUpInvite": "Impossibile verificare l'invito.",
     "createAccount": "Impossibile creare l'account.",
     "restoreItem": "Impossibile ripristinare l'elemento.",

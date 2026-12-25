@@ -8,6 +8,7 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
 import BandManagementPanel from '../components/BandManagementPanel';
+import { useDelayedSave } from '../hooks/useDelayedSave';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { listBandLogos, removeBandLogoAsset, selectBandLogo } from '../lib/bandLogos';
 import { saveBlob } from '../lib/download';
@@ -77,7 +78,10 @@ export default function BandSettingsPage() {
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const logoGridRef = useRef<HTMLDivElement | null>(null);
 
+  const { schedule: scheduleSave, cancel: cancelSave, flush: flushSave } = useDelayedSave(500);
+
   useEffect(() => {
+    flushSave();
     if (!band) return;
     setName(band.name);
     setDescription(band.description ?? '');
@@ -107,10 +111,12 @@ export default function BandSettingsPage() {
     const nameChanged = trimmedName !== band.name;
     const descriptionChanged = trimmedDescription !== currentDescription;
 
-    if (!nameChanged && !descriptionChanged) return;
-    if (!trimmedName) return;
+    if ((!nameChanged && !descriptionChanged) || !trimmedName) {
+      cancelSave();
+      return;
+    }
 
-    const timer = window.setTimeout(() => {
+    scheduleSave(() => {
       void (async () => {
         if (trimmedName !== band.name) {
           const renameError = await renameBand(band.id, trimmedName);
@@ -127,12 +133,8 @@ export default function BandSettingsPage() {
           }
         }
       })();
-    }, 500);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [band, canEditBand, name, description, renameBand, updateBandDescription]);
+    });
+  }, [band, canEditBand, name, description, renameBand, updateBandDescription, scheduleSave, cancelSave]);
 
   const [logoAssetsVersion, setLogoAssetsVersion] = useState(0);
 

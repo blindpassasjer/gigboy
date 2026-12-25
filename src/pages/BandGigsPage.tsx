@@ -34,6 +34,7 @@ import { readStoredString, writeStoredString } from '../lib/safeStorage';
 import { isDemoMode } from '../lib/demo/demoMode';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import GigsCalendar from '../components/GigsCalendar';
 import GigAvailabilityPanel, { AvailabilitySummary } from '../components/GigAvailabilityPanel';
 import SearchClearButton from '../components/SearchClearButton';
@@ -70,13 +71,16 @@ function isRehearsal(gig: Pick<Gig, 'kind'>): boolean {
   return gig.kind === 'rehearsal';
 }
 
-/** ISO → the "YYYY-MM-DDTHH:mm" local string a datetime-local input expects. */
+/**
+ * ISO → the "YYYY-MM-DDTHH:mm" local string a datetime-local input expects. The year needs all four
+ * digits: while someone types 2027 it is first 0002, and "2-05-12T…" would empty the field.
+ */
 function toLocalInput(iso: string | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const pad = (n: number, length = 2) => String(n).padStart(length, '0');
+  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function fromLocalInput(value: string): string | undefined {
@@ -159,6 +163,13 @@ function cleanDraft(draft: Draft): Draft {
   };
 }
 
+/** `cleaned` with everything the form left alone taken from `current`, so a bandmate's edits stay. */
+function onTopOf(current: Gig, cleaned: Draft, opened: Draft): Draft {
+  const keys = new Set([...Object.keys(cleaned), ...Object.keys(opened)]) as Set<keyof Draft>;
+  const changes = [...keys].filter((key) => JSON.stringify(cleaned[key]) !== JSON.stringify(opened[key]));
+  return { ...current, ...Object.fromEntries(changes.map((key) => [key, cleaned[key]])) };
+}
+
 export default function BandGigsPage() {
   const { t } = useTranslation();
   const { id, tourId } = useParams();
@@ -198,6 +209,9 @@ export default function BandGigsPage() {
   const answeredWhileLoading = useRef(new Set<string>());
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // The draft as it was opened: tells whether anything was typed, and what to save.
+  const openedDraft = useRef<Draft | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [feed, setFeed] = useState<CalendarFeed | null>(null);
   const [feedBusy, setFeedBusy] = useState(false);
@@ -267,13 +281,16 @@ export default function BandGigsPage() {
       setAvailability((prev) => [...answers.filter((a) => !mineTouched(a)), ...prev.filter(mineTouched)]);
     } catch (error) {
       console.error('Failed to load availability.', error);
-      setAvailability([]);
     }
   }, [refreshBandGigs, user?.id]);
 
   useEffect(() => {
     if (id && band) void load(id);
   }, [id, band?.id, load]); // eslint-disable-line react-hooks/exhaustive-deps -- reload per band, not per band-object identity
+
+  useRefreshOnReturn(() => {
+    if (id && band) void load(id);
+  });
 
   // Rehearsals name the songs to work on, so the band's library is needed for titles and the picker.
   useEffect(() => {
@@ -386,6 +403,19 @@ export default function BandGigsPage() {
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((prev) => (prev ? { ...prev, [key]: value } : prev));
 
+  const openDraft = async (next: Draft) => {
+    if (draft?.id === next.id) {
+      titleRef.current?.focus();
+      return;
+    }
+    if (draft && JSON.stringify(draft) !== JSON.stringify(openedDraft.current)) {
+      const discard = await showConfirmToast(t('songForm.unsavedChanges'), { confirmLabel: t('recorder.discard') });
+      if (!discard) return;
+    }
+    openedDraft.current = next;
+    setDraft(next);
+  };
+
   const handleSave = async () => {
     if (!draft) return;
     const cleaned = cleanDraft(draft);
@@ -401,8 +431,11 @@ export default function BandGigsPage() {
     setSaving(true);
     try {
       const exists = gigs.some((g) => g.id === cleaned.id);
+      const current = exists
+        ? (await dataClient.bandGigs.list(id, { fresh: true })).find((g) => g.id === cleaned.id)
+        : undefined;
       const saved = exists
-        ? await dataClient.bandGigs.update(id, cleaned)
+        ? await dataClient.bandGigs.update(id, current ? onTopOf(current, cleaned, openedDraft.current ?? cleaned) : cleaned)
         : await dataClient.bandGigs.create(id, cleaned);
       updateBandGigsCache(id, (prev) => (exists ? prev.map((g) => (g.id === saved.id ? saved : g)) : [...prev, saved]));
       setDraft(null);
@@ -461,14 +494,18 @@ export default function BandGigsPage() {
   const handleAnswer = async (gig: Gig, status: AvailabilityStatus | null) => {
     const userId = user?.id;
     if (!userId) return;
-    const previous = availability;
+    const isMine = (a: GigAvailability) => a.gigId === gig.id && a.userId === userId;
+    const previous = availability.find(isMine);
+    const answer = status ? { gigId: gig.id, userId, status, updatedAt: new Date().toISOString() } : undefined;
+    const replaceMine = (all: GigAvailability[], mine: GigAvailability | undefined) =>
+      [...all.filter((a) => !isMine(a)), ...(mine ? [mine] : [])];
     answeredWhileLoading.current.add(gig.id);
-    const others = previous.filter((a) => !(a.gigId === gig.id && a.userId === userId));
-    setAvailability(status ? [...others, { gigId: gig.id, userId, status, updatedAt: new Date().toISOString() }] : others);
+    setAvailability((all) => replaceMine(all, answer));
     try {
       await dataClient.gigAvailability.set(id, gig.id, status);
     } catch (error) {
-      setAvailability(previous);
+      // A newer answer to the same gig stays.
+      setAvailability((all) => (all.find(isMine) === answer ? replaceMine(all, previous) : all));
       toast.error(error instanceof Error ? error.message : t('gigs.availability.saveFailed'));
     }
   };
@@ -513,7 +550,7 @@ export default function BandGigsPage() {
         <button
           type="button"
           className="btn btn--secondary"
-          onClick={() => setDraft({ ...gig })}
+          onClick={() => void openDraft({ ...gig })}
           aria-label={t('songList.editSong', { title: gig.title })}
           title={t('common.edit')}
         >
@@ -845,7 +882,7 @@ export default function BandGigsPage() {
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => setDraft(emptyDraft(tourId))}
+              onClick={() => void openDraft(emptyDraft(tourId))}
             >
               <Plus size={15} aria-hidden="true" />
               <span className="btn-label">{t('gigs.newGig')}</span>
@@ -970,7 +1007,7 @@ export default function BandGigsPage() {
       </div>
 
       {draft && (
-        <section className="bands-panel gigs-form" aria-label={formTitle}>
+        <section key={draft.id} className="bands-panel gigs-form" aria-label={formTitle}>
           <h3>{formTitle}</h3>
           <div className="view-toggle gigs-kind-toggle" role="group" aria-label={t('gigs.fieldKind')}>
             {GIG_KINDS.map((kind) => (
@@ -989,6 +1026,7 @@ export default function BandGigsPage() {
             <label className="share-menu-field gigs-form-wide">
               <span>{t('gigs.fieldTitle')}</span>
               <input
+                ref={titleRef}
                 type="text"
                 value={draft.title}
                 placeholder={draftIsRehearsal ? t('gigs.rehearsal') : undefined}

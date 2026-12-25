@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { serverFetch } from './serverFetch';
 import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import * as demoStore from './demo/demoStore';
@@ -17,7 +18,7 @@ export function clampScrollSeconds(seconds: number): number {
 export async function saveSongScrollSeconds(bandId: string, songId: string, scrollSeconds: number): Promise<number> {
   const value = clampScrollSeconds(scrollSeconds);
   if (isDemoMode) return demoStore.setSongScrollSeconds(bandId, songId, value);
-  const response = await fetch(`/api/bands/${bandId}/songs/${songId}/scroll`, {
+  const response = await serverFetch(`/api/bands/${bandId}/songs/${songId}/scroll`, {
     method: 'PUT',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },

@@ -30,12 +30,14 @@ function crudClient<T extends { id: string }>(crud: {
   list(bandId: string): T[];
   create(bandId: string, item: T): T;
   update(bandId: string, item: T): T;
+  patch(bandId: string, id: string, changes: Partial<T>): T;
   remove(bandId: string, id: string): void;
 }): BandScopedCrudClient<T> {
   return {
     list: (bandId) => delay(crud.list(bandId)),
     create: (bandId, item) => delay(crud.create(bandId, item)),
     update: (bandId, item) => delay(crud.update(bandId, item)),
+    patch: (bandId, id, changes) => delay(crud.patch(bandId, id, changes)),
     remove: (bandId, id) => delay(crud.remove(bandId, id)).then(() => undefined),
   };
 }

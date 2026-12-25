@@ -42,8 +42,8 @@ export default function EditSongPage() {
   const initialSongListId =
     (bandSongListsByBandId[bandId] ?? []).find((list) => (song ? list.songIds.includes(song.id) : false))?.id ?? '';
 
-  async function handleSave(updatedSong: Song): Promise<string | null> {
-    return updateBandSong(bandId, updatedSong);
+  async function handleSave(updatedSong: Song, base?: Song): Promise<string | null> {
+    return updateBandSong(bandId, updatedSong, base);
   }
 
   if (!song) {

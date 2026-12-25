@@ -9,6 +9,7 @@ import { useStorageUsage } from '../hooks/useStorageUsage';
 import type { Song } from '../types';
 import type { User } from '../context/AuthContext';
 import type { SongRecording } from '../lib/songRecordings';
+import toast from '../utils/anchoredToast';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { markReloadUnsafe } from '../lib/reloadGuard';
 import { getMicrophoneUnavailableReason } from '../lib/mediaAccess';
@@ -655,8 +656,7 @@ function RecordingCommentsSection({
     if (!body || submitting) return;
     setSubmitting(true);
     try {
-      await comments.add(body, pinToTime ? Math.round(currentPlayheadMs) : null);
-      setDraft('');
+      if (await comments.add(body, pinToTime ? Math.round(currentPlayheadMs) : null)) setDraft('');
     } finally {
       setSubmitting(false);
     }
@@ -752,7 +752,7 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     songId: song.id,
   });
   const storageQuotaBytes = user.storageQuotaBytes;
-  const { usedBytes } = useStorageUsage(user.id);
+  const { usedBytes } = useStorageUsage(user.id, storageQuotaBytes, bandId);
   // The recorder's onstop handler is created when recording starts, so read
   // values that can change meanwhile through refs.
   const usedBytesRef = useRef(usedBytes);
@@ -795,7 +795,13 @@ export default function SongRecorder({ song, user, bandId }: Props) {
   // saved) — a background app reload would silently drop it with no warning.
   useEffect(() => {
     if (recState === 'idle') return;
-    return markReloadUnsafe();
+    const askFirst = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', askFirst);
+    const markSafe = markReloadUnsafe();
+    return () => {
+      window.removeEventListener('beforeunload', askFirst);
+      markSafe();
+    };
   }, [recState]);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -828,8 +834,14 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     }
   }, []);
 
+  // Closing the recorder, or moving to another song, ends the recording like Stop does, so the take is saved.
+  const mountedRef = useRef(true);
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
+      if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop();
+      mediaRecorderRef.current = null;
       stopStream();
       if (failedUrlRef.current) URL.revokeObjectURL(failedUrlRef.current);
     };
@@ -859,6 +871,10 @@ export default function SongRecorder({ song, user, bandId }: Props) {
 
   /** Keep a take that could not be saved, so it can be played, renamed and retried. */
   function keepFailedTake(take: PendingTake, message: string) {
+    if (!mountedRef.current) {
+      toast.error(t('recorder.closedTakeFailed', { title: song.title, error: message }));
+      return;
+    }
     if (failedUrlRef.current) URL.revokeObjectURL(failedUrlRef.current);
     setFailedUrl(URL.createObjectURL(take.blob));
     setFailedTake(take);
@@ -888,6 +904,10 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         { userId: user.id, displayName, avatar: user.avatar },
         take.waveformBars ?? undefined,
       );
+      if (!mountedRef.current) {
+        toast.success(t('recorder.closedTakeSaved', { title: song.title }));
+        return;
+      }
       clearFailedTake();
       if (saved) {
         openedFirstRef.current = true;
@@ -900,13 +920,17 @@ export default function SongRecorder({ song, user, bandId }: Props) {
     }
   }
 
+  const startingRef = useRef(false);
+
   async function startRecording() {
+    if (startingRef.current) return;
     setError(null);
     const unavailableReason = getMicrophoneUnavailableReason();
     if (unavailableReason) {
       setError(unavailableReason);
       return;
     }
+    startingRef.current = true;
     try {
       setAudioSessionType('play-and-record');
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -918,7 +942,13 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         },
       });
 
+      streamRef.current = stream;
       const ctx = await createResumedAudioContext({ sampleRate: 48000 });
+      audioCtxRef.current = ctx;
+      if (!mountedRef.current) {
+        stopStream();
+        return;
+      }
       const source = ctx.createMediaStreamSource(stream);
 
       const hpf = ctx.createBiquadFilter();
@@ -945,9 +975,6 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         analyserRef.current = analyser;
       }
 
-      streamRef.current = stream;
-      audioCtxRef.current = ctx;
-
       // Safari's MediaRecorder only produces MP4/AAC — it cannot make WebM at all, and
       // passing an unsupported mimeType throws. Negotiate a format the browser can
       // actually record (or let it pick its own and read it back).
@@ -971,12 +998,14 @@ export default function SongRecorder({ song, user, bandId }: Props) {
         const name = `${song.title} - ${formatDateTime(new Date())}`;
         stopStream();
         setRecState('saving');
+        const saved = markReloadUnsafe();
         void computeWaveformPeaksFromBlob(blob)
           .catch((err) => {
             console.error('Failed to compute waveform peaks:', err);
             return null;
           })
-          .then((waveformBars) => saveTake({ blob, name, durationMs, waveformBars }));
+          .then((waveformBars) => saveTake({ blob, name, durationMs, waveformBars }))
+          .finally(saved);
       };
 
       // Stop any take that's playing so it isn't recorded too.
@@ -994,6 +1023,8 @@ export default function SongRecorder({ song, user, bandId }: Props) {
       stopStream();
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg.toLowerCase().includes('denied') ? t('recorder.micDenied') : t('recorder.micError', { error: msg }));
+    } finally {
+      startingRef.current = false;
     }
   }
 

@@ -33,6 +33,8 @@ interface StageplotEditorProps {
 }
 
 const ITEM_DRAG_MIME = 'application/x-gigboy-stageplot-item-template';
+/** Movement below this is a tap, not a drag. */
+const DRAG_THRESHOLD_PX = 4;
 const CUSTOM_ITEM_TEMPLATE = { kind: 'custom', label: 'Custom item', color: '#6b7280' } as const;
 
 /** Palette templates carry English labels; new items get the label in the user's language. */
@@ -280,7 +282,7 @@ function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect,
         ) : null}
         {canEdit && !showDetails ? (
           <button type="button" className="stageplot-legend-add-details" onClick={onSelect}>
-            + Stand / description
+            {t('stageplot.addDetails')}
           </button>
         ) : null}
         {!canEdit && meta ? <span className="stageplot-legend-meta">{meta}</span> : null}
@@ -439,45 +441,51 @@ export default function StageplotEditor({
     }
   };
 
-  const moveItem = (itemId: string, event: React.PointerEvent<HTMLButtonElement>) => {
-    if (!canEdit) return;
+  /**
+   * Follows a finger or mouse from where it went down until it lets go, then saves. A touch that
+   * hardly moves is a tap to select, so it changes and saves nothing.
+   */
+  const dragItem = (
+    event: React.PointerEvent<HTMLElement>,
+    itemId: string,
+    begin: (item: StageplotItem, rect: DOMRect) => (moveEvent: PointerEvent) => Partial<StageplotItem>,
+  ) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    const start = items.find((item) => item.id === itemId);
+    if (!canEdit || !rect || !start) return;
 
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    const rect = stage.getBoundingClientRect();
-    const pointerId = event.pointerId;
     const target = event.currentTarget;
-    target.setPointerCapture(pointerId);
-
-    let latestItems = items;
+    target.setPointerCapture(event.pointerId);
+    const { clientX, clientY } = event;
+    const patchFor = begin(start, rect);
+    let latestItems: StageplotItem[] | null = null;
 
     const move = (moveEvent: PointerEvent) => {
-      setItems((prev) => {
-        const next = prev.map((item) => (
-        item.id === itemId
-          ? {
-              ...item,
-              x: clamp01((moveEvent.clientX - rect.left) / rect.width),
-              y: clamp01((moveEvent.clientY - rect.top) / rect.height),
-            }
-          : item
-        ));
-        latestItems = next;
-        return next;
-      });
+      const distance = Math.hypot(moveEvent.clientX - clientX, moveEvent.clientY - clientY);
+      if (!latestItems && distance < DRAG_THRESHOLD_PX) return;
+      const patch = patchFor(moveEvent);
+      latestItems = items.map((item) => (item.id === itemId ? { ...item, ...patch } : item));
+      setItems(latestItems);
     };
 
     const release = () => {
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', release);
       target.removeEventListener('pointercancel', release);
-      void persistContent(latestItems, drawingLayers);
+      if (latestItems) void persistContent(latestItems, drawingLayers);
     };
 
     target.addEventListener('pointermove', move);
-    target.addEventListener('pointerup', release, { once: true });
-    target.addEventListener('pointercancel', release, { once: true });
+    target.addEventListener('pointerup', release);
+    target.addEventListener('pointercancel', release);
+  };
+
+  const moveItem = (itemId: string, event: React.PointerEvent<HTMLButtonElement>) => {
+    const { clientX, clientY } = event;
+    dragItem(event, itemId, (item, rect) => (moveEvent) => ({
+      x: clamp01(item.x + (moveEvent.clientX - clientX) / rect.width),
+      y: clamp01(item.y + (moveEvent.clientY - clientY) / rect.height),
+    }));
   };
 
   const updateItemFields = (itemId: string, patch: Partial<Pick<StageplotItem, 'label' | 'channel' | 'description' | 'stand' | 'noChannel'>>) => {
@@ -523,118 +531,35 @@ export default function StageplotEditor({
   };
 
   const rotateItemWithHandle = (itemId: string, event: React.PointerEvent<HTMLSpanElement>) => {
-    if (!canEdit) return;
-
-    const stage = stageRef.current;
-    if (!stage) return;
-
     event.preventDefault();
     event.stopPropagation();
-
-    const target = event.currentTarget;
-    const pointerId = event.pointerId;
-    target.setPointerCapture(pointerId);
-
-    const rect = stage.getBoundingClientRect();
-    const targetItem = items.find((item) => item.id === itemId);
-    if (!targetItem) return;
-
-    const centerX = rect.left + (targetItem.x * rect.width);
-    const centerY = rect.top + (targetItem.y * rect.height);
-    const startRotation = normalizeRotation(targetItem.rotation);
-    const startPointerAngle = (Math.atan2(event.clientY - centerY, event.clientX - centerX) * 180) / Math.PI;
-    const angleOffset = startPointerAngle - startRotation;
-
-    let latestItems = items;
-
-    const move = (moveEvent: PointerEvent) => {
-      const pointerAngle = (Math.atan2(moveEvent.clientY - centerY, moveEvent.clientX - centerX) * 180) / Math.PI;
-      const nextRotation = normalizeRotation(pointerAngle - angleOffset);
-
-      setItems((prev) => {
-        const next = prev.map((item) => (
-          item.id === itemId
-            ? {
-                ...item,
-                rotation: nextRotation,
-              }
-            : item
-        ));
-        latestItems = next;
-        return next;
-      });
-    };
-
-    const release = () => {
-      target.removeEventListener('pointermove', move);
-      target.removeEventListener('pointerup', release);
-      target.removeEventListener('pointercancel', release);
-      void persistContent(latestItems, drawingLayers);
-    };
-
-    target.addEventListener('pointermove', move);
-    target.addEventListener('pointerup', release, { once: true });
-    target.addEventListener('pointercancel', release, { once: true });
+    const { clientX, clientY } = event;
+    dragItem(event, itemId, (item, rect) => {
+      const centerX = rect.left + item.x * rect.width;
+      const centerY = rect.top + item.y * rect.height;
+      const angleTo = (x: number, y: number) => (Math.atan2(y - centerY, x - centerX) * 180) / Math.PI;
+      const angleOffset = angleTo(clientX, clientY) - normalizeRotation(item.rotation);
+      return (moveEvent) => ({ rotation: normalizeRotation(angleTo(moveEvent.clientX, moveEvent.clientY) - angleOffset) });
+    });
   };
 
   const resizeItemWithHandle = (itemId: string, event: React.PointerEvent<HTMLSpanElement>) => {
-    if (!canEdit) return;
-
-    const stage = stageRef.current;
-    if (!stage) return;
-
     event.preventDefault();
     event.stopPropagation();
-
-    const target = event.currentTarget;
-    const pointerId = event.pointerId;
-    target.setPointerCapture(pointerId);
-
-    const rect = stage.getBoundingClientRect();
-    const targetItem = items.find((item) => item.id === itemId);
-    if (!targetItem) return;
-
-    const centerX = rect.left + (targetItem.x * rect.width);
-    const centerY = rect.top + (targetItem.y * rect.height);
-    // Distance from the item's center to the pointer at drag start, so
-    // subsequent movement scales relative to where the handle was grabbed
-    // rather than jumping to an absolute size.
-    const startDistance = Math.max(1, Math.hypot(event.clientX - centerX, event.clientY - centerY));
-    const startScale = typeof targetItem.scale === 'number' && Number.isFinite(targetItem.scale) ? targetItem.scale : 1;
-
-    let latestItems = items;
-
-    const move = (moveEvent: PointerEvent) => {
-      const distance = Math.hypot(moveEvent.clientX - centerX, moveEvent.clientY - centerY);
-      const nextScale = Math.min(
-        STAGEPLOT_ITEM_SCALE_MAX,
-        Math.max(STAGEPLOT_ITEM_SCALE_MIN, startScale * (distance / startDistance))
-      );
-
-      setItems((prev) => {
-        const next = prev.map((item) => (
-          item.id === itemId
-            ? {
-                ...item,
-                scale: nextScale,
-              }
-            : item
-        ));
-        latestItems = next;
-        return next;
+    const { clientX, clientY } = event;
+    dragItem(event, itemId, (item, rect) => {
+      const distanceTo = (x: number, y: number) =>
+        Math.hypot(x - (rect.left + item.x * rect.width), y - (rect.top + item.y * rect.height));
+      // Scales relative to where the handle was grabbed rather than jumping to an absolute size.
+      const startDistance = Math.max(1, distanceTo(clientX, clientY));
+      const startScale = typeof item.scale === 'number' && Number.isFinite(item.scale) ? item.scale : 1;
+      return (moveEvent) => ({
+        scale: Math.min(
+          STAGEPLOT_ITEM_SCALE_MAX,
+          Math.max(STAGEPLOT_ITEM_SCALE_MIN, startScale * (distanceTo(moveEvent.clientX, moveEvent.clientY) / startDistance)),
+        ),
       });
-    };
-
-    const release = () => {
-      target.removeEventListener('pointermove', move);
-      target.removeEventListener('pointerup', release);
-      target.removeEventListener('pointercancel', release);
-      void persistContent(latestItems, drawingLayers);
-    };
-
-    target.addEventListener('pointermove', move);
-    target.addEventListener('pointerup', release, { once: true });
-    target.addEventListener('pointercancel', release, { once: true });
+    });
   };
 
   useEffect(() => {

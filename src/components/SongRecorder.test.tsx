@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SongRecorder from './SongRecorder';
+import toast from '../utils/anchoredToast';
 import type { Song } from '../types';
 import type { User } from '../context/AuthContext';
 
@@ -39,6 +40,7 @@ vi.mock('../hooks/useSongRecordings', async () => {
 vi.mock('../hooks/useRecordingComments', () => ({
   useRecordingComments: () => ({ comments: [], loading: false, error: null, add: vi.fn(), remove: vi.fn() }),
 }));
+vi.mock('../utils/anchoredToast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../hooks/useStorageUsage', () => ({ useStorageUsage: () => ({ usedBytes: 0 }) }));
 vi.mock('../lib/mediaAccess', () => ({ getMicrophoneUnavailableReason: () => null }));
 
@@ -66,8 +68,10 @@ class FakeMediaRecorder {
   mimeType = 'audio/webm;codecs=opus';
   ondataavailable: ((e: { data: Blob }) => void) | null = null;
   onstop: (() => void) | null = null;
-  start() {}
+  state = 'inactive';
+  start() { this.state = 'recording'; }
   stop() {
+    this.state = 'inactive';
     this.ondataavailable?.({ data: new Blob(['take'], { type: 'audio/webm' }) });
     this.onstop?.();
   }
@@ -142,6 +146,49 @@ describe('SongRecorder', () => {
     await act(async () => { fireEvent.click(retry); });
     await waitFor(() => expect(uploadRecording).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('Saved')).toBeTruthy();
+  });
+
+  it('saves the take when the recorder is closed while recording', async () => {
+    uploadRecording.mockResolvedValue(undefined);
+    const { unmount } = render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Record a take' })); });
+    unmount();
+    await waitFor(() => expect(uploadRecording).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Your take of "Wonderwall" was saved.'));
+  });
+
+  it('says so when a take saved after closing the recorder fails', async () => {
+    uploadRecording.mockRejectedValue(new Error('Network down'));
+    const { unmount } = render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Record a take' })); });
+    unmount();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Your take of "Wonderwall" was not saved. Network down'));
+  });
+
+  it('turns the microphone off again when the recorder was closed before it was allowed', async () => {
+    const stop = vi.fn();
+    let allow = (stream: unknown) => { void stream; };
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockImplementation(() => new Promise((resolve) => { allow = resolve as typeof allow; }));
+    const { unmount } = render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record a take' }));
+    unmount();
+    await act(async () => allow({ getTracks: () => [{ stop }] }));
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it('opens the microphone once when Record is tapped twice', async () => {
+    render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    const record = screen.getByRole('button', { name: 'Record a take' });
+    await act(async () => { fireEvent.click(record); fireEvent.click(record); });
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks before the page is closed during a recording', async () => {
+    render(<SongRecorder song={song} user={user} bandId="band-1" />);
+    const leave = () => window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    expect(leave()).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Record a take' })); });
+    expect(leave()).toBe(false);
   });
 
   it('lists takes newest first, as "Take N" unless renamed, with the newest open', () => {

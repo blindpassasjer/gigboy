@@ -676,6 +676,8 @@
     "silent": "stille"
   },
   "recorder": {
+    "closedTakeSaved": "Din optagelse af \"{{title}}\" blev gemt.",
+    "closedTakeFailed": "Din optagelse af \"{{title}}\" blev ikke gemt. {{error}}",
     "deleteConfirm": "Slet optagelsen \"{{name}}\"? Det kan ikke fortrydes.",
     "pause": "Pause",
     "play": "Afspil",
@@ -1202,6 +1204,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Fjern {{name}} fra {{band}}? De skal bruge et nyt invitationslink for at komme tilbage.",
+    "leaveConfirm": "Forlad {{band}}? Du skal bruge et nyt invitationslink for at komme tilbage.",
+    "linkLabel": "Invitationslink (del det med så mange bandmedlemmer, du vil)",
+    "linkLabelSignup": "Invitationslink (del det med så mange bandmedlemmer, du vil; alle med linket kan oprette en konto på denne server)",
     "removed": "Medlemmet er fjernet.",
     "signInForInvite": "Du skal være logget ind for at oprette invitationslinks.",
     "inviteCopied": "Invitationslinket er kopieret.",
@@ -1357,6 +1363,7 @@
     "itemLabel": "Elementets navn",
     "untitled": "Element uden navn",
     "removeItem": "Fjern element",
+    "addDetails": "+ Stativ / beskrivelse",
     "standPlaceholder": "Stativ (f.eks. kort bom)",
     "itemStand": "Elementets stativ",
     "descriptionPlaceholder": "Beskrivelse (f.eks. mikrofonmodel)",
@@ -1690,6 +1697,7 @@
     "failedToDeleteAccount": "Kunne ikke slette kontoen."
   },
   "dataErrors": {
+    "noConnection": "Ingen forbindelse til serveren. Tjek din forbindelse, og prøv igen.",
     "lookUpInvite": "Kunne ikke slå invitationen op.",
     "createAccount": "Kunne ikke oprette kontoen.",
     "restoreItem": "Kunne ikke gendanne elementet.",

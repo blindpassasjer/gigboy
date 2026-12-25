@@ -373,6 +373,7 @@
     "failedToDeleteAccount": "Failed to delete account."
   },
   "dataErrors": {
+    "noConnection": "No connection to the server. Check your connection and try again.",
     "lookUpInvite": "Failed to look up invite.",
     "createAccount": "Failed to create account.",
     "restoreItem": "Failed to restore item.",
@@ -853,6 +854,8 @@
     "silent": "silent"
   },
   "recorder": {
+    "closedTakeSaved": "Your take of \"{{title}}\" was saved.",
+    "closedTakeFailed": "Your take of \"{{title}}\" was not saved. {{error}}",
     "deleteConfirm": "Delete recording \"{{name}}\"? This cannot be undone.",
     "pause": "Pause",
     "play": "Play",
@@ -1379,6 +1382,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "Remove {{name}} from {{band}}? They need a new invite link to come back.",
+    "leaveConfirm": "Leave {{band}}? You need a new invite link to come back.",
+    "linkLabel": "Invite link (share with as many bandmates as you like)",
+    "linkLabelSignup": "Invite link (share with as many bandmates as you like; anyone with it can create an account on this server)",
     "removed": "Member removed.",
     "signInForInvite": "You need to be signed in to create invite links.",
     "inviteCopied": "Invite link copied to clipboard.",
@@ -1534,6 +1541,7 @@
     "itemLabel": "Item label",
     "untitled": "Untitled item",
     "removeItem": "Remove item",
+    "addDetails": "+ Stand / description",
     "standPlaceholder": "Stand (e.g. short boom)",
     "itemStand": "Item stand",
     "descriptionPlaceholder": "Description (e.g. mic model)",

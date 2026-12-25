@@ -673,6 +673,22 @@ export default function ConcertModeView({
     });
   }, [songs.length]);
 
+  // The setlist can change while it's open here (a bandmate moves a song): stay on the song being
+  // played. A follower goes by the leader's place in the list instead.
+  const shownRef = useRef({ songs, id: activeSong?.id });
+  const followsLeader = session?.mode === 'follow';
+  useLayoutEffect(() => {
+    const before = shownRef.current;
+    const moved = before.songs !== songs && !followsLeader && activeSong?.id !== before.id
+      ? songs.findIndex((song) => song.id === before.id)
+      : -1;
+    shownRef.current = { songs, id: moved >= 0 ? before.id : activeSong?.id };
+    if (moved < 0) return;
+    targetPageRef.current = currentPageInSong;
+    setCurrentIndex(moved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list or the song changes
+  }, [songs, activeSong?.id]);
+
   // Keep the screen awake for the duration of the show. The lock is released
   // automatically by the browser when the tab is hidden, so re-acquire it on
   // return (e.g. switching apps to check a text, then coming back mid-set).

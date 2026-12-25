@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { serverFetch } from './serverFetch';
 import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import * as demoStore from './demo/demoStore';
@@ -37,7 +38,7 @@ function recordingsUrl(bandId: string, songId: string): string {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await serverFetch(path, {
     ...init,
     credentials: 'include',
     headers: init?.body instanceof FormData

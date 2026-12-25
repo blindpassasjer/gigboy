@@ -70,8 +70,13 @@ export const bandSongsRouter = buildBandCrudRouter({
   itemType: 'song',
   toApi,
   fromBody,
-  afterWrite: async ({ row, req }) => {
-    await recordSongRevision({ songRow: row as SongRow, editorUserId: req.userId ?? null });
+  partialUpdates: true,
+  afterWrite: async ({ row, prevRow, req }) => {
+    await recordSongRevision({
+      songRow: row as SongRow,
+      prevSongRow: prevRow as SongRow | null,
+      editorUserId: req.userId ?? null,
+    });
   },
   // song_recordings/attachments cascade-delete their DB rows with the song; their files don't
   // clean up on their own (see deleteSongFiles). Query them before the row — and its cascade — is gone.

@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { serverFetch } from './serverFetch';
 import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import type { SessionPlayback } from '../utils/bandPlayback';
@@ -35,7 +36,7 @@ function sessionBase(bandId: string, setlistId: string): string {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await serverFetch(path, {
     ...init,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
@@ -110,15 +111,32 @@ export function subscribeSetlistSession(
     };
   }
 
-  const source = new EventSource(`${sessionBase(bandId, setlistId)}/stream`, { withCredentials: true });
-  source.onmessage = (event) => {
-    try {
-      onState(JSON.parse(event.data) as SetlistSessionState);
-    } catch {
-      // ignore malformed frames
-    }
+  let source: EventSource;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let failures = 0;
+  const connect = () => {
+    source = new EventSource(`${sessionBase(bandId, setlistId)}/stream`, { withCredentials: true });
+    source.onmessage = (event) => {
+      failures = 0;
+      try {
+        onState(JSON.parse(event.data) as SetlistSessionState);
+      } catch {
+        // ignore malformed frames
+      }
+    };
+    // The browser reconnects by itself after a dropped connection, but gives up for good on an
+    // error answer, such as the 502 a proxy sends while the server restarts.
+    source.onerror = () => {
+      if (source.readyState !== EventSource.CLOSED) return;
+      retry = setTimeout(connect, Math.min(2000 * 2 ** failures, 30_000));
+      failures += 1;
+    };
   };
-  return () => source.close();
+  connect();
+  return () => {
+    clearTimeout(retry);
+    source.close();
+  };
 }
 
 export async function claimSetlistHost(bandId: string, setlistId: string): Promise<SetlistSessionState> {

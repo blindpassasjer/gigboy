@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useBands } from '../context/BandsContext';
-import { breaksAfterSongIndex, buildSetlistEntries, splitIntoSets } from '../lib/setlistBreaks';
+import { breaksAfterSongIndex, buildSetlistEntries, songIdsOnly, splitIntoSets } from '../lib/setlistBreaks';
 import ConcertModeView from '../components/ConcertModeView';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import { useBandCapos } from '../hooks/useBandCapos';
 import { useSetlistSession } from '../hooks/useSetlistSession';
 import { useAuth } from '../context/AuthContext';
@@ -36,15 +37,15 @@ export default function BandSetlistConcertPage() {
   const setlistSongs = useMemo(() => sets.flatMap((set) => set.songs), [sets]);
   const breaksAfter = useMemo(() => breaksAfterSongIndex(sets), [sets]);
 
-  useEffect(() => {
+  // Always, not only when nothing is cached: everyone in the band has to be on the same list, and
+  // a phone may have had this one open since before it was last changed.
+  const refresh = useCallback(() => {
     if (!bandId) return;
-    if (bandSetlists.length === 0) {
-      void refreshBandSetlists(bandId).catch(() => {});
-    }
-    if (bandSongs.length === 0) {
-      void refreshBandSongs(bandId).catch(() => {});
-    }
-  }, [bandId, bandSetlists.length, bandSongs.length, refreshBandSetlists, refreshBandSongs]);
+    void refreshBandSetlists(bandId).catch(() => {});
+    void refreshBandSongs(bandId).catch(() => {});
+  }, [bandId, refreshBandSetlists, refreshBandSongs]);
+  useEffect(refresh, [refresh]);
+  useRefreshOnReturn(refresh);
 
   // Started from a song page ("Concert" on a song opened from this setlist): leaving
   // concert mode returns to that song, with its own page state.
@@ -58,6 +59,19 @@ export default function BandSetlistConcertPage() {
   const capoBySongId = useBandCapos(bandId);
   const { user } = useAuth();
   const session = useSetlistSession({ bandId, setlistId, currentUserId: user?.id });
+
+  // Playing together, everyone goes by their place in the list, so all must have the same one:
+  // look at each new song whether someone has changed it.
+  const bandSongIndex = session.state?.songIndex;
+  useEffect(() => {
+    if (bandId && bandSongIndex !== undefined) void refreshBandSetlists(bandId).catch(() => {});
+  }, [bandId, bandSongIndex, refreshBandSetlists]);
+
+  // A song that is new to the library as well isn't here yet, and would be left out of the list.
+  const unknownSongIds = songIdsOnly(setlist?.songIds ?? []).filter((id) => !songsById.has(id)).join();
+  useEffect(() => {
+    if (bandId && unknownSongIds) void refreshBandSongs(bandId).catch(() => {});
+  }, [bandId, unknownSongIds, refreshBandSongs]);
 
   useDocumentTitle(setlist ? t('setlistPages.concertDocTitle', { name: setlist.name }) : t('setlistPages.concertMode'));
 

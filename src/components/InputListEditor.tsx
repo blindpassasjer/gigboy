@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardList, Link2, Trash2, PenLine } from 'lucide-react';
 import type { InputList } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
+import { useDelayedSave } from '../hooks/useDelayedSave';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
@@ -35,17 +36,20 @@ export default function InputListEditor({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const saveStateResetTimerRef = useRef<number | null>(null);
   const saveRequestIdRef = useRef(0);
+  const autosave = useDelayedSave(1000);
 
   // Reset ALL local state when the active rider changes (different id).
   const prevRiderIdRef = useRef(rider.id);
   useEffect(() => {
     if (prevRiderIdRef.current === rider.id) return;
     prevRiderIdRef.current = rider.id;
+    autosave.flush();
+    saveRequestIdRef.current += 1;
     setRenameValue(rider.name);
     setHospitalityNotes(rider.hospitalityNotes ?? '');
     setLogisticsNotes(rider.logisticsNotes ?? '');
     setSaveState('idle');
-  }, [rider.id, rider.name, rider.hospitalityNotes, rider.logisticsNotes]);
+  }, [autosave, rider.id, rider.name, rider.hospitalityNotes, rider.logisticsNotes]);
 
   useEffect(() => {
     return () => {
@@ -80,13 +84,18 @@ export default function InputListEditor({
 
   // Autosave with debounce whenever content changes.
   useEffect(() => {
-    if (!canEdit || !hasChanges) return;
+    if (!canEdit) return;
+    if (!hasChanges) {
+      autosave.cancel();
+      setSaveState((current) => (current === 'saving' ? 'idle' : current));
+      return;
+    }
 
     setSaveState('saving');
     const requestId = saveRequestIdRef.current + 1;
     saveRequestIdRef.current = requestId;
 
-    const timer = setTimeout(() => {
+    autosave.schedule(() => {
       void Promise.resolve(onSaveContent({ hospitalityNotes, logisticsNotes }))
         .then(() => {
           if (requestId !== saveRequestIdRef.current) return;
@@ -102,9 +111,7 @@ export default function InputListEditor({
           if (requestId !== saveRequestIdRef.current) return;
           setSaveState('error');
         });
-    }, 1000);
-
-    return () => clearTimeout(timer);
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hospitalityNotes, logisticsNotes]);
 

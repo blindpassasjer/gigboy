@@ -690,6 +690,8 @@
     "silent": "en silencio"
   },
   "recorder": {
+    "closedTakeSaved": "Tu toma de \"{{title}}\" se ha guardado.",
+    "closedTakeFailed": "Tu toma de \"{{title}}\" no se ha guardado. {{error}}",
     "deleteConfirm": "¿Eliminar la grabación \"{{name}}\"? No se puede deshacer.",
     "pause": "Pausar",
     "play": "Reproducir",
@@ -1236,6 +1238,10 @@
     }
   },
   "bandMembers": {
+    "removeConfirm": "¿Quitar a {{name}} de {{band}}? Necesitará un nuevo enlace de invitación para volver.",
+    "leaveConfirm": "¿Salir de {{band}}? Necesitarás un nuevo enlace de invitación para volver.",
+    "linkLabel": "Enlace de invitación (compártelo con todos los compañeros que quieras)",
+    "linkLabelSignup": "Enlace de invitación (compártelo con todos los compañeros que quieras; quien lo tenga puede crear una cuenta en este servidor)",
     "removed": "Miembro eliminado.",
     "signInForInvite": "Tienes que iniciar sesión para crear enlaces de invitación.",
     "inviteCopied": "Enlace de invitación copiado.",
@@ -1392,6 +1398,7 @@
     "itemLabel": "Etiqueta del elemento",
     "untitled": "Elemento sin título",
     "removeItem": "Quitar elemento",
+    "addDetails": "+ Pie / descripción",
     "standPlaceholder": "Pie (p. ej. jirafa corta)",
     "itemStand": "Pie del elemento",
     "descriptionPlaceholder": "Descripción (p. ej. modelo de micrófono)",
@@ -1732,6 +1739,7 @@
     "failedToDeleteAccount": "No se pudo eliminar la cuenta."
   },
   "dataErrors": {
+    "noConnection": "Sin conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     "lookUpInvite": "No se pudo consultar la invitación.",
     "createAccount": "No se pudo crear la cuenta.",
     "restoreItem": "No se pudo restaurar el elemento.",
