@@ -19,6 +19,18 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - A song restored from the trash comes back with its date, duration and autoscroll time.
 - Going back to an earlier version of a song within 10 minutes of editing it no longer drops the
   version you go back from. It stays in the history.
+- Chord diagrams that showed wrong notes: C#7, C#maj7, D#maj7, C#6, Esus2 and Gsus2 on guitar, and
+  F#m, D#maj7, A6, Am6, Asus2, Bsus2 and Bsus4 on ukulele (also under their flat names).
+- The piano diagram showed CM and CM7 as minor, left out the third in chords such as Cm7b5 and C7#5,
+  and had nothing for chords written with ♭.
+- Chords written with ♭ or ♯ signs transposed to names that don't exist.
+- Chord suggestions while writing a song know flats: typing Bb finds Bb, Bbm and so on, and the
+  chords for keys such as F and Gm are written with Bb instead of A#.
+- Sections written the short way in ChordPro files from other apps, such as {soc} and {eoc}, are
+  shown as sections instead of as text. Tabs with a name, {start_of_tab: Solo}, are shown as tabs.
+- Editing a tab in a song with several could change the wrong one, or none.
+- Songs of an hour or more no longer lose their duration when edited.
+- "Next" in concert mode showed the key of a transposed song in H untransposed.
 
 ## [0.7.2] - 2026-12-24
 

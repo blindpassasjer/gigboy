@@ -130,31 +130,38 @@ export function transposeTabLines(tabLines: string[], semitones: number): string
   );
 }
 
+const TAB_START_RE = /^\{(?:start_of_tab|sot)\s*(?::[^}]*)?\}$/i;
+const TAB_END_RE = /^\{(?:end_of_tab|eot)\}$/i;
+
+/** Where the lines of each tab with something in it sit: from `start` up to `end`. */
+function findTabBlocks(lines: string[]): { start: number; end: number }[] {
+  const blocks: { start: number; end: number }[] = [];
+  let start = -1;
+  lines.forEach((line, i) => {
+    const trimmed = line.trim();
+    if (TAB_START_RE.test(trimmed)) {
+      start = i + 1;
+    } else if (TAB_END_RE.test(trimmed)) {
+      if (start !== -1 && i > start) blocks.push({ start, end: i });
+      start = -1;
+    }
+  });
+  return blocks;
+}
+
 /**
  * Extract all {start_of_tab}...{end_of_tab} blocks from a ChordPro string.
  * Returns an array of blocks, each block being an array of raw lines.
  */
 export function extractTabBlocks(chordpro: string): string[][] {
-  const blocks: string[][] = [];
   const lines = chordpro.split('\n');
-  let inTab = false;
-  let current: string[] = [];
+  return findTabBlocks(lines).map(({ start, end }) => lines.slice(start, end));
+}
 
-  for (const line of lines) {
-    const trimmed = line.trim().toLowerCase();
-    if (trimmed === '{start_of_tab}' || trimmed === '{sot}') {
-      inTab = true;
-      current = [];
-    } else if (trimmed === '{end_of_tab}' || trimmed === '{eot}') {
-      if (inTab && current.length > 0) {
-        blocks.push(current);
-      }
-      inTab = false;
-      current = [];
-    } else if (inTab) {
-      current.push(line);
-    }
-  }
-
-  return blocks;
+/** Replaces the lines of the nth tab, counted as `extractTabBlocks` lists them. */
+export function replaceNthTabBlock(chordpro: string, index: number, tabLines: string[]): string {
+  const lines = chordpro.split('\n');
+  const block = findTabBlocks(lines)[index];
+  if (!block) return chordpro;
+  return [...lines.slice(0, block.start), ...tabLines, ...lines.slice(block.end)].join('\n');
 }

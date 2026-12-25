@@ -9,11 +9,15 @@ export interface Member {
 interface Band {
   id: string;
   setlistId: string;
-  /** Signs in on a device of its own; the first is the band's owner, each next one a new member. */
+  /** Opens on a device where nobody has signed in yet. */
+  signedOut(): Promise<Member>;
+  inviteId: string;
+  owner: Member;
+  /** A new member, signed in on a device of their own. */
   join(): Promise<Member>;
 }
 
-const PASSWORD = 'only-for-tests';
+export const PASSWORD = 'only-for-tests';
 const chart = (word: string) => Array.from({ length: 60 }, (_, i) => `[G]${word} line ${i + 1} goes [C]here`).join('\n');
 
 /** A second of silence. */
@@ -89,6 +93,9 @@ export const test = base.extend<{ band: Band }>({
     await provide({
       id: band.id,
       setlistId: setlist.id,
+      inviteId,
+      owner: admin,
+      signedOut: device,
       join: async () => {
         const member = await device();
         await signUp(member, inviteId);
