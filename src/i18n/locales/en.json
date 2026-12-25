@@ -854,6 +854,8 @@
     "silent": "silent"
   },
   "recorder": {
+    "closedTakeSaved": "Your take of \"{{title}}\" was saved.",
+    "closedTakeFailed": "Your take of \"{{title}}\" was not saved. {{error}}",
     "deleteConfirm": "Delete recording \"{{name}}\"? This cannot be undone.",
     "pause": "Pause",
     "play": "Play",

@@ -30,6 +30,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - The check for storage space on recordings and files counts what the band already uses.
 - When the server can't be reached, messages say so in your language instead of "Failed to fetch".
 - The key and capo buttons stay inside the song card on small phones.
+- Gigs: a date field no longer goes blank while you type the year, editing a gig keeps what a bandmate
+  changed on it meanwhile, and opening another gig asks before throwing away what you typed.
+- Recorder: iPhone voice memos and other .m4a files can be uploaded. Closing the recorder or going to
+  another song while recording saves the take instead of losing it, and closing the tab asks first.
+  Renames, deletes and comments that don't go through now say so.
 
 ## [0.7.2] - 2026-12-24
 

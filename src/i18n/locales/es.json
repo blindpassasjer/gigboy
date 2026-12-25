@@ -690,6 +690,8 @@
     "silent": "en silencio"
   },
   "recorder": {
+    "closedTakeSaved": "Tu toma de \"{{title}}\" se ha guardado.",
+    "closedTakeFailed": "Tu toma de \"{{title}}\" no se ha guardado. {{error}}",
     "deleteConfirm": "¿Eliminar la grabación \"{{name}}\"? No se puede deshacer.",
     "pause": "Pausar",
     "play": "Reproducir",

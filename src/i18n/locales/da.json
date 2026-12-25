@@ -676,6 +676,8 @@
     "silent": "stille"
   },
   "recorder": {
+    "closedTakeSaved": "Din optagelse af \"{{title}}\" blev gemt.",
+    "closedTakeFailed": "Din optagelse af \"{{title}}\" blev ikke gemt. {{error}}",
     "deleteConfirm": "Slet optagelsen \"{{name}}\"? Det kan ikke fortrydes.",
     "pause": "Pause",
     "play": "Afspil",

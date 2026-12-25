@@ -690,6 +690,8 @@
     "silent": "mudo"
   },
   "recorder": {
+    "closedTakeSaved": "Sua gravação de \"{{title}}\" foi salva.",
+    "closedTakeFailed": "Sua gravação de \"{{title}}\" não foi salva. {{error}}",
     "deleteConfirm": "Excluir a gravação \"{{name}}\"? Isso não pode ser desfeito.",
     "pause": "Pausar",
     "play": "Reproduzir",

@@ -676,6 +676,8 @@
     "silent": "stille"
   },
   "recorder": {
+    "closedTakeSaved": "Opptaket ditt av «{{title}}» ble lagret.",
+    "closedTakeFailed": "Opptaket ditt av «{{title}}» ble ikke lagret. {{error}}",
     "deleteConfirm": "Slette opptaket «{{name}}»? Dette kan ikke angres.",
     "pause": "Pause",
     "play": "Spill av",

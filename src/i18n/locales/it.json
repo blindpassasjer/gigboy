@@ -690,6 +690,8 @@
     "silent": "muto"
   },
   "recorder": {
+    "closedTakeSaved": "La tua registrazione di \"{{title}}\" è stata salvata.",
+    "closedTakeFailed": "La tua registrazione di \"{{title}}\" non è stata salvata. {{error}}",
     "deleteConfirm": "Eliminare la registrazione \"{{name}}\"? L'operazione non può essere annullata.",
     "pause": "Pausa",
     "play": "Riproduci",
