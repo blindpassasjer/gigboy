@@ -1,8 +1,9 @@
 import JSZip from 'jszip';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildSongbookExportZip } from './songbookExport';
 import { generatePressKitZip, pressKitDateLine } from './pressKitZip';
-import type { Band, Gig, PressKit, Setlist, Tour } from '../types';
+import type { SongRecording } from './songRecordings';
+import type { Band, Gig, PressKit, Setlist, Song, Tour } from '../types';
 
 const band = { id: 'b1', name: 'Demo Band' } as Band;
 const tour: Tour = { id: 't1', name: 'Tour 2027', icon: '🎸' };
@@ -72,6 +73,41 @@ describe('songbook export', () => {
     const json = JSON.parse(await zip.file('bands/demo-band/press-kits/epk/kit.json')!.async('string'));
     expect(json.listedGigs).toEqual([{ title: 'Lakeside Acoustic Days', startsAt: '2027-07-10T13:00:00.000Z' }]);
     expect(JSON.stringify(json)).not.toContain('"g1"');
+  });
+
+  it('keeps everything when names are the same', async () => {
+    const song = (id: string) => ({ id, title: 'Intro', language: 'en', chordpro: `[C]${id}` }) as Song;
+    const image = (id: string) => ({ id, title: 'Band photo', url: `/${id}`, mimeType: 'image/jpeg' });
+    const recording = (id: string) => ({ id, name: 'Take', downloadUrl: `/${id}`, mimeType: 'audio/mpeg' }) as SongRecording;
+    vi.stubGlobal('fetch', async (url: string) => new Response(url));
+    const zip = await unzip(await buildSongbookExportZip({
+      ...empty,
+      bands: [band, { id: 'b2', name: 'Demo band!' } as Band],
+      bandSongsByBandId: { b1: [song('s1'), song('s2')], b2: [song('s3')] },
+      bandSongListsByBandId: { b1: [{ id: 'l1', name: 'New', songIds: [] }, { id: 'l2', name: 'new', songIds: ['s1'] }] },
+      bandSetlistsByBandId: { b1: [setlist, { ...setlist, id: 's2' }] },
+      bandInputListsByBandId: { b1: [{ id: 'r1', name: 'Rider', items: [] }, { id: 'r2', name: 'Rider', items: [] }] },
+      bandPressKitsByBandId: { b1: [{ ...kit, imageIds: ['i1'] }, { ...kit, id: 'k2', imageIds: ['i2'] }] },
+      bandPressKitImagesByBandId: { b1: [image('i1'), image('i2')] },
+      bandRecordingsBySongId: { b1: { s1: [recording('a')], s2: [recording('b')] } },
+    }));
+    vi.unstubAllGlobals();
+    const files = Object.keys(zip.files).filter((name) => !zip.files[name].dir);
+    const inFolder = (folder: string, extension: string) =>
+      files.filter((name) => name.startsWith(`bands/${folder}/`) && name.endsWith(extension)).length;
+    expect(files.filter((name) => name.endsWith('band.json'))).toHaveLength(2);
+    expect(inFolder('demo-band/songlists', '.json')).toBe(2);
+    expect(inFolder('demo-band/setlists', '.json')).toBe(2);
+    expect(inFolder('demo-band/technical-riders', '.json')).toBe(2);
+    expect(inFolder('demo-band/press-kits', 'kit.json')).toBe(2);
+    expect(inFolder('demo-band/recordings', '.mp3')).toBe(2);
+
+    // band.json and kit.json point at the right files.
+    const json = async (name: string) => JSON.parse(await zip.file(`bands/demo-band/${name}`)!.async('string'));
+    const { songs } = await json('band.json');
+    expect(await zip.file(`bands/demo-band/recordings/${songs[1].recordingsFolder}/take.mp3`)!.async('string')).toBe('/b');
+    const { images } = await json('press-kits/epk-2/kit.json');
+    expect(await zip.file(`bands/demo-band/images/${images[0].filename}`)!.async('string')).toBe('/i2');
   });
 
   it('still exports a band that only has gigs', async () => {

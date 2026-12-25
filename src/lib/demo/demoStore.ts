@@ -861,6 +861,12 @@ function makeCrud<T extends { id: string }>(
       persist();
       return updated;
     },
+    patch(bandId: string, id: string, changes: Partial<T>): T {
+      assertBand(bandId);
+      const existing = (state[key] as unknown as T[]).find((i) => i.id === id);
+      if (!existing) throw new Error(i18n.t('serverErrors.notFound'));
+      return this.update(bandId, { ...existing, ...changes });
+    },
     remove(bandId: string, id: string): void {
       assertBand(bandId);
       const list = state[key] as unknown as T[];

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CalendarDays, ChevronDown, Route as RouteIcon, ChevronRight, ClipboardList, Folder, ListMusic, Music, Newspaper, Plus, Trash2, ChevronsUpDown } from 'lucide-react';
+import { isSameSong } from '../lib/sameSong';
 import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
 import { readStoredString, removeStoredString, writeStoredString } from '../lib/safeStorage';
@@ -90,7 +91,7 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
     refreshBandTrash,
     createBand,
     addBandPressKit,
-    addSongToBandLibrary,
+    copySongToBandLibrary,
     addBandSongList,
     addSongToBandSongList,
     addBandSetlist,
@@ -535,27 +536,31 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
     Object.values(bandSongsByBandId).flat().find((entry) => entry.id === songId)
   );
 
-  const ensureBandLibraryHasSong = async (bandId: string, songId: string) => {
-    const alreadyInLibrary = (bandSongsByBandId[bandId] ?? []).some((song) => song.id === songId);
-    if (alreadyInLibrary) return true;
+  /**
+   * The id the dropped song has in this band: its own, or that of the band's copy of it, which is
+   * made when there is none yet. Null (with the reason shown) when that didn't work.
+   */
+  const songIdInBand = async (bandId: string, songId: string): Promise<string | null> => {
+    const bandSongs = bandSongsByBandId[bandId] ?? [];
+    if (bandSongs.some((song) => song.id === songId)) return songId;
 
     const song = findSongById(songId);
-    if (!song) return false;
+    if (!song) return null;
+    const existingCopy = bandSongs.find((entry) => isSameSong(entry, song));
+    if (existingCopy) return existingCopy.id;
 
-    const error = await addSongToBandLibrary(bandId, song);
-    return error === null;
+    const copy = await copySongToBandLibrary(bandId, song);
+    if (copy.error) toast.error(copy.error);
+    return copy.songId;
   };
 
   const handleBandLibraryDrop = async (event: React.DragEvent<HTMLDivElement>, bandId: string) => {
     const songId = readSongIdFromDrag(event);
     if (!songId) return;
 
-    const song = findSongById(songId);
-    if (!song) return;
-
     event.preventDefault();
-    await addSongToBandLibrary(bandId, song);
     setBandLibraryDropTargetId(null);
+    await songIdInBand(bandId, songId);
   };
 
   const handleBandSongListDrop = async (event: React.DragEvent<HTMLDivElement>, bandId: string, songListId: string) => {
@@ -563,12 +568,10 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
     if (!songId) return;
 
     event.preventDefault();
-
-    const ready = await ensureBandLibraryHasSong(bandId, songId);
-    if (ready) {
-      await addSongToBandSongList(bandId, songListId, songId);
-    }
     setBandSongListDropTargetId(null);
+    const ownId = await songIdInBand(bandId, songId);
+    const error = ownId && await addSongToBandSongList(bandId, songListId, ownId);
+    if (error) toast.error(error);
   };
 
   const handleBandSetlistDrop = async (event: React.DragEvent<HTMLDivElement>, bandId: string, setlistId: string) => {
@@ -576,12 +579,10 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
     if (!songId) return;
 
     event.preventDefault();
-
-    const ready = await ensureBandLibraryHasSong(bandId, songId);
-    if (ready) {
-      await addSongToBandSetlist(bandId, setlistId, songId);
-    }
     setBandSetlistDropTargetId(null);
+    const ownId = await songIdInBand(bandId, songId);
+    const error = ownId && await addSongToBandSetlist(bandId, setlistId, ownId);
+    if (error) toast.error(error);
   };
 
   const isSongDrag = (types: readonly string[]) => (

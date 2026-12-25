@@ -22,7 +22,7 @@ export const UKULELE_CHORDS: Record<string, number[]> = {
   'D#m':  [3, 3, 2, 1],
   Em:     [0, 4, 3, 2],
   Fm:     [1, 0, 1, 3],
-  'F#m':  [2, 0, 2, 2],
+  'F#m':  [2, 1, 2, 0],
   Gm:     [0, 2, 3, 1],
   'G#m':  [4, 3, 4, 2],
   Am:     [2, 0, 0, 0],
@@ -58,7 +58,7 @@ export const UKULELE_CHORDS: Record<string, number[]> = {
   Cmaj7:   [0, 0, 0, 2],
   'C#maj7':[1, 1, 1, 3],
   Dmaj7:   [2, 2, 2, 4],
-  'D#maj7':[3, 3, 3, 0],
+  'D#maj7':[3, 3, 3, 5],
   Emaj7:   [1, 3, 0, 2],
   Fmaj7:   [2, 4, 1, 3],
   'F#maj7':[3, 5, 2, 4],
@@ -77,7 +77,7 @@ export const UKULELE_CHORDS: Record<string, number[]> = {
   'F#6':   [3, 3, 2, 4],
   G6:      [0, 2, 0, 2],
   'G#6':   [1, 3, 1, 3],
-  A6:      [2, 1, 2, 0],
+  A6:      [2, 4, 2, 4],
   'A#6':   [0, 2, 1, 1],
   B6:      [1, 3, 2, 2],
   // Minor 6th
@@ -90,7 +90,7 @@ export const UKULELE_CHORDS: Record<string, number[]> = {
   'F#m6':  [2, 3, 2, 4],
   Gm6:     [0, 2, 0, 1],
   'G#m6':  [1, 3, 1, 2],
-  Am6:     [2, 0, 2, 0],
+  Am6:     [2, 4, 2, 3],
   'A#m6':  [0, 1, 1, 1],
   Bm6:     [1, 2, 2, 2],
   // Suspended 2nd
@@ -99,8 +99,8 @@ export const UKULELE_CHORDS: Record<string, number[]> = {
   Esus2:   [4, 4, 2, 2],
   Fsus2:   [0, 0, 1, 3],
   Gsus2:   [0, 2, 3, 0],
-  Asus2:   [2, 2, 0, 2],
-  Bsus2:   [4, 4, 2, 4],
+  Asus2:   [2, 4, 5, 2],
+  Bsus2:   [4, 1, 2, 2],
   // Suspended 4th
   Csus4:   [0, 0, 1, 3],
   Dsus4:   [0, 2, 3, 0],
@@ -108,5 +108,5 @@ export const UKULELE_CHORDS: Record<string, number[]> = {
   Fsus4:   [3, 0, 1, 1],
   Gsus4:   [0, 2, 3, 3],
   Asus4:   [2, 2, 0, 0],
-  Bsus4:   [2, 0, 2, 2],
+  Bsus4:   [4, 4, 2, 2],
 };

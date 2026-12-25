@@ -164,7 +164,7 @@ export default function SongAttachments({ song, user, bandId }: Props) {
   });
   const { refreshBandTrash } = useBands();
   const storageQuotaBytes = user.storageQuotaBytes;
-  const { usedBytes } = useStorageUsage(user.id);
+  const { usedBytes } = useStorageUsage(user.id, storageQuotaBytes, bandId);
 
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);

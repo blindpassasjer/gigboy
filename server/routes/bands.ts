@@ -3,6 +3,8 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { bandInvites, bandMembers, bands } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
+import { getBandStorageKeys } from '../lib/storageQuota.js';
+import { localStorageAdapter } from '../storage/localStorageAdapter.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { toBandApi } from '../lib/band.js';
 import { canInviteWithSignup, inviterStillInBand } from '../lib/bandSignup.js';
@@ -95,8 +97,11 @@ bandsRouter.delete('/:id', async (req, res) => {
       res.status(403).json({ error: 'Only the band owner can delete the band.' });
       return;
     }
-    // ON DELETE CASCADE removes band_members, band_invites, and any songs/song_lists/setlists with this band_id.
+    // ON DELETE CASCADE removes band_members, band_invites, and any songs/song_lists/setlists with this band_id,
+    // but not the band's files, which can't be found any more once those are gone.
+    const files = await getBandStorageKeys(req.params.id);
     await db.delete(bands).where(eq(bands.id, req.params.id));
+    await Promise.all(files.map((key) => localStorageAdapter.delete(key)));
     res.json({});
   } catch (err) {
     console.error('Failed to delete band:', err);

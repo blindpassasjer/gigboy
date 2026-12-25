@@ -156,6 +156,7 @@ bandSetlistSessionRouter.get('/', async (req, res) => {
 bandSetlistSessionRouter.get('/stream', async (req, res) => {
   if (!(await verifySetlist(req, res))) return;
   const { setlistId } = routeParams(req);
+  if (res.destroyed) return; // gave up while waiting: 'close' has been and gone, below would miss it
 
   const room = getRoom(setlistId);
 
@@ -178,11 +179,10 @@ bandSetlistSessionRouter.get('/stream', async (req, res) => {
   const sub: Subscriber = { res, userId: req.userId! };
   room.subs.add(sub);
 
-  send(sub, await loadState(setlistId, room.hostUserId));
-
   const keepAlive = setInterval(() => res.write(': keepalive\n\n'), 25000);
 
-  req.on('close', () => {
+  // Before anything else is waited for, or a connection closing meanwhile would stay in the room.
+  res.on('close', () => {
     clearInterval(keepAlive);
     room.subs.delete(sub);
     if (room.hostUserId === sub.userId && ![...room.subs].some((s) => s.userId === sub.userId)) {
@@ -192,6 +192,9 @@ bandSetlistSessionRouter.get('/stream', async (req, res) => {
     }
     if (room.subs.size === 0) rooms.delete(setlistId);
   });
+
+  const state = await loadState(setlistId, room.hostUserId);
+  if (room.subs.has(sub)) send(sub, state);
 });
 
 bandSetlistSessionRouter.post('/claim', async (req, res) => {

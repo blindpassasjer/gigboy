@@ -367,6 +367,11 @@ function gigKey(title: string, startsAt: string): string {
   return `${title.trim().toLowerCase()}\u0000${new Date(startsAt).getTime()}`;
 }
 
+/** Items may share a name; links by name go to the first. */
+function remember(idByKey: Map<string, string>, key: string, id: string) {
+  if (!idByKey.has(key)) idByKey.set(key, id);
+}
+
 /**
  * Adds one band folder's content to `bandId`. Safe to run twice: anything the band already has
  * (matched by name) is skipped, so a second import only fills in what's missing. Songs are
@@ -396,10 +401,11 @@ export async function importBandIntoBand(
   ]);
 
   const songIdByKey = new Map(songs.map((song) => [songMatchKey(song.title, song.artist), song.id]));
+  const songsBefore = new Set(songIdByKey.keys());
   let songOrder = songs.reduce((max, song) => Math.max(max, song.sortOrder ?? -1), -1) + 1;
   for (const { fields, recordings } of plan.songs) {
     const key = songMatchKey(fields.title, fields.artist);
-    if (songIdByKey.has(key)) {
+    if (songsBefore.has(key)) {
       result.skipped.songs += 1;
       result.skipped.recordings += recordings.length;
       step();
@@ -410,7 +416,7 @@ export async function importBandIntoBand(
     try {
       const created = await api.songs.create(bandId, { ...fields, id: generateId(), sortOrder: songOrder, createdAt: now, updatedAt: now });
       songOrder += 1;
-      songIdByKey.set(key, created.id);
+      remember(songIdByKey, key, created.id);
       result.added.songs += 1;
       step();
       for (const recording of recordings) {
@@ -439,17 +445,18 @@ export async function importBandIntoBand(
   };
 
   const songListIdByName = new Map(songLists.map((list) => [nameKey(list.name), list.id]));
+  const songListsBefore = new Set(songListIdByName.keys());
   for (const list of plan.songLists) {
-    if (songListIdByName.has(nameKey(list.name))) { result.skipped.songLists += 1; step(); continue; }
+    if (songListsBefore.has(nameKey(list.name))) { result.skipped.songLists += 1; step(); continue; }
     try {
       const created = await api.songLists.create(bandId, {
         id: generateId(),
         name: list.name,
         icon: list.icon,
         songIds: songIdsFor(list.songs),
-        sortOrder: songListIdByName.size,
+        sortOrder: songLists.length + result.added.songLists,
       });
-      songListIdByName.set(nameKey(list.name), created.id);
+      remember(songListIdByName, nameKey(list.name), created.id);
       result.added.songLists += 1;
     } catch {
       result.failed.push(list.name);
@@ -458,8 +465,9 @@ export async function importBandIntoBand(
   }
 
   const setlistIdByName = new Map(setlists.map((setlist) => [nameKey(setlist.name), setlist.id]));
+  const setlistsBefore = new Set(setlistIdByName.keys());
   for (const setlist of plan.setlists) {
-    if (setlistIdByName.has(nameKey(setlist.name))) { result.skipped.setlists += 1; step(); continue; }
+    if (setlistsBefore.has(nameKey(setlist.name))) { result.skipped.setlists += 1; step(); continue; }
     // Rebuild the order with breaks, counting only the songs this band actually has.
     const songIds: string[] = [];
     const songNotes: Record<string, string> = {};
@@ -495,9 +503,9 @@ export async function importBandIntoBand(
         songIds,
         songNotes: Object.keys(songNotes).length > 0 ? songNotes : undefined,
         breaks: Object.keys(breaks).length > 0 ? breaks : undefined,
-        sortOrder: setlistIdByName.size,
+        sortOrder: setlists.length + result.added.setlists,
       });
-      setlistIdByName.set(nameKey(setlist.name), created.id);
+      remember(setlistIdByName, nameKey(setlist.name), created.id);
       result.added.setlists += 1;
     } catch {
       result.failed.push(setlist.name);
@@ -506,8 +514,9 @@ export async function importBandIntoBand(
   }
 
   const riderIdByName = new Map(riders.map((rider) => [nameKey(rider.name), rider.id]));
+  const ridersBefore = new Set(riderIdByName.keys());
   for (const rider of plan.riders) {
-    if (riderIdByName.has(nameKey(rider.name))) { result.skipped.riders += 1; step(); continue; }
+    if (ridersBefore.has(nameKey(rider.name))) { result.skipped.riders += 1; step(); continue; }
     const now = new Date().toISOString();
     try {
       const created = await api.riders.create(bandId, {
@@ -519,11 +528,11 @@ export async function importBandIntoBand(
         logisticsNotes: rider.logisticsNotes,
         items: rider.items as StageplotItem[] | undefined,
         drawingLayers: rider.drawingLayers as SongHandNoteDocument[] | undefined,
-        sortOrder: riderIdByName.size,
+        sortOrder: riders.length + result.added.riders,
         createdAt: now,
         updatedAt: now,
       });
-      riderIdByName.set(nameKey(rider.name), created.id);
+      remember(riderIdByName, nameKey(rider.name), created.id);
       result.added.riders += 1;
     } catch {
       result.failed.push(rider.name);
@@ -532,11 +541,12 @@ export async function importBandIntoBand(
   }
 
   const tourIdByName = new Map(tours.map((tour) => [nameKey(tour.name), tour.id]));
+  const toursBefore = new Set(tourIdByName.keys());
   for (const tour of plan.tours) {
-    if (tourIdByName.has(nameKey(tour.name))) { result.skipped.tours += 1; step(); continue; }
+    if (toursBefore.has(nameKey(tour.name))) { result.skipped.tours += 1; step(); continue; }
     try {
-      const created = await api.tours.create(bandId, { id: generateId(), name: tour.name, icon: tour.icon, sortOrder: tourIdByName.size });
-      tourIdByName.set(nameKey(tour.name), created.id);
+      const created = await api.tours.create(bandId, { id: generateId(), name: tour.name, icon: tour.icon, sortOrder: tours.length + result.added.tours });
+      remember(tourIdByName, nameKey(tour.name), created.id);
       result.added.tours += 1;
     } catch {
       result.failed.push(tour.name);
@@ -546,9 +556,10 @@ export async function importBandIntoBand(
 
   // Press kits before gigs so a gig can attach its kit; the kits' listed gigs are linked after.
   const kitIdByName = new Map(pressKits.map((kit) => [nameKey(kit.name), kit.id]));
+  const pressKitsBefore = new Set(kitIdByName.keys());
   const newKits: { kit: PressKit; listedGigs: ImportPressKit['listedGigs'] }[] = [];
   for (const kit of plan.pressKits) {
-    if (kitIdByName.has(nameKey(kit.name))) { result.skipped.pressKits += 1; step(); continue; }
+    if (pressKitsBefore.has(nameKey(kit.name))) { result.skipped.pressKits += 1; step(); continue; }
     const imageIds: string[] = [];
     for (const file of kit.imageFiles) {
       try {
@@ -573,7 +584,7 @@ export async function importBandIntoBand(
         selectedPresaveUrls: kit.selectedPresaveUrls,
         createdAt: new Date().toISOString(),
       });
-      kitIdByName.set(nameKey(kit.name), created.id);
+      remember(kitIdByName, nameKey(kit.name), created.id);
       newKits.push({ kit: created, listedGigs: kit.listedGigs });
       result.added.pressKits += 1;
     } catch {
@@ -583,10 +594,11 @@ export async function importBandIntoBand(
   }
 
   const gigIdByKey = new Map(gigs.map((gig) => [gigKey(gig.title, gig.startsAt), gig.id]));
+  const gigsBefore = new Set(gigIdByKey.keys());
   const lookup = (map: Map<string, string>, name: string | undefined) => (name ? map.get(nameKey(name)) : undefined);
   for (const gig of plan.gigs) {
     const key = gigKey(gig.title, gig.startsAt);
-    if (gigIdByKey.has(key)) { result.skipped.gigs += 1; step(); continue; }
+    if (gigsBefore.has(key)) { result.skipped.gigs += 1; step(); continue; }
     const songListIds = gig.songLists
       .map((name) => lookup(songListIdByName, name))
       .filter((id): id is string => Boolean(id));
@@ -614,7 +626,7 @@ export async function importBandIntoBand(
         songIds: gig.songs.length > 0 ? songIdsFor(gig.songs) : undefined,
         songListIds: songListIds.length > 0 ? songListIds : undefined,
       });
-      gigIdByKey.set(key, created.id);
+      remember(gigIdByKey, key, created.id);
       result.added.gigs += 1;
     } catch {
       result.failed.push(gig.title || gig.startsAt.slice(0, 10));

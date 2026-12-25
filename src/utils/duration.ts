@@ -14,12 +14,18 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 /**
- * Parses a duration entered as `m:ss`, `mm:ss`, or a plain number of seconds.
+ * Parses a duration entered as `m:ss`, `mm:ss`, `h:mm:ss`, or a plain number of seconds.
  * Returns undefined for empty/unparseable input.
  */
 export function parseDuration(input: string): number | undefined {
   const trimmed = input.trim();
   if (!trimmed) return undefined;
+
+  const hoursMatch = trimmed.match(/^(\d+):([0-5]?\d):([0-5]?\d)$/);
+  if (hoursMatch) {
+    const [, h, m, s] = hoursMatch.map(Number);
+    return h * 3600 + m * 60 + s;
+  }
 
   const colonMatch = trimmed.match(/^(\d+):([0-5]?\d)$/);
   if (colonMatch) {

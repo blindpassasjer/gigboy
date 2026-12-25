@@ -88,16 +88,27 @@ function parseLine(raw: string, sourceLine: number): ParsedLine {
 const SECTION_START_RE = /^\{start_of_(\w+)(?::([^}]*))?\}$/;
 const SECTION_END_RE = /^\{end_of_(\w+)(?::[^}]*)?\}$/;
 
+const SHORT_SECTION_RE = /^\s*\{([se])o([cvbt])\s*(?=[:}])/i;
+const SHORT_SECTIONS: Record<string, string> = { c: 'chorus', v: 'verse', b: 'bridge', t: 'tab' };
+
+/** Spells out the short section names of ChordPro files from other apps, e.g. {soc} for {start_of_chorus}. */
+function spellOutSection(line: string): string {
+  return line.replace(SHORT_SECTION_RE, (_, edge: string, section: string) =>
+    `{${edge.toLowerCase() === 's' ? 'start' : 'end'}_of_${SHORT_SECTIONS[section.toLowerCase()]}`);
+}
+
+const TAB_START_RE = /^\{start_of_tab(?::[^}]*)?\}$/;
+
 /** Consume a {start_of_tab}...{end_of_tab} block starting at i+1. Returns the tab lines and new i. */
 function consumeTabBlock(rawLines: string[], startI: number): { tabLines: string[]; nextI: number } {
   const tabLines: string[] = [];
   let i = startI + 1;
   while (i < rawLines.length) {
     const inner = rawLines[i].trim().toLowerCase();
-    if (inner === '{end_of_tab}' || inner === '{eot}') { i++; break; }
+    if (inner === '{end_of_tab}') { i++; break; }
     // Missing {end_of_tab}: bail out at the next directive-looking line instead of
     // swallowing the rest of the song as tab data.
-    if (/^\{[^}]*\}$/.test(inner) && inner !== '{start_of_tab}' && inner !== '{sot}') break;
+    if (/^\{[^}]*\}$/.test(inner) && !TAB_START_RE.test(inner)) break;
     tabLines.push(rawLines[i]);
     i++;
   }
@@ -124,7 +135,7 @@ function consumeStrumBlock(rawLines: string[], startI: number): { strumLines: st
  * Tab and strum blocks are collapsed into 'tab' / 'strum' lines.
  * Section blocks (start_of_* / end_of_*) are grouped into 'section' lines with nested content. */
 export function parseChordPro(text: string): ParsedLine[] {
-  const rawLines = text.split('\n');
+  const rawLines = text.split('\n').map(spellOutSection);
 
   function parseRange(startI: number, endI: number): ParsedLine[] {
     const result: ParsedLine[] = [];
@@ -134,7 +145,7 @@ export function parseChordPro(text: string): ParsedLine[] {
       const trimmed = rawLines[i].trim().toLowerCase();
 
       // Tab block
-      if (trimmed === '{start_of_tab}' || trimmed === '{sot}') {
+      if (TAB_START_RE.test(trimmed)) {
         const { tabLines, nextI } = consumeTabBlock(rawLines, i);
         result.push({ type: 'tab', tabLines, raw: '' });
         i = nextI;
@@ -223,7 +234,8 @@ const FLAT_NOTES  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb',
 const ENHARMONIC_EQUIVALENTS: Record<string, string> = { Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C' };
 
 function transposeNote(note: string, semitones: number): string {
-  const normalized = ENHARMONIC_EQUIVALENTS[note] ?? note;
+  const plain = note.replace('♯', '#').replace('♭', 'b');
+  const normalized = ENHARMONIC_EQUIVALENTS[plain] ?? plain;
   const scale = normalized.includes('b') ? FLAT_NOTES : SHARP_NOTES;
   const idx = scale.indexOf(normalized);
   if (idx === -1) return note;
@@ -269,10 +281,17 @@ export function replaceChordOccurrence(
 export function transposeChord(chord: string, semitones: number): string {
   if (semitones === 0) return chord;
   // Match root note (e.g. "C", "D#", "Bb") and the rest (e.g. "m7", "maj", "/G")
-  const match = chord.match(/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
+  const match = chord.match(/^([A-G][#b♯♭]?)(.*?)(?:\/([A-G][#b♯♭]?))?$/);
   if (!match) return chord;
   const [, root, quality, bass] = match;
   const newRoot = transposeNote(root, semitones);
   const newBass = bass ? '/' + transposeNote(bass, semitones) : '';
   return `${newRoot}${quality}${newBass}`;
+}
+
+/** Transposes a song's key as people write it: also "em", or the German "H" for B. */
+export function transposeKey(key: string, semitones: number): string {
+  const written = key.trim();
+  if (semitones === 0) return written;
+  return transposeChord(written.replace(/^[a-h]/, (note) => note.toUpperCase()).replace(/^H/, 'B'), semitones);
 }

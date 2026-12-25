@@ -10,7 +10,7 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ db: null as unknown as import('drizzle-orm/node-postgres').NodePgDatabase<Record<string, unknown>>, ready: null as unknown as Promise<void> }));
+const h = vi.hoisted(() => ({ db: null as unknown as import('drizzle-orm/node-postgres').NodePgDatabase<Record<string, unknown>>, ready: null as unknown as Promise<void>, client: null as unknown as import('@electric-sql/pglite').PGlite }));
 
 vi.mock('../db/client.js', async () => {
   const { PGlite } = await import('@electric-sql/pglite');
@@ -48,11 +48,13 @@ vi.mock('../db/client.js', async () => {
         ('b1', 'leader', 'editor'), ('b1', 'follower', 'editor');
       INSERT INTO setlists (id, band_id, name) VALUES
         ('s1','b1','Set 1'),('s2','b1','Set 2'),('s3','b1','Set 3'),
-        ('s4','b1','Set 4'),('s5','b1','Set 5'),('s6','b1','Set 6');
+        ('s4','b1','Set 4'),('s5','b1','Set 5'),('s6','b1','Set 6'),
+        ('s7','b1','Set 7'),('s8','b1','Set 8'),('s9','b1','Set 9'),('s10','b1','Set 10');
     `);
   })();
 
   h.db = db as never;
+  h.client = client;
   return { db };
 });
 
@@ -270,5 +272,91 @@ describe('solo / follow lead', () => {
 
     streams.forEach((s) => s.close());
     sixth.close();
+  });
+
+  it('tells followers when the leader drops out, and lets someone else take over', async () => {
+    const leader = openStream('s7', 'leader');
+    const follower = openStream('s7', 'follower');
+    await Promise.all([leader.response(), follower.response()]);
+    await follower.next();
+    await post('s7', '/claim', 'leader');
+    await follower.next();
+    const playback = {
+      songIndex: 0, seconds: 0, at: Date.now(), running: true, duration: 180,
+      downbeatAt: null, countInBeats: 0, bpm: null, beatsPerBar: 4,
+    };
+    await post('s7', '/', 'leader', { playback });
+    await follower.next();
+
+    leader.close();
+    // A blip on the leader's connection doesn't stop the band's scrolling.
+    expect(await follower.next()).toMatchObject({ hostUserId: null, host: null, playback });
+
+    // A new leader starts afresh, in the place where the band was.
+    expect((await post('s7', '/claim', 'follower')).status).toBe(200);
+    expect(await follower.next()).toMatchObject({ hostUserId: 'follower', playback: null });
+    follower.close();
+  });
+
+  it('keeps the lead while the leader still has another window open', async () => {
+    const first = openStream('s8', 'leader');
+    const second = openStream('s8', 'leader');
+    const follower = openStream('s8', 'follower');
+    await Promise.all([first.response(), second.response(), follower.response()]);
+    await follower.next();
+    await post('s8', '/claim', 'leader');
+    await follower.next();
+
+    first.close();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await post('s8', '/', 'leader', { songIndex: 1 });
+    expect(await follower.next()).toMatchObject({ hostUserId: 'leader', songIndex: 1 });
+    second.close();
+    follower.close();
+  });
+
+  it('forgets a connection that closed before its first message was ready', async () => {
+    // A phone on a poor connection gives up and retries; it must not use up its streams that way.
+    let release = () => {};
+    const busy = h.client.runExclusive(() => new Promise<void>((resolve) => { release = resolve; }));
+    const givenUp = Array.from({ length: 5 }, () => openStream('s9', 'follower'));
+    givenUp.forEach((stream) => { stream.response().catch(() => {}); });
+    await new Promise((resolve) => setTimeout(resolve, 100)); // the server has them, waiting for the database
+    givenUp.forEach((stream) => stream.close());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    release();
+    await busy;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    const stream = openStream('s9', 'follower');
+    expect((await stream.response()).status).toBe(200);
+    stream.close();
+  });
+
+  it('keeps playback within sensible limits', async () => {
+    const leader = openStream('s10', 'leader');
+    await leader.response();
+    await post('s10', '/claim', 'leader');
+    const now = Date.now();
+    const sent = async (patch: object) => {
+      const playback = {
+        songIndex: 0, seconds: 0, at: now, running: true, duration: 180,
+        downbeatAt: now, countInBeats: 4, bpm: 120, beatsPerBar: 4, ...patch,
+      };
+      return ((await (await post('s10', '/', 'leader', { playback })).json()) as { playback: unknown }).playback;
+    };
+    expect(await sent({ extra: 'dropped' })).not.toHaveProperty('extra');
+    // Off the scale: the place can't be trusted, so there's no playback.
+    expect(await sent({ at: now - 3 * 86_400_000 })).toBeNull();
+    expect(await sent({ seconds: -1 })).toBeNull();
+    // Details that make no sense fall back on their own.
+    expect(await sent({ duration: 0, bpm: 5000, beatsPerBar: 99, countInBeats: 1000, running: 'yes' }))
+      .toMatchObject({ duration: null, bpm: null, beatsPerBar: 4, countInBeats: 0, running: false });
+    leader.close();
+  });
+
+  it("refuses a setlist that isn't this band's", async () => {
+    expect((await fetch(url('nope', '/'), { headers: { 'x-user-id': 'leader' } })).status).toBe(404);
+    expect((await post('nope', '/claim', 'leader')).status).toBe(404);
   });
 });

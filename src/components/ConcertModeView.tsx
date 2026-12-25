@@ -42,7 +42,7 @@ import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } fr
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
 import { chordDiagramInstrument, chordNotationPreference, DEFAULT_DOWNBEAT_COLOR, downbeatColorCss } from '../lib/userPreferences';
-import { transposeChord, type ChordNotation } from '../utils/chordParser';
+import { transposeKey, type ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { clampScrollSeconds, SCROLL_SECONDS_MAX, SCROLL_SECONDS_MIN } from '../lib/songScroll';
@@ -672,6 +672,22 @@ export default function ConcertModeView({
       return Math.min(Math.max(current, 0), songs.length - 1);
     });
   }, [songs.length]);
+
+  // The setlist can change while it's open here (a bandmate moves a song): stay on the song being
+  // played. A follower goes by the leader's place in the list instead.
+  const shownRef = useRef({ songs, id: activeSong?.id });
+  const followsLeader = session?.mode === 'follow';
+  useLayoutEffect(() => {
+    const before = shownRef.current;
+    const moved = before.songs !== songs && !followsLeader && activeSong?.id !== before.id
+      ? songs.findIndex((song) => song.id === before.id)
+      : -1;
+    shownRef.current = { songs, id: moved >= 0 ? before.id : activeSong?.id };
+    if (moved < 0) return;
+    targetPageRef.current = currentPageInSong;
+    setCurrentIndex(moved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list or the song changes
+  }, [songs, activeSong?.id]);
 
   // Keep the screen awake for the duration of the show. The lock is released
   // automatically by the browser when the tab is hidden, so re-acquire it on
@@ -2189,7 +2205,7 @@ export default function ConcertModeView({
     if (!next) return null;
     // What to get ready for: the key it's played in, and this member's capo — including
     // taking it off when this song has one and the next doesn't.
-    const key = next.key?.trim() ? transposeChord(next.key.trim(), next.preferredTranspose ?? 0) : null;
+    const key = next.key?.trim() ? transposeKey(next.key, next.preferredTranspose ?? 0) : null;
     const thisCapo = songs[index] ? capoBySongId?.[songs[index].id] ?? 0 : 0;
     const capo = capoLabel(next) ?? (thisCapo > 0 ? t('concert.noCapo') : null);
     const hints = [key && t('concert.key', { key }), capo].filter(Boolean).join(' · ');
@@ -2647,7 +2663,7 @@ export default function ConcertModeView({
 
       {breakOpen && songs[currentIndex + 1] && (() => {
         const next = songs[currentIndex + 1];
-        const key = next.key?.trim() ? transposeChord(next.key.trim(), next.preferredTranspose ?? 0) : null;
+        const key = next.key?.trim() ? transposeKey(next.key, next.preferredTranspose ?? 0) : null;
         const hints = [key && t('concert.key', { key }), capoLabel(next)]
           .filter(Boolean).join(' · ');
         const nextSetNumber = [...(breaksAfter?.keys() ?? [])].filter((i) => i <= currentIndex).length + 1;
