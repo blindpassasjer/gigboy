@@ -1084,6 +1084,14 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 .song-filter-toggle.active { border-color: var(--accent); color: var(--accent); }
 .song-list-controls > .song-filter-toggle { flex: none; justify-content: center; min-width: 2.5rem; }
+/* On touch screens the view toggle's buttons get the 44px touch minimum, which made the toggle and
+   the sort button (stretched to the row) taller than the search field and filter button. Give the
+   whole row the touch height instead, with the toggle's buttons filling it. */
+@media (pointer: coarse) {
+  .song-list-controls > * { height: 44px; }
+  .song-list-controls .search-input { height: 100%; }
+  .song-list-controls .view-toggle-btn { min-height: 0; height: 100%; }
+}
 
 .song-filter-toggle--compact {
   position: absolute;
