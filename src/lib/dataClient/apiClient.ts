@@ -1,4 +1,5 @@
 import i18n from '../../i18n';
+import { serverFetch } from '../serverFetch';
 import { translateServerError } from '../../i18n/serverErrors';
 import type { Band, Gig, GigAvailability, InputList, PressKit, Setlist, Song, SongList, Tour } from '../../types';
 import type { User } from '../../context/AuthContext';
@@ -52,7 +53,7 @@ function translateErrorField(data: unknown): unknown {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await serverFetch(`${API_BASE}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
@@ -175,7 +176,7 @@ const bandsClient: BandsClient = {
 
 const publicRidersClient: PublicRidersClient = {
   async get(bandId, riderId) {
-    const response = await fetch(`${API_BASE}/public/bands/${bandId}/riders/${riderId}`);
+    const response = await serverFetch(`${API_BASE}/public/bands/${bandId}/riders/${riderId}`);
     if (response.status === 404) return null;
 
     if (!response.ok) {
@@ -195,7 +196,7 @@ const publicRidersClient: PublicRidersClient = {
 
 const publicPressKitsClient: PublicPressKitsClient = {
   async get(token) {
-    const response = await fetch(`${API_BASE}/public/press-kits/${token}`);
+    const response = await serverFetch(`${API_BASE}/public/press-kits/${token}`);
     if (response.status === 404) return null;
 
     if (!response.ok) {
@@ -280,7 +281,7 @@ const bandPressKitSharesClient: PressKitSharesClient = {
  * deliberately omits a `Content-Type` header so the browser sets the multipart boundary.
  */
 async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await serverFetch(`${API_BASE}${path}`, {
     method: 'POST',
     credentials: 'include',
     body: formData,

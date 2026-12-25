@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { serverFetch } from './serverFetch';
 import { translateServerError } from '../i18n/serverErrors';
 import type { LyricNoteDocument } from '../types';
 import { isDemoMode } from './demo/demoMode';
@@ -19,7 +20,7 @@ function notesUrl(bandId: string, songId: string): string {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await serverFetch(path, {
     ...init,
     credentials: 'include',
     headers: {

@@ -1732,6 +1732,7 @@
     "failedToDeleteAccount": "No se pudo eliminar la cuenta."
   },
   "dataErrors": {
+    "noConnection": "Sin conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     "lookUpInvite": "No se pudo consultar la invitación.",
     "createAccount": "No se pudo crear la cuenta.",
     "restoreItem": "No se pudo restaurar el elemento.",

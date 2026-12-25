@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { serverFetch } from './serverFetch';
 import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import type { SessionPlayback } from '../utils/bandPlayback';
@@ -35,7 +36,7 @@ function sessionBase(bandId: string, setlistId: string): string {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await serverFetch(path, {
     ...init,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },

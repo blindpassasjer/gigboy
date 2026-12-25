@@ -373,6 +373,7 @@
     "failedToDeleteAccount": "Failed to delete account."
   },
   "dataErrors": {
+    "noConnection": "No connection to the server. Check your connection and try again.",
     "lookUpInvite": "Failed to look up invite.",
     "createAccount": "Failed to create account.",
     "restoreItem": "Failed to restore item.",

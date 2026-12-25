@@ -1733,6 +1733,7 @@
     "failedToDeleteAccount": "Impossibile eliminare l'account."
   },
   "dataErrors": {
+    "noConnection": "Nessuna connessione al server. Controlla la connessione e riprova.",
     "lookUpInvite": "Impossibile verificare l'invito.",
     "createAccount": "Impossibile creare l'account.",
     "restoreItem": "Impossibile ripristinare l'elemento.",

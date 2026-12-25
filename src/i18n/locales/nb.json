@@ -1690,6 +1690,7 @@
     "failedToDeleteAccount": "Kunne ikke slette kontoen."
   },
   "dataErrors": {
+    "noConnection": "Ingen forbindelse med serveren. Sjekk tilkoblingen og prøv igjen.",
     "lookUpInvite": "Kunne ikke slå opp invitasjonen.",
     "createAccount": "Kunne ikke opprette kontoen.",
     "restoreItem": "Kunne ikke gjenopprette elementet.",

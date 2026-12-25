@@ -8,6 +8,29 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- **Disabling a rider's public link** now really turns it off. It said "Public link disabled" while the
+  page stayed open to anyone with the link. If you turned one off earlier, do it once more.
+- Bandmates no longer undo each other's changes. Adding a song to a setlist or songlist, editing a
+  song, or deleting a setlist, songlist or rider used to put back your copy of everything else in it.
+- Importing a setlist or songlist file into an existing one keeps every song and note, not just the last.
+- Press kits: adding a video, picture or date no longer brings back the text from before your last
+  edit.
+- Text typed just before leaving a press kit or rider is saved, and so are rider notes you clear.
+- Adding a song from another band works again, from the library and by dragging it.
+- Restoring from the trash: press kits show up straight away, gigs keep their tour, setlist, rider and
+  press kit, songs keep their date, length and scroll speed, and files come back even when whoever
+  uploaded them has left.
+- Restoring an old version of a song keeps the version you replaced in its history, and the first edit
+  of an older song keeps the original.
+- Concert mode always opens with the band's latest setlist, looks for changes at each song when playing
+  together, and stays on the song you're playing if the list changes.
+- Followers reconnect by themselves after the server has been restarted.
+- Pages show what bandmates have changed when you come back to the app after a while.
+- The check for storage space on recordings and files counts what the band already uses.
+- When the server can't be reached, messages say so in your language instead of "Failed to fetch".
+- The key and capo buttons stay inside the song card on small phones.
+
 ## [0.7.2] - 2026-12-24
 
 ### Added
