@@ -174,7 +174,7 @@ function hChordToB(token: string): string {
 }
 
 function hChordRowToB(line: string): string {
-  return line.replace(/\S+/g, hChordToB);
+  return line.replace(/[^\s|]+/g, hChordToB);
 }
 
 /**
@@ -189,7 +189,7 @@ function convertHNotation(text: string): string {
   const usesHNotation = lines.some((line) => {
     const converted = hChordRowToB(line);
     if (converted === line || !lineLooksLikeChordRow(converted)) return false;
-    return line.trim().split(/\s+/).some((token) => CHORD_TOKEN_RE.test(token));
+    return line.split(/[\s|]+/).some((token) => CHORD_TOKEN_RE.test(token));
   });
   if (!usesHNotation) return text;
 
@@ -314,15 +314,16 @@ function lineLooksLikeChordRow(line: string): boolean {
 
 /**
  * A row of chords with no lyrics under it (an intro, a riff): `[Em] [D] | [Am] [Em] (x4)`. Bar
- * lines and a repeat count are kept, since they tell the player how the chords fall.
+ * lines and repeat counts are kept, since they tell the player how the chords fall.
  */
 function chordOnlyRow(chordRow: string, tokens: Array<{ chord: string; index: number }>): string {
   const bars = [...chordRow.matchAll(/\|/g)].map((m) => ({ text: '|', index: m.index ?? 0 }));
-  const items = [...tokens.map((t) => ({ text: `[${t.chord}]`, index: t.index })), ...bars]
+  const repeats = [...chordRow.matchAll(/\(\s*[x×]\s*\d+\s*\)|[x×]\s*\d+/gi)]
+    .map((m) => ({ text: m[0].replace(/\s+/g, ''), index: m.index ?? 0 }));
+  return [...tokens.map((t) => ({ text: `[${t.chord}]`, index: t.index })), ...bars, ...repeats]
     .sort((a, b) => a.index - b.index)
-    .map((item) => item.text);
-  const repeat = /\(?\s*[x×]\s*\d+\s*\)?/i.exec(chordRow)?.[0].replace(/\s+/g, '');
-  return [...items, repeat].filter(Boolean).join(' ');
+    .map((item) => item.text)
+    .join(' ');
 }
 
 function mergeChordRowWithLyrics(chordRow: string, lyricRow: string): string {

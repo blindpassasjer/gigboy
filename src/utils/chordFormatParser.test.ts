@@ -95,6 +95,14 @@ E|--3--|[/tab]`);
     expect(parsed.chordpro).toContain('det [G]står med brede [Bm]bøge\n[Bm7]nær salten østerstrand');
   });
 
+  it('reads an H chord right against a bar line', () => {
+    expect(parsePastedSong('C  Hm|G\n\nHm|Em').chordpro).toBe('[C] [Bm] | [G]\n\n[Bm] | [Em]');
+  });
+
+  it('keeps every repeat count of a chord-only row where it was', () => {
+    expect(parsePastedSong('G C x2 | D Em (x4)').chordpro).toBe('[G] [C] x2 | [D] [Em] (x4)');
+  });
+
   it('leaves a lyric "Hm" alone in a song without H chords', () => {
     const parsed = parsePastedSong(['G          D', 'Der er et yndigt land', 'Hm', 'det står med brede bøge'].join('\n'));
     expect(parsed.chordpro).toContain('\nHm\n');

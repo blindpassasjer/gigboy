@@ -13268,8 +13268,8 @@ input.stageplot-legend-number:focus {
   }
 
   /* Song lists: each song is one compact row. Title on top; artist and badges share the
-     line below it (the badges stay on one line and fade out at the edge); edit and delete
-     sit at the right instead of on a line of their own. */
+     line below it (a long artist is cut short, and the badges get their own line when there
+     is no room for both); edit and delete sit at the right instead of on a line of their own. */
   .song-list {
     gap: var(--space-xs);
   }
@@ -13301,20 +13301,18 @@ input.stageplot-legend-number:focus {
   }
 
   .song-card-artist {
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: 1 1 0;
+    min-width: 4rem;
+    max-width: max-content;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .song-card-meta {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: none;
     flex-wrap: nowrap;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-    mask-image: linear-gradient(to right, #000 85%, transparent);
+    gap: var(--space-2xs);
   }
 
   .song-card-meta > * {
@@ -13369,28 +13367,27 @@ input.stageplot-legend-number:focus {
   }
 
   .setlist-song-artist {
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: 1 1 0;
+    min-width: 5rem;
+    max-width: max-content;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .setlist-song-meta {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: none;
     flex-wrap: nowrap;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-    mask-image: linear-gradient(to right, #000 85%, transparent);
   }
 
   .setlist-song-meta > * {
     flex: none;
   }
 
-  /* Only a badge or two fits on a phone row, so it shows just the key. */
-  :is(.song-card-meta, .setlist-song-meta) > :not(.song-meta-badge--key) { display: none; }
+  /* A phone row has room for what you need on stage: key, length and tempo. */
+  :is(.song-card-meta, .setlist-song-meta) > :not(.song-meta-badge--key, .song-meta-badge--duration, .song-meta-badge--tempo) {
+    display: none;
+  }
 
   /* Song page: the header drops its card frame too, and its section captions go (the
      controls say what they are). */

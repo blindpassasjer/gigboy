@@ -36,4 +36,14 @@ describe('ChordDiagram piano octaves', () => {
     fireEvent.click(screen.getByRole('button', { name: '3rd inv' })); // A4–F#5
     expect(shownOctaves()).toBe(2);
   });
+
+  it('puts the ninth lowest in the last inversion of a ninth chord', () => {
+    renderPiano('Cadd9');
+    fireEvent.click(screen.getByLabelText('Inverted chords'));
+    fireEvent.click(screen.getByRole('button', { name: '3rd inv' }));
+    const keys = [...document.querySelectorAll<HTMLElement>('.piano-diagram > div')];
+    // White keys come first, left to right. The lowest C isn't part of this voicing.
+    const lowest = keys.findIndex((key) => key.style.background !== keys[0].style.background);
+    expect(lowest).toBe(1); // D, the second white key
+  });
 });

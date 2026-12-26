@@ -302,7 +302,7 @@ function LineRenderer({
                 </span>
               )}
               {showLyrics && (
-                <span className="lyric-text">{marksOnly ? ' ' : seg.lyric || (showChords && seg.chord ? ' ' : '')}</span>
+                <span className="lyric-text">{mark ? ' ' : seg.lyric || (showChords && seg.chord ? ' ' : '')}</span>
               )}
             </span>
           );

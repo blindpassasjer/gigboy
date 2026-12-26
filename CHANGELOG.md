@@ -19,8 +19,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   has its own icon.
 - The piano in **Chords** has two octaves, so wide chords fit.
 - **Tuner** has a tuning fork icon, on the song page and in concert mode.
-- On phones, the library and setlists show each song as a compact row: title, artist and key, with
-  the actions at the right.
+- On phones, the library and setlists show each song as a compact row: title, artist, key,
+  length and tempo, with the actions at the right.
 - On phones, the song page and the song form use the full width instead of a card frame, and the
   chart starts higher up.
 - On phones, the ChordPro toolbar is one row you swipe sideways.

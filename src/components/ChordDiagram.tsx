@@ -118,16 +118,12 @@ function buildPianoNotes(rootPc: number, intervals: number[], inversion: number)
   const MIDI_START = 48; // C3
   const MIDI_END = 83;   // B5
   const base = MIDI_START + rootPc;
-  const rotated = [...intervals].sort((a, b) => a - b);
-  const turns = ((inversion % rotated.length) + rotated.length) % rotated.length;
+  const sorted = [...intervals].sort((a, b) => a - b);
+  const bass = sorted[((inversion % sorted.length) + sorted.length) % sorted.length];
 
-  for (let i = 0; i < turns; i += 1) {
-    const head = rotated.shift();
-    if (head === undefined) break;
-    rotated.push(head + 12);
-  }
-
-  let notes = rotated.map((intv) => base + intv);
+  // Raise the notes below the bass above it. A ninth sits more than an octave over the root,
+  // so one octave up isn't always enough.
+  let notes = sorted.map((intv) => base + (intv < bass ? intv + 12 * Math.ceil((bass - intv) / 12) : intv));
   while (Math.max(...notes) > MIDI_END && Math.min(...notes) - 12 >= MIDI_START) {
     notes = notes.map((n) => n - 12);
   }

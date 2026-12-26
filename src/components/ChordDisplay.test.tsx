@@ -68,6 +68,11 @@ describe('ChordDisplay lyrics / chords visibility', () => {
     expect(lyricsOnly.querySelectorAll('.chord-line:not(.chord-line--empty)')).toHaveLength(0);
   });
 
+  it('keeps the spacing typed between the chords of a chords-only line', () => {
+    const { container } = render(<ChordDisplay chordpro="[G]        [C]    [D]" />);
+    expect([...container.querySelectorAll('.lyric-text')].map((el) => el.textContent)).toEqual([' '.repeat(8), ' '.repeat(4), ' ']);
+  });
+
   it('falls back to lyrics when both are hidden', () => {
     const { container } = render(<ChordDisplay chordpro={SONG} showChords={false} showLyrics={false} />);
     expect(lyrics(container)).toContain('Hello');
