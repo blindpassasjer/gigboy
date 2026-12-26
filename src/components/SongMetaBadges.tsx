@@ -28,7 +28,7 @@ export default function SongMetaBadges({ song, counts, pulseTempo = false }: Pro
   return (
     <>
       {song.key && (
-        <span className="song-meta-badge" title={t('songMeta.key', { key: song.key })}>
+        <span className="song-meta-badge song-meta-badge--key" title={t('songMeta.key', { key: song.key })}>
           <KeyRound size={11} /> {song.key}
         </span>
       )}
@@ -43,13 +43,13 @@ export default function SongMetaBadges({ song, counts, pulseTempo = false }: Pro
         </span>
       )}
       {song.durationSeconds ? (
-        <span className="song-meta-badge" title={t('songMeta.duration', { duration: formatDuration(song.durationSeconds) })}>
+        <span className="song-meta-badge song-meta-badge--duration" title={t('songMeta.duration', { duration: formatDuration(song.durationSeconds) })}>
           <Clock size={11} /> {formatDuration(song.durationSeconds)}
         </span>
       ) : null}
       {song.tempo ? (
         <span
-          className={`song-meta-badge${pulseTempo ? ' song-meta-badge--pulse' : ''}`}
+          className={`song-meta-badge song-meta-badge--tempo${pulseTempo ? ' song-meta-badge--pulse' : ''}`}
           title={t('songMeta.tempo', { tempo: song.tempo })}
         >
           <Gauge size={11} /> {song.tempo}

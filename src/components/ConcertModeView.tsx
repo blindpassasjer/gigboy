@@ -3,7 +3,6 @@ import { flushSync } from 'react-dom';
 import toast from '../utils/anchoredToast';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  AudioLines,
   ChevronLeft,
   ChevronRight,
   List,
@@ -38,6 +37,7 @@ import ConcertCountIn from './ConcertCountIn';
 import ConcertMetronomeFlash from './ConcertMetronomeFlash';
 import ConcertAutoscrollButton from './ConcertAutoscrollButton';
 import VisualTuner from './VisualTuner';
+import TuningFork from './TuningForkIcon';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
@@ -2688,7 +2688,7 @@ export default function ConcertModeView({
           aria-label={t('songView.tuner')}
         >
           <div className="concert-tuner-panel-header">
-            <span className="concert-tuner-panel-title"><AudioLines size={14} />{t('songView.tuner')}</span>
+            <span className="concert-tuner-panel-title"><TuningFork size={14} />{t('songView.tuner')}</span>
             <button
               type="button"
               className="concert-song-nav-close"
@@ -2779,7 +2779,7 @@ export default function ConcertModeView({
                 setQuickMenu(false);
               }}
             >
-              <AudioLines size={20} /><span>{t('songView.tuner')}</span>
+              <TuningFork size={20} /><span>{t('songView.tuner')}</span>
             </button>
           </div>
           {/* Metronome toggles stay open so the new state is visible. */}

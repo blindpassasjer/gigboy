@@ -57,6 +57,22 @@ describe('ChordDisplay lyrics / chords visibility', () => {
     expect(capoOnly.querySelector('.tab-content')?.textContent).toContain('0');
   });
 
+  it('draws bars and repeat counts of a chords-only line in the chord row', () => {
+    const song = '[Em] [D] | [Am] [Em] (x4)\n| [G] | [C] |';
+    const { container } = render(<ChordDisplay chordpro={song} />);
+    expect(chords(container)).toBe('Em D | Am Em (x4) | G | C |');
+    expect(lyrics(container).trim().replace(/[ |]/g, '')).toBe('');
+
+    // Lyrics only: the line is all notation, so none of it is shown.
+    const { container: lyricsOnly } = render(<ChordDisplay chordpro={song} showChords={false} />);
+    expect(lyricsOnly.querySelectorAll('.chord-line:not(.chord-line--empty)')).toHaveLength(0);
+  });
+
+  it('keeps the spacing typed between the chords of a chords-only line', () => {
+    const { container } = render(<ChordDisplay chordpro="[G]        [C]    [D]" />);
+    expect([...container.querySelectorAll('.lyric-text')].map((el) => el.textContent)).toEqual([' '.repeat(8), ' '.repeat(4), ' ']);
+  });
+
   it('falls back to lyrics when both are hidden', () => {
     const { container } = render(<ChordDisplay chordpro={SONG} showChords={false} showLyrics={false} />);
     expect(lyrics(container)).toContain('Hello');

@@ -23,6 +23,92 @@ E|--3--|[/tab]`);
     expect(parsed.chordpro).toContain('{start_of_tab}');
   });
 
+  it('keeps bars and repeats in UG chord-only rows, and repeat counts on section labels', () => {
+    const parsed = parsePastedSong([
+      '[Intro]',
+      '[ch]Em[/ch] [ch]D[/ch]|[ch]Am[/ch] [ch]Em[/ch] (x4)',
+      '[ch]Em[/ch] [ch]D[/ch] [ch]Em[/ch]|[ch]Em[/ch] [ch]D[/ch] [ch]Em[/ch]',
+      '',
+      '[Verse]',
+      '[tab][ch]Em[/ch]          [ch]B[/ch]',
+      'Some words to sing here[/tab]',
+      '',
+      '[Bridge] (x2)',
+      '[tab][ch]Am[/ch]      [ch]Em[/ch]',
+      'More words to sing[/tab]',
+    ].join('\n'));
+
+    expect(parsed.chordpro).toContain('{comment: Intro}\n[Em] [D] | [Am] [Em] (x4)\n[Em] [D] [Em] | [Em] [D] [Em]');
+    expect(parsed.chordpro).toContain('{end_of_verse}\n\n{start_of_bridge: Bridge (x2)}\n[Am]More wor[Em]ds to sing');
+  });
+
+  it('merges UG chord rows into lyrics when UG wraps each pair in [tab]', () => {
+    // The shape of a real UG chords page: chord-only rows, and each chord row + lyric line
+    // wrapped in [tab]…[/tab]. Columns count with the [ch] tags taking no width. The song is
+    // "Amazing Grace" (John Newton, 1779), in the public domain.
+    const parsed = parsePastedSong([
+      '[Intro]',
+      '[ch]G[/ch]   [ch]C[/ch]   [ch]D[/ch]',
+      '',
+      '[Verse 1]',
+      '[tab][ch]G[/ch]       [ch]C[/ch]',
+      'Amazing grace, how sweet the sound[/tab]',
+      '[tab]             [ch]D[/ch]',
+      'That saved a wretch like me[/tab]',
+      '',
+      '[tab]e|---3---|',
+      'B|---3---|[/tab]',
+    ].join('\r\n'));
+
+    expect(parsed.chordpro).toContain('{comment: Intro}\n[G] [C] [D]');
+    expect(parsed.chordpro).toContain('{start_of_verse: Verse 1}\n[G]Amazing [C]grace, how sweet the sound\nThat saved a [D]wretch like me');
+    // Real tablature still becomes a tab block.
+    expect(parsed.chordpro).toContain('{start_of_tab}\ne|---3---|\nB|---3---|\n{end_of_tab}');
+    expect(parsed.chordpro).not.toMatch(/start_of_tab\}\n\[G\]/);
+  });
+
+  // Scandinavian/German sheets call B natural "H". Lyrics: "Der er et yndigt land"
+  // (Adam Oehlenschläger, 1819), in the public domain.
+  it('reads H chords as B in UG markup, keeping plain B as B natural', () => {
+    const parsed = parsePastedSong([
+      '[tab][ch]C[/ch]',
+      'Der er et yndigt land[/tab]',
+      '[tab]    [ch]G[/ch]              [ch]Hm[/ch]',
+      'det står med brede bøge[/tab]',
+      '[tab][ch]G/H[/ch] [ch]Am[/ch]     [ch]G/B[/ch]',
+      'nær salten østerstrand[/tab]',
+    ].join('\n'));
+
+    expect(parsed.chordpro).toContain('[C]Der er et yndigt land\ndet [G]står med brede [Bm]bøge\n[G/B]nær [Am]salten [G/B]østerstrand');
+  });
+
+  it('reads H chords as B in plain chord rows once a row mixes them with other chords', () => {
+    const parsed = parsePastedSong([
+      'C',
+      'Der er et yndigt land',
+      '    G              Hm',
+      'det står med brede bøge',
+      'Hm7',
+      'nær salten østerstrand',
+    ].join('\n'));
+
+    expect(parsed.chordpro).toContain('det [G]står med brede [Bm]bøge\n[Bm7]nær salten østerstrand');
+  });
+
+  it('reads an H chord right against a bar line', () => {
+    expect(parsePastedSong('C  Hm|G\n\nHm|Em').chordpro).toBe('[C] [Bm] | [G]\n\n[Bm] | [Em]');
+  });
+
+  it('keeps every repeat count of a chord-only row where it was', () => {
+    expect(parsePastedSong('G C x2 | D Em (x4)').chordpro).toBe('[G] [C] x2 | [D] [Em] (x4)');
+  });
+
+  it('leaves a lyric "Hm" alone in a song without H chords', () => {
+    const parsed = parsePastedSong(['G          D', 'Der er et yndigt land', 'Hm', 'det står med brede bøge'].join('\n'));
+    expect(parsed.chordpro).toContain('\nHm\n');
+    expect(parsed.chordpro).not.toContain('[Bm]');
+  });
+
   it('parses Chordify-style chord rows with bar separators and metadata labels', () => {
     const parsed = parsePastedSong(`Wonderwall
 Artist: Oasis

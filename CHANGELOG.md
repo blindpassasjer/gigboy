@@ -8,6 +8,37 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Chords** marks notes you play that aren't part of the chord it finds: they turn orange, with a
+  "Not in C" note under the result.
+
+### Changed
+- The piano chord diagram shows the whole chord, not just the triad: G7 is G B D F. It draws only the
+  octaves the chord uses.
+- **Chords** opens on the instrument picked under **Songs → Chord diagrams** in your preferences, and
+  has its own icon.
+- The piano in **Chords** has two octaves, so wide chords fit.
+- **Tuner** has a tuning fork icon, on the song page and in concert mode.
+- On phones, the library and setlists show each song as a compact row: title, artist, key,
+  length and tempo, with the actions at the right.
+- On phones, the song page and the song form use the full width instead of a card frame, and the
+  chart starts higher up.
+- On phones, the ChordPro toolbar is one row you swipe sideways.
+- On phones, the login page shows the sign-in card above the feature list.
+- A line of only chords shows its bars and repeat count, such as `| (x4)`, in the chord row instead of
+  on a lyric row below it.
+
+### Fixed
+- The piano in **Chords** names inversions from the lowest key pressed: E G C is C/E.
+- On phones, a song opened from far down the library starts at the top, and going back returns to
+  where you were in the list.
+- On touch screens, the search field, sort, filter and view buttons in the library are the same height.
+- On touch screens, **Flash** and **Click** in the concert menu no longer look lit right after you turn
+  them off.
+- Text with Ultimate Guitar's own markup puts its chords in the lyric lines instead of in tab blocks.
+- Scandinavian and German chord sheets, where B is written H, import with their chords: Hm becomes Bm.
+- Pasted chord-only lines keep their bars and repeat counts, and `[Bridge] (x2)` is read as a section.
+
 ## [0.7.3] - 2026-12-25
 
 ### Changed

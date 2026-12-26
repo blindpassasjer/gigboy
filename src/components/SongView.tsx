@@ -15,9 +15,7 @@ import {
   Play,
   Mic,
   Paperclip,
-  AudioLines,
   Metronome,
-  Search,
   History,
   Music,
   X,
@@ -33,6 +31,8 @@ import SongMetaBadges from './SongMetaBadges';
 import AddToMenu from './AddToMenu';
 import VisualMetronome from './VisualMetronome';
 import VisualTuner from './VisualTuner';
+import ChordIcon from './ChordIcon';
+import TuningFork from './TuningForkIcon';
 import { transposeChord, replaceChordOccurrence } from '../utils/chordParser';
 import type { ChordNotation } from '../utils/chordParser';
 import { useBands } from '../context/BandsContext';
@@ -614,7 +614,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
               <div className="song-tools-icons">
                 <ToolButton
-                  icon={<AudioLines size={20} />}
+                  icon={<TuningFork size={20} />}
                   label={t('songView.tunerCaption')}
                   active={showTuner}
                   onClick={() => setShowTuner((prev) => !prev)}
@@ -682,7 +682,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 )}
 
                 <ToolButton
-                  icon={<Search size={20} />}
+                  icon={<ChordIcon size={21} className="song-tool-chord-icon" />}
                   label={t('songView.chordFinder')}
                   active={showChordFinder}
                   onClick={() => setShowChordFinder((prev) => !prev)}
@@ -721,7 +721,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   <div className="song-toolbar-tool-card">
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
-                        <AudioLines size={13} />
+                        <TuningFork size={13} />
                         {t('songView.tuner')}
                       </span>
                       <button className="floating-tool-close" onClick={() => setShowTuner(false)} aria-label={t('songView.closeTuner')}><X size={14} /></button>
@@ -849,7 +849,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   <div className="song-toolbar-tool-card song-toolbar-tool-card--chord-finder">
                     <div className="song-toolbar-tool-card-header">
                       <span className="song-toolbar-tool-card-title">
-                        <Search size={13} />
+                        <ChordIcon size={13} />
                         {t('songView.chordFinder')}
                       </span>
                       <button className="floating-tool-close" onClick={() => setShowChordFinder(false)} aria-label={t('songView.closeChordFinder')}><X size={14} /></button>

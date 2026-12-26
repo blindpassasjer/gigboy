@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { GUITAR_CHORDS } from '../data/guitarChords';
 import { UKULELE_CHORDS } from '../data/ukuleleChords';
 import { normalizeChordForLookup, normalizeChordBassForLookup } from '../utils/chordLookup';
-import { parseChordModel } from '../utils/chordIntervals';
+import { parseChordModel, type ChordModel } from '../utils/chordIntervals';
 import { checkVoicingAgainstChordName } from '../utils/chordVoicingCheck';
 import { convertChordNotation, type ChordNotation } from '../utils/chordParser';
 import { useTranslation } from 'react-i18next';
@@ -95,6 +95,18 @@ function VoicingEditor({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/**
+ * The chord tones to show on the piano: the triad and seventh/sixth in the first octave, with
+ * the other extensions (9ths, 11ths, altered tensions — anything below the fifth that isn't
+ * part of the triad) raised an octave, so e.g. G7 shows G B D F and Cadd9 shows C E G D.
+ */
+function getPianoIntervals(model: ChordModel): number[] {
+  const triad = new Set(model.triadIntervals);
+  return model.fullIntervals
+    .map((n) => (!triad.has(n) && n < 7 ? n + 12 : n))
+    .sort((a, b) => a - b);
+}
+
 function inversionLabel(index: number): string {
   if (index === 0) return i18n.t('chords.root');
   return i18n.t('chords.inversion', { count: index, ordinal: true });
@@ -106,16 +118,12 @@ function buildPianoNotes(rootPc: number, intervals: number[], inversion: number)
   const MIDI_START = 48; // C3
   const MIDI_END = 83;   // B5
   const base = MIDI_START + rootPc;
-  const rotated = [...intervals].sort((a, b) => a - b);
-  const turns = ((inversion % rotated.length) + rotated.length) % rotated.length;
+  const sorted = [...intervals].sort((a, b) => a - b);
+  const bass = sorted[((inversion % sorted.length) + sorted.length) % sorted.length];
 
-  for (let i = 0; i < turns; i += 1) {
-    const head = rotated.shift();
-    if (head === undefined) break;
-    rotated.push(head + 12);
-  }
-
-  let notes = rotated.map((intv) => base + intv);
+  // Raise the notes below the bass above it. A ninth sits more than an octave over the root,
+  // so one octave up isn't always enough.
+  let notes = sorted.map((intv) => base + (intv < bass ? intv + 12 * Math.ceil((bass - intv) / 12) : intv));
   while (Math.max(...notes) > MIDI_END && Math.min(...notes) - 12 >= MIDI_START) {
     notes = notes.map((n) => n - 12);
   }
@@ -321,9 +329,32 @@ const BLACK_PCS: { pc: number; wOff: number }[] = [
   { pc: 10, wOff: 6 }, // A#
 ];
 
+// buildPianoNotes places every chord within C3–B5.
+const PIANO_LOWEST_C = 48; // C3
+const PIANO_OCTAVES_AVAILABLE = 3;
+
+/**
+ * The octaves to draw, always from a C: just those the chord uses, but at least two so
+ * the diagram keeps its width from chord to chord. A chord never spans two octaves, but
+ * one starting late in an octave (Bm9: B3–C#5) can touch three.
+ */
+function pianoOctaveRange(notes: Iterable<number>): { firstC: number; octaves: number } {
+  const list = Array.from(notes);
+  if (list.length === 0) return { firstC: PIANO_LOWEST_C, octaves: 2 };
+  const octaveOf = (n: number) =>
+    Math.min(PIANO_OCTAVES_AVAILABLE - 1, Math.max(0, Math.floor((n - PIANO_LOWEST_C) / 12)));
+  let low = octaveOf(Math.min(...list));
+  const high = octaveOf(Math.max(...list));
+  if (high === low) {
+    // Pad with the octave above when there is one, otherwise the one below.
+    if (low + 1 >= PIANO_OCTAVES_AVAILABLE) low -= 1;
+    return { firstC: PIANO_LOWEST_C + low * 12, octaves: 2 };
+  }
+  return { firstC: PIANO_LOWEST_C + low * 12, octaves: high - low + 1 };
+}
+
 function PianoDiagram({ activeNotes }: { activeNotes: Set<number> }) {
-  const OCTAVES = 3;
-  const MIDI_START = 48; // C3
+  const { firstC: MIDI_START, octaves: OCTAVES } = pianoOctaveRange(activeNotes);
   const WKW = 20;  // white key width
   const WKH = 68;  // white key height
   const BKW = 13;  // black key width
@@ -332,7 +363,7 @@ function PianoDiagram({ activeNotes }: { activeNotes: Set<number> }) {
   const totalW = OCTAVES * 7 * WKW;
 
   return (
-    <div style={{ position: 'relative', width: totalW, height: WKH, userSelect: 'none' }}>
+    <div className="piano-diagram" data-octaves={OCTAVES} style={{ position: 'relative', width: totalW, height: WKH, userSelect: 'none' }}>
       {Array.from({ length: OCTAVES }, (_, oct) => (
         WHITE_PCS.map((pc, wOff) => {
           const note = MIDI_START + oct * 12 + pc;
@@ -452,14 +483,14 @@ export default function ChordDiagram({
   const stringCount = fretInstrument === 'ukulele' ? 4 : 6;
   const canEditThisVoicing = canEditVoicing && instrument !== 'piano' && Boolean(onSaveVoicing);
   const chordModel = useMemo(() => parseChordModel(chord), [chord]);
-  const triadIntervals = useMemo(() => chordModel?.triadIntervals ?? [], [chordModel]);
-  const inversionSteps = Math.max(1, triadIntervals.length);
+  const pianoIntervals = useMemo(() => (chordModel ? getPianoIntervals(chordModel) : []), [chordModel]);
+  const inversionSteps = Math.max(1, pianoIntervals.length);
   const effectiveInversion = showInversions ? inversionIndex : 0;
 
   const pianoNotes = useMemo(() => {
     if (!chordModel) return [];
-    return buildPianoNotes(chordModel.rootPc, triadIntervals, effectiveInversion);
-  }, [chordModel, triadIntervals, effectiveInversion]);
+    return buildPianoNotes(chordModel.rootPc, pianoIntervals, effectiveInversion);
+  }, [chordModel, pianoIntervals, effectiveInversion]);
 
   const activePianoNotes = useMemo(() => new Set(pianoNotes), [pianoNotes]);
 
@@ -569,7 +600,7 @@ export default function ChordDiagram({
           );
         })()
       ) : (
-        chordModel && triadIntervals.length > 0 ? (
+        chordModel && pianoIntervals.length > 0 ? (
           <>
             <div className="piano-diagram-controls">
               <label className="piano-diagram-toggle">
@@ -596,11 +627,9 @@ export default function ChordDiagram({
               )}
             </div>
             <PianoDiagram activeNotes={activePianoNotes} />
-            <p className="chord-diagram-hint">
-              {t('chords.triadView')}
-              {showInversions && inversionSteps > 1 ? ` (${inversionLabel(inversionIndex)})` : ''}
-              {chordModel.fullIntervals.length > triadIntervals.length ? ` ${t('chords.fromExtended')}` : ''}
-            </p>
+            {showInversions && inversionSteps > 1 && (
+              <p className="chord-diagram-hint">{inversionLabel(inversionIndex)}</p>
+            )}
           </>
         ) : (
           <p className="chord-diagram-unavailable">{t('chords.noPianoDiagram', { chord: displayedChord })}</p>
