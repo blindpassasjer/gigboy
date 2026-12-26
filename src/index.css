@@ -4554,6 +4554,15 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--muted);
 }
 
+.chord-finder-off-chord-swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--chord-finder-off-chord, #e8930c);
+  vertical-align: baseline;
+}
+
 .chord-finder-reset {
   margin-left: auto;
   background: none;
@@ -13162,4 +13171,11 @@ input.stageplot-legend-number:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
+}
+
+/* The chord icon is narrow and left-heavy (noteheads left of the stem), so it reads small
+   and off-centre beside the square Lucide icons: draw it a little larger, nudged right. */
+.song-tool-chord-icon {
+  position: relative;
+  left: 2px;
 }

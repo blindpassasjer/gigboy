@@ -46,7 +46,7 @@ Anexe PDFs a uma música: partitura escaneada, folha de letra, arranjo de metais
 
 ![A ferramenta Acordes.](tool-chord-finder)
 
-Procure o desenho de um acorde para violão, ukulele ou piano. Se a sua banda toca um acorde de um jeito diferente do diagrama embutido, fixe a sua digitação: ela substitui o diagrama embutido em todo lugar, inclusive no [modo show](/help/concert-mode).
+Procure o desenho de um acorde para violão, ukulele ou piano. Ele abre no instrumento que você escolheu em **Músicas → Diagramas de acordes** nas suas [preferências](/help/account-and-data#preferencias), ou no violão se você não escolheu nenhum. Notas que você toca e que não fazem parte do acorde encontrado aparecem em laranja. Se a sua banda toca um acorde de um jeito diferente do diagrama embutido, fixe a sua digitação: ela substitui o diagrama embutido em todo lugar, inclusive no [modo show](/help/concert-mode).
 
 ## Tablaturas e padrões de batida
 
