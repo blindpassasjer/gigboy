@@ -3500,6 +3500,8 @@ input, select, textarea { font: inherit; color: var(--text); }
 .chord-line--empty { height: .9rem; }
 .chord-line--has-chords { margin-top: var(--space-xs); }
 .chord-line--chord-only { gap: 1.5ch; }
+/* Bars and repeat counts drawn in a chord row: present, but quieter than the chords. */
+.chord-row-mark { color: var(--muted); font-weight: 400; }
 
 .chord-segment { display: inline-flex; flex-direction: column; white-space: pre; }
 

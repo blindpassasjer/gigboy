@@ -62,8 +62,9 @@ const SECTION_TYPE_MAP: Array<[RegExp, string | null]> = [
 ];
 
 function getSectionType(label: string): string | null | undefined {
+  const name = label.replace(/\s*\(\s*[x×]\s*\d+\s*\)$/i, '').trim();
   for (const [re, type] of SECTION_TYPE_MAP) {
-    if (re.test(label.trim())) return type;
+    if (re.test(name)) return type;
   }
   return undefined; // unknown — not a recognised section
 }
@@ -75,10 +76,14 @@ function parseSectionMarker(line: string): string | null {
 
   // Square-bracket format: [Verse 1], [Chorus], [Bridge], [Estribillo]
   // Must have 2+ chars inside brackets and must NOT be a valid chord token.
-  const bracketMatch = trimmed.match(/^\[([^\]]{2,50})\]$/);
+  // A repeat count may follow it: [Bridge] (x2) → "Bridge (x2)".
+  const bracketMatch = trimmed.match(/^\[([^\]]{2,50})\](?:\s*(\(\s*[x×]\s*\d+\s*\)|[x×]\s*\d+))?$/i);
   if (bracketMatch) {
     const label = bracketMatch[1].trim();
-    if (!CHORD_TOKEN_RE.test(label) && getSectionType(label) !== undefined) return label;
+    const repeat = bracketMatch[2]?.replace(/\s+/g, '');
+    if (!CHORD_TOKEN_RE.test(label) && getSectionType(label) !== undefined) {
+      return repeat ? `${label} ${repeat}` : label;
+    }
   }
 
   // Colon-suffix format: Estribillo:, Verso:, Bridge: (only for recognised keywords)
@@ -126,9 +131,81 @@ function normalizeLabeledMetadataLine(line: string): string {
 }
 
 // Pre-process common site-specific paste markup before parsing.
+const UG_CHORD_TAG_RE = /\[ch\]([^[]*?)\[\/ch\]/gi;
+
+/** A line of guitar tablature staff, like `e|--3--|` or `B|-----0-----`. */
+function hasTabStaff(text: string): boolean {
+  return /^\s*[A-Ga-g][#b]?\s*\|/m.test(text) || /-{4,}/.test(text.replace(UG_CHORD_TAG_RE, ''));
+}
+
+/**
+ * UG wraps each chord-row + lyric-line pair in `[tab]…[/tab]` too, not just tablature. Such a
+ * block (chords, no staff lines) is unwrapped so its rows merge like any chords-over-lyrics text.
+ */
+function unwrapUGChordLyricBlocks(text: string): string {
+  return text.replace(/\[tab\]([\s\S]*?)\[\/tab\]/gi, (block, content: string) =>
+    /\[ch\]/i.test(content) && !hasTabStaff(content) ? content : block,
+  );
+}
+
+/**
+ * A UG line holding only chords (`[ch]Em[/ch]   [ch]G[/ch]`) becomes plain chord names. UG lines
+ * them up with the tags taking no width, so dropping the tags keeps each chord above its syllable.
+ */
+function plainUGChordRows(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      if (!/\[ch\]/i.test(line)) return line;
+      const rest = line.replace(UG_CHORD_TAG_RE, '');
+      return /^[\s|x×\d()]*$/i.test(rest) ? line.replace(UG_CHORD_TAG_RE, (_, chord: string) => chord) : line;
+    })
+    .join('\n');
+}
+
+/**
+ * Scandinavian/German chord names write B natural as H (`Hm`, `H7`, `G/H`). The rest of the app
+ * only knows A–G, so H becomes B. A plain `B` is left alone: these sheets use it for B natural too
+ * (`Hm7` next to `G/B`), not for B♭ as classical H notation would.
+ */
+function hChordToB(token: string): string {
+  const converted = token.replace(/^H/, 'B').replace(/\/H$/, '/B');
+  return converted !== token && CHORD_TOKEN_RE.test(converted) ? converted : token;
+}
+
+function hChordRowToB(line: string): string {
+  return line.replace(/\S+/g, hChordToB);
+}
+
+/**
+ * Converts H chords to B. Inside UG's `[ch]…[/ch]` tags always (the tag says it's a chord). In
+ * plain chord rows only once some row mixes an H chord with ordinary ones, so a lyric line like
+ * "Hm, hm" in a song without H chords is never touched.
+ */
+function convertHNotation(text: string): string {
+  text = text.replace(UG_CHORD_TAG_RE, (_, chord: string) => `[ch]${hChordToB(chord.trim())}[/ch]`);
+
+  const lines = text.split('\n');
+  const usesHNotation = lines.some((line) => {
+    const converted = hChordRowToB(line);
+    if (converted === line || !lineLooksLikeChordRow(converted)) return false;
+    return line.trim().split(/\s+/).some((token) => CHORD_TOKEN_RE.test(token));
+  });
+  if (!usesHNotation) return text;
+
+  return lines
+    .map((line) => {
+      const converted = hChordRowToB(line);
+      return converted !== line && lineLooksLikeChordRow(converted) ? converted : line;
+    })
+    .join('\n');
+}
+
 function preprocessSongText(text: string): string {
+  text = convertHNotation(text.replace(/\r\n?/g, '\n'));
+  text = plainUGChordRows(unwrapUGChordLyricBlocks(text));
   // UG inline chord tags: [ch]G[/ch] → [G]
-  text = text.replace(/\[ch\]([^[]*?)\[\/ch\]/gi, (_, chord) => `[${chord.trim()}]`);
+  text = text.replace(UG_CHORD_TAG_RE, (_, chord) => `[${chord.trim()}]`);
   // UG tab wrappers: [tab] ... [/tab] → ChordPro {start_of_tab} ... {end_of_tab}
   text = convertUGTabBlocks(text);
   // Some sites paste inline metadata in localized labels we can normalize up front.
@@ -227,20 +304,32 @@ function lineLooksLikeChordRow(line: string): boolean {
   // Strip repeat markers (x2, ×2) before checking — UG appends these to chord lines.
   const trimmed = stripRepeatAnnotations(line).trim();
   if (!trimmed) return false;
-  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  // Bars may sit right against the chords (`Em D|Am Em`), so they split tokens too.
+  const tokens = trimmed.replace(/\|/g, ' | ').split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return false;
   const chordTokens = tokens.filter((token) => CHORD_TOKEN_RE.test(token)).length;
   const separatorTokens = tokens.filter((token) => CHORD_ROW_SEPARATOR_RE.test(token)).length;
   return chordTokens > 0 && (chordTokens + separatorTokens) / tokens.length >= 0.8;
 }
 
+/**
+ * A row of chords with no lyrics under it (an intro, a riff): `[Em] [D] | [Am] [Em] (x4)`. Bar
+ * lines and a repeat count are kept, since they tell the player how the chords fall.
+ */
+function chordOnlyRow(chordRow: string, tokens: Array<{ chord: string; index: number }>): string {
+  const bars = [...chordRow.matchAll(/\|/g)].map((m) => ({ text: '|', index: m.index ?? 0 }));
+  const items = [...tokens.map((t) => ({ text: `[${t.chord}]`, index: t.index })), ...bars]
+    .sort((a, b) => a.index - b.index)
+    .map((item) => item.text);
+  const repeat = /\(?\s*[x×]\s*\d+\s*\)?/i.exec(chordRow)?.[0].replace(/\s+/g, '');
+  return [...items, repeat].filter(Boolean).join(' ');
+}
+
 function mergeChordRowWithLyrics(chordRow: string, lyricRow: string): string {
   const tokens = tokenizeWithIndexes(chordRow).sort((a, b) => a.index - b.index);
   if (tokens.length === 0) return lyricRow;
 
-  if (!lyricRow.trim()) {
-    return tokens.map((token) => `[${token.chord}]`).join(' ');
-  }
+  if (!lyricRow.trim()) return chordOnlyRow(chordRow, tokens);
 
   let out = '';
   let cursor = 0;
@@ -435,10 +524,21 @@ export function parsePastedSong(text: string): ParsedImportResult {
 
   const out: string[] = [];
   let openSection: string | null = null; // currently open verse/chorus/bridge type
+  // Inside a tab block that preprocessing already made from UG's [tab]…[/tab]: copy it as-is,
+  // so its staff lines aren't wrapped in a second tab block.
+  let inExplicitTab = false;
 
   for (let i = 0; i < content.length; i += 1) {
     const current = content[i] ?? '';
     const next = i + 1 < content.length ? content[i + 1] ?? '' : '';
+
+    const directive = current.trim();
+    if (directive === '{start_of_tab}') inExplicitTab = true;
+    if (inExplicitTab) {
+      out.push(current.trimEnd());
+      if (directive === '{end_of_tab}') inExplicitTab = false;
+      continue;
+    }
 
     // Section marker: [Verse 1], [Chorus], Estribillo:, etc.
     const sectionLabel = parseSectionMarker(current);

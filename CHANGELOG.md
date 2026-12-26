@@ -25,6 +25,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   chart starts higher up.
 - On phones, the ChordPro toolbar is one row you swipe sideways.
 - On phones, the login page shows the sign-in card above the feature list.
+- A line of only chords shows its bars and repeat count, such as `| (x4)`, in the chord row instead of
+  on a lyric row below it.
 
 ### Fixed
 - The piano in **Chords** names inversions from the lowest key pressed: E G C is C/E.
@@ -33,6 +35,9 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - On touch screens, the search field, sort, filter and view buttons in the library are the same height.
 - On touch screens, **Flash** and **Click** in the concert menu no longer look lit right after you turn
   them off.
+- Text with Ultimate Guitar's own markup puts its chords in the lyric lines instead of in tab blocks.
+- Scandinavian and German chord sheets, where B is written H, import with their chords: Hm becomes Bm.
+- Pasted chord-only lines keep their bars and repeat counts, and `[Bridge] (x2)` is read as a section.
 
 ## [0.7.3] - 2026-12-25
 
