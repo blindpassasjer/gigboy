@@ -18,6 +18,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - **Chords** opens on the instrument picked under **Songs → Chord diagrams** in your preferences, and
   has its own icon.
 - The piano in **Chords** has two octaves, so wide chords fit.
+- **Tuner** has a tuning fork icon, on the song page and in concert mode.
 
 ### Fixed
 - The piano in **Chords** names inversions from the lowest key pressed: E G C is C/E.
