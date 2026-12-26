@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-26
+
 ### Added
 - **Chords** marks notes you play that aren't part of the chord it finds: they turn orange, with a
   "Not in C" note under the result.
