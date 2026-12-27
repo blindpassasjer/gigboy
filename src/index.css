@@ -567,7 +567,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 .topbar-coffee-popover-content {
   max-height: min(70vh, 560px);
   overflow-y: auto;
-  padding: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl) var(--space-xl);
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -578,7 +578,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 .topbar-coffee-popover-header {
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-start;
   gap: var(--space-md);
 }
@@ -606,34 +606,22 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 .topbar-coffee-options {
-  display: flex;
+  display: grid;
   gap: var(--space-md);
 }
 
-.topbar-coffee-option {
-  flex: 1;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: 3rem;
-  padding: var(--space-lg) var(--space-xl);
-  font-size: var(--text-sm);
-  font-weight: 600;
+.btn.topbar-coffee-option {
+  justify-content: flex-start;
+  gap: var(--space-md);
+  min-height: 2.75rem;
 }
 
 .topbar-coffee-option-label {
+  flex: 1;
+  line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.topbar-coffee-popover-content .btn.topbar-coffee-option.btn--accent {
-  background: linear-gradient(120deg, #ff5b24, #d6421c);
-  border-color: #d6421c;
-  color: #fff5ef;
-}
-
-.topbar-coffee-popover-content .btn.topbar-coffee-option.btn--accent:hover {
-  background: linear-gradient(120deg, #ff6a37, #e14e28);
 }
 
 .topbar-icon-btn {
