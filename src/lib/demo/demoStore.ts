@@ -41,7 +41,7 @@ import { BREAK_ID_PREFIX } from '../setlistBreaks';
 
 const STORAGE_KEY = 'gigboy-demo-store';
 /** Bump when the seeded sample data changes, so returning visitors get the new content. */
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
 const SESSION_KEY = 'gigboy-demo-session';
 const DEMO_USER_ID = 'demo-user';
 const DEMO_BAND_ID = 'demo-band';

@@ -197,6 +197,7 @@ const PLOT_COLORS: Record<string, string> = {
 
 /**
  * One stage-plot item. x runs left→right and y back→front (the audience is at y=1), both 0–1 as in the editor.
+ * Keep y at 0.65 or less: any closer to the front, items cover the audience bar on a phone.
  * Players standing at their own amp are position markers without a channel (`noChannel`), like on a real plot.
  */
 function plotItem(
@@ -228,13 +229,13 @@ function drumKit(cx: number, cy: number, ch: number): RiderItem[] {
 export const STANDARD_PLOT: RiderItem[] = [
   ...drumKit(0.5, 0.2, 1),
   plotItem('guitar-amp', 'Guitar Amp', 0.17, 0.32, '8', 'Miked cab, SM57'),
-  plotItem('guitar', 'Guitar', 0.22, 0.5, undefined, 'Stage left, plays acoustic on 2 songs'),
+  plotItem('guitar', 'Guitar', 0.22, 0.46, undefined, 'Stage left, plays acoustic on 2 songs'),
   plotItem('bass-amp', 'Bass Amp', 0.83, 0.32, '9', 'DI + amp mic'),
-  plotItem('bass', 'Bass', 0.78, 0.5, undefined, 'Stage right'),
-  plotItem('vocals', 'Lead Vox', 0.5, 0.72, '10', 'SM58, boom stand', { stand: 'Tall boom' }),
-  plotItem('vocals', 'Backing Vox', 0.68, 0.7, '11', 'SM58', { stand: 'Short boom' }),
-  plotItem('monitor', 'Wedge 1', 0.5, 0.92, '1', 'Monitor mix 1: Lead vocal + guitar', { rotation: 180 }),
-  plotItem('monitor', 'Wedge 2', 0.74, 0.9, '2', 'Monitor mix 2: Bass + drums', { rotation: 180 }),
+  plotItem('bass', 'Bass', 0.78, 0.46, undefined, 'Stage right'),
+  plotItem('vocals', 'Lead Vox', 0.5, 0.5, '10', 'SM58, boom stand', { stand: 'Tall boom' }),
+  plotItem('vocals', 'Backing Vox', 0.68, 0.5, '11', 'SM58', { stand: 'Short boom' }),
+  plotItem('monitor', 'Wedge 1', 0.5, 0.65, '1', 'Monitor mix 1: Lead vocal + guitar', { rotation: 180 }),
+  plotItem('monitor', 'Wedge 2', 0.7, 0.65, '2', 'Monitor mix 2: Bass + drums', { rotation: 180 }),
 ];
 
 export const RIDER_SPECS: RiderSpec[] = [
@@ -247,18 +248,18 @@ export const RIDER_SPECS: RiderSpec[] = [
       ...drumKit(0.5, 0.18, 1),
       plotItem('keyboard-amp', 'Keys Amp', 0.14, 0.3, '8-9', 'Stereo DI'),
       plotItem('keys', 'Keys', 0.2, 0.46, undefined, 'Stage left'),
-      plotItem('bass-amp', 'Bass Amp', 0.86, 0.3, '10', 'DI + amp mic'),
-      plotItem('bass', 'Bass', 0.8, 0.46),
-      plotItem('guitar-amp', 'Acoustic / DI', 0.3, 0.5, '11', 'Active DI, XLR'),
-      plotItem('guitar', 'Guitar', 0.34, 0.62),
-      plotItem('violin', 'Fiddle', 0.66, 0.56, '12', 'Clip-on condenser, DI backup'),
-      plotItem('vocals', 'Lead Vox', 0.5, 0.78, '13', 'Wireless handheld, boom stand spare', { stand: 'Tall boom' }),
-      plotItem('vocals', 'Backing Vox', 0.72, 0.74, '14', 'SM58', { stand: 'Short boom' }),
-      plotItem('iem', 'IEM Pack 1', 0.4, 0.9, '1-2', 'Monitor mix 1-2: Own pack, stereo'),
-      plotItem('iem', 'IEM Pack 2', 0.6, 0.9, '3-4', 'Monitor mix 3-4: Own pack, stereo'),
-      plotItem('monitor', 'Wedge', 0.5, 0.96, '5', 'Monitor mix 5: Lead vocal wedge', { rotation: 180 }),
-      plotItem('pa', 'PA', 0.04, 0.9, undefined, 'House PA, stage left', { rotation: 90 }),
-      plotItem('pa', 'PA', 0.96, 0.9, undefined, 'House PA, stage right', { rotation: 270 }),
+      plotItem('bass-amp', 'Bass Amp', 0.9, 0.26, '10', 'DI + amp mic'),
+      plotItem('bass', 'Bass', 0.86, 0.46),
+      plotItem('guitar-amp', 'Acoustic / DI', 0.32, 0.38, '11', 'Active DI, XLR'),
+      plotItem('guitar', 'Guitar', 0.32, 0.54),
+      plotItem('violin', 'Fiddle', 0.66, 0.36, '12', 'Clip-on condenser, DI backup'),
+      plotItem('vocals', 'Lead Vox', 0.5, 0.5, '13', 'Wireless handheld, boom stand spare', { stand: 'Tall boom' }),
+      plotItem('vocals', 'Backing Vox', 0.72, 0.5, '14', 'SM58', { stand: 'Short boom' }),
+      plotItem('iem', 'IEM Pack 1', 0.36, 0.65, '1-2', 'Monitor mix 1-2: Own pack, stereo'),
+      plotItem('iem', 'IEM Pack 2', 0.64, 0.65, '3-4', 'Monitor mix 3-4: Own pack, stereo'),
+      plotItem('monitor', 'Wedge', 0.5, 0.65, '5', 'Monitor mix 5: Lead vocal wedge', { rotation: 180 }),
+      plotItem('pa', 'PA', 0.04, 0.65, undefined, 'House PA, stage left', { rotation: 90 }),
+      plotItem('pa', 'PA', 0.96, 0.65, undefined, 'House PA, stage right', { rotation: 270 }),
     ],
   },
   {
@@ -267,11 +268,11 @@ export const RIDER_SPECS: RiderSpec[] = [
     hospitalityNotes: 'Water on stage. A herbal tea and honey for the singer, please.',
     logisticsNotes: 'Very quick setup: 20 minutes in the room. We bring our own stools. Need two mains sockets at the front of the stage.',
     items: [
-      plotItem('vocals', 'Vox + Guitar', 0.36, 0.66, '1-2', 'Condenser for voice, guitar via DI', { stand: 'Tall boom' }),
-      plotItem('guitar', 'Acoustic Guitar', 0.32, 0.56),
-      plotItem('vocals', 'Harmony Vox', 0.66, 0.66, '3', 'SM58 or similar', { stand: 'Tall boom' }),
-      plotItem('violin', 'Fiddle', 0.7, 0.54, '4', 'Small-diaphragm condenser'),
-      plotItem('monitor', 'Wedge', 0.5, 0.92, '1', 'Monitor mix 1: One shared wedge, mostly vocals', { rotation: 180 }),
+      plotItem('vocals', 'Vox + Guitar', 0.36, 0.52, '1-2', 'Condenser for voice, guitar via DI', { stand: 'Tall boom' }),
+      plotItem('guitar', 'Acoustic Guitar', 0.26, 0.38),
+      plotItem('vocals', 'Harmony Vox', 0.64, 0.52, '3', 'SM58 or similar', { stand: 'Tall boom' }),
+      plotItem('violin', 'Fiddle', 0.74, 0.38, '4', 'Small-diaphragm condenser'),
+      plotItem('monitor', 'Wedge', 0.5, 0.65, '1', 'Monitor mix 1: One shared wedge, mostly vocals', { rotation: 180 }),
     ],
   },
   {
@@ -280,12 +281,12 @@ export const RIDER_SPECS: RiderSpec[] = [
     hospitalityNotes: 'Dinner for 3 where the guests are served, or a quiet place to eat. Soft drinks on stage.',
     logisticsNotes: 'We play quietly at dinner, so we need a small PA only. Please tell us where the first dance happens. Arrival 2 hours before the ceremony.',
     items: [
-      plotItem('vocals', 'Lead Vox', 0.5, 0.7, '1', 'Wireless handheld', { stand: 'Short boom' }),
-      plotItem('guitar', 'Guitar', 0.3, 0.6, '2', 'DI, no amp'),
-      plotItem('bass', 'Upright / Bass', 0.74, 0.58, '3', 'DI'),
-      plotItem('monitor', 'Wedge', 0.5, 0.92, '1', 'Monitor mix 1: Quiet monitor mix', { rotation: 180 }),
-      plotItem('pa', 'Small PA', 0.1, 0.88, undefined, 'Two tops, no subs', { rotation: 90 }),
-      plotItem('pa', 'Small PA', 0.9, 0.88, undefined, 'Two tops, no subs', { rotation: 270 }),
+      plotItem('vocals', 'Lead Vox', 0.5, 0.5, '1', 'Wireless handheld', { stand: 'Short boom' }),
+      plotItem('guitar', 'Guitar', 0.3, 0.48, '2', 'DI, no amp'),
+      plotItem('bass', 'Upright / Bass', 0.7, 0.48, '3', 'DI'),
+      plotItem('monitor', 'Wedge', 0.5, 0.65, '1', 'Monitor mix 1: Quiet monitor mix', { rotation: 180 }),
+      plotItem('pa', 'Small PA', 0.1, 0.65, undefined, 'Two tops, no subs', { rotation: 90 }),
+      plotItem('pa', 'Small PA', 0.9, 0.65, undefined, 'Two tops, no subs', { rotation: 270 }),
     ],
   },
 ];

@@ -1,9 +1,10 @@
-name: Deploy demo to GitHub Pages
+name: Deploy website and demo to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - 'site/**'
       - 'src/**'
       - 'public/**'
       - 'index.html'
@@ -42,12 +43,17 @@ jobs:
         env:
           VITE_DEMO: 'true'
           VITE_DEMO_AUTOLOGIN: 'true'
-          VITE_BASE: /gigboy/
+          VITE_BASE: /gigboy/demo/
+
+      - name: Put the website at the root and the demo under /demo
+        run: |
+          cp -r site _site
+          cp -r dist-demo _site/demo
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist-demo
+          path: _site
 
   deploy:
     needs: build
