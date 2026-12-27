@@ -9,7 +9,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ## [Unreleased]
 
 ### Changed
-- The coffee button in the top bar links to GitHub Sponsors instead of Vipps.
+- The coffee button in the top bar links to GitHub Sponsors instead of Vipps, and its two buttons have icons.
 
 ## [0.7.4] - 2026-12-26
 

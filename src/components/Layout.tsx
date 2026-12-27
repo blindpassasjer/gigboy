@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Sun, Moon, Lightbulb, Maximize2, Minimize2, Coffee, ArrowUpRight, CircleHelp } from 'lucide-react';
+import { Menu, Sun, Moon, Lightbulb, Maximize2, Minimize2, Coffee, Heart, ArrowUpRight, CircleHelp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -343,6 +343,7 @@ export default function Layout({ children }: Props) {
                       rel="noopener noreferrer"
                       className="topbar-coffee-option btn btn--accent"
                     >
+                      <Heart size={17} aria-hidden="true" />
                       <span className="topbar-coffee-option-label">{t('layout.githubSponsors')}</span>
                       <ArrowUpRight size={15} />
                     </a>
@@ -352,6 +353,7 @@ export default function Layout({ children }: Props) {
                       rel="noopener noreferrer"
                       className="topbar-coffee-option btn btn--secondary"
                     >
+                      <Coffee size={17} aria-hidden="true" />
                       <span className="topbar-coffee-option-label">{t('layout.buyMeACoffee')}</span>
                       <ArrowUpRight size={15} />
                     </a>

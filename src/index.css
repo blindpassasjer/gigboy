@@ -611,11 +611,13 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 .btn.topbar-coffee-option {
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: var(--space-md);
   min-height: 2.75rem;
 }
 
 .topbar-coffee-option-label {
+  flex: 1;
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
