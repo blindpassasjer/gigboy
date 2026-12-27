@@ -338,12 +338,12 @@ export default function Layout({ children }: Props) {
                 <div className="topbar-coffee-popover-content">
                   <div className="topbar-coffee-options">
                     <a
-                      href="https://qr.vipps.no/box/26128ed0-008f-4b5a-bd8d-9a936f58cf83/pay-in"
+                      href="https://github.com/sponsors/blindpassasjer"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="topbar-coffee-option btn btn--accent"
                     >
-                      <span className="topbar-coffee-option-label">{t('layout.vippsMe')}</span>
+                      <span className="topbar-coffee-option-label">{t('layout.githubSponsors')}</span>
                       <ArrowUpRight size={15} />
                     </a>
                     <a
