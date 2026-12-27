@@ -13184,9 +13184,19 @@ input.stageplot-legend-number:focus {
   left: 2px;
 }
 
-/* On a phone the song page and the song form drop their card frame too: the page's own
+/* On a phone the chart and the song form drop their card frame too: the page's own
    padding is margin enough, and a second inset on top of it squeezes the chart. */
 @media (max-width: 600px) {
+  /* The song sits on a sheet in the card colour that runs to the screen's edges, past the
+     page padding set on .main-content. */
+  .song-view-body {
+    /* -1px: the bottom border lies over the footer's shorter top border. */
+    margin: 0 calc(-1rem - var(--safe-right)) -1px calc(-1rem - var(--safe-left));
+    padding: var(--space-xs) calc(1rem + var(--safe-right)) var(--space-lg) calc(1rem + var(--safe-left));
+    background: var(--surface);
+    border-block: 1px solid var(--border);
+  }
+
   .song-view-body .chord-display,
   .add-song-form {
     background: transparent;
@@ -13377,14 +13387,10 @@ input.stageplot-legend-number:focus {
     display: none;
   }
 
-  /* Song page: the header drops its card frame too, and its section captions go (the
-     controls say what they are). */
+  /* Song page: a tighter header card, without section captions (the controls say what
+     they are). */
   .song-view-header {
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 0;
+    padding: var(--space-lg);
     gap: var(--space-lg);
   }
 
