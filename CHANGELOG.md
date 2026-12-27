@@ -10,6 +10,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ### Changed
 - The coffee button in the top bar links to GitHub Sponsors instead of Vipps, and its two buttons have icons.
+- On phones, the top of the song page is a card again, and the song below it has the same background as the
+  card, from edge to edge. The chart keeps its full width.
 
 ## [0.7.4] - 2026-12-26
 
