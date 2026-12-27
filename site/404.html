@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GIGBOY</title>
+    <!--
+      GitHub Pages has no server-side rewrites, so a direct/refreshed load of a deep link into the
+      demo (e.g. /gigboy/demo/songs/123) 404s. This is the standard "spa-github-pages" redirect
+      trick: encode the real path into a query string and bounce to the demo's root, where the
+      inline script in the app's index.html decodes it back with history.replaceState before
+      React Router ever sees the URL. The demo used to live at /gigboy/, so old links such as
+      /gigboy/songs/123 are sent to the demo too.
+    -->
+    <script>
+      var l = window.location;
+      var path = l.pathname.replace(/^\/gigboy\/(demo\/)?/, '');
+      l.replace(
+        l.origin + '/gigboy/demo/?p=' +
+        path.replace(/&/g, '~and~') +
+        (l.search ? '&q=' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+        l.hash
+      );
+    </script>
+  </head>
+  <body></body>
+</html>

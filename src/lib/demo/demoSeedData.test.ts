@@ -57,6 +57,12 @@ describe('demo seed data', () => {
     }
   });
 
+  it('keeps stage plot items off the audience bar', () => {
+    for (const item of [...STANDARD_PLOT, ...RIDER_SPECS.flatMap((r) => r.items)]) {
+      expect(item.y, item.label).toBeLessThanOrEqual(0.65);
+    }
+  });
+
   it('has three new items in each category', () => {
     expect(EXTRA_SONGS).toHaveLength(3);
     expect(SONGLIST_SPECS).toHaveLength(3);

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gigboy: songbook and gig planner for bands</title>
+<meta name="description" content="Gigboy is a free, open source songbook and gig planner for bands. Chord sheets, setlists, concert mode, gigs and press kits, on your own server.">
+<link rel="canonical" href="https://blindpassasjer.github.io/gigboy/">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<meta name="theme-color" content="#1a6fc4">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blindpassasjer.github.io/gigboy/">
+<meta property="og:title" content="Gigboy: the songbook your whole band plays from">
+<meta property="og:description" content="Chord sheets, setlists, gigs and press kits in one web app. Free, open source, and on your own server.">
+<meta property="og:image" content="https://blindpassasjer.github.io/gigboy/img/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <nav aria-label="Main">
+   <a class="brand" href="#top" id="top"><img src="img/logo.svg" alt=""><span>GIGBOY</span></a>
+   <a class="hide-s" href="#features">Features</a>
+   <a href="#setup">Set it up</a>
+   <a href="https://github.com/blindpassasjer/gigboy">GitHub</a>
+  </nav>
+  <div class="hero">
+   <div>
+    <h1>The songbook your whole band plays from</h1>
+    <p>Chord sheets, setlists, gigs and press kits in one web app. It runs on your own server, and it's free and open source.</p>
+    <div class="acts">
+     <a class="btn main" href="demo/">Try the demo</a>
+     <a class="btn line" href="#setup">Set it up</a>
+    </div>
+    <small>The demo runs the real app with sample songs, and needs no account.</small>
+   </div>
+   <figure class="kit">
+    <div class="screens">
+     <div class="tablet"><div class="screen wide" role="group" aria-label="Concert mode on a tablet"></div></div>
+     <div class="phone"><div class="screen" role="group" aria-label="Concert mode on a phone"></div></div>
+    </div>
+    <figcaption>Press Next on either screen. The other one follows, like the rest of your band would.</figcaption>
+   </figure>
+  </div>
+ </div>
+</header>
+
+<main>
+ <section class="band" id="features">
+  <div class="wrap two">
+   <div class="say">
+    <h2>Type the chords where they fall</h2>
+    <p>Songs are written in ChordPro: plain text with the chords in brackets. Gigboy puts them above the right syllable and changes key for everyone in the band.</p>
+    <p>Play with a capo? Set your own, and only your chords change.</p>
+    <p>Already have a songbook? Import ChordPro, OnSong and SongbookPro files, or paste a chart from Ultimate Guitar.</p>
+   </div>
+   <div class="sheet">
+    <pre class="src" id="src" tabindex="0" aria-label="The song as you type it"></pre>
+    <div class="keys"><span id="kl">Key</span><button type="button" id="down" aria-label="Down a semitone">−</button><output id="key" aria-labelledby="kl">G</output><button type="button" id="up" aria-label="Up a semitone">+</button></div>
+    <pre class="out" id="out" tabindex="0" aria-label="The song as the band sees it"></pre>
+   </div>
+  </div>
+ </section>
+
+ <section class="band tint">
+  <div class="wrap two flip">
+   <figure>
+    <div class="app">
+     <div class="app-top"><h3>Saturday Night Gig</h3><p id="total" aria-live="polite"></p></div>
+     <ol class="set" id="set"></ol>
+    </div>
+    <figcaption>Drag a song or the break by its handle. The set times change, and so does the order on the screens above.</figcaption>
+   </figure>
+   <div class="say">
+    <h2>Build the set, then play it</h2>
+    <p>Put songs in order, add breaks, and see how long each set runs. Print it for the floor, or start concert mode.</p>
+    <p>In concert mode, one person can lead and every screen follows to the same song, page and key, with a shared count-in and autoscroll. Page-turner pedals work too.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <div class="say">
+    <h2>Everything the gig needs, in one place</h2>
+   </div>
+   <div class="gigs">
+    <figure>
+     <div class="app gig">
+      <p class="when" id="when"></p>
+      <h4>Saturday Night at The Corner Pub</h4>
+      <p>The Corner Pub, 1 Sample Street</p>
+      <p>Get in 17:00, sound check 18:30, on stage 21:00</p>
+      <p>Setlist: Saturday Night Gig</p>
+      <div class="ask-band">
+       <h5 id="ask">Can you make it?</h5>
+       <div class="answers" id="answers" role="group" aria-labelledby="ask"><button type="button">Yes</button><button type="button">Maybe</button><button type="button">No</button></div>
+       <p id="count" aria-live="polite"></p>
+       <ul id="people"></ul>
+      </div>
+     </div>
+     <figcaption><h3>Gigs and rehearsals</h3>Answer for yourself above. Times, venue and contact on one card, and a yes, maybe or no from each member. Subscribe from Google, Apple or Outlook calendar.</figcaption>
+    </figure>
+    <figure>
+     <div class="app">
+      <div class="tools" id="tools"><span>Add</span></div>
+      <div class="stage" id="stage" role="group" aria-label="Stage plot. Move an item with the arrow keys."><span class="audience">Audience</span></div>
+     </div>
+     <figcaption><h3>Stage plots, tech riders and press kits</h3>Drag things around the stage above. Make a plot once and send the venue a public link. A press kit can list your upcoming dates.</figcaption>
+    </figure>
+   </div>
+   <ul class="more">
+    <li><h3>Recorder</h3><p>Record a take on the song page, comment at a timestamp, and loop the hard part at half speed.</p></li>
+    <li><h3>Tuner and metronome</h3><p>Both are on every song, and the metronome knows the tempo.</p></li>
+    <li><h3>Offline</h3><p>Save a setlist or gig to your phone before you drive to a venue with no signal.</p></li>
+    <li><h3>Your own notes</h3><p>Leave notes on a chart. Each member has their own, and you choose whose you see.</p></li>
+    <li><h3>History and trash</h3><p>See who changed which line, go back to an older version, and restore deleted songs for 30 days.</p></li>
+    <li><h3>Six languages</h3><p>English, Norwegian, Danish, Spanish, Italian and Brazilian Portuguese.</p></li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="band own">
+  <div class="wrap two">
+   <h2>Your songs stay with your band</h2>
+   <ul>
+    <li>There's no subscription and no paid version, so nothing is locked behind a plan.</li>
+    <li>Songs, recordings and files are stored on your server. You don't need an account with anyone else.</li>
+    <li>Download everything as a ZIP whenever you like, with songs as plain ChordPro files.</li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="band setup" id="setup">
+  <div class="wrap two">
+   <div class="say">
+    <h2>Set it up with Docker</h2>
+    <p>You need a computer that stays on, such as a NAS, a home server or a rented one, with Docker Compose installed.</p>
+    <p>Log in with the admin account from your settings file, then send your bandmates invite links.</p>
+    <p>Put it behind HTTPS if you want the recorder, tuner and offline mode, because browsers block those on plain HTTP.</p>
+    <a class="btn main" href="https://github.com/blindpassasjer/gigboy/blob/main/SELFHOSTING.md">Read the full guide</a>
+   </div>
+   <div class="code">
+    <button type="button" id="copy">Copy</button>
+<pre id="cmd" tabindex="0" aria-label="Setup commands">git clone https://github.com/blindpassasjer/gigboy.git
+cd gigboy
+cp .env.example .env
+
+<i># Edit .env: database password (in two places),
+# session secret, admin email and password</i>
+
+mkdir -p data/postgres data/attachments
+sudo chown -R 999:999 data/postgres
+docker compose pull
+docker compose up -d
+
+<i># Then open http://localhost:6168</i></pre>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="foot">
+ <div class="wrap">
+  <div class="ask">
+   <div><h2>Like it? Help keep it going</h2><p>Gigboy is free. If your band uses it, you can support the work through GitHub Sponsors.</p></div>
+   <a class="btn main" href="https://github.com/sponsors/blindpassasjer">Sponsor Gigboy</a>
+  </div>
+  <ul>
+   <li><a href="https://github.com/blindpassasjer/gigboy">Source code</a></li>
+   <li><a href="https://github.com/blindpassasjer/gigboy/blob/main/CHANGELOG.md">What's new</a></li>
+   <li><a href="https://github.com/blindpassasjer/gigboy/issues">Report a problem</a></li>
+   <li><a href="https://github.com/blindpassasjer/gigboy/blob/main/LICENSE">Apache 2.0 license</a></li>
+   <li>Made in Norway</li>
+  </ul>
+ </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
