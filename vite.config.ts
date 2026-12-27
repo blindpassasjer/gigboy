@@ -113,7 +113,8 @@ export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // The app registers it itself, in src/lib/appUpdate.ts.
+      injectRegister: false,
       includeAssets: [
         'icon.png',
         'favicon.svg',

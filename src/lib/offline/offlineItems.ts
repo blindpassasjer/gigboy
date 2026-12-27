@@ -4,6 +4,7 @@ import type { SongAttachment } from '../songAttachments';
 import type { SongRecording } from '../songRecordings';
 import { isDemoMode } from '../demo/demoMode';
 import { readStoredString, removeStoredString, writeStoredString } from '../safeStorage';
+import { withoutReload } from '../reloadGuard';
 import { API_CACHE, OFFLINE_CACHE } from './offlineCache';
 
 /**
@@ -398,7 +399,7 @@ export function saveOffline(target: OfflineTarget): Promise<SaveResult> {
       controller.signal.throwIfAborted();
       const item = isDemoMode
         ? await (await import('./demoOffline')).demoSave(target, snapshot.includeRecordings, controller.signal, onProgress)
-        : await fetchItem(target, controller.signal, onProgress);
+        : await withoutReload(() => fetchItem(target, controller.signal, onProgress));
       controller.signal.throwIfAborted();
       if (!item) {
         void removeOffline(target);
