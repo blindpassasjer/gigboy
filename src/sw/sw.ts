@@ -11,8 +11,18 @@ import { createSavedResponder } from './savedResponses';
 
 declare const self: ServiceWorkerGlobalScope;
 
-// A new version takes over at once; main.tsx reloads open tabs when it does.
-void self.skipWaiting();
+// A new version waits until the app says it is a good moment (src/lib/appUpdate.ts). Versions up to
+// 0.7.4 never say so: the first version after them takes over at once, and leaves this mark behind.
+const UPDATES_WAIT_MARK = 'gigboy-updates-wait';
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.has(UPDATES_WAIT_MARK).then((waits) => (waits ? undefined : self.skipWaiting())));
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.open(UPDATES_WAIT_MARK));
+});
+self.addEventListener('message', (event) => {
+  if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
+});
 clientsClaim();
 
 cleanupOutdatedCaches();

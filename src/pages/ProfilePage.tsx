@@ -15,6 +15,7 @@ import { importBandIntoBand, readSongbookExport, SongbookImportError, type Songb
 import DataImportModal, { NEW_BAND, SKIP_BAND, type DataImportOutcome, type DataImportRun } from '../components/DataImportModal';
 import { createWebpThumbnail } from '../utils/imageThumbnail';
 import { buildSongbookExportZip, triggerSongbookExportDownload } from '../lib/songbookExport';
+import { withoutReload } from '../lib/reloadGuard';
 import { loadSongbookExport } from '../lib/songbookExportData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { writeStoredString } from '../lib/safeStorage';
@@ -295,7 +296,7 @@ export default function ProfilePage() {
   const handleExportData = async () => {
     setBusyExport(true);
     try {
-      const blob = await buildSongbookExportZip(await loadSongbookExport(bands));
+      const blob = await withoutReload(async () => buildSongbookExportZip(await loadSongbookExport(bands)));
       triggerSongbookExportDownload(blob);
     } catch (error) {
       const message = error instanceof Error ? error.message : t('profile.exportFailed');

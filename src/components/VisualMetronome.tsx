@@ -13,6 +13,7 @@ import {
   tempoMarking,
   type BeatAccent,
 } from '../utils/metronome';
+import { markReloadUnsafe } from '../lib/reloadGuard';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 
 interface Props {
@@ -161,6 +162,9 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
       void audioCtxRef.current?.close();
     };
   }, []);
+
+  // It keeps clicking with the app in the background: an update must not stop it.
+  useEffect(() => (isRunning ? markReloadUnsafe() : undefined), [isRunning]);
 
   // Sync to external playback: start/stop and restart the bar on play
   useEffect(() => {

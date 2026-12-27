@@ -10,6 +10,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ### Changed
 - The coffee button in the top bar links to GitHub Sponsors instead of Vipps, and its two buttons have icons.
+- A new version of Gigboy loads while the app is in the background, not while you are using it.
+
+### Fixed
+- The app reloaded twice for every new version, and could do so in the middle of a recording.
 
 ## [0.7.4] - 2026-12-26
 

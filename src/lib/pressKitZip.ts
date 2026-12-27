@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { withoutReload } from './reloadGuard';
 import type { StageplotItem } from '../types';
 import { stageplotIsOutputKind, stageplotItemBadge, compareStageplotItemsByChannel } from './stageplotIcons';
 import { detectPresavePlatformLabel } from '../utils/pressKitMedia';
@@ -156,7 +157,11 @@ export function riderAsText(rider: PressKitRiderItem): string {
   ].join('\n');
 }
 
-export async function generatePressKitZip(payload: PressKitPayload): Promise<Blob> {
+export function generatePressKitZip(payload: PressKitPayload): Promise<Blob> {
+  return withoutReload(() => buildPressKitZip(payload));
+}
+
+async function buildPressKitZip(payload: PressKitPayload): Promise<Blob> {
   const zip = new JSZip();
   const generatedAt = payload.generatedAt ?? new Date().toISOString();
   const root = zip.folder(sanitizeFileName(payload.bandName));
