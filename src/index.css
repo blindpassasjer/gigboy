@@ -607,11 +607,12 @@ input, select, textarea { font: inherit; color: var(--text); }
 
 .topbar-coffee-options {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-md);
 }
 
 .topbar-coffee-option {
-  flex: 1;
+  flex: 1 1 auto;
   justify-content: center;
   gap: var(--space-xs);
   min-height: 3rem;
@@ -621,19 +622,10 @@ input, select, textarea { font: inherit; color: var(--text); }
 }
 
 .topbar-coffee-option-label {
+  line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.topbar-coffee-popover-content .btn.topbar-coffee-option.btn--accent {
-  background: linear-gradient(120deg, #ff5b24, #d6421c);
-  border-color: #d6421c;
-  color: #fff5ef;
-}
-
-.topbar-coffee-popover-content .btn.topbar-coffee-option.btn--accent:hover {
-  background: linear-gradient(120deg, #ff6a37, #e14e28);
 }
 
 .topbar-icon-btn {
