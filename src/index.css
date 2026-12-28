@@ -4441,11 +4441,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   text-decoration: underline;
 }
 
-/* Chord finder tool card */
-.song-toolbar-tool-card--chord-finder {
-  min-width: 0;
-}
-
 /* Desktop: tool cards sit side by side at roughly a third of the width instead of stretching across it. */
 @media (min-width: 900px) {
   .song-toolbar-tools-grid:not(.song-toolbar-tools-grid--floating) {
@@ -4458,123 +4453,357 @@ input, select, textarea { font: inherit; color: var(--text); }
     grid-column: auto;
   }
 }
-@media (min-width: 900px) {
-  .song-toolbar-tools-grid:not(.song-toolbar-tools-grid--floating) .song-toolbar-tool-card--chord-finder {
-    max-width: 240px;
-  }
-}
 @media (min-width: 1200px) {
   .song-toolbar-tools-grid:not(.song-toolbar-tools-grid--floating) .song-toolbar-tool-card--media {
     grid-column: span 2;
   }
 }
 
+/* Chords (ChordFinder): same parts as the metronome — big readout, round play button, the
+   instrument to tap on, pill controls. */
 .chord-finder {
-  display: flex;
-  flex-direction: column;
+  --chord-finder-off-chord: #e8930c;
+  --chord-finder-panel: color-mix(in srgb, var(--bg) 70%, transparent);
+  display: grid;
   gap: var(--space-md);
+  width: 100%;
+  max-width: 420px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.chord-finder-instrument-toggle {
+.chord-finder-instruments,
+.chord-finder-frets {
   display: flex;
-  gap: var(--space-2xs);
-}
-
-.chord-finder-diagram {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: flex-start;
-  overflow-x: auto;
-}
-
-.chord-finder-fret-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  padding-top: var(--space-sm);
-}
-
-.chord-finder-nav-btn {
-  background: none;
+  align-items: center;
+  padding: 2px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: var(--space-2xs) var(--space-xs);
-  font-size: var(--text-2xs);
-  color: var(--text);
-  cursor: pointer;
-  line-height: 1;
+  border-radius: var(--radius-pill);
+  background: var(--chord-finder-panel);
 }
 
-.chord-finder-nav-btn:hover:not(:disabled) {
-  border-color: var(--accent);
+.chord-finder-instruments > button,
+.chord-finder-frets > button {
+  min-height: 2.5rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chord-finder-instruments > button { flex: 1 1 0; min-width: 0; }
+
+.chord-finder-instruments > button.is-selected {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
   color: var(--accent);
 }
 
-.chord-finder-nav-btn:disabled {
-  opacity: .35;
-  cursor: not-allowed;
-}
-
-.chord-finder-result-row {
+.chord-finder-head {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-  min-height: 2rem;
+  justify-content: space-between;
+  gap: var(--space-lg);
 }
 
-.chord-finder-matches {
+/* Fixed heights here and in the status row, so the board never moves under a finger. */
+.chord-finder-readout {
+  display: grid;
+  grid-template-rows: 3.25rem 1rem;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.chord-finder-name {
+  align-self: end;
+  color: var(--text);
+  font-size: 3.25rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chord-finder-name.is-medium { font-size: 2.5rem; }
+.chord-finder-name.is-long { font-size: 1.75rem; }
+.chord-finder-name.is-idle { color: var(--muted); }
+
+.chord-finder-notes {
   display: flex;
+  gap: var(--space-sm);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1rem;
+  color: var(--muted);
+}
+
+.chord-finder-notes .is-off-chord { color: var(--chord-finder-off-chord); }
+
+.chord-finder-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  cursor: pointer;
+  transition: transform .12s, background .15s;
+}
+
+.chord-finder-play:active { transform: scale(.94); }
+.chord-finder-play:disabled { opacity: .4; box-shadow: none; cursor: default; }
+.chord-finder-play-icon { margin-left: 3px; }
+
+/* The neck: fret numbers in the first column, then one column per string. */
+.chord-finder-board {
+  display: grid;
+  grid-template-columns: 1.25rem repeat(var(--strings), minmax(0, 1fr)) 1.25rem;
+  grid-template-rows: 3rem repeat(5, 2.5rem);
+  padding: var(--space-2xs) var(--space-xs) var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--chord-finder-panel);
+}
+
+.chord-finder-peg,
+.chord-finder-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chord-finder-peg > span,
+.chord-finder-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+
+.chord-finder-peg > span { color: var(--muted); }
+.chord-finder-peg.is-open > span { border-color: var(--accent); background: var(--surface); color: var(--text); }
+.chord-finder-peg.is-open.is-off-chord > span { border-color: var(--chord-finder-off-chord); }
+.chord-finder-peg.is-muted > span { color: var(--danger); }
+
+/* A cell draws its piece of the string and the fret wire below it. */
+.chord-finder-cell { border-bottom: 2px solid color-mix(in srgb, var(--muted) 40%, transparent); }
+
+.chord-finder-cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -2px;
+  left: 50%;
+  width: var(--string-width);
+  background: color-mix(in srgb, var(--muted) 75%, transparent);
+  transform: translateX(-50%);
+}
+
+.chord-finder-cell.is-muted::before { opacity: .3; }
+
+.chord-finder-board .chord-finder-peg { border-bottom: 2px solid color-mix(in srgb, var(--muted) 40%, transparent); }
+.chord-finder-board.has-nut .chord-finder-peg { border-bottom: 5px solid var(--text); }
+
+.chord-finder-dot {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.chord-finder-dot.is-off-chord,
+.chord-finder-key.is-pressed.is-off-chord {
+  background: var(--chord-finder-off-chord);
+  color: #1c1a18;
+}
+
+@media (hover: hover) {
+  .chord-finder-cell[aria-pressed="false"]:hover::after {
+    content: '';
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+.chord-finder-fret-number {
+  grid-column: 1;
+  place-self: center;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Position dots, centred between the middle strings, behind the cells. */
+.chord-finder-inlay {
+  grid-column: 2 / -2;
+  place-self: center;
+  width: .6rem;
+  height: .6rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--muted) 35%, transparent);
+}
+
+.chord-finder-inlay.is-double {
+  background: none;
+  box-shadow:
+    -.5rem 0 0 color-mix(in srgb, var(--muted) 35%, transparent),
+    .5rem 0 0 color-mix(in srgb, var(--muted) 35%, transparent);
+}
+
+.chord-finder-piano {
+  position: relative;
+  height: 9rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.chord-finder-key {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 var(--space-xs);
+  border: none;
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chord-finder-key.is-white {
+  height: 100%;
+  background: #fff;
+  box-shadow: inset -1px 0 0 #c9c9c9;
+}
+
+.chord-finder-key.is-black {
+  z-index: 1;
+  height: 60%;
+  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+  background: #222;
+  box-shadow: 0 0 0 1px #000;
+  font-size: .5625rem;
+  letter-spacing: -.04em;
+}
+
+.chord-finder-key.is-pressed { background: var(--accent); color: var(--accent-contrast); }
+
+.chord-finder-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  min-height: 2.25rem;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.chord-finder-off-chord-note::before {
+  content: '';
+  display: inline-block;
+  width: .7em;
+  height: .7em;
+  margin-right: var(--space-xs);
+  border-radius: 50%;
+  background: var(--chord-finder-off-chord);
+}
+
+.chord-finder-others {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
-  flex-wrap: wrap;
 }
 
 .chord-finder-match {
-  font-size: var(--text-xs);
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: var(--space-3xs) var(--space-xs);
-}
-
-.chord-finder-match--primary {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--accent);
-  border-color: var(--accent);
   padding: var(--space-3xs) var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--chord-finder-panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
 }
 
-.chord-finder-no-match,
-.chord-finder-hint {
-  font-size: var(--text-xs);
-  color: var(--muted);
+button.chord-finder-match { min-height: 2rem; cursor: pointer; }
+button.chord-finder-match:hover { border-color: var(--accent); color: var(--accent); }
+
+.chord-finder-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
-.chord-finder-off-chord-swatch {
-  display: inline-block;
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
-  background: var(--chord-finder-off-chord, #e8930c);
-  vertical-align: baseline;
+.chord-finder-frets {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chord-finder-frets > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  color: var(--text);
 }
 
 .chord-finder-reset {
+  min-height: 2.75rem;
   margin-left: auto;
-  background: none;
+  padding: 0 var(--space-xl);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: var(--space-3xs) var(--space-sm);
-  font-size: var(--text-xs);
-  color: var(--muted);
+  border-radius: var(--radius-pill);
+  background: var(--chord-finder-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
   cursor: pointer;
 }
 
-.chord-finder-reset:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.chord-finder-frets > button:disabled,
+.chord-finder-reset:disabled { opacity: .4; cursor: default; }
+
+.chord-finder-use { justify-content: center; min-height: 2.75rem; }
+
+.chord-finder button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chord-finder-play:active { transform: none; }
 }
 
 /* Recorder avatar badge (band context) */
@@ -5175,17 +5404,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--muted);
   text-align: center;
   word-break: break-all;
-}
-
-.chord-finder-match--selectable {
-  cursor: pointer;
-  font-family: inherit;
-  transition: background .15s, color .15s, border-color .15s;
-}
-.chord-finder-match--selectable:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
 }
 
 /* ─── Tab Sequencer Modal ─────────────────────────────────────────────────────── */

@@ -107,7 +107,13 @@ const click = async (page, selector) => { await page.click(selector); await page
   await save(s, 'tool-notes', { clip: TOOLS });
   await click(page, 'button[aria-label="Hide notes"]');
   await click(page, 'button[aria-label="Show chords"]');
-  await save(s, 'tool-chord-finder', { clip: TOOLS });
+  // A C chord, so the shot shows a name, notes and fingers.
+  for (const label of ['Mute string 6 (E)', 'String 5 (A), fret 3', 'String 4 (D), fret 2', 'String 2 (B), fret 1']) {
+    await click(page, `button[aria-label="${label}"]`);
+  }
+  await page.locator('.chord-finder').scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await save(s, 'tool-chord-finder', { clip: await panelClip(page, '.chord-finder') });
   await click(page, 'button[aria-label="Hide chords"]');
   await click(page, 'button[aria-label^="Edit Amazing Grace"]');
   await save(s, 'song-edit', { clip: MAIN });

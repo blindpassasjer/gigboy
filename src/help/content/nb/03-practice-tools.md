@@ -46,7 +46,7 @@ Legg ved PDF-er til en sang: skannede noter, et tekstark, et blåsearrangement. 
 
 ![Verktøyet Akkorder.](tool-chord-finder)
 
-Slå opp et akkordgrep for gitar, ukulele eller piano. Den åpner på instrumentet du har valgt under **Sanger → Akkorddiagrammer** i [innstillingene](/help/account-and-data#innstillinger) dine, eller på gitar hvis du ikke har valgt noe. Toner du spiller som ikke hører til akkorden den finner, vises i oransje. Hvis bandet ditt spiller en akkord annerledes enn det innebygde diagrammet, kan du feste ditt eget grep: det erstatter det innebygde diagrammet overalt, også i [konsertmodus](/help/concert-mode).
+Slå opp et akkordgrep for gitar, ukulele eller piano. Den åpner på instrumentet du har valgt under **Sanger → Akkorddiagrammer** i [innstillingene](/help/account-and-data#innstillinger) dine, eller på gitar hvis du ikke har valgt noe. Toner du spiller som ikke hører til akkorden den finner, vises i oransje. Det store navnet er akkorden den finner, med tonene du spiller under; trykk på avspillingsknappen for å høre den. På gripebrettet trykker du på et bånd for å sette en finger, eller på bokstaven til en streng for å dempe den. Hvis bandet ditt spiller en akkord annerledes enn det innebygde diagrammet, kan du feste ditt eget grep: det erstatter det innebygde diagrammet overalt, også i [konsertmodus](/help/concert-mode).
 
 ## Tabs og slagmønstre
 

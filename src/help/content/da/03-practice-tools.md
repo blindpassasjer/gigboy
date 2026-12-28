@@ -46,7 +46,7 @@ Vedhæft PDF'er til en sang: scannede noder, et tekstark, et blæserarrangement.
 
 ![Værktøjet Akkorder.](tool-chord-finder)
 
-Slå et akkordgreb op til guitar, ukulele eller klaver. Den åbner på det instrument, du har valgt under **Sange → Akkorddiagrammer** i dine [indstillinger](/help/account-and-data#indstillinger), eller på guitar, hvis du ikke har valgt noget. Toner, du spiller, som ikke hører til den akkord, den finder, vises med orange. Hvis dit band spiller en akkord anderledes end det indbyggede diagram, kan du fastgøre dit eget greb: det erstatter det indbyggede diagram overalt, også i [koncerttilstand](/help/concert-mode).
+Slå et akkordgreb op til guitar, ukulele eller klaver. Den åbner på det instrument, du har valgt under **Sange → Akkorddiagrammer** i dine [indstillinger](/help/account-and-data#indstillinger), eller på guitar, hvis du ikke har valgt noget. Toner, du spiller, som ikke hører til den akkord, den finder, vises med orange. Det store navn er den akkord, den finder, med de toner, du spiller, nedenunder; tryk på afspilningsknappen for at høre den. På gribebrættet trykker du på et bånd for at sætte en finger eller på en strengs bogstav for at dæmpe den. Hvis dit band spiller en akkord anderledes end det indbyggede diagram, kan du fastgøre dit eget greb: det erstatter det indbyggede diagram overalt, også i [koncerttilstand](/help/concert-mode).
 
 ## Tabs og slagmønstre
 

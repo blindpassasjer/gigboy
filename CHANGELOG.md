@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- **Chords** has a new look that matches the tuner and metronome: the chord name in large type with its notes
+  under it, a bigger fretboard and piano with note names on the dots and keys, and a play button to hear
+  the chord. Each instrument keeps what you put on it when you switch.
+
 ## [0.7.5] - 2026-12-27
 
 ### Changed

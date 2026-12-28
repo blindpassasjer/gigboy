@@ -215,3 +215,42 @@ export async function playStrum({
 
   return patternSeconds * 1000 + (loop ? 0 : 1500);
 }
+
+let pianoSynth: PolyVoice | null = null;
+
+/** The part of Tone's Sampler and PolySynth that playNotes needs. */
+interface PolyVoice {
+  releaseAll: () => unknown;
+  triggerAttackRelease: (notes: number, duration: number, time: number, velocity: number) => unknown;
+}
+
+function getPianoSynth(Tone: ToneModule): PolyVoice {
+  pianoSynth ??= new Tone.PolySynth(Tone.Synth, {
+    oscillator: { type: 'triangle8' },
+    envelope: { attack: 0.004, decay: 1.4, sustain: 0.04, release: 0.6 },
+    volume: -12,
+  }).toDestination();
+  return pianoSynth;
+}
+
+/**
+ * Sound one chord: a strum in the given order for strings, all keys together for piano.
+ * Must be called from a user gesture (Web Audio requirement).
+ */
+export async function playNotes(midi: number[], voice: 'strings' | 'piano'): Promise<void> {
+  if (midi.length === 0) return;
+  setAudioSessionType('playback');
+  const Tone = await getTone();
+  await Tone.start();
+  const instrument: PolyVoice = voice === 'piano' ? getPianoSynth(Tone) : await getSampler(Tone);
+  instrument.releaseAll();
+  const at = Tone.now() + 0.03;
+  midi.forEach((note, i) => {
+    instrument.triggerAttackRelease(
+      Tone.Frequency(note, 'midi').toFrequency(),
+      1.8,
+      at + (voice === 'strings' ? i * STRING_STAGGER * 2 : 0),
+      0.75,
+    );
+  });
+}
