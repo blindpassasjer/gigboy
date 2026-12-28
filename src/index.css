@@ -4804,7 +4804,9 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 .chord-finder-frets > button:disabled,
 .chord-finder-reset:disabled { opacity: .4; cursor: default; }
 
-.chord-finder-use { justify-content: center; min-height: 2.75rem; }
+/* In the song editor's dialog: a shorter neck, and the button stays in reach on short screens. */
+.chord-finder-modal .chord-finder-board { grid-template-rows: 2.75rem repeat(5, 2.75rem) 1.75rem; }
+.chord-finder-use { position: sticky; bottom: var(--space-md); z-index: 3; justify-content: center; min-height: 2.75rem; }
 
 .chord-finder button:focus-visible {
   outline: 2px solid var(--accent);
