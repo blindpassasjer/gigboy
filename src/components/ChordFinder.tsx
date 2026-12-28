@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { ChevronDown, ChevronUp, Play, X } from 'lucide-react';
 import { GUITAR_CHORDS } from '../data/guitarChords';
 import { UKULELE_CHORDS } from '../data/ukuleleChords';
 import type { DiagramInstrument } from './ChordDiagram';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { chordDiagramInstrument } from '../lib/userPreferences';
+import { playNotes, preloadSampler } from '../lib/midiPlayer';
 
 // ─── Chord identification ─────────────────────────────────────────────────────
 
@@ -116,268 +119,116 @@ function identifyByIntervals(pcs: Set<number>, bassPC: number): ChordMatch[] {
     .slice(0, 4);
 }
 
-// Notes played that are not part of the identified chord.
-const OFF_CHORD = 'var(--chord-finder-off-chord, #e8930c)';
-const FINGER = '#5c4fa6';
+/** Unique note names, lowest first. */
+function noteNames(midi: number[]): { name: string; pc: number }[] {
+  const pcs = new Set([...midi].sort((a, b) => a - b).map(m => m % 12));
+  return Array.from(pcs, pc => ({ name: NOTE_NAMES[pc], pc }));
+}
 
-// ─── Interactive guitar fretboard ─────────────────────────────────────────────
+// ─── Interactive fretboard (guitar and ukulele) ───────────────────────────────
 
-const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
-const NUM_STRINGS = 6;
 const FRETS_SHOWN = 5;
-const STR_GAP = 24;
-const FRET_H = 28;
-const GML = 28;
-const GMT = 32;
-const GMR = 12;
-const GRID_W = (NUM_STRINGS - 1) * STR_GAP;
-const SVG_W = GML + GRID_W + GMR;
-const SVG_H = GMT + FRETS_SHOWN * FRET_H + 20;
+const MAX_START_FRET = 12;
+const INLAY_FRETS = new Set([3, 5, 7, 9, 12, 15]);
 
-interface GuitarFretboardProps {
-  strings: number[]; // -1=muted, 0=open, 1-12=fret
+type FrettedInstrument = 'guitar' | 'ukulele';
+
+const TUNINGS: Record<FrettedInstrument, number[]> = { guitar: OPEN_MIDI, ukulele: UKE_OPEN_MIDI };
+
+interface FretboardProps {
+  openMidi: number[];
+  strings: number[]; // -1=muted, 0=open, 1-16=fret
   startFret: number;
   onStringChange: (i: number, fret: number) => void;
   /** Per string: true when the note it sounds is not in the identified chord. */
   offChord: boolean[];
 }
 
-function InteractiveGuitarFretboard({ strings, startFret, onStringChange, offChord }: GuitarFretboardProps) {
-  const showNut = startFret === 1;
-  const cx = (i: number) => GML + i * STR_GAP;
-  const dotCy = (f: number) => GMT + (f - startFret + 0.5) * FRET_H;
-
-  function handleFretClick(si: number, fret: number) {
-    // Toggle: clicking an active fret goes to open; else place finger
-    onStringChange(si, strings[si] === fret ? 0 : fret);
-  }
-
-  function handleHeaderClick(si: number) {
-    // Cycle: open (0) → muted (-1) → open (0)
-    onStringChange(si, strings[si] === -1 ? 0 : -1);
-  }
+/** The neck drawn like the app's chord diagrams: nut at the top, lowest string at the left, a
+ *  ring or cross above each open or muted string (tap to switch) and the string names below.
+ *  Tap a fret to place or lift a finger; each dot carries the note it sounds. */
+function Fretboard({ openMidi, strings, startFret, onStringChange, offChord }: FretboardProps) {
+  const { t } = useTranslation();
+  const count = openMidi.length;
+  const frets = Array.from({ length: FRETS_SHOWN }, (_, i) => startFret + i);
+  const openName = (i: number) => NOTE_NAMES[openMidi[i] % 12];
 
   return (
-    <svg
-      width={SVG_W}
-      height={SVG_H}
-      viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      style={{ display: 'block', userSelect: 'none' }}
+    <div
+      className={`chord-finder-board${startFret === 1 ? ' has-nut' : ''}`}
+      style={{ '--strings': count } as CSSProperties}
     >
-      {/* Fret bars */}
-      {Array.from({ length: FRETS_SHOWN + 1 }, (_, i) => (
-        <line
-          key={i}
-          x1={GML} y1={GMT + i * FRET_H}
-          x2={GML + GRID_W} y2={GMT + i * FRET_H}
-          stroke="var(--chord-finder-fret, #555)"
-          strokeWidth={i === 0 && showNut ? 4 : 1}
-        />
-      ))}
-
-      {/* Strings */}
-      {Array.from({ length: NUM_STRINGS }, (_, i) => (
-        <line
-          key={i}
-          x1={cx(i)} y1={GMT}
-          x2={cx(i)} y2={GMT + FRETS_SHOWN * FRET_H}
-          stroke="var(--chord-finder-string, #777)"
-          strokeWidth={1}
-        />
-      ))}
-
-      {/* Fret position label */}
-      {!showNut && (
-        <text x={GML - 4} y={GMT + FRET_H * 0.5}
-          textAnchor="end" dominantBaseline="middle"
-          fontSize={10} fill="var(--muted)" fontFamily="sans-serif">
-          {startFret}fr
-        </text>
-      )}
-
-      {/* Clickable header areas */}
-      {Array.from({ length: NUM_STRINGS }, (_, i) => (
-        <rect key={i}
-          x={cx(i) - STR_GAP / 2} y={0}
-          width={STR_GAP} height={GMT}
-          fill="transparent" style={{ cursor: 'pointer' }}
-          onClick={() => handleHeaderClick(i)}
-        />
-      ))}
-
-      {/* X / O string indicators */}
       {strings.map((fret, i) => {
-        if (fret === -1) return (
-          <text key={i} x={cx(i)} y={GMT - 10}
-            textAnchor="middle" dominantBaseline="middle"
-            fontSize={13} fill="#c0392b" fontWeight="bold" fontFamily="sans-serif"
-            style={{ cursor: 'pointer', pointerEvents: 'none' }}>
-            ✕
-          </text>
-        );
+        const state = fret === -1 ? 'is-muted' : fret === 0 ? 'is-open' : 'is-fretted';
         return (
-          <circle key={i} cx={cx(i)} cy={GMT - 10} r={5}
-            fill="none" stroke={fret === 0 && offChord[i] ? OFF_CHORD : 'var(--chord-finder-open, #777)'}
-            strokeWidth={fret === 0 && offChord[i] ? 2.5 : 1.5}
-            style={{ cursor: 'pointer', pointerEvents: 'none' }}
-          />
+          <button
+            key={`peg-${i}`}
+            type="button"
+            className={`chord-finder-peg ${state}${fret === 0 && offChord[i] ? ' is-off-chord' : ''}`}
+            style={{ gridColumn: i + 2, gridRow: 1 }}
+            onClick={() => onStringChange(i, fret === -1 ? 0 : -1)}
+            aria-pressed={fret === -1}
+            aria-label={t('chords.muteString', { number: count - i, note: openName(i) })}
+          >
+            {fret === -1 ? <X size={18} strokeWidth={3} aria-hidden="true" /> : <span />}
+          </button>
         );
       })}
-
-      {/* Clickable fret cells */}
-      {Array.from({ length: NUM_STRINGS }, (_, si) =>
-        Array.from({ length: FRETS_SHOWN }, (_, fi) => {
-          const fret = startFret + fi;
-          const active = strings[si] === fret;
-          return (
-            <rect key={`${si}-${fi}`}
-              x={cx(si) - STR_GAP / 2} y={GMT + fi * FRET_H}
-              width={STR_GAP} height={FRET_H}
-              fill={active ? 'rgba(92,79,166,0.12)' : 'transparent'}
-              style={{ cursor: 'pointer' }}
-              onClick={() => handleFretClick(si, fret)}
+      {frets.map((fret, row) => (
+        <Fragment key={`row-${row}`}>
+          <span className="chord-finder-fret-number" style={{ gridRow: row + 2 }} aria-hidden="true">{fret}</span>
+          {INLAY_FRETS.has(fret) && (
+            <span
+              className={`chord-finder-inlay${fret === 12 ? ' is-double' : ''}`}
+              style={{ gridRow: row + 2 }}
+              aria-hidden="true"
             />
-          );
-        })
-      )}
-
-      {/* Finger dots */}
-      {strings.map((fret, i) => {
-        if (fret <= 0) return null;
-        if (fret < startFret || fret >= startFret + FRETS_SHOWN) return null;
-        return <circle key={i} cx={cx(i)} cy={dotCy(fret)} r={9} fill={offChord[i] ? OFF_CHORD : FINGER} style={{ pointerEvents: 'none' }} />;
-      })}
-
-      {/* String labels */}
-      {STRING_LABELS.map((label, i) => (
-        <text key={i} x={cx(i)} y={GMT + FRETS_SHOWN * FRET_H + 14}
-          textAnchor="middle" fontSize={10} fill="var(--muted)" fontFamily="sans-serif">
-          {label}
-        </text>
+          )}
+          {strings.map((active, i) => {
+            const pressed = active === fret;
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`chord-finder-cell${active === -1 ? ' is-muted' : ''}`}
+                style={{
+                  gridColumn: i + 2,
+                  gridRow: row + 2,
+                  '--string-width': `${count === 6 ? 3 - Math.floor(i / 2) : 2}px`,
+                } as CSSProperties}
+                onClick={() => onStringChange(i, pressed ? 0 : fret)}
+                aria-pressed={pressed}
+                aria-label={t('chords.stringFret', { number: count - i, note: openName(i), fret })}
+              >
+                {pressed && (
+                  <span className={`chord-finder-dot${offChord[i] ? ' is-off-chord' : ''}`}>
+                    {NOTE_NAMES[(openMidi[i] + fret) % 12]}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </Fragment>
       ))}
-    </svg>
-  );
-}
-
-// ─── Interactive ukulele fretboard ────────────────────────────────────────────
-
-const UKE_STRING_LABELS = ['G', 'C', 'E', 'A'];
-const UKE_NUM_STRINGS = 4;
-const UKE_GRID_W = (UKE_NUM_STRINGS - 1) * STR_GAP;
-const UKE_SVG_W = GML + UKE_GRID_W + GMR;
-const UKE_SVG_H = GMT + FRETS_SHOWN * FRET_H + 20;
-
-interface UkuleleFretboardProps {
-  strings: number[];
-  startFret: number;
-  onStringChange: (i: number, fret: number) => void;
-  /** Per string: true when the note it sounds is not in the identified chord. */
-  offChord: boolean[];
-}
-
-function InteractiveUkuleleFretboard({ strings, startFret, onStringChange, offChord }: UkuleleFretboardProps) {
-  const showNut = startFret === 1;
-  const cx = (i: number) => GML + i * STR_GAP;
-  const dotCy = (f: number) => GMT + (f - startFret + 0.5) * FRET_H;
-
-  function handleFretClick(si: number, fret: number) {
-    onStringChange(si, strings[si] === fret ? 0 : fret);
-  }
-
-  function handleHeaderClick(si: number) {
-    onStringChange(si, strings[si] === -1 ? 0 : -1);
-  }
-
-  return (
-    <svg
-      width={UKE_SVG_W}
-      height={UKE_SVG_H}
-      viewBox={`0 0 ${UKE_SVG_W} ${UKE_SVG_H}`}
-      style={{ display: 'block', userSelect: 'none' }}
-    >
-      {Array.from({ length: FRETS_SHOWN + 1 }, (_, i) => (
-        <line
-          key={i}
-          x1={GML} y1={GMT + i * FRET_H}
-          x2={GML + UKE_GRID_W} y2={GMT + i * FRET_H}
-          stroke="var(--chord-finder-fret, #555)"
-          strokeWidth={i === 0 && showNut ? 4 : 1}
-        />
+      {strings.map((_, i) => (
+        <span
+          key={`name-${i}`}
+          className="chord-finder-string-name"
+          style={{ gridColumn: i + 2 }}
+          aria-hidden="true"
+        >
+          {openName(i)}
+        </span>
       ))}
-      {Array.from({ length: UKE_NUM_STRINGS }, (_, i) => (
-        <line
-          key={i}
-          x1={cx(i)} y1={GMT}
-          x2={cx(i)} y2={GMT + FRETS_SHOWN * FRET_H}
-          stroke="var(--chord-finder-string, #777)"
-          strokeWidth={1}
-        />
-      ))}
-      {!showNut && (
-        <text x={GML - 4} y={GMT + FRET_H * 0.5}
-          textAnchor="end" dominantBaseline="middle"
-          fontSize={10} fill="var(--muted)" fontFamily="sans-serif">
-          {startFret}fr
-        </text>
-      )}
-      {Array.from({ length: UKE_NUM_STRINGS }, (_, i) => (
-        <rect key={i}
-          x={cx(i) - STR_GAP / 2} y={0}
-          width={STR_GAP} height={GMT}
-          fill="transparent" style={{ cursor: 'pointer' }}
-          onClick={() => handleHeaderClick(i)}
-        />
-      ))}
-      {strings.map((fret, i) => {
-        if (fret === -1) return (
-          <text key={i} x={cx(i)} y={GMT - 10}
-            textAnchor="middle" dominantBaseline="middle"
-            fontSize={13} fill="#c0392b" fontWeight="bold" fontFamily="sans-serif"
-            style={{ cursor: 'pointer', pointerEvents: 'none' }}>
-            ✕
-          </text>
-        );
-        return (
-          <circle key={i} cx={cx(i)} cy={GMT - 10} r={5}
-            fill="none" stroke={fret === 0 && offChord[i] ? OFF_CHORD : 'var(--chord-finder-open, #777)'}
-            strokeWidth={fret === 0 && offChord[i] ? 2.5 : 1.5}
-            style={{ cursor: 'pointer', pointerEvents: 'none' }}
-          />
-        );
-      })}
-      {Array.from({ length: UKE_NUM_STRINGS }, (_, si) =>
-        Array.from({ length: FRETS_SHOWN }, (_, fi) => {
-          const fret = startFret + fi;
-          const active = strings[si] === fret;
-          return (
-            <rect key={`${si}-${fi}`}
-              x={cx(si) - STR_GAP / 2} y={GMT + fi * FRET_H}
-              width={STR_GAP} height={FRET_H}
-              fill={active ? 'rgba(92,79,166,0.12)' : 'transparent'}
-              style={{ cursor: 'pointer' }}
-              onClick={() => handleFretClick(si, fret)}
-            />
-          );
-        })
-      )}
-      {strings.map((fret, i) => {
-        if (fret <= 0) return null;
-        if (fret < startFret || fret >= startFret + FRETS_SHOWN) return null;
-        return <circle key={i} cx={cx(i)} cy={dotCy(fret)} r={9} fill={offChord[i] ? OFF_CHORD : FINGER} style={{ pointerEvents: 'none' }} />;
-      })}
-      {UKE_STRING_LABELS.map((label, i) => (
-        <text key={i} x={cx(i)} y={GMT + FRETS_SHOWN * FRET_H + 14}
-          textAnchor="middle" fontSize={10} fill="var(--muted)" fontFamily="sans-serif">
-          {label}
-        </text>
-      ))}
-    </svg>
+    </div>
   );
 }
 
 // ─── Interactive piano ────────────────────────────────────────────────────────
 
 const OCTAVES = 2;
+/** The lowest key, C3. */
+const PIANO_BASE_MIDI = 48;
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
 // Black keys sit on the boundary after this many white keys within the octave.
 const BLACK_PCS: { pc: number; wOff: number }[] = [
@@ -402,79 +253,70 @@ interface PianoProps {
 }
 
 /** Two octaves from C, so wide voicings like Em9 fit and the lowest key sets the bass.
- *  Laid out in percentages to fill the panel, which is narrow on desktop. */
+ *  Laid out in percentages to fill the panel. */
 function InteractivePiano({ activeKeys, onToggle, offChordPCs }: PianoProps) {
-  const WKH = 72;
-  const BKH = 44;
-  const keyColour = (key: number, idle: string) =>
-    !activeKeys.has(key) ? idle : offChordPCs.has(key % 12) ? OFF_CHORD : FINGER;
-  const whiteCount = 7 * OCTAVES;
-  const wkw = 100 / whiteCount;
-  const bkw = wkw * 0.62;
-  const octaves = Array.from({ length: OCTAVES }, (_, o) => o);
+  const whiteWidth = 100 / (7 * OCTAVES);
+  const blackWidth = whiteWidth * 0.64;
 
+  function renderKey(octave: number, pc: number, black: boolean, style: CSSProperties) {
+    const key = octave * 12 + pc;
+    const pressed = activeKeys.has(key);
+    return (
+      <button
+        key={key}
+        type="button"
+        className={[
+          'chord-finder-key',
+          black ? 'is-black' : 'is-white',
+          pressed ? 'is-pressed' : '',
+          pressed && offChordPCs.has(pc) ? 'is-off-chord' : '',
+        ].filter(Boolean).join(' ')}
+        style={style}
+        aria-label={keyLabel(octave, pc)}
+        aria-pressed={pressed}
+        onClick={() => onToggle(key)}
+      >
+        {pressed && <span>{NOTE_NAMES[pc]}</span>}
+      </button>
+    );
+  }
+
+  const octaves = Array.from({ length: OCTAVES }, (_, o) => o);
   return (
-    <div style={{ position: 'relative', width: '100%', minWidth: whiteCount * 14, height: WKH, userSelect: 'none' }}>
-      {octaves.flatMap(o => WHITE_PCS.map((pc, w) => {
-        const key = o * 12 + pc;
-        return (
-          <div key={key}
-            style={{
-              position: 'absolute',
-              left: `${(o * 7 + w) * wkw}%`,
-              top: 0,
-              width: `calc(${wkw}% - 2px)`,
-              marginLeft: 1,
-              height: WKH,
-              background: keyColour(key, 'var(--chord-finder-white-key, #fff)'),
-              border: '1px solid #ccc',
-              borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
-              cursor: 'pointer',
-            }}
-            role="button"
-            aria-label={keyLabel(o, pc)}
-            aria-pressed={activeKeys.has(key)}
-            onClick={() => onToggle(key)}
-          />
-        );
-      }))}
-      {octaves.flatMap(o => BLACK_PCS.map(({ pc, wOff }) => {
-        const key = o * 12 + pc;
-        return (
-          <div key={key}
-            style={{
-              position: 'absolute',
-              left: `${(o * 7 + wOff) * wkw - bkw / 2}%`,
-              top: 0,
-              width: `${bkw}%`,
-              height: BKH,
-              background: keyColour(key, 'var(--chord-finder-black-key, #222)'),
-              borderRadius: '0 0 var(--radius-xs) var(--radius-xs)',
-              zIndex: 1,
-              cursor: 'pointer',
-            }}
-            role="button"
-            aria-label={keyLabel(o, pc)}
-            aria-pressed={activeKeys.has(key)}
-            onClick={(e) => { e.stopPropagation(); onToggle(key); }}
-          />
-        );
-      }))}
+    <div className="chord-finder-piano">
+      {octaves.flatMap(o => WHITE_PCS.map((pc, w) => renderKey(o, pc, false, {
+        left: `${(o * 7 + w) * whiteWidth}%`,
+        width: `${whiteWidth}%`,
+      })))}
+      {octaves.flatMap(o => BLACK_PCS.map(({ pc, wOff }) => renderKey(o, pc, true, {
+        left: `${(o * 7 + wOff) * whiteWidth - blackWidth / 2}%`,
+        width: `${blackWidth}%`,
+      })))}
     </div>
   );
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
+const INSTRUMENTS: DiagramInstrument[] = ['guitar', 'ukulele', 'piano'];
+
 // All strings open by default — mirrors how a guitar/ukulele actually sits at rest.
-const DEFAULT_GUITAR_STRINGS = [0, 0, 0, 0, 0, 0];
-const DEFAULT_UKE_STRINGS = [0, 0, 0, 0];
+const openStrings = (): Record<FrettedInstrument, number[]> => ({
+  guitar: OPEN_MIDI.map(() => 0),
+  ukulele: UKE_OPEN_MIDI.map(() => 0),
+});
+const FIRST_POSITION: Record<FrettedInstrument, number> = { guitar: 1, ukulele: 1 };
+const UNTOUCHED: Record<DiagramInstrument, boolean> = { guitar: false, ukulele: false, piano: false };
 
 interface ChordFinderProps {
-  /** When provided, matched chord names become clickable and call back instead of just displaying. */
+  /** When provided, the chord names become buttons that call back with the picked name. */
   onSelectChord?: (name: string) => void;
 }
 
+/**
+ * Names the chord you put on a neck or keyboard. Laid out like the metronome: a big readout
+ * with a round button that plays it, the instrument to tap on, and pill controls underneath.
+ */
 export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -483,25 +325,31 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   const [instrument, setInstrument] = useState<DiagramInstrument>(
     () => chordDiagramInstrument(user?.preferences) ?? 'guitar',
   );
-  const [guitarStrings, setGuitarStrings] = useState<number[]>([...DEFAULT_GUITAR_STRINGS]);
-  const [ukeStrings, setUkeStrings] = useState<number[]>([...DEFAULT_UKE_STRINGS]);
-  const [startFret, setStartFret] = useState(1);
-  const [ukeStartFret, setUkeStartFret] = useState(1);
+  const [strings, setStrings] = useState(openStrings);
+  const [startFrets, setStartFrets] = useState(FIRST_POSITION);
   const [activeKeys, setActiveKeys] = useState<Set<number>>(new Set());
-  const [hasInteracted, setHasInteracted] = useState(false);
+  // Until the user plays something, the open strings (Em7 on guitar) aren't their chord yet.
+  const [touched, setTouched] = useState(UNTOUCHED);
 
-  function handleGuitarStringChange(i: number, fret: number) {
-    setHasInteracted(true);
-    setGuitarStrings(prev => { const next = [...prev]; next[i] = fret; return next; });
+  const fretted = instrument === 'piano' ? null : instrument;
+  const hasInteracted = touched[instrument];
+
+  function handleStringChange(target: FrettedInstrument, i: number, fret: number) {
+    // Fetch the guitar samples now, so the first press of play isn't silent while they load.
+    if (!touched[target]) void preloadSampler();
+    setTouched(prev => ({ ...prev, [target]: true }));
+    setStrings(prev => ({ ...prev, [target]: prev[target].map((f, s) => (s === i ? fret : f)) }));
   }
 
-  function handleUkeStringChange(i: number, fret: number) {
-    setHasInteracted(true);
-    setUkeStrings(prev => { const next = [...prev]; next[i] = fret; return next; });
+  function shiftFrets(target: FrettedInstrument, by: number) {
+    setStartFrets(prev => ({
+      ...prev,
+      [target]: Math.min(MAX_START_FRET, Math.max(1, prev[target] + by)),
+    }));
   }
 
   function handleToggleKey(key: number) {
-    setHasInteracted(true);
+    setTouched(prev => ({ ...prev, piano: true }));
     setActiveKeys(prev => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key); else next.add(key);
@@ -510,180 +358,171 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   }
 
   function handleReset() {
-    setGuitarStrings([...DEFAULT_GUITAR_STRINGS]);
-    setUkeStrings([...DEFAULT_UKE_STRINGS]);
-    setStartFret(1);
-    setUkeStartFret(1);
-    setActiveKeys(new Set());
-    setHasInteracted(false);
+    if (fretted) {
+      setStrings(prev => ({ ...prev, [fretted]: openStrings()[fretted] }));
+      setStartFrets(prev => ({ ...prev, [fretted]: 1 }));
+    } else {
+      setActiveKeys(new Set());
+    }
+    setTouched(prev => ({ ...prev, [instrument]: false }));
   }
 
-  function handleInstrumentChange(next: DiagramInstrument) {
-    setInstrument(next);
-    setHasInteracted(false);
-  }
+  /** Sounding notes in string order (low E first), or key order on the piano. */
+  const sounding = useMemo(() => {
+    if (instrument === 'piano') return Array.from(activeKeys, k => PIANO_BASE_MIDI + k).sort((a, b) => a - b);
+    const openMidi = TUNINGS[instrument];
+    return strings[instrument].flatMap((fret, i) => (fret === -1 ? [] : [openMidi[i] + fret]));
+  }, [instrument, strings, activeKeys]);
 
-  const guitarMatches = useMemo(() => {
-    const sounding = guitarStrings
-      .map((fret, i) => fret === -1 ? null : OPEN_MIDI[i] + fret)
-      .filter((m): m is number => m !== null);
-    if (sounding.length < 2) return [];
+  const matches = useMemo(() => {
+    if (!hasInteracted || sounding.length < 2) return [];
     const pcs = new Set(sounding.map(m => m % 12));
     const bassPC = Math.min(...sounding) % 12;
-    return identifyGuitarChords(pcs, bassPC);
-  }, [guitarStrings]);
-
-  const ukeMatches = useMemo(() => {
-    const sounding = ukeStrings
-      .map((fret, i) => fret === -1 ? null : UKE_OPEN_MIDI[i] + fret)
-      .filter((m): m is number => m !== null);
-    if (sounding.length < 2) return [];
-    const pcs = new Set(sounding.map(m => m % 12));
-    const bassPC = Math.min(...sounding) % 12;
-    return identifyUkuleleChords(pcs, bassPC);
-  }, [ukeStrings]);
-
-  const pianoMatches = useMemo(() => {
-    if (activeKeys.size < 2) return [];
-    const pcs = new Set(Array.from(activeKeys, k => k % 12));
-    const bassPC = Math.min(...activeKeys) % 12;
+    if (instrument === 'guitar') return identifyGuitarChords(pcs, bassPC);
+    if (instrument === 'ukulele') return identifyUkuleleChords(pcs, bassPC);
     return identifyPianoChords(pcs, bassPC);
-  }, [activeKeys]);
+  }, [instrument, sounding, hasInteracted]);
 
-  const matches = instrument === 'guitar' ? guitarMatches : instrument === 'ukulele' ? ukeMatches : pianoMatches;
-  const primary = matches[0];
+  const primary = matches.length > 0 ? matches[0] : null;
+  const others = matches.slice(1);
   // Notes outside the best match, e.g. an extra F in an otherwise plain C chord. With no
-  // match there is nothing to compare against, and the untouched open strings (read as Em7
-  // on guitar) aren't the user's chord yet, so nothing is marked then.
-  const isOffChord = (pc: number) => hasInteracted && Boolean(primary) && !primary.pcs.has(pc);
-  const offStrings = (strs: number[], open: number[]) =>
-    strs.map((fret, i) => fret !== -1 && isOffChord((open[i] + fret) % 12));
-  const offChordPCs = new Set(Array.from(activeKeys, k => k % 12).filter(isOffChord));
-  const hasOffChord = instrument === 'piano'
-    ? offChordPCs.size > 0
-    : offStrings(instrument === 'guitar' ? guitarStrings : ukeStrings, instrument === 'guitar' ? OPEN_MIDI : UKE_OPEN_MIDI).some(Boolean);
-  const soundingCount = instrument === 'guitar'
-    ? guitarStrings.filter(f => f !== -1).length
-    : instrument === 'ukulele'
-      ? ukeStrings.filter(f => f !== -1).length
-      : activeKeys.size;
-  const hasInput = hasInteracted && soundingCount >= 2;
+  // match there is nothing to compare against, so nothing is marked then.
+  const isOffChord = (pc: number) => primary !== null && !primary.pcs.has(pc);
+  const notes = hasInteracted ? noteNames(sounding) : [];
+  const hasOffChord = notes.some(({ pc }) => isOffChord(pc));
 
-  const fretboardHint = instrument === 'guitar' || instrument === 'ukulele'
-    ? t('chords.fretboardHint')
-    : t('chords.pianoHint');
+  const name = primary?.name ?? '–';
+  const nameSize = name.length > 8 ? ' is-long' : name.length > 5 ? ' is-medium' : '';
 
   return (
     <div className="chord-finder">
-      <div className="chord-finder-instrument-toggle">
+      <div className="chord-finder-instruments" role="radiogroup" aria-label={t('chords.instrument')}>
+        {INSTRUMENTS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={instrument === option}
+            className={instrument === option ? 'is-selected' : ''}
+            onClick={() => setInstrument(option)}
+          >
+            {t(`chords.${option}`)}
+          </button>
+        ))}
+      </div>
+
+      <div className="chord-finder-head">
+        <div className="chord-finder-readout" aria-live="polite">
+          <span className={`chord-finder-name${nameSize}${primary ? '' : ' is-idle'}`}>{name}</span>
+          <span className="chord-finder-notes">
+            {notes.map(({ name: note, pc }) => (
+              <span key={pc} className={isOffChord(pc) ? 'is-off-chord' : ''}>{note}</span>
+            ))}
+          </span>
+        </div>
         <button
-          className={`instrument-toggle-btn${instrument === 'guitar' ? ' instrument-toggle-btn--active' : ''}`}
-          onClick={() => handleInstrumentChange('guitar')}
+          type="button"
+          className="chord-finder-play"
+          onClick={() => { void playNotes(sounding, instrument === 'piano' ? 'piano' : 'strings').catch(() => {}); }}
+          disabled={sounding.length === 0}
+          aria-label={t('chords.playChord')}
+          title={t('chords.playChord')}
         >
-          {t('chords.guitar')}
-        </button>
-        <button
-          className={`instrument-toggle-btn${instrument === 'ukulele' ? ' instrument-toggle-btn--active' : ''}`}
-          onClick={() => handleInstrumentChange('ukulele')}
-        >
-          {t('chords.ukulele')}
-        </button>
-        <button
-          className={`instrument-toggle-btn${instrument === 'piano' ? ' instrument-toggle-btn--active' : ''}`}
-          onClick={() => handleInstrumentChange('piano')}
-        >
-          {t('chords.piano')}
+          <Play size={22} className="chord-finder-play-icon" />
         </button>
       </div>
-      <div className="chord-finder-diagram">
-        {instrument === 'guitar' ? (
-          <>
-            <InteractiveGuitarFretboard
-              strings={guitarStrings}
-              startFret={startFret}
-              onStringChange={handleGuitarStringChange}
-              offChord={offStrings(guitarStrings, OPEN_MIDI)}
-            />
-            <div className="chord-finder-fret-nav">
-              <button
-                className="chord-finder-nav-btn"
-                onClick={() => setStartFret(f => Math.max(1, f - 1))}
-                disabled={startFret <= 1}
-                aria-label={t('chords.shiftUp')}
-              >▲</button>
-              <button
-                className="chord-finder-nav-btn"
-                onClick={() => setStartFret(f => Math.min(12, f + 1))}
-                disabled={startFret >= 12}
-                aria-label={t('chords.shiftDown')}
-              >▼</button>
-            </div>
-          </>
-        ) : instrument === 'ukulele' ? (
-          <>
-            <InteractiveUkuleleFretboard
-              strings={ukeStrings}
-              startFret={ukeStartFret}
-              onStringChange={handleUkeStringChange}
-              offChord={offStrings(ukeStrings, UKE_OPEN_MIDI)}
-            />
-            <div className="chord-finder-fret-nav">
-              <button
-                className="chord-finder-nav-btn"
-                onClick={() => setUkeStartFret(f => Math.max(1, f - 1))}
-                disabled={ukeStartFret <= 1}
-                aria-label={t('chords.shiftUp')}
-              >▲</button>
-              <button
-                className="chord-finder-nav-btn"
-                onClick={() => setUkeStartFret(f => Math.min(12, f + 1))}
-                disabled={ukeStartFret >= 12}
-                aria-label={t('chords.shiftDown')}
-              >▼</button>
-            </div>
-          </>
+
+      {fretted ? (
+        <Fretboard
+          openMidi={TUNINGS[fretted]}
+          strings={strings[fretted]}
+          startFret={startFrets[fretted]}
+          onStringChange={(i, fret) => handleStringChange(fretted, i, fret)}
+          offChord={strings[fretted].map((fret, i) => (
+            fret !== -1 && isOffChord((TUNINGS[fretted][i] + fret) % 12)
+          ))}
+        />
+      ) : (
+        <InteractivePiano
+          activeKeys={activeKeys}
+          onToggle={handleToggleKey}
+          offChordPCs={new Set(notes.map(({ pc }) => pc).filter(isOffChord))}
+        />
+      )}
+
+      <div className="chord-finder-status">
+        {!hasInteracted ? (
+          <span>{fretted ? t('chords.fretboardHint') : t('chords.pianoHint')}</span>
+        ) : !primary ? (
+          sounding.length >= 2 && <span>{t('chords.noMatch')}</span>
         ) : (
-          <InteractivePiano activeKeys={activeKeys} onToggle={handleToggleKey} offChordPCs={offChordPCs} />
+          <>
+            {hasOffChord && (
+              <span className="chord-finder-off-chord-note">{t('chords.notInChord', { chord: primary.name })}</span>
+            )}
+            {others.length > 0 && (
+              <span className="chord-finder-others">
+                {t('chords.alsoCalled')}
+                {others.map(({ name: other }) => (onSelectChord ? (
+                  <button
+                    key={other}
+                    type="button"
+                    className="chord-finder-match"
+                    onClick={() => onSelectChord(other)}
+                    title={t('chords.useChord', { name: other })}
+                  >
+                    {other}
+                  </button>
+                ) : (
+                  <span key={other} className="chord-finder-match">{other}</span>
+                )))}
+              </span>
+            )}
+          </>
         )}
       </div>
 
-      <div className="chord-finder-result-row">
-        {matches.length > 0 ? (
-          <div className="chord-finder-matches">
-            {matches.map(({ name }, i) => {
-              const className = `chord-finder-match${i === 0 ? ' chord-finder-match--primary' : ''}`;
-              return onSelectChord ? (
-                <button
-                  key={name}
-                  type="button"
-                  className={`${className} chord-finder-match--selectable`}
-                  onClick={() => onSelectChord(name)}
-                  title={t('chords.useChord', { name })}
-                >
-                  {name}
-                </button>
-              ) : (
-                <span key={name} className={className}>
-                  {name}
-                </span>
-              );
-            })}
+      <div className="chord-finder-controls">
+        {fretted && (
+          <div className="chord-finder-frets">
+            <button
+              type="button"
+              onClick={() => shiftFrets(fretted, -1)}
+              disabled={startFrets[fretted] <= 1}
+              aria-label={t('chords.shiftUp')}
+            >
+              <ChevronUp size={18} />
+            </button>
+            <span>{t('chords.fretRange', { from: startFrets[fretted], to: startFrets[fretted] + FRETS_SHOWN - 1 })}</span>
+            <button
+              type="button"
+              onClick={() => shiftFrets(fretted, 1)}
+              disabled={startFrets[fretted] >= MAX_START_FRET}
+              aria-label={t('chords.shiftDown')}
+            >
+              <ChevronDown size={18} />
+            </button>
           </div>
-        ) : hasInput ? (
-          <span className="chord-finder-no-match">{t('chords.noMatch')}</span>
-        ) : (
-          <span className="chord-finder-hint">{fretboardHint}</span>
         )}
-        {hasInteracted && (
-          <button className="chord-finder-reset" onClick={handleReset} aria-label={t('chords.reset')}>
-            {t('chords.reset')}
-          </button>
-        )}
+        <button
+          type="button"
+          className="chord-finder-reset"
+          onClick={handleReset}
+          disabled={!hasInteracted && (!fretted || startFrets[fretted] === 1)}
+        >
+          {t('chords.reset')}
+        </button>
       </div>
-      {hasOffChord && (
-        <span className="chord-finder-hint">
-          <span className="chord-finder-off-chord-swatch" aria-hidden="true" /> {t('chords.notInChord', { chord: primary.name })}
-        </span>
+
+      {onSelectChord && (
+        <button
+          type="button"
+          className="btn btn--primary chord-finder-use"
+          onClick={() => { if (primary) onSelectChord(primary.name); }}
+          disabled={!primary}
+        >
+          {primary ? t('chords.useChord', { name: primary.name }) : t('chords.insertChord')}
+        </button>
       )}
     </div>
   );
