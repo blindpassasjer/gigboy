@@ -7,7 +7,7 @@ import type { DiagramInstrument } from './ChordDiagram';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { chordDiagramInstrument } from '../lib/userPreferences';
-import { playNotes } from '../lib/midiPlayer';
+import { playNotes, preloadSampler } from '../lib/midiPlayer';
 
 // ─── Chord identification ─────────────────────────────────────────────────────
 
@@ -324,6 +324,8 @@ export default function ChordFinder({ onSelectChord }: ChordFinderProps = {}) {
   const hasInteracted = touched[instrument];
 
   function handleStringChange(target: FrettedInstrument, i: number, fret: number) {
+    // Fetch the guitar samples now, so the first press of play isn't silent while they load.
+    if (!touched[target]) void preloadSampler();
     setTouched(prev => ({ ...prev, [target]: true }));
     setStrings(prev => ({ ...prev, [target]: prev[target].map((f, s) => (s === i ? fret : f)) }));
   }

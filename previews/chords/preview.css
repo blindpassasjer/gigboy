@@ -1,0 +1,11 @@
+/* Preview page chrome only; the tools use Gigboy's own styles. */
+body { margin: 0; background: var(--bg); color: var(--text); }
+.pv { max-width: 940px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
+.pv-head { display: grid; gap: 10px; }
+.pv-head h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+.pv-head p { margin: 0; color: var(--muted); }
+.pv-seg { display: inline-flex; gap: 2px; justify-self: start; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.pv-seg button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.pv-seg button.on { background: var(--accent); color: var(--accent-contrast); }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 440px)); gap: 16px; align-items: start; }
+.pv-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

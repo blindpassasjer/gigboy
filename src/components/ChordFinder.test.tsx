@@ -8,7 +8,7 @@ const auth = vi.hoisted(() => ({
 
 const playNotes = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
-vi.mock('../lib/midiPlayer', () => ({ playNotes }));
+vi.mock('../lib/midiPlayer', () => ({ playNotes, preloadSampler: () => Promise.resolve() }));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: auth.user }),
 }));
