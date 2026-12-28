@@ -4564,12 +4564,14 @@ input, select, textarea { font: inherit; color: var(--text); }
 .chord-finder-play:disabled { opacity: .4; box-shadow: none; cursor: default; }
 .chord-finder-play-icon { margin-left: 3px; }
 
-/* The neck: fret numbers in the first column, then one column per string. */
+/* The neck, in the shape of a chord diagram: narrow, with frets taller than the gap between
+   strings. Fret numbers in the first column, then one column per string. */
 .chord-finder-board {
   display: grid;
-  grid-template-columns: 1.25rem repeat(var(--strings), minmax(0, 1fr)) 1.25rem;
-  grid-template-rows: 3rem repeat(5, 2.5rem);
-  padding: var(--space-2xs) var(--space-xs) var(--space-md);
+  grid-template-columns: 1.5rem repeat(var(--strings), minmax(0, 2.5rem)) 1.5rem;
+  grid-template-rows: 2.75rem repeat(5, 3.25rem) 1.75rem;
+  justify-content: center;
+  padding: 0 var(--space-xs) var(--space-2xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--chord-finder-panel);
@@ -4589,23 +4591,15 @@ input, select, textarea { font: inherit; color: var(--text); }
   touch-action: manipulation;
 }
 
-.chord-finder-peg > span,
-.chord-finder-dot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 2px solid transparent;
+.chord-finder-peg.is-open > span {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2.5px solid var(--muted);
   border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 800;
 }
 
-.chord-finder-peg > span { color: var(--muted); }
-.chord-finder-peg.is-open > span { border-color: var(--accent); background: var(--surface); color: var(--text); }
 .chord-finder-peg.is-open.is-off-chord > span { border-color: var(--chord-finder-off-chord); }
-.chord-finder-peg.is-muted > span { color: var(--danger); }
+.chord-finder-peg.is-muted { color: var(--danger); }
 
 /* A cell draws its piece of the string and the fret wire below it. */
 .chord-finder-cell { border-bottom: 2px solid color-mix(in srgb, var(--muted) 40%, transparent); }
@@ -4627,6 +4621,14 @@ input, select, textarea { font: inherit; color: var(--text); }
 .chord-finder-board.has-nut .chord-finder-peg { border-bottom: 5px solid var(--text); }
 
 .chord-finder-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 800;
   background: var(--accent);
   color: var(--accent-contrast);
 }
@@ -4654,6 +4656,14 @@ input, select, textarea { font: inherit; color: var(--text); }
   font-size: var(--text-2xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.chord-finder-string-name {
+  grid-row: -2;
+  place-self: center;
+  font-size: var(--text-xs);
+  font-weight: 700;
   color: var(--muted);
 }
 

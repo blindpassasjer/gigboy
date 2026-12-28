@@ -144,8 +144,9 @@ interface FretboardProps {
   offChord: boolean[];
 }
 
-/** The neck, nut at the top: a round peg per string (tap to mute or open it) and a cell per
- *  fret (tap to place or lift a finger). Each dot carries the note it sounds. */
+/** The neck drawn like the app's chord diagrams: nut at the top, lowest string at the left, a
+ *  ring or cross above each open or muted string (tap to switch) and the string names below.
+ *  Tap a fret to place or lift a finger; each dot carries the note it sounds. */
 function Fretboard({ openMidi, strings, startFret, onStringChange, offChord }: FretboardProps) {
   const { t } = useTranslation();
   const count = openMidi.length;
@@ -169,7 +170,7 @@ function Fretboard({ openMidi, strings, startFret, onStringChange, offChord }: F
             aria-pressed={fret === -1}
             aria-label={t('chords.muteString', { number: count - i, note: openName(i) })}
           >
-            <span>{fret === -1 ? <X size={14} strokeWidth={3} aria-hidden="true" /> : openName(i)}</span>
+            {fret === -1 ? <X size={18} strokeWidth={3} aria-hidden="true" /> : <span />}
           </button>
         );
       })}
@@ -208,6 +209,16 @@ function Fretboard({ openMidi, strings, startFret, onStringChange, offChord }: F
             );
           })}
         </Fragment>
+      ))}
+      {strings.map((_, i) => (
+        <span
+          key={`name-${i}`}
+          className="chord-finder-string-name"
+          style={{ gridColumn: i + 2 }}
+          aria-hidden="true"
+        >
+          {openName(i)}
+        </span>
       ))}
     </div>
   );

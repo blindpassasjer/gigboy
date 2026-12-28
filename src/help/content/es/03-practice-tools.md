@@ -46,7 +46,7 @@ Adjunta PDF a una canción: partituras escaneadas, una hoja con la letra, un arr
 
 ![La herramienta Acordes.](tool-chord-finder)
 
-Busca la posición de un acorde para guitarra, ukelele o piano. Se abre con el instrumento que elegiste en **Canciones → Diagramas de acordes** en tus [preferencias](/help/account-and-data#preferencias), o con la guitarra si no elegiste ninguno. Las notas que tocas que no forman parte del acorde encontrado se muestran en naranja. El nombre grande es el acorde encontrado, con las notas que tocas debajo; pulsa el botón de reproducir para oírlo. En el mástil, toca un traste para colocar un dedo o la letra de una cuerda para silenciarla. Si tu banda toca un acorde de forma distinta al diagrama integrado, fija tu propia digitación: sustituye al diagrama integrado en todas partes, también en el [modo concierto](/help/concert-mode).
+Busca la posición de un acorde para guitarra, ukelele o piano. Se abre con el instrumento que elegiste en **Canciones → Diagramas de acordes** en tus [preferencias](/help/account-and-data#preferencias), o con la guitarra si no elegiste ninguno. Las notas que tocas que no forman parte del acorde encontrado se muestran en naranja. El nombre grande es el acorde encontrado, con las notas que tocas debajo; pulsa el botón de reproducir para oírlo. En el mástil, toca un traste para colocar un dedo o encima de una cuerda para silenciarla. Si tu banda toca un acorde de forma distinta al diagrama integrado, fija tu propia digitación: sustituye al diagrama integrado en todas partes, también en el [modo concierto](/help/concert-mode).
 
 ## Tablaturas y patrones de rasgueo
 
