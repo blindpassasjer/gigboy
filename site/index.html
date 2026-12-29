@@ -23,6 +23,7 @@
   <nav aria-label="Main">
    <a class="brand" href="#top" id="top"><img src="img/logo.svg" alt=""><span>GIGBOY</span></a>
    <a class="hide-s" href="#features">Features</a>
+   <a class="hide-s" href="#tools">Tools</a>
    <a href="#setup">Set it up</a>
    <a href="https://github.com/blindpassasjer/gigboy">GitHub</a>
   </nav>
@@ -105,19 +106,70 @@
     </figure>
     <figure>
      <div class="app">
-      <div class="tools" id="tools"><span>Add</span></div>
+      <div class="tools" id="add-items"><span>Add</span></div>
       <div class="stage" id="stage" role="group" aria-label="Stage plot. Move an item with the arrow keys."><span class="audience">Audience</span></div>
      </div>
      <figcaption><h3>Stage plots, tech riders and press kits</h3>Drag things around the stage above. Make a plot once and send the venue a public link. A press kit can list your upcoming dates.</figcaption>
     </figure>
    </div>
    <ul class="more">
-    <li><h3>Recorder</h3><p>Record a take on the song page, comment at a timestamp, and loop the hard part at half speed.</p></li>
-    <li><h3>Tuner and metronome</h3><p>Both are on every song, and the metronome knows the tempo.</p></li>
     <li><h3>Offline</h3><p>Save a setlist or gig to your phone before you drive to a venue with no signal.</p></li>
-    <li><h3>Your own notes</h3><p>Leave notes on a chart. Each member has their own, and you choose whose you see.</p></li>
     <li><h3>History and trash</h3><p>See who changed which line, go back to an older version, and restore deleted songs for 30 days.</p></li>
     <li><h3>Six languages</h3><p>English, Norwegian, Danish, Spanish, Italian and Brazilian Portuguese.</p></li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="band tint" id="tools">
+  <div class="wrap">
+   <div class="say">
+    <h2>Every song comes with its tools</h2>
+    <p>Tuner, metronome, chord finder and recorder sit on the song page, so nobody has to leave the chart. These ones work, so try them.</p>
+   </div>
+   <div class="kitbag">
+    <section class="app tool" aria-labelledby="tuner-name">
+     <h3 id="tuner-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v6.5"/><circle cx="12" cy="21" r="1"/></svg>Tuner</h3>
+     <div class="tuner" id="tuner">
+      <div class="pegs"></div>
+      <svg class="head" viewBox="0 0 76 150" aria-hidden="true"><path d="M4 8Q38-2 72 8L70 112 58 146H18L6 112Z"/><g></g></svg>
+      <div class="pegs"></div>
+     </div>
+     <div class="meter"><b id="needle"></b></div>
+     <p class="note" aria-live="polite"><strong id="pitch">Tap a string</strong><span id="advice">to hear how it should sound</span></p>
+     <button type="button" class="wide-btn" id="listen">Tune with your microphone</button>
+    </section>
+
+    <section class="app tool" aria-labelledby="chords-name">
+     <h3 id="chords-name"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><ellipse cx="9" cy="20" rx="3" ry="1.9" transform="rotate(-20 9 20)"/><ellipse cx="9" cy="13.5" rx="3" ry="1.9" transform="rotate(-20 9 13.5)"/><ellipse cx="9" cy="7" rx="3" ry="1.9" transform="rotate(-20 9 7)"/></g><path d="M11.9 19.5V1.5"/></svg>Chords</h3>
+     <div class="big"><p aria-live="polite"><strong id="chord"></strong><span id="notes"></span></p><button type="button" class="go" id="strum" aria-label="Play the chord"></button></div>
+     <div class="neck" id="neck" role="group" aria-label="Guitar neck"></div>
+     <p class="hint">Tap a fret to place a finger. Tap above the neck to mute a string.</p>
+    </section>
+
+    <div class="stack">
+     <section class="app tool" aria-labelledby="tempo-name">
+      <h3 id="tempo-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.4V9.1m0 7.9 6.59-6.59M15.05 5.7l-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/></svg>Tempo</h3>
+      <div class="big"><p><strong><span id="bpm"></span><small>bpm</small></strong><span id="marking"></span></p><button type="button" class="go" id="beat" aria-label="Start the metronome"></button></div>
+      <input type="range" id="tempo" min="40" max="220" value="72" aria-label="Tempo">
+      <div class="pads" id="pads"></div>
+      <button type="button" class="wide-btn" id="tap">Tap the tempo</button>
+     </section>
+
+     <section class="app tool" aria-labelledby="recorder-name">
+      <h3 id="recorder-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>Recorder</h3>
+      <div class="rec"><button type="button" id="record" aria-label="Record"></button><p id="rec-says" aria-live="polite">Tap to record a take</p></div>
+      <p class="take"><strong id="take">Sample take</strong><span id="clock"></span></p>
+      <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Position in the take" aria-valuemin="0"></div>
+      <div class="deck"><button type="button" class="go" id="listen-back" aria-label="Play the take"></button><div class="speeds" id="speeds" role="group" aria-label="Speed"></div></div>
+      <p class="hint" id="loop-says">Drag across the sound to loop a part.</p>
+     </section>
+    </div>
+   </div>
+   <p class="quiet">What you play or record here stays in your browser.</p>
+   <ul class="more">
+    <li><h3>Notes</h3><p>Tap anywhere on a chart and type. Each member has their own notes, and you choose whose you see.</p></li>
+    <li><h3>Files</h3><p>Attach PDFs to a song, such as sheet music, a lyric sheet or a horn chart.</p></li>
+    <li><h3>Comments on takes</h3><p>Leave a comment at a moment in a recording, and the band can jump straight to it.</p></li>
    </ul>
   </div>
  </section>
@@ -179,5 +231,6 @@ docker compose up -d
 </footer>
 
 <script src="site.js"></script>
+<script src="tools.js"></script>
 </body>
 </html>

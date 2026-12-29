@@ -280,14 +280,14 @@ function drawScreens() {
       number()
     })
     adders.push(button)
-    el('tools').append(button)
+    el('add-items').append(button)
   }
   const resetButton = document.createElement('button')
   resetButton.type = 'button'
   resetButton.className = 'reset'
   resetButton.textContent = 'Start over'
   resetButton.addEventListener('click', reset)
-  el('tools').append(resetButton)
+  el('add-items').append(resetButton)
   reset()
 }
 
