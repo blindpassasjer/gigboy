@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- Concert menu on phones: pull the handle up to see **Song**, **Display** and **Band** together, one above the other.
+  Pull it down to go back to one tab, and down again to close.
+
 ### Changed
 - Concert menu: the order is now **Pages**, **Scroll**, **Autoscroll**, and **Show**, **Text size**, **Chord size**.
   **Count in** is only there with autoscroll, as **Count in first**. A band leader still has the **Count in** button
