@@ -48,7 +48,7 @@ No menu (veja abaixo), os botões **−** e **+** ao lado de **Tamanho do texto*
 
 ## Ações rápidas
 
-Toque na cifra com **dois dedos** para abrir um menu no meio da tela. No computador, pressione **M**, clique com o botão direito na cifra ou clique na engrenagem no canto superior direito. As configurações de exibição ficam no fim do mesmo menu (veja [Configurações](#configuracoes)). A barra superior do app (menu, perfil etc.) fica escondida no modo show e aparece enquanto esse menu está aberto. Dali você pode iniciar ou pausar a rolagem automática, pular para a música anterior ou a próxima, abrir a lista de músicas, **editar a música**, ligar ou desligar o **piscar** do pulso e o **clique** do metrônomo, e mudar o tamanho do texto. O piscar e o clique seguem o BPM da música, então só aparecem em músicas que têm um. O piscar é suave e silencioso, para você manter o tempo sem clique no ouvido; o primeiro tempo de cada compasso pisca maior e numa cor própria (âmbar, a não ser que você mude em **Perfil → Preferências**), seguindo a fórmula de compasso da música (4/4 se não houver). O clique sempre começa desligado quando você entra no modo show. Toque fora do menu para fechá-lo.
+Toque na cifra com **dois dedos** para abrir um menu na parte de baixo da tela, com a música ainda à vista acima dele. No computador, pressione **M**, clique com o botão direito na cifra ou clique na engrenagem no canto superior direito. No celular ele tem três abas, **Música**, **Exibição** e **Banda**; numa tela larga elas aparecem lado a lado. (**Banda** só aparece com um setlist.) O que cada configuração faz está em [Configurações](#configuracoes). A barra superior do app (menu, perfil etc.) fica escondida no modo show e aparece enquanto esse menu está aberto. Dali você pode iniciar ou pausar a rolagem automática, pular para a música anterior ou a próxima, abrir a lista de músicas, **editar a música**, ligar ou desligar o **piscar** do pulso e o **clique** do metrônomo, e mudar o tamanho do texto. O piscar e o clique seguem o BPM da música, então só aparecem em músicas que têm um. O piscar é suave e silencioso, para você manter o tempo sem clique no ouvido; o primeiro tempo de cada compasso pisca maior e numa cor própria (âmbar, a não ser que você mude em **Perfil → Preferências**), seguindo a fórmula de compasso da música (4/4 se não houver). O clique sempre começa desligado quando você entra no modo show. Toque na música, puxe para baixo a alça no topo do menu ou aperte ✕ para fechá-lo.
 
 **Editar música** abre a página de edição da música. Quando você salva ou cancela, volta ao modo show na mesma música.
 
@@ -62,16 +62,17 @@ Com um mouse, encoste o ponteiro na borda esquerda da tela para trazer a barra l
 
 ## Configurações
 
-Elas ficam no fim do mesmo menu: toque com dois dedos ou aperte a engrenagem no canto superior direito (no computador também **M** ou o clique direito).
+Elas ficam no mesmo menu: toque com dois dedos ou aperte a engrenagem no canto superior direito (no computador também **M** ou o clique direito).
 
 ![Configurações do show.](concert-settings)
 
-- **Páginas / Rolagem / Rolagem automática**: como a música é mostrada:
+- **Rolagem automática / Rolagem / Páginas**: como a música é mostrada:
   - **Páginas** (o padrão): dividida em páginas que você vira.
   - **Rolagem**: uma página longa que você mesmo rola.
   - **Rolagem automática**: uma página longa que rola sozinha, com um botão próprio para a velocidade (veja abaixo).
-- **Colunas**: com páginas numa tela larga, **Ligado** (o padrão) mostra a música em colunas lado a lado; **Desligado** mantém uma coluna só. Só aparece onde as colunas cabem.
-- **Velocidade de rolagem**: com a rolagem automática, **−** e **+** fazem a música rolar mais devagar ou mais rápido, cerca de um décimo por vez, e mostram quanto tempo a música leva para rolar.
+- **Colunas**: com páginas numa tela larga, marcada (o padrão) mostra a música em colunas lado a lado; desmarcada mantém uma coluna só. Só aparece onde as colunas cabem.
+- **Contar antes**: com a rolagem automática, conta um compasso antes de começar do início de uma música, seja como for que você a inicie. Ao continuar depois de uma pausa, não conta. Desligado por padrão.
+- **Duração**: com a rolagem automática, quanto tempo a música leva para rolar. **−** encurta (mais rápido) e **+** alonga (mais devagar), cerca de um décimo por vez.
 - **Tamanho do texto**: **−** e **+** diminuem ou aumentam a cifra inteira.
 - **Mostrar**: o que a cifra mostra:
   - **Ambos** (o padrão): a letra com os acordes em cima.
@@ -92,7 +93,7 @@ Com a rolagem automática ligada, há um botão redondo (uma seta dupla para bai
 
 **Lendo adiante.** A rolagem automática mantém a linha que você está tocando a cerca de um terço da tela, para o resto da tela mostrar o que vem. A cifra começa a se mover assim que você inicia a rolagem automática, um pouco mais devagar no começo, para a linha que você está tocando descer até esse ponto bem quando a música chega lá. Perto do fim ela para assim que a última linha aparece na tela, e você lê o resto sem rolar.
 
-Você também pode mudar a velocidade em **Velocidade de rolagem** no menu (veja [Configurações](#configuracoes)). Quando você muda a velocidade, uma barra embaixo pergunta **Velocidade de rolagem ajustada. Salvar as alterações?** **Salvar** mantém a velocidade para toda a banda; se você passar para outra música sem salvar, volta a velocidade salva. Só membros que podem editar músicas conseguem salvar, então quem só visualiza não recebe a barra: para essas pessoas a mudança vale até saírem da música.
+Você também pode mudar a velocidade em **Duração** no menu (veja [Configurações](#configuracoes)). Quando você muda a velocidade, uma barra embaixo pergunta **Velocidade de rolagem ajustada. Salvar as alterações?** **Salvar** mantém a velocidade para toda a banda; se você passar para outra música sem salvar, volta a velocidade salva. Só membros que podem editar músicas conseguem salvar, então quem só visualiza não recebe a barra: para essas pessoas a mudança vale até saírem da música.
 
 **Pausas.** Escreva `{hold: 16 bars}` onde a rolagem deve ficar parada um tempo, por exemplo durante um solo. Quando a música chega na marca de pausa (a um terço da tela), a cifra fica parada por esse tempo, com a marca acesa e os segundos contando no botão, e depois continua. Uma pausa na primeira tela, como uma introdução, segura o início. Uma pausa na última tela não para nada, porque a rolagem já terminou. Os compassos são calculados pelo BPM e pela fórmula de compasso da música (4/4 se não houver). Você também pode indicar segundos, `{hold: 20s}`, acrescentar um nome depois de uma vírgula, `{hold: 16 bars, Solo de guitarra}`, ou escrever só `{hold}` para esperar um toque (o botão mostra a seta de início). Uma pausa em compassos numa música sem BPM também espera um toque. Tocar durante uma pausa a encerra antes. O tempo de rolagem da música inclui as pausas.
 
@@ -104,7 +105,7 @@ Aperte o botão de lista para abrir o painel **Músicas do setlist** e pular dir
 
 ## Tocando juntos
 
-Quando você está tocando um setlist, a engrenagem também mostra **Sozinho / Seguir / Liderar**:
+Quando você está tocando um setlist, o menu também tem a aba **Banda** com **Sozinho / Seguir / Liderar**:
 
 - **Sozinho**: você navega por conta própria.
 - **Liderar**: a sua navegação guia todo mundo: música, página, transposição, contagem e rolagem automática.
@@ -116,13 +117,13 @@ Enquanto você lidera ou segue, o piscar e o clique marcam o mesmo pulso em todo
 
 ### Contagem para a banda
 
-Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado; também está no menu rápido). Aperte e todas as telas da sessão mostram um número grande por batida, no BPM e na fórmula de compasso da música: um compasso inteiro, ou seja, 1-2-3-4 em 4/4. O número fica na parte de baixo da tela, ou ao lado da letra quando há espaço, para você ler as primeiras linhas durante a contagem. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM é contada a uma batida por segundo. Toque no número para cancelar.
+Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado; também está no menu). Aperte e todas as telas da sessão mostram um número grande por batida, no BPM e na fórmula de compasso da música: um compasso inteiro, ou seja, 1-2-3-4 em 4/4. O número fica na parte de baixo da tela, ou ao lado da letra quando há espaço, para você ler as primeiras linhas durante a contagem. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM é contada a uma batida por segundo. Toque no número para cancelar.
 
 - **A rolagem automática segue quem lidera.** Quando quem lidera inicia, pausa, volta, rola com a mão ou muda a velocidade, todo mundo vai junto. Cada tela mostra o mesmo ponto da música, seja qual for o tamanho dela e do texto.
 - **Com páginas**, as de quem segue viram sozinhas quando a rolagem de quem lidera chega lá. Se quem lidera também usa páginas, os outros seguem as viradas dele, como antes.
 - **Seguindo, você pode olhar em volta.** Role com a mão e a sua tela volta para a banda depois de três segundos. Toque para parar só a sua tela e toque de novo para voltar.
 - **No meio de uma música**, a contagem começa onde está a tela de quem lidera, prático para repetir a partir do refrão.
-- **Por conta própria**, com **Solo** ou uma única música, **Contagem** no menu rápido conta só nesta tela.
+- **Por conta própria**, com **Solo** ou uma única música, **Contagem** no menu conta só nesta tela. Com a rolagem automática, marque **Contar antes** em vez disso.
 
 ## Encerrando
 

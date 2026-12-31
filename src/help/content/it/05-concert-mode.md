@@ -48,7 +48,7 @@ Nel menu (vedi sotto), i pulsanti **−** e **+** accanto a **Dimensione del tes
 
 ## Azioni rapide
 
-Tocca lo spartito con **due dita** per aprire un menu al centro dello schermo. Sul computer, premi **M**, fai clic destro sullo spartito o fai clic sull'ingranaggio in alto a destra. Le impostazioni di visualizzazione sono in fondo allo stesso menu (vedi [Impostazioni](#impostazioni)). La barra superiore dell'app (menu, profilo e così via) è nascosta in modalità concerto e compare mentre questo menu è aperto. Da qui puoi avviare o mettere in pausa lo scorrimento automatico, passare al brano precedente o successivo, aprire l'elenco dei brani, **modificare il brano**, attivare o disattivare il **lampeggio** del tempo e il **clic** del metronomo, e cambiare la dimensione del testo. Lampeggio e clic seguono il BPM del brano, quindi compaiono solo sui brani che lo hanno. Il lampeggio è leggero e silenzioso, così tieni il tempo senza un clic nelle orecchie; il primo battito di ogni battuta lampeggia più grande e con un colore suo (ambra, a meno che tu non lo cambi in **Profilo → Preferenze**), secondo il tempo del brano (4/4 se non è impostato). Il clic è sempre spento quando entri in modalità concerto. Tocca fuori dal menu per chiuderlo.
+Tocca lo spartito con **due dita** per aprire un menu in fondo allo schermo, con il brano ancora visibile sopra. Sul computer, premi **M**, fai clic destro sullo spartito o fai clic sull'ingranaggio in alto a destra. Sul telefono ha tre schede, **Brano**, **Vista** e **Band**; su uno schermo largo sono affiancate. (**Band** compare solo con una scaletta.) Cosa fa ogni impostazione è spiegato in [Impostazioni](#impostazioni). La barra superiore dell'app (menu, profilo e così via) è nascosta in modalità concerto e compare mentre questo menu è aperto. Da qui puoi avviare o mettere in pausa lo scorrimento automatico, passare al brano precedente o successivo, aprire l'elenco dei brani, **modificare il brano**, attivare o disattivare il **lampeggio** del tempo e il **clic** del metronomo, e cambiare la dimensione del testo. Lampeggio e clic seguono il BPM del brano, quindi compaiono solo sui brani che lo hanno. Il lampeggio è leggero e silenzioso, così tieni il tempo senza un clic nelle orecchie; il primo battito di ogni battuta lampeggia più grande e con un colore suo (ambra, a meno che tu non lo cambi in **Profilo → Preferenze**), secondo il tempo del brano (4/4 se non è impostato). Il clic è sempre spento quando entri in modalità concerto. Tocca il brano, trascina verso il basso la maniglia in cima al menu o premi ✕ per chiuderlo.
 
 **Modifica brano** apre la pagina di modifica del brano. Quando salvi o annulli, torni alla modalità concerto sullo stesso brano.
 
@@ -62,16 +62,17 @@ Con il mouse, spingi il puntatore contro il bordo sinistro dello schermo per far
 
 ## Impostazioni
 
-Si trovano in fondo allo stesso menu: tocca con due dita o premi l'ingranaggio in alto a destra (sul computer anche **M** o il clic destro).
+Si trovano nello stesso menu: tocca con due dita o premi l'ingranaggio in alto a destra (sul computer anche **M** o il clic destro).
 
 ![Impostazioni concerto.](concert-settings)
 
-- **Pagine / Scorrimento / Scorrimento automatico**: come viene mostrato il brano:
+- **Scorrimento automatico / Scorrimento / Pagine**: come viene mostrato il brano:
   - **Pagine** (predefinito): diviso in pagine da girare.
   - **Scorrimento**: una lunga pagina che scorri da solo.
   - **Scorrimento automatico**: una lunga pagina che scorre da sola, con un pulsante apposito per la velocità (vedi sotto).
-- **Colonne**: con le pagine su uno schermo largo, **Sì** (predefinito) mostra il brano in colonne affiancate; **No** tiene una sola colonna. Compare solo dove le colonne ci stanno.
-- **Velocità di scorrimento**: con lo scorrimento automatico, **−** e **+** fanno scorrere il brano più piano o più veloce, circa un decimo alla volta, e mostrano quanto dura lo scorrimento del brano.
+- **Colonne**: con le pagine su uno schermo largo, se è spuntata (predefinito) mostra il brano in colonne affiancate; altrimenti tiene una sola colonna. Compare solo dove le colonne ci stanno.
+- **Conta prima**: con lo scorrimento automatico, conta una battuta prima di partire dall'inizio di un brano, comunque tu lo avvii. Quando riprendi dopo una pausa non conta. Disattivato per impostazione predefinita.
+- **Durata**: con lo scorrimento automatico, quanto dura lo scorrimento del brano. **−** la accorcia (più veloce) e **+** la allunga (più piano), circa un decimo alla volta.
 - **Dimensione del testo**: **−** e **+** rimpiccioliscono o ingrandiscono tutto lo spartito.
 - **Mostra**: cosa mostra lo spartito:
   - **Entrambi** (predefinito): il testo con gli accordi sopra.
@@ -92,7 +93,7 @@ Con lo scorrimento automatico attivo, a destra dello spartito c'è un pulsante r
 
 **Leggere in anticipo.** Lo scorrimento automatico tiene la riga che stai suonando a circa un terzo dello schermo, così il resto mostra cosa arriva. Lo spartito inizia a muoversi appena avvii lo scorrimento automatico, un po' più piano all'inizio, così la riga che stai suonando scende fino a quel punto proprio quando ci arriva la musica. Verso la fine si ferma quando l'ultima riga è sullo schermo, e leggi il resto senza scorrere.
 
-Puoi cambiare la velocità anche con **Velocità di scorrimento** nel menu (vedi [Impostazioni](#impostazioni)). Quando cambi la velocità, una barra in basso chiede **Velocità di scorrimento modificata. Salvare le modifiche?** **Salva** la mantiene per tutta la band; se passi a un altro brano senza salvare, torna la velocità salvata. Solo i membri che possono modificare i brani possono salvarla, quindi chi ha solo accesso in lettura non vede la barra: per loro la modifica dura finché non lasciano il brano.
+Puoi cambiare la velocità anche con **Durata** nel menu (vedi [Impostazioni](#impostazioni)). Quando cambi la velocità, una barra in basso chiede **Velocità di scorrimento modificata. Salvare le modifiche?** **Salva** la mantiene per tutta la band; se passi a un altro brano senza salvare, torna la velocità salvata. Solo i membri che possono modificare i brani possono salvarla, quindi chi ha solo accesso in lettura non vede la barra: per loro la modifica dura finché non lasciano il brano.
 
 **Pause.** Scrivi `{hold: 16 bars}` dove lo scorrimento deve fermarsi per un po', per esempio durante un assolo. Quando la musica raggiunge il segno di pausa (a un terzo dello schermo), lo spartito resta fermo per quel tempo, con il segno illuminato e i secondi che scorrono sul pulsante, poi riprende. Una pausa nella prima schermata, come un'intro, trattiene l'inizio. Una pausa nell'ultima schermata non ferma nulla, perché lo scorrimento è già finito. Le battute sono calcolate in base al BPM e al tempo del brano (4/4 se non è impostato). Puoi anche indicare dei secondi, `{hold: 20s}`, aggiungere un nome dopo una virgola, `{hold: 16 bars, Assolo di chitarra}`, o scrivere solo `{hold}` per aspettare un tocco (il pulsante mostra la freccia di avvio). Anche una pausa in battute su un brano senza BPM aspetta un tocco. Toccare durante una pausa la termina prima. Il tempo di scorrimento del brano include le sue pause.
 
@@ -104,7 +105,7 @@ Premi il pulsante elenco per aprire il pannello **Brani della scaletta** e salta
 
 ## Suonare insieme
 
-Quando suoni una scaletta, l'ingranaggio mostra anche **Da solo / Segui / Guida**:
+Quando suoni una scaletta, il menu ha anche la scheda **Band** con **Da solo / Segui / Guida**:
 
 - **Da solo**: navighi per conto tuo.
 - **Guida**: la tua navigazione guida tutti gli altri: brano, pagina, trasposizione, conteggio e scorrimento automatico.
@@ -116,13 +117,13 @@ Mentre guidi o segui, il lampeggio e il clic tengono lo stesso tempo su tutti i 
 
 ### Dare il conteggio alla band
 
-Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera; è anche nel menu rapido). Premilo e tutti gli schermi della sessione mostrano un numero grande per ogni battito, con i BPM e il tempo del brano: una battuta intera, cioè 1-2-3-4 in 4/4. Il numero sta in fondo allo schermo, o accanto al testo se c'è spazio, così puoi leggere le prime righe durante il conteggio. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM si conta a un battito al secondo. Tocca il numero per annullare.
+Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera; è anche nel menu). Premilo e tutti gli schermi della sessione mostrano un numero grande per ogni battito, con i BPM e il tempo del brano: una battuta intera, cioè 1-2-3-4 in 4/4. Il numero sta in fondo allo schermo, o accanto al testo se c'è spazio, così puoi leggere le prime righe durante il conteggio. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM si conta a un battito al secondo. Tocca il numero per annullare.
 
 - **Lo scorrimento automatico segue chi guida.** Quando chi guida lo avvia, lo mette in pausa, torna indietro, scorre a mano o cambia la velocità, tutti lo seguono. Ogni schermo mostra lo stesso punto del brano, qualunque siano le sue dimensioni e quelle del testo.
 - **Con le pagine**, quelle di chi segue si voltano da sole quando ci arriva lo scorrimento di chi guida. Se anche chi guida usa le pagine, gli altri seguono i suoi cambi di pagina, come prima.
 - **Mentre segui puoi guardare altrove.** Scorri a mano e il tuo schermo torna con la band dopo tre secondi. Tocca per fermare solo il tuo schermo e tocca di nuovo per rientrare.
 - **A metà brano**, il conteggio parte dal punto in cui si trova lo schermo di chi guida, comodo per riprendere dal ritornello.
-- **Per conto tuo**, con **Da solo** o un singolo brano, **Conta** nel menu rapido conta solo su questo schermo.
+- **Per conto tuo**, con **Da solo** o un singolo brano, **Conta** nel menu conta solo su questo schermo. Con lo scorrimento automatico, spunta invece **Conta prima**.
 
 ## Fermarla
 
