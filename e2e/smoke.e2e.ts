@@ -146,6 +146,46 @@ test('concert menu: settings keep it open, and autoscroll counts in first when t
   await expect(menu).toHaveCount(0);
 });
 
+test('concert menu on a phone: the handle pulls up to every tab, down to one, and down to close', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a wide screen always shows every tab');
+  await openSidebarLink(page, 'Saturday Night Gig');
+  await page.locator('a[title^="Start concert"]').first().click();
+  await expect(page.locator('.concert-song-position')).toHaveText('1/4');
+  await page.keyboard.press('m');
+  const menu = page.getByRole('dialog', { name: 'Quick actions' });
+  const pull = async (dy: number) => {
+    await menu.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const handle = (await page.locator('.concert-menu-handle').boundingBox())!;
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + 10 + dy, { steps: 4 });
+    await page.mouse.up();
+  };
+  const layout = menu.getByRole('radio', { name: 'Pages', exact: true });
+  const textSize = menu.getByRole('button', { name: 'Increase text size' });
+  const follow = menu.getByRole('button', { name: 'Follow' }).or(menu.getByRole('radio', { name: 'Follow' }));
+  await expect(layout).toBeVisible();
+  await expect(textSize).toBeHidden();
+
+  await pull(-200);
+  for (const control of [layout, textSize, follow]) await expect(control).toBeInViewport();
+  await textSize.click();
+  await expect(menu.getByText('110%')).toBeVisible();
+
+  await pull(130);
+  await expect(layout).toBeVisible();
+  await expect(textSize).toBeHidden();
+
+  // A tab goes to that one alone.
+  await pull(-200);
+  await menu.getByRole('button', { name: 'Display', exact: true }).click();
+  await expect(layout).toBeHidden();
+  await expect(textSize).toBeVisible();
+
+  await pull(130);
+  await expect(menu).toHaveCount(0);
+});
+
 for (const how of ['right-click', 'two-finger tap', 'cog'] as const) {
   test(`concert menu: a ${how} opens it, and closes it when it is open`, async ({ page }) => {
     await openSidebarLink(page, 'Saturday Night Gig');
