@@ -21,8 +21,8 @@ const CHART: [string, string][] = [
 
 const VERSIONS: { id: string; name: string; text: string; Menu: ComponentType<{ s: MenuState }> }[] = [
   { id: 'now', name: 'Now', text: 'Nine tiles and six settings in one long list, all with the same weight. “Autoscroll” is cut off.', Menu: NowMenu },
-  { id: 'groups', name: 'Named groups', text: 'Everything still on one panel, sorted under Beat, On screen and Band. Names on the left, controls on the right.', Menu: GroupsMenu },
-  { id: 'stage', name: 'Stage first', text: 'What you need mid-song comes first. Song display and Band sync show their setting and open with one tap.', Menu: StageMenu },
+  { id: 'groups', name: 'Named groups', text: 'Everything still on one panel, with the text settings under On screen and sync under Band.', Menu: GroupsMenu },
+  { id: 'stage', name: 'Stage first', text: 'What you need mid-song on one panel. The rest shows its setting and opens with one tap.', Menu: StageMenu },
   { id: 'sheet', name: 'Bottom sheet', text: 'Three tabs at the foot of the screen, so you see the text change size while you press.', Menu: SheetMenu },
 ];
 

@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import {
-  AArrowUp, ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, ChevronsDown, List, Minus, MoveVertical, Music, Pause, Play, Plus,
+  AArrowUp, ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, ChevronsDown, List, Metronome as MetronomeIcon, Minus, MoveVertical, Music, Pause, Play, Plus,
   SkipBack, SkipForward, SquarePen, Timer, Users, Volume2, VolumeX, X, Zap, ZapOff,
 } from 'lucide-react';
 import TuningFork from '../../src/components/TuningForkIcon';
-import { CONTENT_NAME, LAYOUT_NAME, SONGS, SYNC_TEXT, time, type MenuState } from './state';
+import { CONTENT_NAME, SONGS, SYNC_TEXT, time, type MenuState } from './state';
 
 type P = { s: MenuState };
 
@@ -108,19 +108,19 @@ function Step({ label, value, down, up, less, more }: { label: string; value: st
 const TextStep = ({ s }: P) => <Step label="Text size" value={`${s.text}%`} down={() => s.setText(Math.max(60, s.text - 10))} up={() => s.setText(Math.min(200, s.text + 10))} />;
 const ChordStep = ({ s }: P) => <Step label="Chord size" value={`${s.chord}%`} down={() => s.setChord(Math.max(60, s.chord - 10))} up={() => s.setChord(Math.min(200, s.chord + 10))} />;
 const SpeedStep = ({ s }: P) => <Step label="Scroll time" value={time(s.seconds)} down={() => s.setSeconds(Math.min(600, s.seconds * 1.1))} up={() => s.setSeconds(Math.max(60, s.seconds / 1.1))} />;
-const LayoutSeg = ({ s, icons }: P & { icons?: boolean }) => (
+const LayoutSeg = ({ s }: P) => (
   <Seg label="Layout" value={s.layout} onChange={s.setLayout} options={[
-    ['pages', 'Pages', icons && <BookOpen size={18} />], ['scroll', 'Scroll', icons && <MoveVertical size={18} />], ['autoscroll', icons ? 'Autoscroll' : 'Auto', icons && <ChevronsDown size={18} />]]} />
+    ['autoscroll', 'Autoscroll', <ChevronsDown size={18} key="i" />], ['scroll', 'Scroll', <MoveVertical size={18} key="i" />], ['pages', 'Pages', <BookOpen size={18} key="i" />]]} />
 );
 const ContentSeg = ({ s }: P) => <Seg label="Show" value={s.content} onChange={s.setContent} options={[['both', 'Both'], ['lyrics', 'Lyrics'], ['chords', 'Chords']]} />;
 const SyncSeg = ({ s }: P) => <Seg label="Band sync" value={s.sync} onChange={s.setSync} options={[['solo', 'Solo'], ['follow', 'Follow'], ['lead', 'Lead']]} />;
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="qm-row"><span>{label}</span>{children}</div>;
 }
-function SwitchRow({ icon, label, on, onChange }: { icon: ReactNode; label: string; on: boolean; onChange: (v: boolean) => void }) {
+function SwitchRow({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} className="qm-row qm-row--switch" onClick={() => onChange(!on)}>
-      <span>{icon}{label}</span><i className="qm-switch" />
+      <span>{label}</span><i className="qm-switch" />
     </button>
   );
 }
@@ -131,23 +131,27 @@ const toggleScroll = (s: MenuState) => {
   s.setScrolling(!s.scrolling);
   s.act(s.scrolling ? 'Autoscroll paused' : s.countIn && s.sync !== 'follow' ? 'Counts one bar, then scrolls' : 'Autoscroll started');
 };
-/** Counting in also starts the scroll, so with autoscroll it is a tick on the start button. The
- * other layouts have nothing to start: there it stays a button of its own. */
+function CheckRow({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={on} className="qm-check" onClick={() => onChange(!on)}>
+      <i>{on && <Check size={16} strokeWidth={3} />}</i>{label}<span>{hint}</span>
+    </button>
+  );
+}
+/** How the song moves comes first, with only what belongs to the chosen way under it. Counting in
+ * also starts the scroll, so there it is a tick on the start button; elsewhere it is a button. */
 function Actions({ s }: P) {
   const auto = s.layout === 'autoscroll';
   const counts = s.sync !== 'follow';
   return (
     <>
-      {auto && (
-        <div className="qm-start">
-          <Action main icon={s.scrolling ? <Pause size={22} /> : <Play size={22} />} label={s.scrolling ? 'Pause autoscroll' : 'Start autoscroll'} onClick={() => toggleScroll(s)} />
-          {counts && !s.scrolling && (
-            <button type="button" role="checkbox" aria-checked={s.countIn} className="qm-check" onClick={() => s.setCountIn(!s.countIn)}>
-              <i>{s.countIn && <Check size={16} strokeWidth={3} />}</i>Count in first<span>1 bar</span>
-            </button>
-          )}
-        </div>
-      )}
+      <div className="qm-group qm-move">
+        <LayoutSeg s={s} />
+        {auto && <Action main icon={s.scrolling ? <Pause size={22} /> : <Play size={22} />} label={s.scrolling ? 'Pause autoscroll' : 'Start autoscroll'} onClick={() => toggleScroll(s)} />}
+        {auto && counts && <CheckRow label="Count in first" hint="1 bar" on={s.countIn} onChange={s.setCountIn} />}
+        {auto && <Row label="Scroll time"><SpeedStep s={s} /></Row>}
+        {s.layout === 'pages' && <CheckRow label="Columns" hint="Wide screens only" on={s.columns} onChange={s.setColumns} />}
+      </div>
       <div className="qm-actions">
         {!auto && counts && <Action icon={<Timer size={22} />} label="Count in" onClick={() => s.act('Counting in')} />}
         <Action icon={<TuningFork size={22} />} label="Tuner" onClick={() => s.act('Tuner opens')} />
@@ -156,12 +160,15 @@ function Actions({ s }: P) {
     </>
   );
 }
-function Beat({ s }: P) {
+function Metronome({ s }: P) {
   return (
-    <>
-      <SwitchRow icon={<Zap size={18} />} label="Flash on the beat" on={s.flash} onChange={s.setFlash} />
-      <SwitchRow icon={<Volume2 size={18} />} label="Click sound" on={s.click} onChange={s.setClick} />
-    </>
+    <div className="qm-group" role="group" aria-label="Metronome, 80 BPM">
+      <div className="qm-metro-head"><MetronomeIcon size={18} />Metronome<span>80 BPM</span></div>
+      <div className="qm-metro">
+        <SwitchRow label="Flash" on={s.flash} onChange={s.setFlash} />
+        <SwitchRow label="Click sound" on={s.click} onChange={s.setClick} />
+      </div>
+    </div>
   );
 }
 
@@ -171,12 +178,9 @@ export function GroupsMenu({ s }: P) {
     <div className="qm qm--panel" role="dialog" aria-label="Quick menu, named groups">
       <SongBar s={s} />
       <Actions s={s} />
-      <h3>Beat</h3>
-      <div className="qm-group"><Beat s={s} /></div>
+      <Metronome s={s} />
       <h3>On screen</h3>
       <div className="qm-group">
-        <Row label="Layout"><LayoutSeg s={s} /></Row>
-        {s.layout === 'autoscroll' && <Row label="Scroll time"><SpeedStep s={s} /></Row>}
         <Row label="Show"><ContentSeg s={s} /></Row>
         <Row label="Text size"><TextStep s={s} /></Row>
         {s.content !== 'lyrics' && <Row label="Chord size"><ChordStep s={s} /></Row>}
@@ -193,11 +197,9 @@ export function StageMenu({ s }: P) {
   if (page !== 'main') {
     return (
       <div className="qm qm--panel" role="dialog" aria-label="Quick menu, stage first">
-        <button type="button" className="qm-back" onClick={() => setPage('main')}><ArrowLeft size={20} />{page === 'screen' ? 'Song display' : 'Band sync'}</button>
+        <button type="button" className="qm-back" onClick={() => setPage('main')}><ArrowLeft size={20} />{page === 'screen' ? 'Lyrics and chords' : 'Band sync'}</button>
         {page === 'screen' ? (
           <>
-            <h3>Layout</h3><LayoutSeg s={s} icons />
-            {s.layout === 'autoscroll' && <><h3>Scroll through the song in</h3><SpeedStep s={s} /></>}
             <h3>Show</h3><ContentSeg s={s} />
             {s.content !== 'lyrics' && <><h3>Chord size</h3><ChordStep s={s} /></>}
           </>
@@ -211,13 +213,11 @@ export function StageMenu({ s }: P) {
     <div className="qm qm--panel" role="dialog" aria-label="Quick menu, stage first">
       <SongBar s={s} />
       <Actions s={s} />
+      <Metronome s={s} />
       <div className="qm-group">
-        <Beat s={s} />
         <div className="qm-row"><span><AArrowUp size={18} />Text size</span><TextStep s={s} /></div>
-      </div>
-      <div className="qm-group">
         <button type="button" className="qm-row qm-row--link" onClick={() => setPage('screen')}>
-          <span><Music size={18} /><span>Song display<small>{LAYOUT_NAME[s.layout]}, {CONTENT_NAME[s.content].toLowerCase()}</small></span></span><ChevronRight size={18} />
+          <span><Music size={18} /><span>Lyrics and chords<small>{CONTENT_NAME[s.content]}</small></span></span><ChevronRight size={18} />
         </button>
         <button type="button" className="qm-row qm-row--link" onClick={() => setPage('band')}>
           <span><Users size={18} /><span>Band sync<small>{{ solo: 'Solo', follow: 'Following the leader', lead: 'You’re leading' }[s.sync]}</small></span></span><ChevronRight size={18} />
@@ -239,14 +239,12 @@ export function SheetMenu({ s }: P) {
         <button type="button" className="qm-round" aria-label="Close menu" onClick={() => s.setOpen(false)}><X size={20} /></button>
       </div>
       <div className="qm-tabpanel" role="tabpanel">
-        {tab === 'song' && <><SongBar s={s} /><Actions s={s} /><div className="qm-group"><Beat s={s} /></div></>}
+        {tab === 'song' && <><SongBar s={s} /><Actions s={s} /><Metronome s={s} /></>}
         {tab === 'display' && (
           <div className="qm-group">
             <Row label="Text size"><TextStep s={s} /></Row>
             {s.content !== 'lyrics' && <Row label="Chord size"><ChordStep s={s} /></Row>}
             <Row label="Show"><ContentSeg s={s} /></Row>
-            <Row label="Layout"><LayoutSeg s={s} /></Row>
-            {s.layout === 'autoscroll' && <Row label="Scroll time"><SpeedStep s={s} /></Row>}
           </div>
         )}
         {tab === 'band' && <><SyncSeg s={s} /><p>{SYNC_TEXT[s.sync]}</p></>}

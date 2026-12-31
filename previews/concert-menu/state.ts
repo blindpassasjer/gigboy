@@ -18,13 +18,14 @@ export function useMenuState() {
   const [sync, setSync] = useState<Sync>('solo');
   const [scrolling, setScrolling] = useState(false);
   const [countIn, setCountIn] = useState(true);
+  const [columns, setColumns] = useState(true);
   const [open, setOpen] = useState(true);
   const [note, setNote] = useState('');
   /** Closes the menu, as the app does after an action, and says what would happen. */
   const act = (message: string) => { setNote(message); setOpen(false); };
   return {
     song, setSong, layout, setLayout, content, setContent, text, setText, chord, setChord, seconds, setSeconds,
-    flash, setFlash, click, setClick, sync, setSync, scrolling, setScrolling, countIn, setCountIn, open, setOpen, note, setNote, act,
+    flash, setFlash, click, setClick, sync, setSync, scrolling, setScrolling, countIn, setCountIn, columns, setColumns, open, setOpen, note, setNote, act,
   };
 }
 export type MenuState = ReturnType<typeof useMenuState>;
@@ -34,5 +35,4 @@ export const SYNC_TEXT: Record<Sync, string> = {
   follow: 'Your screen follows the leader’s.',
   lead: 'Everyone who follows sees what you see.',
 };
-export const LAYOUT_NAME: Record<Layout, string> = { pages: 'Pages', scroll: 'Scroll', autoscroll: 'Autoscroll' };
-export const CONTENT_NAME: Record<Content, string> = { both: 'Lyrics and chords', lyrics: 'Lyrics only', chords: 'Chords only' };
+export const CONTENT_NAME: Record<Content, string> = { both: 'Showing both', lyrics: 'Lyrics only', chords: 'Chords only' };

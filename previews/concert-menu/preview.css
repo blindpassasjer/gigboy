@@ -72,3 +72,15 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .qm-check i { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 7px; background: var(--surface); }
 .qm-check[aria-checked='true'] i { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
 .qm-check span { margin-left: auto; font-size: 13px; color: var(--muted); }
+/* The layout choice and what belongs to it, in one box. */
+.qm-group { flex: none; }
+.qm-move { display: flex; flex-direction: column; overflow: hidden; }
+.qm-move .qm-seg { border-radius: 0; padding: 4px; }
+.qm-move .qm-seg button { flex: 1 1 0; }
+.qm-move .qm-action--main { margin: 8px 8px 2px; border-radius: 12px; }
+.qm-metro-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 2px; font-size: 15px; font-weight: 600; }
+.qm-metro-head svg { color: var(--muted); }
+.qm-metro-head span { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
+.qm-metro { display: flex; }
+.qm-metro .qm-row { flex: 1 1 0; border-top: 0; font-size: 14px; }
+.qm-metro .qm-row + .qm-row { border-left: 1px solid var(--border); }
