@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- Concert menu: the order is now **Pages**, **Scroll**, **Autoscroll**, and **Show**, **Text size**, **Chord size**.
+  **Count in** is only there with autoscroll, as **Count in first**. A band leader still has the **Count in** button
+  on the screen, and **C** on a keyboard counts in as before.
+
 ## [0.7.7] - 2026-12-31
 
 ### Changed

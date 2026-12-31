@@ -2340,9 +2340,9 @@ export default function ConcertModeView({
             value={viewMode}
             onChange={changeViewMode}
             options={[
-              { value: 'autoscroll', label: t('concert.autoscroll'), title: t('concert.viewAutoscrollTitle'), icon: <ChevronsDown size={18} /> },
-              { value: 'scroll', label: t('concert.viewScroll'), title: t('concert.viewScrollTitle'), icon: <MoveVertical size={18} /> },
               { value: 'pages', label: t('concert.viewPages'), title: t('concert.viewPagesTitle'), icon: <BookOpen size={18} /> },
+              { value: 'scroll', label: t('concert.viewScroll'), title: t('concert.viewScrollTitle'), icon: <MoveVertical size={18} /> },
+              { value: 'autoscroll', label: t('concert.autoscroll'), title: t('concert.viewAutoscrollTitle'), icon: <ChevronsDown size={18} /> },
             ]}
           />
           {scrolls && (
@@ -2401,17 +2401,6 @@ export default function ConcertModeView({
           </div>
         )}
         <div className="concert-menu-tools">
-          {/* With autoscroll, counting in is a tick on its start button instead. */}
-          {!scrolls && canCountIn && (
-            <button
-              type="button"
-              disabled={bandClock === null}
-              title={t('concert.countInTitle')}
-              onClick={() => { setQuickMenu(false); startCountIn(); }}
-            >
-              <Timer size={18} />{t('concert.countIn')}
-            </button>
-          )}
           <button
             type="button"
             aria-pressed={showTuner}
@@ -2434,16 +2423,6 @@ export default function ConcertModeView({
 
     const display = (
       <div className="concert-menu-group">
-        <MenuStepper
-          label={t('concert.textSize')}
-          value={`${Math.round(fontScale * 100)}%`}
-          lessLabel={t('concert.decreaseText')}
-          moreLabel={t('concert.increaseText')}
-          onLess={() => changeFontScale(-FONT_SCALE_STEP)}
-          onMore={() => changeFontScale(FONT_SCALE_STEP)}
-          canLess={fontScale > FONT_SCALE_MIN}
-          canMore={fontScale < FONT_SCALE_MAX}
-        />
         <div className="concert-menu-row">
           <span>{t('concert.show')}</span>
           <MenuChoice
@@ -2455,6 +2434,16 @@ export default function ConcertModeView({
             }))}
           />
         </div>
+        <MenuStepper
+          label={t('concert.textSize')}
+          value={`${Math.round(fontScale * 100)}%`}
+          lessLabel={t('concert.decreaseText')}
+          moreLabel={t('concert.increaseText')}
+          onLess={() => changeFontScale(-FONT_SCALE_STEP)}
+          onMore={() => changeFontScale(FONT_SCALE_STEP)}
+          canLess={fontScale > FONT_SCALE_MIN}
+          canMore={fontScale < FONT_SCALE_MAX}
+        />
         {showChords && (
           <MenuStepper
             label={t('concert.chordSize')}

@@ -66,18 +66,18 @@ Están en el mismo menú: toca con dos dedos o pulsa el engranaje arriba a la de
 
 ![Ajustes del concierto.](concert-settings)
 
-- **Desplazamiento automático / Desplazar / Páginas**: cómo se muestra la canción:
+- **Páginas / Desplazar / Desplazamiento automático**: cómo se muestra la canción:
   - **Páginas** (por defecto): dividida en páginas que vas pasando.
   - **Desplazar**: una página larga que desplazas tú.
   - **Desplazamiento automático**: una página larga que se desplaza sola, con su propio botón para la velocidad (ver más abajo).
 - **Columnas**: con páginas en una pantalla ancha, marcada (por defecto) muestra la canción en columnas una junto a otra; sin marcar deja una sola columna. Solo aparece donde caben columnas.
 - **Contar antes**: con el desplazamiento automático, cuenta un compás antes de empezar desde el principio de una canción, lo inicies como lo inicies. Al continuar tras una pausa no cuenta. Desactivado por defecto.
 - **Duración**: con el desplazamiento automático, cuánto tarda la canción en recorrerse. **−** la acorta (más rápido) y **+** la alarga (más despacio), más o menos una décima cada vez.
-- **Tamaño del texto**: **−** y **+** hacen más pequeña o más grande toda la partitura.
 - **Mostrar**: qué muestra la partitura:
   - **Ambos** (por defecto): la letra con los acordes encima.
   - **Letra**: solo la letra, para quien canta y no necesita los acordes. Las tablaturas y los rasgueos también se ocultan.
   - **Acordes**: solo los acordes de cada línea, en fila, para quien ya se sabe la letra. Las líneas sin acordes se omiten.
+- **Tamaño del texto**: **−** y **+** hacen más pequeña o más grande toda la partitura.
 - **Tamaño de los acordes**: lo grandes que son los acordes respecto a la letra, del 60 % al 200 %. Se suma al tamaño del texto, así que **Tamaño del texto** sigue agrandando o reduciendo todo a la vez.
 - **Solo / Seguir / Dirigir**: consulta [Tocar juntos](#tocar-juntos).
 
@@ -117,13 +117,13 @@ Mientras diriges o sigues, el destello y el clic marcan el mismo pulso en todos 
 
 ### Cuenta de entrada para la banda
 
-Cuando diriges, el botón **Cuenta** está en la parte inferior de la pantalla (**C** en un teclado; también está en el menú). Púlsalo y todas las pantallas de la sesión muestran un número grande por pulso, con los BPM y el compás de la canción: un compás entero, es decir, 1-2-3-4 en 4/4. El número aparece en la parte inferior de la pantalla, o junto a la letra si hay sitio, para que puedas leer las primeras líneas mientras cuenta. En el primer pulso después, el desplazamiento automático arranca a la vez para todos. Una canción sin BPM se cuenta a un pulso por segundo. Toca el número para cancelarla.
+Cuando diriges, el botón **Cuenta** está en la parte inferior de la pantalla (**C** en un teclado). Púlsalo y todas las pantallas de la sesión muestran un número grande por pulso, con los BPM y el compás de la canción: un compás entero, es decir, 1-2-3-4 en 4/4. El número aparece en la parte inferior de la pantalla, o junto a la letra si hay sitio, para que puedas leer las primeras líneas mientras cuenta. En el primer pulso después, el desplazamiento automático arranca a la vez para todos. Una canción sin BPM se cuenta a un pulso por segundo. Toca el número para cancelarla.
 
 - **El desplazamiento automático sigue a quien dirige.** Cuando quien dirige lo inicia, lo pausa, retrocede, desplaza a mano o cambia la velocidad, todos van con él. Cada pantalla muestra el mismo punto de la canción, sea cual sea su tamaño y el del texto.
 - **Con páginas**, las de quien sigue pasan solas cuando llega ahí el desplazamiento de quien dirige. Si quien dirige también usa páginas, los demás siguen sus cambios de página, como antes.
 - **Mientras sigues, puedes mirar otras partes.** Desplaza a mano y tu pantalla vuelve con la banda a los tres segundos. Toca para detener solo tu pantalla y toca otra vez para volver.
 - **En mitad de una canción**, la cuenta empieza donde está la pantalla de quien dirige, práctico para repetir desde el estribillo.
-- **Por tu cuenta**, con **Solo** o una sola canción, **Cuenta** en el menú cuenta solo en esta pantalla. Con el desplazamiento automático, marca **Contar antes** en su lugar.
+- **Por tu cuenta**, con **Solo** o una sola canción, marca **Contar antes** en el menú para que cuente al empezar el desplazamiento automático, solo en esta pantalla.
 
 ## Detenerlo
 

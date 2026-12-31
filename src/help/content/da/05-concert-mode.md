@@ -66,18 +66,18 @@ De ligger i samme menu: tryk med to fingre, eller tryk på tandhjulet øverst ti
 
 ![Koncertindstillinger.](concert-settings)
 
-- **Autorulning / Rulning / Sider**: hvordan sangen vises:
+- **Sider / Rulning / Autorulning**: hvordan sangen vises:
   - **Sider** (standard): delt op i sider, som du bladrer i.
   - **Rulning**: én lang side, som du selv ruller.
   - **Autorulning**: én lang side, der ruller af sig selv, med sin egen knap til hastigheden (se nedenfor).
 - **Kolonner**: med sider på en bred skærm viser et flueben her (standard) sangen i kolonner side om side; uden flueben er der én kolonne. Valget vises kun, hvor kolonner er plads til.
 - **Tæl ind først**: med autorulning tælles der én takt, før den starter fra toppen af en sang, uanset hvordan du starter den. Når du fortsætter efter en pause, tælles der ikke ind. Slået fra som standard.
 - **Rulletid**: med autorulning, hvor lang tid sangen tager at rulle igennem. **−** gør den kortere (hurtigere) og **+** længere (langsommere), cirka en tiendedel ad gangen.
-- **Tekststørrelse**: **−** og **+** gør hele arket mindre eller større.
 - **Vis**: hvad arket viser:
   - **Begge** (standard): teksten med akkorderne over.
   - **Tekst**: kun teksten, til en sanger, der ikke har brug for akkorderne. Tabs og slagmønstre skjules også.
   - **Akkorder**: kun akkorderne på hver linje, på række, til en musiker, der kan teksten. Linjer uden akkorder udelades.
+- **Tekststørrelse**: **−** og **+** gør hele arket mindre eller større.
 - **Akkordstørrelse**: hvor store akkorderne er i forhold til teksten, fra 60 % til 200 %. Den lægges oven i tekststørrelsen, så **Tekststørrelse** stadig gør det hele større eller mindre sammen.
 - **Alene / Følg / Led**: se [Spil sammen](#spil-sammen).
 
@@ -117,13 +117,13 @@ Mens du leder eller følger, holder taktblinket og klikket samme takt på alle e
 
 ### Tæl bandet ind
 
-Når du leder, ligger knappen **Tæl ind** nederst på skærmen (**C** på et tastatur; den er også i menuen). Tryk på den, og alle skærme i sessionen viser ét stort tal pr. slag, i sangens BPM og taktart: én hel takt, altså 1-2-3-4 i 4/4. Tallet står nederst på skærmen, eller ved siden af teksten, når der er plads, så du kan læse de første linjer, mens der tælles. På det første slag derefter starter autorulningen samtidig hos alle. En sang uden BPM tælles ind med ét slag i sekundet. Tryk på tallet for at annullere.
+Når du leder, ligger knappen **Tæl ind** nederst på skærmen (**C** på et tastatur). Tryk på den, og alle skærme i sessionen viser ét stort tal pr. slag, i sangens BPM og taktart: én hel takt, altså 1-2-3-4 i 4/4. Tallet står nederst på skærmen, eller ved siden af teksten, når der er plads, så du kan læse de første linjer, mens der tælles. På det første slag derefter starter autorulningen samtidig hos alle. En sang uden BPM tælles ind med ét slag i sekundet. Tryk på tallet for at annullere.
 
 - **Autorulningen følger lederen.** Når lederen starter, pauser, spoler tilbage, ruller i hånden eller ændrer farten, følger alle med. Hver skærm viser samme sted i sangen, uanset skærmstørrelse og tekststørrelse.
 - **Med sider** vender siderne selv hos den, der følger, når lederens autorulning når dertil. Bruger lederen også sider, følger de andre lederens sideskift, som før.
 - **Du kan se dig omkring, mens du følger.** Rul i hånden, og skærmen går tilbage til bandet efter tre sekunder. Tryk for kun at stoppe din egen skærm, og tryk igen for at komme med.
 - **Midt i en sang** starter indtællingen der, hvor lederens skærm er, praktisk når I tager den igen fra omkvædet.
-- **På egen hånd**, med **Alene** eller en enkelt sang, tæller **Tæl ind** i menuen kun ind på denne skærm. Med autorulning sætter du flueben ved **Tæl ind først** i stedet.
+- **På egen hånd**, med **Alene** eller en enkelt sang, sætter du flueben ved **Tæl ind først** i menuen. Så tælles der ind, når autorulningen starter, kun på denne skærm.
 
 ## Stop
 

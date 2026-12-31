@@ -66,18 +66,18 @@ Elas ficam no mesmo menu: toque com dois dedos ou aperte a engrenagem no canto s
 
 ![Configurações do show.](concert-settings)
 
-- **Rolagem automática / Rolagem / Páginas**: como a música é mostrada:
+- **Páginas / Rolagem / Rolagem automática**: como a música é mostrada:
   - **Páginas** (o padrão): dividida em páginas que você vira.
   - **Rolagem**: uma página longa que você mesmo rola.
   - **Rolagem automática**: uma página longa que rola sozinha, com um botão próprio para a velocidade (veja abaixo).
 - **Colunas**: com páginas numa tela larga, marcada (o padrão) mostra a música em colunas lado a lado; desmarcada mantém uma coluna só. Só aparece onde as colunas cabem.
 - **Contar antes**: com a rolagem automática, conta um compasso antes de começar do início de uma música, seja como for que você a inicie. Ao continuar depois de uma pausa, não conta. Desligado por padrão.
 - **Duração**: com a rolagem automática, quanto tempo a música leva para rolar. **−** encurta (mais rápido) e **+** alonga (mais devagar), cerca de um décimo por vez.
-- **Tamanho do texto**: **−** e **+** diminuem ou aumentam a cifra inteira.
 - **Mostrar**: o que a cifra mostra:
   - **Ambos** (o padrão): a letra com os acordes em cima.
   - **Letra**: só a letra, para quem canta e não precisa dos acordes. Tablaturas e batidas também ficam escondidas.
   - **Acordes**: só os acordes de cada linha, em sequência, para quem já sabe a letra. Linhas sem acordes ficam de fora.
+- **Tamanho do texto**: **−** e **+** diminuem ou aumentam a cifra inteira.
 - **Tamanho dos acordes**: o tamanho dos acordes em relação à letra, de 60% a 200%. Ele se soma ao tamanho do texto, então **Tamanho do texto** continua aumentando ou diminuindo tudo junto.
 - **Sozinho / Seguir / Liderar**: veja [Tocando juntos](#tocando-juntos).
 
@@ -117,13 +117,13 @@ Enquanto você lidera ou segue, o piscar e o clique marcam o mesmo pulso em todo
 
 ### Contagem para a banda
 
-Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado; também está no menu). Aperte e todas as telas da sessão mostram um número grande por batida, no BPM e na fórmula de compasso da música: um compasso inteiro, ou seja, 1-2-3-4 em 4/4. O número fica na parte de baixo da tela, ou ao lado da letra quando há espaço, para você ler as primeiras linhas durante a contagem. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM é contada a uma batida por segundo. Toque no número para cancelar.
+Quando você lidera, o botão **Contagem** fica na parte de baixo da tela (**C** no teclado). Aperte e todas as telas da sessão mostram um número grande por batida, no BPM e na fórmula de compasso da música: um compasso inteiro, ou seja, 1-2-3-4 em 4/4. O número fica na parte de baixo da tela, ou ao lado da letra quando há espaço, para você ler as primeiras linhas durante a contagem. Na primeira batida depois dela, a rolagem automática começa junto para todos. Uma música sem BPM é contada a uma batida por segundo. Toque no número para cancelar.
 
 - **A rolagem automática segue quem lidera.** Quando quem lidera inicia, pausa, volta, rola com a mão ou muda a velocidade, todo mundo vai junto. Cada tela mostra o mesmo ponto da música, seja qual for o tamanho dela e do texto.
 - **Com páginas**, as de quem segue viram sozinhas quando a rolagem de quem lidera chega lá. Se quem lidera também usa páginas, os outros seguem as viradas dele, como antes.
 - **Seguindo, você pode olhar em volta.** Role com a mão e a sua tela volta para a banda depois de três segundos. Toque para parar só a sua tela e toque de novo para voltar.
 - **No meio de uma música**, a contagem começa onde está a tela de quem lidera, prático para repetir a partir do refrão.
-- **Por conta própria**, com **Solo** ou uma única música, **Contagem** no menu conta só nesta tela. Com a rolagem automática, marque **Contar antes** em vez disso.
+- **Por conta própria**, com **Sozinho** ou uma única música, marque **Contar antes** no menu para ter a contagem quando a rolagem automática começar, só nesta tela.
 
 ## Encerrando
 
