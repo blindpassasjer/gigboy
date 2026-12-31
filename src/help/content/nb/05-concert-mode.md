@@ -48,7 +48,7 @@ I menyen (se nedenfor) gjør knappene **−** og **+** ved **Tekststørrelse** h
 
 ## Hurtighandlinger
 
-Trykk på arket med **to fingre** for å åpne en meny midt på skjermen. På en datamaskin kan du trykke **M**, høyreklikke på arket eller klikke på tannhjulet øverst til høyre. Visningsinnstillingene ligger nederst i samme meny (se [Innstillinger](#innstillinger)). Appens topplinje (meny, profil og så videre) er skjult i konsertmodus og dukker opp mens denne menyen er åpen. Herfra kan du starte eller pause autorulling, hoppe til forrige eller neste sang, åpne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klikk** av og på, og endre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises bare på sanger som har det. Blinket er mykt og lydløst, så du kan holde takten uten klikk i ørene; første slag i hver takt blinker større og i en egen farge (rav, med mindre du endrer det under **Profil → Innstillinger**), etter sangens taktart (4/4 hvis ingen er satt). Klikket er alltid av når du går inn i konsertmodus. Trykk utenfor menyen for å lukke den.
+Trykk på arket med **to fingre** for å åpne en meny nederst på skjermen, med sangen fortsatt synlig over. På en datamaskin kan du trykke **M**, høyreklikke på arket eller klikke på tannhjulet øverst til høyre. På telefon har den tre faner, **Sang**, **Visning** og **Band**; på en bred skjerm vises de side om side. (**Band** vises bare med en settliste.) Hva hver innstilling gjør, står under [Innstillinger](#innstillinger). Appens topplinje (meny, profil og så videre) er skjult i konsertmodus og dukker opp mens denne menyen er åpen. Herfra kan du starte eller pause autorulling, hoppe til forrige eller neste sang, åpne sanglisten, **redigere sangen**, slå **taktblinket** og metronomens **klikk** av og på, og endre tekststørrelsen. Blinket og klikket følger sangens BPM, så de vises bare på sanger som har det. Blinket er mykt og lydløst, så du kan holde takten uten klikk i ørene; første slag i hver takt blinker større og i en egen farge (rav, med mindre du endrer det under **Profil → Innstillinger**), etter sangens taktart (4/4 hvis ingen er satt). Klikket er alltid av når du går inn i konsertmodus. Trykk på sangen, dra håndtaket øverst på menyen ned eller trykk ✕ for å lukke den.
 
 **Rediger sang** åpner redigeringssiden for sangen. Når du lagrer eller avbryter, kommer du tilbake til konsertmodus på samme sang.
 
@@ -62,16 +62,17 @@ Med mus kan du skyve pekeren mot venstre kant av skjermen for å hente frem appe
 
 ## Innstillinger
 
-De ligger nederst i samme meny: trykk med to fingre, eller trykk på tannhjulet øverst til høyre (på en datamaskin også **M** eller et høyreklikk).
+De ligger i samme meny: trykk med to fingre, eller trykk på tannhjulet øverst til høyre (på en datamaskin også **M** eller et høyreklikk).
 
 ![Konsertinnstillinger.](concert-settings)
 
-- **Sider / Rulling / Autorulling**: hvordan sangen vises:
+- **Autorulling / Rulling / Sider**: hvordan sangen vises:
   - **Sider** (standard): delt opp i sider som du blar i.
   - **Rulling**: én lang side som du ruller selv.
   - **Autorulling**: én lang side som ruller av seg selv, med en egen knapp for hastigheten (se under).
-- **Kolonner**: med sider på en bred skjerm viser **På** (standard) sangen i kolonner side om side; **Av** holder én kolonne. Valget vises bare der kolonner får plass.
-- **Rullefart**: med autorulling gjør **−** og **+** at sangen ruller saktere eller fortere, omtrent en tidel om gangen, og viser hvor lang tid sangen tar å rulle gjennom.
+- **Kolonner**: med sider på en bred skjerm viser et kryss her (standard) sangen i kolonner side om side; uten kryss er det én kolonne. Valget vises bare der kolonner får plass.
+- **Tell inn først**: med autorulling telles det én takt før den starter fra toppen av en sang, uansett hvordan du starter den. Når du fortsetter etter en pause, telles det ikke inn. Av som standard.
+- **Rulletid**: med autorulling, hvor lang tid sangen tar å rulle gjennom. **−** gjør den kortere (fortere) og **+** lengre (saktere), omtrent en tidel om gangen.
 - **Tekststørrelse**: **−** og **+** gjør hele arket mindre eller større.
 - **Vis**: hva arket viser:
   - **Begge** (standard): teksten med akkordene over.
@@ -92,7 +93,7 @@ Med autorulling på sitter en rund knapp (en dobbel pil nedover) til høyre for 
 
 **Les i forveien.** Autorullingen holder linjen du spiller omtrent en tredjedel ned på skjermen, så resten av skjermen viser hva som kommer. Arket begynner å bevege seg i det du starter autorullingen, litt saktere i starten, så linjen du spiller glir ned til det stedet akkurat når musikken kommer dit. Mot slutten stopper det når siste linje er på skjermen, og du leser resten uten rulling.
 
-Du kan også endre hastigheten med **Rullefart** i menyen (se [Innstillinger](#innstillinger)). Når du endrer hastigheten, spør en linje nederst **Rullehastigheten er endret. Lagre endringene?** **Lagre** beholder den for alle i bandet; går du videre til en annen sang uten å lagre, går den tilbake til den lagrede hastigheten. Bare medlemmer som kan redigere sanger, kan lagre den, så lesere får ikke linjen: for dem varer endringen til de forlater sangen.
+Du kan også endre hastigheten med **Rulletid** i menyen (se [Innstillinger](#innstillinger)). Når du endrer hastigheten, spør en linje nederst **Rullehastigheten er endret. Lagre endringene?** **Lagre** beholder den for alle i bandet; går du videre til en annen sang uten å lagre, går den tilbake til den lagrede hastigheten. Bare medlemmer som kan redigere sanger, kan lagre den, så lesere får ikke linjen: for dem varer endringen til de forlater sangen.
 
 **Hold.** Skriv `{hold: 16 bars}` der rullingen skal stå stille en stund, for eksempel under en solo. Når musikken når holdmarkøren (en tredjedel ned på skjermen), står arket stille så lenge, med markøren opplyst og sekundene som teller ned på knappen, og så fortsetter det. Et hold på første skjermbilde, som et intro, holder starten. Et hold i siste skjermbilde stopper ingenting, siden rullingen allerede er ferdig da. Takter tidsberegnes etter sangens BPM og taktart (4/4 hvis ingen er satt). Du kan også oppgi sekunder, `{hold: 20s}`, legge til et navn etter et komma, `{hold: 16 bars, Gitarsolo}`, eller skrive bare `{hold}` for å vente til du trykker (knappen viser startpilen). Et hold i takter på en sang uten BPM venter også på et trykk. Trykker du under et hold, avsluttes det tidlig. Sangens rulletid inkluderer holdene.
 
@@ -104,7 +105,7 @@ Trykk på listeknappen for å åpne panelet **Sanger i settlisten** og hoppe ret
 
 ## Spille sammen
 
-Når du spiller en settliste, viser tannhjulet også **Alene / Følg / Led**:
+Når du spiller en settliste, har menyen også fanen **Band** med **Alene / Følg / Led**:
 
 - **Alene**: du navigerer på egen hånd.
 - **Led**: navigeringen din styrer alle andre: sang, side, transponering, inntelling og autorulling.
@@ -116,13 +117,13 @@ Mens du leder eller følger, holder taktblinket og klikket samme takt på alle e
 
 ### Tell inn bandet
 
-Når du leder, ligger knappen **Tell inn** nederst på skjermen (**C** på et tastatur; den er også i hurtigmenyen). Trykk på den, og alle skjermene i økten viser ett stort tall per slag, i sangens BPM og taktart: én hel takt, altså 1-2-3-4 i 4/4. Tallet står nederst på skjermen, eller ved siden av teksten når det er plass, så du kan lese de første linjene mens det telles. På det første slaget etterpå starter autorullingen samtidig hos alle. En sang uten BPM telles inn med ett slag i sekundet. Trykk på tallet for å avbryte.
+Når du leder, ligger knappen **Tell inn** nederst på skjermen (**C** på et tastatur; den er også i menyen). Trykk på den, og alle skjermene i økten viser ett stort tall per slag, i sangens BPM og taktart: én hel takt, altså 1-2-3-4 i 4/4. Tallet står nederst på skjermen, eller ved siden av teksten når det er plass, så du kan lese de første linjene mens det telles. På det første slaget etterpå starter autorullingen samtidig hos alle. En sang uten BPM telles inn med ett slag i sekundet. Trykk på tallet for å avbryte.
 
 - **Autorullingen følger lederen.** Når lederen starter, pauser, spoler tilbake, ruller for hånd eller endrer farten, blir alle med. Hver skjerm viser samme sted i sangen, uansett skjermstørrelse og tekststørrelse.
 - **Med sider** blar sidene seg selv hos den som følger, når lederens autorulling kommer dit. Bruker lederen også sider, følger de andre lederens sidebytter, som før.
 - **Du kan se deg rundt mens du følger.** Rull for hånd, og skjermen går tilbake til bandet etter tre sekunder. Trykk for å stoppe bare din egen skjerm, og trykk igjen for å bli med.
 - **Midt i en sang** starter inntellingen der lederens skjerm er, praktisk når dere tar det igjen fra refrenget.
-- **På egen hånd**, med **Alene** eller en enkelt sang, teller **Tell inn** i hurtigmenyen inn bare på denne skjermen.
+- **På egen hånd**, med **Alene** eller en enkelt sang, teller **Tell inn** i menyen inn bare på denne skjermen. Med autorulling krysser du av for **Tell inn først** i stedet.
 
 ## Stoppe
 

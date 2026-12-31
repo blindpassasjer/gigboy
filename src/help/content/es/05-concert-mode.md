@@ -48,7 +48,7 @@ En el menú (ver abajo), los botones **−** y **+** junto a **Tamaño del texto
 
 ## Acciones rápidas
 
-Toca la partitura con **dos dedos** para abrir un menú en el centro de la pantalla. En un ordenador, pulsa **M**, haz clic derecho en la partitura o haz clic en el engranaje arriba a la derecha. Los ajustes de vista están al final del mismo menú (consulta [Ajustes](#ajustes)). La barra superior de la app (menú, perfil, etc.) está oculta en el modo concierto y aparece mientras este menú está abierto. Desde ahí puedes iniciar o pausar el desplazamiento automático, saltar a la canción anterior o siguiente, abrir la lista de canciones, **editar la canción**, activar o desactivar el **destello** del pulso y el **clic** del metrónomo, y cambiar el tamaño del texto. El destello y el clic siguen el BPM de la canción, así que solo aparecen en canciones que lo tienen. El destello es suave y silencioso, para que lleves el tiempo sin un clic en los oídos; el primer tiempo de cada compás destella más grande y en su propio color (ámbar, salvo que lo cambies en **Perfil → Preferencias**), según el compás de la canción (4/4 si no hay ninguno). El clic siempre está desactivado al entrar en el modo concierto. Toca fuera del menú para cerrarlo.
+Toca la partitura con **dos dedos** para abrir un menú en la parte inferior de la pantalla, con la canción todavía a la vista encima. En un ordenador, pulsa **M**, haz clic derecho en la partitura o haz clic en el engranaje arriba a la derecha. En un móvil tiene tres pestañas, **Canción**, **Vista** y **Banda**; en una pantalla ancha se ven una junto a otra. (**Banda** solo aparece con un setlist.) Lo que hace cada ajuste está en [Ajustes](#ajustes). La barra superior de la app (menú, perfil, etc.) está oculta en el modo concierto y aparece mientras este menú está abierto. Desde ahí puedes iniciar o pausar el desplazamiento automático, saltar a la canción anterior o siguiente, abrir la lista de canciones, **editar la canción**, activar o desactivar el **destello** del pulso y el **clic** del metrónomo, y cambiar el tamaño del texto. El destello y el clic siguen el BPM de la canción, así que solo aparecen en canciones que lo tienen. El destello es suave y silencioso, para que lleves el tiempo sin un clic en los oídos; el primer tiempo de cada compás destella más grande y en su propio color (ámbar, salvo que lo cambies en **Perfil → Preferencias**), según el compás de la canción (4/4 si no hay ninguno). El clic siempre está desactivado al entrar en el modo concierto. Toca la canción, arrastra hacia abajo el tirador de la parte superior del menú o pulsa ✕ para cerrarlo.
 
 **Editar canción** abre la página de edición de la canción. Al guardar o cancelar, vuelves al modo concierto en la misma canción.
 
@@ -62,16 +62,17 @@ Con un ratón, lleva el puntero contra el borde izquierdo de la pantalla para qu
 
 ## Ajustes
 
-Están al final del mismo menú: toca con dos dedos o pulsa el engranaje arriba a la derecha (en un ordenador también **M** o el clic derecho).
+Están en el mismo menú: toca con dos dedos o pulsa el engranaje arriba a la derecha (en un ordenador también **M** o el clic derecho).
 
 ![Ajustes del concierto.](concert-settings)
 
-- **Páginas / Desplazar / Desplazamiento automático**: cómo se muestra la canción:
+- **Desplazamiento automático / Desplazar / Páginas**: cómo se muestra la canción:
   - **Páginas** (por defecto): dividida en páginas que vas pasando.
   - **Desplazar**: una página larga que desplazas tú.
   - **Desplazamiento automático**: una página larga que se desplaza sola, con su propio botón para la velocidad (ver más abajo).
-- **Columnas**: con páginas en una pantalla ancha, **Sí** (por defecto) muestra la canción en columnas una junto a otra; **No** deja una sola columna. Solo aparece donde caben columnas.
-- **Velocidad de desplazamiento**: con el desplazamiento automático, **−** y **+** hacen que la canción se desplace más despacio o más rápido, más o menos una décima cada vez, y muestran cuánto tarda en recorrerse.
+- **Columnas**: con páginas en una pantalla ancha, marcada (por defecto) muestra la canción en columnas una junto a otra; sin marcar deja una sola columna. Solo aparece donde caben columnas.
+- **Contar antes**: con el desplazamiento automático, cuenta un compás antes de empezar desde el principio de una canción, lo inicies como lo inicies. Al continuar tras una pausa no cuenta. Desactivado por defecto.
+- **Duración**: con el desplazamiento automático, cuánto tarda la canción en recorrerse. **−** la acorta (más rápido) y **+** la alarga (más despacio), más o menos una décima cada vez.
 - **Tamaño del texto**: **−** y **+** hacen más pequeña o más grande toda la partitura.
 - **Mostrar**: qué muestra la partitura:
   - **Ambos** (por defecto): la letra con los acordes encima.
@@ -92,7 +93,7 @@ Con el desplazamiento automático activado, hay un botón redondo (una doble fle
 
 **Leer por adelantado.** El desplazamiento automático mantiene la línea que estás tocando a un tercio de la pantalla, para que el resto muestre lo que viene. La partitura empieza a moverse en cuanto inicias el desplazamiento automático, un poco más despacio al principio, para que la línea que tocas baje hasta ese punto justo cuando llega la música. Cerca del final se detiene en cuanto la última línea está en pantalla, y lees el resto sin desplazar.
 
-También puedes cambiar la velocidad con **Velocidad de desplazamiento** en el menú (consulta [Ajustes](#ajustes)). Cuando cambias la velocidad, una barra abajo pregunta **Velocidad de desplazamiento ajustada. ¿Guardar los cambios?** **Guardar** la conserva para toda la banda; si pasas a otra canción sin guardar, se vuelve a la velocidad guardada. Solo los miembros que pueden editar canciones pueden guardarla, así que quienes solo ven no reciben la barra: para ellos el cambio dura hasta que salen de la canción.
+También puedes cambiar la velocidad con **Duración** en el menú (consulta [Ajustes](#ajustes)). Cuando cambias la velocidad, una barra abajo pregunta **Velocidad de desplazamiento ajustada. ¿Guardar los cambios?** **Guardar** la conserva para toda la banda; si pasas a otra canción sin guardar, se vuelve a la velocidad guardada. Solo los miembros que pueden editar canciones pueden guardarla, así que quienes solo ven no reciben la barra: para ellos el cambio dura hasta que salen de la canción.
 
 **Pausas.** Escribe `{hold: 16 bars}` donde el desplazamiento deba quedarse quieto un rato, por ejemplo durante un solo. Cuando la música llega a la marca de pausa (a un tercio de la pantalla), la partitura se queda quieta ese tiempo, con la marca iluminada y los segundos contando en el botón, y luego continúa. Una pausa en la primera pantalla, como una intro, retiene el inicio. Una pausa en la última pantalla no detiene nada, porque el desplazamiento ya ha terminado. Los compases se calculan con el BPM y el compás de la canción (4/4 si no hay ninguno). También puedes indicar segundos, `{hold: 20s}`, añadir un nombre tras una coma, `{hold: 16 bars, Solo de guitarra}`, o escribir solo `{hold}` para esperar a que toques (el botón muestra la flecha de inicio). Una pausa en compases en una canción sin BPM también espera un toque. Tocar durante una pausa la termina antes. El tiempo de desplazamiento de la canción incluye sus pausas.
 
@@ -104,7 +105,7 @@ Pulsa el botón de lista para abrir el panel **Canciones del setlist** y saltar 
 
 ## Tocar juntos
 
-Cuando tocas un setlist, el engranaje también muestra **Solo / Seguir / Dirigir**:
+Cuando tocas un setlist, el menú tiene también la pestaña **Banda** con **Solo / Seguir / Dirigir**:
 
 - **Solo**: navegas por tu cuenta.
 - **Dirigir**: tu navegación guía a todos los demás: canción, página, transporte, cuenta de entrada y desplazamiento automático.
@@ -116,13 +117,13 @@ Mientras diriges o sigues, el destello y el clic marcan el mismo pulso en todos 
 
 ### Cuenta de entrada para la banda
 
-Cuando diriges, el botón **Cuenta** está en la parte inferior de la pantalla (**C** en un teclado; también está en el menú rápido). Púlsalo y todas las pantallas de la sesión muestran un número grande por pulso, con los BPM y el compás de la canción: un compás entero, es decir, 1-2-3-4 en 4/4. El número aparece en la parte inferior de la pantalla, o junto a la letra si hay sitio, para que puedas leer las primeras líneas mientras cuenta. En el primer pulso después, el desplazamiento automático arranca a la vez para todos. Una canción sin BPM se cuenta a un pulso por segundo. Toca el número para cancelarla.
+Cuando diriges, el botón **Cuenta** está en la parte inferior de la pantalla (**C** en un teclado; también está en el menú). Púlsalo y todas las pantallas de la sesión muestran un número grande por pulso, con los BPM y el compás de la canción: un compás entero, es decir, 1-2-3-4 en 4/4. El número aparece en la parte inferior de la pantalla, o junto a la letra si hay sitio, para que puedas leer las primeras líneas mientras cuenta. En el primer pulso después, el desplazamiento automático arranca a la vez para todos. Una canción sin BPM se cuenta a un pulso por segundo. Toca el número para cancelarla.
 
 - **El desplazamiento automático sigue a quien dirige.** Cuando quien dirige lo inicia, lo pausa, retrocede, desplaza a mano o cambia la velocidad, todos van con él. Cada pantalla muestra el mismo punto de la canción, sea cual sea su tamaño y el del texto.
 - **Con páginas**, las de quien sigue pasan solas cuando llega ahí el desplazamiento de quien dirige. Si quien dirige también usa páginas, los demás siguen sus cambios de página, como antes.
 - **Mientras sigues, puedes mirar otras partes.** Desplaza a mano y tu pantalla vuelve con la banda a los tres segundos. Toca para detener solo tu pantalla y toca otra vez para volver.
 - **En mitad de una canción**, la cuenta empieza donde está la pantalla de quien dirige, práctico para repetir desde el estribillo.
-- **Por tu cuenta**, con **Solo** o una sola canción, **Cuenta** en el menú rápido cuenta solo en esta pantalla.
+- **Por tu cuenta**, con **Solo** o una sola canción, **Cuenta** en el menú cuenta solo en esta pantalla. Con el desplazamiento automático, marca **Contar antes** en su lugar.
 
 ## Detenerlo
 

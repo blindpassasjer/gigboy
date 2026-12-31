@@ -106,6 +106,46 @@ test('concert mode: a count-in starts the leader and a follower together', async
   await expect(follower.getByRole('button', { name: /^Start autoscroll/ })).toBeVisible();
 });
 
+test('concert menu: settings keep it open, and autoscroll counts in first when ticked', async ({ page }) => {
+  await openSidebarLink(page, 'Saturday Night Gig');
+  await page.locator('a[title^="Start concert"]').first().click();
+  await expect(page.locator('.concert-song-position')).toHaveText('1/4');
+  await page.keyboard.press('m');
+  const menu = page.getByRole('dialog', { name: 'Quick actions' });
+  await menu.getByRole('radio', { name: 'Autoscroll', exact: true }).click();
+  await menu.getByRole('checkbox', { name: 'Count in first' }).click();
+  await menu.getByRole('button', { name: 'Next song' }).click();
+  await expect(menu.getByText('Song 2 of 4')).toBeVisible();
+  await menu.getByRole('button', { name: 'Previous song' }).click();
+
+  const displayTab = menu.getByRole('button', { name: 'Display', exact: true });
+  const phone = await displayTab.isVisible();
+  if (phone) await displayTab.click();
+  await menu.getByRole('button', { name: 'Increase text size' }).click();
+  await expect(menu.getByText('110%')).toBeVisible();
+  // The song stays in view above the sheet.
+  const title = (await page.locator('.concert-song-position').boundingBox())!;
+  expect((await menu.boundingBox())!.y).toBeGreaterThan(title.y + title.height);
+  if (phone) await menu.getByRole('button', { name: 'Song', exact: true }).click();
+
+  await menu.getByRole('button', { name: 'Start autoscroll' }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('.concert-count-in')).toBeVisible();
+  await expect(page.locator('.concert-count-in')).toHaveCount(0);
+  const pause = page.getByRole('button', { name: /^Pause autoscroll/ });
+  await expect(pause).toBeVisible();
+
+  // Pulling the handle down closes the menu.
+  await page.keyboard.press('m');
+  await menu.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const handle = (await page.locator('.concert-menu-handle').boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + 130, { steps: 4 });
+  await page.mouse.up();
+  await expect(menu).toHaveCount(0);
+});
+
 test('user guide opens an article with its pictures', async ({ page }) => {
   await page.goto('/help');
   await page.getByRole('link', { name: /Concert mode/i }).first().click();

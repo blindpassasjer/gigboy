@@ -3,13 +3,18 @@ import { flushSync } from 'react-dom';
 import toast from '../utils/anchoredToast';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  AArrowUp,
+  BookOpen,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronsDown,
   List,
-  Minus,
+  Metronome,
+  MoveVertical,
+  Music,
   Pause,
   Play,
-  Plus,
   Settings,
   SkipBack,
   SkipForward,
@@ -17,11 +22,8 @@ import {
   Square,
   Hourglass,
   Timer,
-  Volume2,
-  VolumeX,
+  Users,
   X,
-  Zap,
-  ZapOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useBands } from '../context/BandsContext';
@@ -34,6 +36,7 @@ import type { useSetlistSession } from '../hooks/useSetlistSession';
 import { useServerClock } from '../hooks/useServerClock';
 import SongTextNotesOverlay from './SongTextNotesOverlay';
 import ConcertCountIn from './ConcertCountIn';
+import ConcertMenu, { MenuCheckbox, MenuChoice, MenuStepper, MenuSwitch, type ConcertMenuTab } from './ConcertMenu';
 import ConcertMetronomeFlash from './ConcertMetronomeFlash';
 import ConcertAutoscrollButton from './ConcertAutoscrollButton';
 import VisualTuner from './VisualTuner';
@@ -383,6 +386,7 @@ const CHART_CONTENT_KEY = 'gigboy.concert.chartContent';
 const PAGINATION_KEY = 'gigboy.concert.pagination';
 const PULSE_KEY = 'gigboy.concert.pulse';
 const COLUMNS_KEY = 'gigboy.concert.columns';
+const COUNT_IN_FIRST_KEY = 'gigboy.concert.countInFirst';
 const AUTOSCROLL_KEY = 'gigboy.concert.autoscroll';
 // The px/s speed from before speeds were saved per song: still the starting speed for a song
 // with neither a scroll time nor a play length. No longer written.
@@ -549,6 +553,8 @@ export default function ConcertModeView({
   const touchingRef = useRef(false);
   // Beat flash: off until turned on in the quick menu, then remembered on this device.
   const [pulse, setPulse] = useState(() => readStoredFlag(PULSE_KEY, false));
+  // Starting autoscroll from the top of a song counts in first; remembered on this device.
+  const [countInFirst, setCountInFirst] = useState(() => readStoredFlag(COUNT_IN_FIRST_KEY, false));
   // Columns on a wide screen in page mode (see layoutChart), and whether they fit right now:
   // the switch is only offered where it would change anything.
   const [columnsOn, setColumnsOn] = useState(() => readStoredFlag(COLUMNS_KEY, true));
@@ -633,7 +639,7 @@ export default function ConcertModeView({
     setScrollSaveState({ saving: false, error: null });
   };
 
-  // The quick menu's speed stepper: a tenth faster or slower each press, as the song's scroll
+  // The menu's scroll time stepper: a tenth faster or slower each press, as the song's scroll
   // time (pauses don't change). Same unsaved change as dragging the autoscroll button.
   const scrollPlaySeconds = shownScrollSeconds !== null ? shownScrollSeconds - scrollPauseTotal : null;
   const canScrollFaster = shownScrollSeconds !== null && shownScrollSeconds > SCROLL_SECONDS_MIN
@@ -1161,42 +1167,6 @@ export default function ConcertModeView({
     );
   }, [continuous, storedScrollSeconds, scrollPauseSeconds]);
 
-  // Start/pause autoscroll. Holding at a scroll pause, it ends the pause instead and scrolls on.
-  // Leading, it does so for the band; following, it only stops this screen (and lets it rejoin).
-  const toggleScrolling = useCallback(() => {
-    const current = playbackRef.current;
-    const now = performance.now() + (bandClock ?? 0);
-    if (current && countInAt(current, now)) {
-      if (sessionMode !== 'follow') publishPlayback(null);
-      return;
-    }
-    if (sessionMode === 'follow' && current?.running) {
-      setLeftBand((left) => !left);
-      return;
-    }
-    if (leadsBand && bandClock !== null && !scrolling) {
-      startPause(null);
-      if (current?.running) {
-        const seconds = playbackSeconds(current, now);
-        const hold = bandTimelineRef.current ? placeAt(bandTimelineRef.current, seconds).hold : null;
-        if (hold && scrollPausesRef.current[hold.index]?.fires) publishPlayback({ ...current, seconds: seconds + hold.left, at: now });
-        else publishPlayback({ ...current, seconds, at: now, running: false });
-        return;
-      }
-      publishPlayback({
-        downbeatAt: null, countInBeats: 0, bpm: null, beatsPerBar: 4,
-        ...current,
-        songIndex: currentIndex, seconds: secondsHere(), at: now, running: true, duration: leaderDuration,
-      });
-      return;
-    }
-    if (activePauseRef.current) {
-      startPause(null);
-      return;
-    }
-    setScrolling((v) => !v);
-  }, [startPause, sessionMode, leadsBand, bandClock, scrolling, publishPlayback, secondsHere, currentIndex, leaderDuration]);
-
   // Count in, then start: everyone's screen when leading, just this one when playing alone.
   const startCountIn = useCallback(() => {
     if (!activeSong || bandClock === null || sessionMode === 'follow') return;
@@ -1222,6 +1192,51 @@ export default function ConcertModeView({
       if (!ok) callOff();
     });
   }, [t, roundTrip, activeSong, bandClock, sessionMode, startPause, secondsHere, publishPlayback, currentIndex, leaderDuration]);
+
+  // Start/pause autoscroll. Holding at a scroll pause, it ends the pause instead and scrolls on.
+  // Leading, it does so for the band; following, it only stops this screen (and lets it rejoin).
+  // With "Count in first" on, setting off from the top of the song counts in; carrying on after
+  // a pause doesn't.
+  const toggleScrolling = useCallback(() => {
+    const current = playbackRef.current;
+    const now = performance.now() + (bandClock ?? 0);
+    if (current && countInAt(current, now)) {
+      if (sessionMode !== 'follow') publishPlayback(null);
+      return;
+    }
+    if (sessionMode === 'follow' && current?.running) {
+      setLeftBand((left) => !left);
+      return;
+    }
+    if (
+      countInFirst && !scrolling && !activePauseRef.current && bandClock !== null && sessionMode !== 'follow'
+      && !(leadsBand && current?.running) && (viewportRef.current?.scrollTop ?? 0) < 1
+    ) {
+      startCountIn();
+      return;
+    }
+    if (leadsBand && bandClock !== null && !scrolling) {
+      startPause(null);
+      if (current?.running) {
+        const seconds = playbackSeconds(current, now);
+        const hold = bandTimelineRef.current ? placeAt(bandTimelineRef.current, seconds).hold : null;
+        if (hold && scrollPausesRef.current[hold.index]?.fires) publishPlayback({ ...current, seconds: seconds + hold.left, at: now });
+        else publishPlayback({ ...current, seconds, at: now, running: false });
+        return;
+      }
+      publishPlayback({
+        downbeatAt: null, countInBeats: 0, bpm: null, beatsPerBar: 4,
+        ...current,
+        songIndex: currentIndex, seconds: secondsHere(), at: now, running: true, duration: leaderDuration,
+      });
+      return;
+    }
+    if (activePauseRef.current) {
+      startPause(null);
+      return;
+    }
+    setScrolling((v) => !v);
+  }, [startPause, startCountIn, countInFirst, sessionMode, leadsBand, bandClock, scrolling, publishPlayback, secondsHere, currentIndex, leaderDuration]);
 
   // Autoscroll loop. scrollTop rounds to whole pixels, so keep the fractional position ourselves; slow
   // speeds would otherwise never advance. While the user scrolls by hand (a finger down, or the
@@ -1459,6 +1474,11 @@ export default function ConcertModeView({
     storeValue(COLUMNS_KEY, on ? '1' : '0');
   }, []);
 
+  const changeCountInFirst = useCallback((on: boolean) => {
+    setCountInFirst(on);
+    storeValue(COUNT_IN_FIRST_KEY, on ? '1' : '0');
+  }, []);
+
   const changePulse = useCallback((on: boolean) => {
     setPulse(on);
     storeValue(PULSE_KEY, on ? '1' : '0');
@@ -1523,7 +1543,7 @@ export default function ConcertModeView({
     };
   }, [autoscroll, continuous]);
 
-  // Two-finger tap opens the quick-actions menu (always centred on screen). Tracked in the capture phase on the song
+  // Two-finger tap opens the quick-actions menu (a sheet at the foot of the screen). Tracked in the capture phase on the song
   // surface so a second finger can cancel the one-finger drag/swipe before it acts.
   const [quickMenu, setQuickMenu] = useState(false);
   // First visit: a one-off coach mark that introduces the quick-actions menu.
@@ -2111,7 +2131,7 @@ export default function ConcertModeView({
         startCountIn();
       }
 
-      // M: the quick-actions menu (the keyboard twin of a two-finger tap), centred.
+      // M: the quick-actions menu (the keyboard twin of a two-finger tap).
       if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         setQuickMenu((open) => !open);
@@ -2274,6 +2294,223 @@ export default function ConcertModeView({
     navigate(`/songs/${currentSong.id}/edit`, {
       state: { bandId, backTo: backRoute, returnTo: { path: concertPath, state: concertState } },
     });
+  };
+
+  // The menu, tab by tab. Actions that need the chart close it; settings and changing song don't.
+  const menuTabs = (): ConcertMenuTab[] => {
+    const scrolls = autoscroll && continuous;
+    const canCountIn = sessionMode !== 'follow';
+    const song = (
+      <>
+        {isMultiSong && (
+          <div className="concert-menu-song" role="group" aria-label={t('concert.songs')}>
+            <button
+              type="button"
+              className="concert-menu-round"
+              disabled={currentIndex === 0}
+              onClick={() => goToSong(currentIndex - 1)}
+              aria-label={t('concert.previousSong')}
+            >
+              <SkipBack size={20} />
+            </button>
+            <button
+              type="button"
+              className="concert-menu-song-name"
+              onClick={() => { setShowSongNavigator((v) => !v); setQuickMenu(false); }}
+              title={t('concert.songList')}
+            >
+              <strong>{currentSong.title}</strong>
+              <span>{t('concert.songOf', { position: currentIndex + 1, total: songs.length })} <ChevronDown size={14} /></span>
+            </button>
+            <button
+              type="button"
+              className="concert-menu-round"
+              disabled={currentIndex >= songs.length - 1}
+              onClick={() => goToSong(currentIndex + 1)}
+              aria-label={t('concert.nextSong')}
+            >
+              <SkipForward size={20} />
+            </button>
+          </div>
+        )}
+        {/* How the song moves, with only what belongs to the chosen way under it. */}
+        <div className="concert-menu-group">
+          <MenuChoice
+            label={t('concert.showSongAs')}
+            value={viewMode}
+            onChange={changeViewMode}
+            options={[
+              { value: 'autoscroll', label: t('concert.autoscroll'), title: t('concert.viewAutoscrollTitle'), icon: <ChevronsDown size={18} /> },
+              { value: 'scroll', label: t('concert.viewScroll'), title: t('concert.viewScrollTitle'), icon: <MoveVertical size={18} /> },
+              { value: 'pages', label: t('concert.viewPages'), title: t('concert.viewPagesTitle'), icon: <BookOpen size={18} /> },
+            ]}
+          />
+          {scrolls && (
+            <>
+              <button
+                type="button"
+                className="concert-menu-start"
+                onClick={() => { toggleScrolling(); setQuickMenu(false); }}
+              >
+                {shownScrolling ? <Pause size={22} /> : <Play size={22} />}
+                {shownScrolling ? t('concert.pauseAutoscroll') : t('concert.startAutoscroll')}
+              </button>
+              <div className="concert-menu-row">
+                {canCountIn && (
+                  <MenuCheckbox
+                    label={t('concert.countInFirst')}
+                    title={t('concert.countInFirstTitle')}
+                    checked={countInFirst}
+                    onChange={changeCountInFirst}
+                  />
+                )}
+                <MenuStepper
+                  compact
+                  label={t('concert.scrollTime')}
+                  value={shownScrollSeconds !== null ? formatDuration(shownScrollSeconds) : '–'}
+                  title={shownScrollSeconds !== null ? t('concert.scrollsThroughIn', { time: formatDuration(shownScrollSeconds) }) : undefined}
+                  // It shows a time, so − makes it shorter: faster.
+                  lessLabel={t('concert.scrollFaster')}
+                  moreLabel={t('concert.scrollSlower')}
+                  onLess={() => stepScrollSpeed(true)}
+                  onMore={() => stepScrollSpeed(false)}
+                  canLess={!speedIsLeaders && canScrollFaster}
+                  canMore={!speedIsLeaders && canScrollSlower}
+                />
+              </div>
+            </>
+          )}
+          {!continuous && columnsFit && (
+            <div className="concert-menu-row">
+              <MenuCheckbox label={t('concert.columns')} title={t('concert.columnsTitle')} checked={columnsOn} onChange={changeColumns} />
+            </div>
+          )}
+        </div>
+        {canUseMetronome && Boolean(currentSong.tempo) && (
+          <div
+            className="concert-menu-group concert-menu-row concert-menu-metronome"
+            role="group"
+            aria-label={t('concert.metronomeAria', { bpm: Math.round(currentSong.tempo ?? 0) })}
+          >
+            <span>
+              <Metronome size={18} aria-hidden="true" />
+              <span>{t('concert.metronome')}<small>{Math.round(currentSong.tempo ?? 0)} BPM</small></span>
+            </span>
+            <MenuSwitch label={t('concert.flash')} checked={pulse} onChange={changePulse} />
+            <MenuSwitch label={t('concert.click')} checked={clickSound} onChange={changeClickSound} />
+          </div>
+        )}
+        <div className="concert-menu-tools">
+          {/* With autoscroll, counting in is a tick on its start button instead. */}
+          {!scrolls && canCountIn && (
+            <button
+              type="button"
+              disabled={bandClock === null}
+              title={t('concert.countInTitle')}
+              onClick={() => { setQuickMenu(false); startCountIn(); }}
+            >
+              <Timer size={18} />{t('concert.countIn')}
+            </button>
+          )}
+          <button
+            type="button"
+            aria-pressed={showTuner}
+            onClick={() => {
+              if (showTuner) closeTuner();
+              else setShowTuner(true);
+              setQuickMenu(false);
+            }}
+          >
+            <TuningFork size={18} />{t('songView.tuner')}
+          </button>
+          {canEditSongs && (
+            <button type="button" onClick={editCurrentSong}>
+              <SquarePen size={18} />{t('concert.editSong')}
+            </button>
+          )}
+        </div>
+      </>
+    );
+
+    const display = (
+      <div className="concert-menu-group">
+        <MenuStepper
+          label={t('concert.textSize')}
+          value={`${Math.round(fontScale * 100)}%`}
+          lessLabel={t('concert.decreaseText')}
+          moreLabel={t('concert.increaseText')}
+          onLess={() => changeFontScale(-FONT_SCALE_STEP)}
+          onMore={() => changeFontScale(FONT_SCALE_STEP)}
+          canLess={fontScale > FONT_SCALE_MIN}
+          canMore={fontScale < FONT_SCALE_MAX}
+        />
+        <div className="concert-menu-row">
+          <span>{t('concert.show')}</span>
+          <MenuChoice
+            label={t('concert.show')}
+            value={chartContent}
+            onChange={changeChartContent}
+            options={CHART_CONTENT_OPTIONS.map(({ value }) => ({
+              value, label: t(`concert.content.${value}`), title: t(`concert.content.${value}Title`),
+            }))}
+          />
+        </div>
+        {showChords && (
+          <MenuStepper
+            label={t('concert.chordSize')}
+            value={`${Math.round(chordScale * 100)}%`}
+            lessLabel={t('concert.smallerChords')}
+            moreLabel={t('concert.largerChords')}
+            onLess={() => changeChordScale(-CHORD_SCALE_STEP)}
+            onMore={() => changeChordScale(CHORD_SCALE_STEP)}
+            canLess={chordScale > CHORD_SCALE_MIN}
+            canMore={chordScale < CHORD_SCALE_MAX}
+          />
+        )}
+      </div>
+    );
+
+    const tabs: ConcertMenuTab[] = [
+      { id: 'song', label: t('concert.tabSong'), icon: <Music size={18} />, content: song },
+      { id: 'display', label: t('concert.tabDisplay'), icon: <AArrowUp size={18} />, content: display },
+    ];
+    if (session) {
+      const about = { solo: t('concert.soloTitle'), follow: t('concert.followTitle'), lead: t('concert.leadTitle') };
+      tabs.push({
+        id: 'band',
+        label: t('concert.tabBand'),
+        icon: <Users size={18} />,
+        content: (
+          <>
+            <MenuChoice
+              buttons
+              label={t('concert.setlistSync')}
+              value={session.mode}
+              onChange={(mode) => { void session.setMode(mode); }}
+              options={[
+                { value: 'solo', label: t('concert.solo') },
+                { value: 'follow', label: t('concert.follow') },
+                { value: 'lead', label: t('concert.lead') },
+              ]}
+            />
+            <p>{about[session.mode]}</p>
+            {session.mode !== 'solo' && (
+              <span className="concert-session-leader" role="status">
+                {session.host ? (
+                  <>
+                    <span className="concert-session-leader-avatar" aria-hidden="true">
+                      {session.host.avatar || session.host.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    {session.isHost ? t('concert.youLead') : t('concert.someoneLeads', { name: session.host.name })}
+                  </>
+                ) : session.isHost ? t('concert.youLead') : t('concert.nobodyLeads')}
+              </span>
+            )}
+          </>
+        ),
+      });
+    }
+    return tabs;
   };
 
   return (
@@ -2703,277 +2940,13 @@ export default function ConcertModeView({
       )}
 
       {quickMenu && (
-        <div
+        <ConcertMenu
           ref={quickMenuRef}
+          tabs={menuTabs()}
+          onClose={() => setQuickMenu(false)}
           onClickCapture={onQuickMenuClickCapture}
           onPointerDown={onQuickMenuPointerDown}
-          className="concert-quick-menu"
-          role="dialog"
-          aria-label={t('concert.quickActions')}
-        >
-          {isMultiSong && (
-            <div className="concert-quick-menu-row" role="group" aria-label={t('concert.songs')}>
-              <button
-                type="button"
-                className="concert-quick-tile"
-                disabled={currentIndex === 0}
-                onClick={() => { goToSong(currentIndex - 1); setQuickMenu(false); }}
-              >
-                <SkipBack size={20} /><span>{t('concert.previous')}</span>
-              </button>
-              <button
-                type="button"
-                className={`concert-quick-tile${showSongNavigator ? ' is-on' : ''}`}
-                onClick={() => { setShowSongNavigator((v) => !v); setQuickMenu(false); }}
-              >
-                <List size={20} /><span>{currentIndex + 1}/{songs.length}</span>
-              </button>
-              <button
-                type="button"
-                className="concert-quick-tile"
-                disabled={currentIndex >= songs.length - 1}
-                onClick={() => { goToSong(currentIndex + 1); setQuickMenu(false); }}
-              >
-                <SkipForward size={20} /><span>{t('concert.next')}</span>
-              </button>
-            </div>
-          )}
-          <div className="concert-quick-menu-row">
-            {autoscroll && continuous && (
-              <button
-                type="button"
-                className={`concert-quick-tile${shownScrolling ? ' is-on' : ''}`}
-                onClick={() => { toggleScrolling(); setQuickMenu(false); }}
-              >
-                {shownScrolling ? <Pause size={20} /> : <Play size={20} style={{ transform: 'rotate(90deg)' }} />}
-                <span>{shownScrolling ? t('concert.pause') : t('concert.autoscroll')}</span>
-              </button>
-            )}
-            {sessionMode !== 'follow' && (
-              <button
-                type="button"
-                className="concert-quick-tile"
-                disabled={bandClock === null}
-                title={t('concert.countInTitle')}
-                onClick={() => { setQuickMenu(false); startCountIn(); }}
-              >
-                <Timer size={20} /><span>{t('concert.countIn')}</span>
-              </button>
-            )}
-            {canEditSongs && (
-              <button
-                type="button"
-                className="concert-quick-tile"
-                onClick={editCurrentSong}
-              >
-                <SquarePen size={20} /><span>{t('concert.editSong')}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className={`concert-quick-tile${showTuner ? ' is-on' : ''}`}
-              aria-pressed={showTuner}
-              onClick={() => {
-                if (showTuner) closeTuner();
-                else setShowTuner(true);
-                setQuickMenu(false);
-              }}
-            >
-              <TuningFork size={20} /><span>{t('songView.tuner')}</span>
-            </button>
-          </div>
-          {/* Metronome toggles stay open so the new state is visible. */}
-          {canUseMetronome && Boolean(currentSong.tempo) && (
-            <div className="concert-quick-menu-row" role="group" aria-label={t('concert.metronomeAria', { bpm: Math.round(currentSong.tempo ?? 0) })}>
-              <button
-                type="button"
-                aria-pressed={pulse}
-                className={`concert-quick-tile${pulse ? ' is-on' : ''}`}
-                onClick={() => changePulse(!pulse)}
-              >
-                {pulse ? <Zap size={20} /> : <ZapOff size={20} />}<span>{t('concert.flash')}</span>
-                <span className="concert-quick-tile-state">{pulse ? t('concert.stateOn') : t('concert.stateOff')}</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={clickSound}
-                className={`concert-quick-tile${clickSound ? ' is-on' : ''}`}
-                onClick={() => changeClickSound(!clickSound)}
-              >
-                {clickSound ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>{t('concert.click')}</span>
-                <span className="concert-quick-tile-state">{clickSound ? t('concert.stateOn') : t('concert.stateOff')}</span>
-              </button>
-            </div>
-          )}
-          {/* View settings, below the stage actions. They keep the menu open. */}
-          <div className="concert-settings-panel concert-quick-menu-settings" role="group" aria-label={t('concert.settings')}>
-            <span className="concert-settings-caption" id="concert-settings-view">{t('concert.showSongAs')}</span>
-            <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-view">
-              {(['pages', 'scroll', 'autoscroll'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  role="radio"
-                  aria-checked={viewMode === mode}
-                  className={viewMode === mode ? 'is-active' : ''}
-                  onClick={() => changeViewMode(mode)}
-                  title={
-                    mode === 'pages' ? t('concert.viewPagesTitle')
-                      : mode === 'scroll' ? t('concert.viewScrollTitle')
-                        : t('concert.viewAutoscrollTitle')
-                  }
-                >
-                  {mode === 'pages' ? t('concert.viewPages') : mode === 'scroll' ? t('concert.viewScroll') : t('concert.autoscroll')}
-                </button>
-              ))}
-            </div>
-            {!continuous && columnsFit && (
-              <>
-                <span className="concert-settings-caption" id="concert-settings-columns">{t('concert.columns')}</span>
-                <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-columns">
-                  {([true, false] as const).map((on) => (
-                    <button
-                      key={String(on)}
-                      type="button"
-                      role="radio"
-                      aria-checked={columnsOn === on}
-                      className={columnsOn === on ? 'is-active' : ''}
-                      onClick={() => changeColumns(on)}
-                      title={t('concert.columnsTitle')}
-                    >
-                      {on ? t('concert.stateOn') : t('concert.stateOff')}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {autoscroll && continuous && (
-              <>
-                <span className="concert-settings-caption" id="concert-settings-scroll-speed">{t('concert.scrollSpeed')}</span>
-                <div className="concert-settings-stepper" role="group" aria-labelledby="concert-settings-scroll-speed">
-                  <button
-                    type="button"
-                    onClick={() => stepScrollSpeed(false)}
-                    disabled={speedIsLeaders || !canScrollSlower}
-                    aria-label={t('concert.scrollSlower')}
-                  >
-                    <Minus size={14} />
-                  </button>
-                  <span
-                    className="concert-settings-stepper-value"
-                    aria-live="polite"
-                    title={shownScrollSeconds !== null ? t('concert.scrollsThroughIn', { time: formatDuration(shownScrollSeconds) }) : undefined}
-                  >
-                    {shownScrollSeconds !== null ? formatDuration(shownScrollSeconds) : '–'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => stepScrollSpeed(true)}
-                    disabled={speedIsLeaders || !canScrollFaster}
-                    aria-label={t('concert.scrollFaster')}
-                  >
-                    <Plus size={14} />
-                  </button>
-                </div>
-              </>
-            )}
-            {/* Text size: a stepper showing the current size, like chord size below. */}
-            <span className="concert-settings-caption" id="concert-settings-text-size">{t('concert.textSize')}</span>
-            <div className="concert-settings-stepper" role="group" aria-labelledby="concert-settings-text-size">
-              <button
-                type="button"
-                onClick={() => changeFontScale(-FONT_SCALE_STEP)}
-                disabled={fontScale <= FONT_SCALE_MIN}
-                aria-label={t('concert.decreaseText')}
-              >
-                <Minus size={14} />
-              </button>
-              <span className="concert-settings-stepper-value" aria-live="polite">{Math.round(fontScale * 100)}%</span>
-              <button
-                type="button"
-                onClick={() => changeFontScale(FONT_SCALE_STEP)}
-                disabled={fontScale >= FONT_SCALE_MAX}
-                aria-label={t('concert.increaseText')}
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-            <span className="concert-settings-caption" id="concert-settings-content">{t('concert.show')}</span>
-            <div className="concert-session-toggle" role="radiogroup" aria-labelledby="concert-settings-content">
-              {CHART_CONTENT_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={chartContent === option.value}
-                  className={chartContent === option.value ? 'is-active' : ''}
-                  onClick={() => changeChartContent(option.value)}
-                  title={t(`concert.content.${option.value}Title`)}
-                >
-                  {t(`concert.content.${option.value}`)}
-                </button>
-              ))}
-            </div>
-            {showChords && (
-              <>
-                <span className="concert-settings-caption" id="concert-settings-chord-size">{t('concert.chordSize')}</span>
-                <div className="concert-settings-stepper" role="group" aria-labelledby="concert-settings-chord-size">
-                  <button
-                    type="button"
-                    onClick={() => changeChordScale(-CHORD_SCALE_STEP)}
-                    disabled={chordScale <= CHORD_SCALE_MIN}
-                    aria-label={t('concert.smallerChords')}
-                  >
-                    <Minus size={14} />
-                  </button>
-                  <span className="concert-settings-stepper-value" aria-live="polite">{Math.round(chordScale * 100)}%</span>
-                  <button
-                    type="button"
-                    onClick={() => changeChordScale(CHORD_SCALE_STEP)}
-                    disabled={chordScale >= CHORD_SCALE_MAX}
-                    aria-label={t('concert.largerChords')}
-                  >
-                    <Plus size={14} />
-                  </button>
-                </div>
-              </>
-            )}
-            {session && (
-              <span className="concert-settings-caption" id="concert-settings-sync">{t('concert.setlistSync')}</span>
-            )}
-            {session && (
-              <div className="concert-session-toggle" role="group" aria-labelledby="concert-settings-sync">
-                {(['solo', 'follow', 'lead'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    className={session.mode === m ? 'is-active' : ''}
-                    onClick={() => session.setMode(m)}
-                    title={
-                      m === 'solo' ? t('concert.soloTitle')
-                        : m === 'follow' ? t('concert.followTitle')
-                          : t('concert.leadTitle')
-                    }
-                  >
-                    {m === 'solo' ? t('concert.solo') : m === 'follow' ? t('concert.follow') : t('concert.lead')}
-                  </button>
-                ))}
-              </div>
-            )}
-            {session && session.mode !== 'solo' && (
-              <span className="concert-session-leader" role="status">
-                {session.host ? (
-                  <>
-                    <span className="concert-session-leader-avatar" aria-hidden="true">
-                      {session.host.avatar || session.host.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    {session.isHost ? t('concert.youLead') : t('concert.someoneLeads', { name: session.host.name })}
-                  </>
-                ) : session.isHost ? t('concert.youLead') : t('concert.nobodyLeads')}
-              </span>
-            )}
-          </div>
-        </div>
+        />
       )}
     </section>
   );

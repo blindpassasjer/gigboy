@@ -44,11 +44,11 @@ If stray taps turn pages when you don't want them to, switch off **Tap to turn p
 
 ## Text size
 
-In the menu (see below), the **−** and **+** buttons beside **Text size** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** under the cog (see [Settings](#settings)). Your sizes are remembered on this device.
+In the menu (see below), under **Display**, the **−** and **+** buttons beside **Text size** make the whole chart smaller or larger: lyrics, chords and section names together. To make the chords bigger or smaller than the lyrics, use **Chord size** in the same place (see [Settings](#settings)). Your sizes are remembered on this device.
 
 ## Quick actions
 
-Tap the chart with **two fingers** to open a menu in the middle of the screen. On a computer, press **M**, right-click the chart or click the cog at the top right. The view settings are at the bottom of the same menu (see [Settings](#settings)). The app's top bar (menu, profile and so on) is hidden in concert mode and appears while this menu is open. From there you can start or pause autoscroll, jump to the previous or next song, open the song list, **edit the song**, turn the **beat flash** and the metronome **click sound** on or off, and change the text size. The flash and click follow the song's BPM, so they only appear on songs that have one. The flash is soft and silent, so you can keep time without a click in your ears; the first beat of each bar flashes larger and in its own colour (amber unless you change it under **Profile → Preferences**), following the song's time signature (4/4 if none is set). The click is always off when you enter concert mode. Tap outside the menu to close it.
+Tap the chart with **two fingers** to open a menu at the foot of the screen, with the song still in view above it. On a computer, press **M**, right-click the chart or click the cog at the top right. On a phone it has three tabs, **Song**, **Display** and **Band**; on a wide screen they show side by side. (**Band** only shows with a setlist.) What each setting does is under [Settings](#settings). The app's top bar (menu, profile and so on) is hidden in concert mode and appears while this menu is open. From there you can start or pause autoscroll, jump to the previous or next song, open the song list, **edit the song**, turn the **beat flash** and the metronome **click sound** on or off, and change the text size. The flash and click follow the song's BPM, so they only appear on songs that have one. The flash is soft and silent, so you can keep time without a click in your ears; the first beat of each bar flashes larger and in its own colour (amber unless you change it under **Profile → Preferences**), following the song's time signature (4/4 if none is set). The click is always off when you enter concert mode. Tap the song, pull the handle at the top of the menu down or press ✕ to close it.
 
 **Edit song** opens the song's edit page. When you save or cancel, you're taken back to concert mode on the same song.
 
@@ -62,16 +62,17 @@ With a mouse, push the pointer against the left edge of the screen to bring in t
 
 ## Settings
 
-They sit at the bottom of the same menu: tap with two fingers, or press the cog in the top right (on a computer also **M** or a right-click).
+They are in the same menu: tap with two fingers, or press the cog in the top right (on a computer also **M** or a right-click).
 
 ![Concert settings.](concert-settings)
 
-- **Pages / Scroll / Autoscroll** — how the song is shown:
+- **Autoscroll / Scroll / Pages** — how the song is shown:
   - **Pages** (the default) — split into pages that you turn.
   - **Scroll** — one long page that you scroll yourself.
   - **Autoscroll** — one long page that scrolls by itself, with its own button to set the speed (see [Autoscroll](#autoscroll)).
-- **Columns** — with pages on a wide screen, **On** (the default) shows the song in columns side by side; **Off** keeps one column. It only shows where columns fit.
-- **Scroll speed** — with autoscroll, **−** and **+** make the song scroll slower or faster, about a tenth at a time, and show how long the song takes to scroll through.
+- **Columns** — with pages on a wide screen, ticked (the default) shows the song in columns side by side; unticked keeps one column. It only shows where columns fit.
+- **Count in first** — with autoscroll, counts one bar before it starts from the top of a song, whichever way you start it. Carrying on after a pause doesn't count in. Off by default.
+- **Scroll time** — with autoscroll, how long the song takes to scroll through. **−** makes it shorter (faster) and **+** longer (slower), about a tenth at a time.
 - **Text size** — **−** and **+** make the whole chart smaller or larger.
 - **Show** — what the chart shows:
   - **Both** (the default) — the lyrics with the chords above them.
@@ -92,7 +93,7 @@ With autoscroll on, a round button (a double down arrow) sits at the right of th
 
 **Reading ahead.** Autoscroll keeps the line you're playing about a third of the way down the screen, so the rest of the screen shows what's coming. The chart starts moving the moment you start autoscroll, a little slower at first, so the line you're playing drifts down to that spot by the time the music gets there. Near the end it stops once the last line is on screen, and you read the rest without scrolling.
 
-You can also change the speed with **Scroll speed** in the menu (see [Settings](#settings)). When you change the speed, a bar at the bottom asks **Scroll speed adjusted. Save changes?** **Save** keeps it for everyone in the band; moving on to another song without saving goes back to the saved speed. Only members who can edit songs can save it, so viewers don't get the bar: for them the change lasts until they leave the song.
+You can also change the speed with **Scroll time** in the menu (see [Settings](#settings)). When you change the speed, a bar at the bottom asks **Scroll speed adjusted. Save changes?** **Save** keeps it for everyone in the band; moving on to another song without saving goes back to the saved speed. Only members who can edit songs can save it, so viewers don't get the bar: for them the change lasts until they leave the song.
 
 **Holds.** Put `{hold: 16 bars}` in a song where the scrolling should stand still for a while, say during a solo. When the music reaches the hold marker (a third of the way down the screen), the chart holds still for that long, with the marker lit up and the seconds counting down on the button, then carries on. A hold on the first screen, like an intro, holds the start. A hold in the last screenful doesn't stop anything, since the scrolling has already finished by then. Bars are timed by the song's BPM and time signature (4/4 if none is set). You can also give seconds, `{hold: 20s}`, add a name after a comma, `{hold: 16 bars, Guitar solo}`, or write just `{hold}` to wait until you tap (the button shows the start arrow). A hold in bars on a song with no BPM waits for a tap too. Tapping during a hold ends it early. The song's scroll time includes its holds.
 
@@ -104,7 +105,7 @@ Press the list button to open the **Setlist Songs** panel and jump straight to a
 
 ## Playing together
 
-When you are playing a setlist, the cog also shows **Solo / Follow / Lead**:
+When you are playing a setlist, the menu also has a **Band** tab with **Solo / Follow / Lead**:
 
 - **Solo** — you navigate on your own.
 - **Lead** — your navigation drives everyone else: song, page, transposition, count-in and autoscroll.
@@ -116,13 +117,13 @@ While you lead or follow, the beat flash and click keep the same beat on every d
 
 ### Count in the band
 
-When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard; it's in the quick menu too). Press it and every screen in the session shows one big number per beat, at the song's BPM and time signature: one full bar, so 1-2-3-4 in 4/4. The number sits at the foot of the screen, or beside the chart where there's room, so you can read the first lines while it counts. On the first beat after it, everyone's autoscroll starts together. A song without a BPM is counted in at one beat a second. Tap the number to call it off.
+When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard; it's in the menu too). Press it and every screen in the session shows one big number per beat, at the song's BPM and time signature: one full bar, so 1-2-3-4 in 4/4. The number sits at the foot of the screen, or beside the chart where there's room, so you can read the first lines while it counts. On the first beat after it, everyone's autoscroll starts together. A song without a BPM is counted in at one beat a second. Tap the number to call it off.
 
 - **Autoscroll follows the leader.** When the leader starts, pauses, rewinds, scrolls by hand or changes the speed, everyone comes along. Each screen shows the same place in the song, whatever its size and text size.
 - **On pages**, a follower's pages turn by themselves as the leader's autoscroll gets there. If the leader uses pages too, followers get the leader's page turns, as before.
 - **Following, you can look around.** Scroll by hand and your screen goes back to the band after three seconds. Tap to stop just your own screen, and tap again to rejoin.
 - **From the middle of a song**, the count-in starts where the leader's screen is, handy for taking it again from the chorus.
-- **On your own**, with **Solo** or a single song, **Count in** in the quick menu counts you in on this screen only.
+- **On your own**, with **Solo** or a single song, **Count in** in the menu counts you in on this screen only. With autoscroll, tick **Count in first** instead.
 
 ## Stopping
 

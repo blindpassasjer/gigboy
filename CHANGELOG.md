@@ -8,7 +8,16 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Count in first**, a checkbox by **Start autoscroll** in the concert menu: one bar is counted before
+  autoscroll starts from the top of a song. Your device remembers it.
+
 ### Changed
+- The concert mode menu (two-finger tap) is a sheet at the foot of the screen, so the song stays in view:
+  tabs for **Song**, **Display** and **Band** on a phone, all side by side on a wide screen. **Autoscroll**,
+  **Scroll** and **Pages** come first, with their own settings right under them, and the flash and click are
+  together under **Metronome**.
+- With autoscroll, the menu shows the song's **Scroll time**: **−** is now shorter (faster), **+** longer.
 - **Chords** has a new look that matches the tuner and metronome: the chord name in large type with its notes
   under it, a bigger fretboard (laid out like the chord diagrams) and piano with
   note names on the dots and keys, and a play button to hear
