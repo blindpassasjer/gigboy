@@ -26,6 +26,7 @@ import {
 } from '../lib/inputLists';
 import { useAuth } from './AuthContext';
 import { nextSortOrder, useBandItems } from './useBandItems';
+import { useSharedLoads, type SharedLoadOptions } from './useSharedLoads';
 import { moveIdBefore } from '../utils/arrayUtils';
 import { newBreakId, sanitizeBreaks } from '../lib/setlistBreaks';
 import { dataClient } from '../lib/dataClient';
@@ -100,6 +101,9 @@ function changedSongFields(base: Song, song: Song): Partial<Song> {
   );
 }
 
+/** Fetches a band's items again. With `join`, a fetch under way or just finished will do: for a first load. */
+type RefreshBandItems = (bandId: string, options?: SharedLoadOptions) => Promise<void>;
+
 interface BandsContextValue {
   bands: Band[];
   bandSongsByBandId: Record<string, Song[]>;
@@ -118,16 +122,16 @@ interface BandsContextValue {
   updateBandDescription: (bandId: string, description: string) => Promise<string | null>;
   removeMember: (bandId: string, memberId: string) => Promise<string | null>;
   leaveBand: (bandId: string) => Promise<string | null>;
-  refreshBandSongs: (bandId: string) => Promise<void>;
-  refreshBandSongLists: (bandId: string) => Promise<void>;
-  refreshBandSetlists: (bandId: string) => Promise<void>;
-  refreshBandInputLists: (bandId: string) => Promise<void>;
-  refreshBandPressKits: (bandId: string) => Promise<void>;
-  refreshBandTours: (bandId: string) => Promise<void>;
-  refreshBandGigs: (bandId: string) => Promise<void>;
+  refreshBandSongs: RefreshBandItems;
+  refreshBandSongLists: RefreshBandItems;
+  refreshBandSetlists: RefreshBandItems;
+  refreshBandInputLists: RefreshBandItems;
+  refreshBandPressKits: RefreshBandItems;
+  refreshBandTours: RefreshBandItems;
+  refreshBandGigs: RefreshBandItems;
   /** Applies a local change to a band's cached gigs (after the gigs page saves or deletes one). */
   updateBandGigsCache: (bandId: string, update: (gigs: Gig[]) => Gig[]) => void;
-  refreshBandTrash: (bandId: string) => Promise<void>;
+  refreshBandTrash: RefreshBandItems;
   addSongToBandLibrary: (bandId: string, song: Song) => Promise<string | null>;
   /** Copies a song from another band. The copy is a song of its own, with a new id. */
   copySongToBandLibrary: (bandId: string, song: Song) => Promise<{ songId: string | null; error: string | null }>;
@@ -216,6 +220,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [bands, setBands] = useState<Band[]>([]);
+  const sharedLoad = useSharedLoads();
   const { byBandId: bandSongsByBandId, set: setBandSongsByBandId, load: loadSongs, add: addSong, get: getSongs, edit: editSong } = useBandItems(dataClient.bandSongs);
   const { byBandId: bandSongListsByBandId, set: setBandSongListsByBandId, load: loadSongLists, add: addSongList, get: getSongLists, edit: editSongList } = useBandItems(dataClient.bandSongLists);
   const { byBandId: bandSetlistsByBandId, set: setBandSetlistsByBandId, load: loadSetlists, add: addSetlist, get: getSetlists, edit: editSetlist } = useBandItems(dataClient.bandSetlists);
@@ -283,61 +288,75 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     });
   }, [refreshBands, setBandInputListsByBandId, setBandPressKitsByBandId, setBandSetlistsByBandId, setBandSongListsByBandId, setBandSongsByBandId, setBandToursByBandId, userId]);
 
-  const refreshBandSongs = useCallback(async (bandId: string) => {
+  const refreshBandSongs = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const songs = sortBandSongs(await dataClient.bandSongs.list(bandId));
+    await sharedLoad(`songs/${userId}/${bandId}`, options, async () => {
+      const songs = sortBandSongs(await dataClient.bandSongs.list(bandId));
 
-    loadSongs(bandId, songs);
-  }, [loadSongs, userId]);
+      loadSongs(bandId, songs);
+    });
+  }, [loadSongs, sharedLoad, userId]);
 
-  const refreshBandSongLists = useCallback(async (bandId: string) => {
+  const refreshBandSongLists = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const songLists = sortBandSongLists(await dataClient.bandSongLists.list(bandId));
+    await sharedLoad(`songLists/${userId}/${bandId}`, options, async () => {
+      const songLists = sortBandSongLists(await dataClient.bandSongLists.list(bandId));
 
-    loadSongLists(bandId, songLists);
-  }, [loadSongLists, userId]);
+      loadSongLists(bandId, songLists);
+    });
+  }, [loadSongLists, sharedLoad, userId]);
 
-  const refreshBandSetlists = useCallback(async (bandId: string) => {
+  const refreshBandSetlists = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const setlists = sortBandSetlists(await dataClient.bandSetlists.list(bandId));
+    await sharedLoad(`setlists/${userId}/${bandId}`, options, async () => {
+      const setlists = sortBandSetlists(await dataClient.bandSetlists.list(bandId));
 
-    loadSetlists(bandId, setlists);
-  }, [loadSetlists, userId]);
+      loadSetlists(bandId, setlists);
+    });
+  }, [loadSetlists, sharedLoad, userId]);
 
-  const refreshBandInputLists = useCallback(async (bandId: string) => {
+  const refreshBandInputLists = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const riders = sortInputLists(await dataClient.bandRiders.list(bandId));
+    await sharedLoad(`inputLists/${userId}/${bandId}`, options, async () => {
+      const riders = sortInputLists(await dataClient.bandRiders.list(bandId));
 
-    loadRiders(bandId, riders);
-  }, [loadRiders, userId]);
+      loadRiders(bandId, riders);
+    });
+  }, [loadRiders, sharedLoad, userId]);
 
-  const refreshBandPressKits = useCallback(async (bandId: string) => {
+  const refreshBandPressKits = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const kits = await dataClient.bandPressKits.list(bandId);
+    await sharedLoad(`pressKits/${userId}/${bandId}`, options, async () => {
+      const kits = await dataClient.bandPressKits.list(bandId);
 
-    loadPressKits(bandId, kits);
-  }, [loadPressKits, userId]);
+      loadPressKits(bandId, kits);
+    });
+  }, [loadPressKits, sharedLoad, userId]);
 
-  const refreshBandTours = useCallback(async (bandId: string) => {
+  const refreshBandTours = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const tours = await dataClient.bandTours.list(bandId);
+    await sharedLoad(`tours/${userId}/${bandId}`, options, async () => {
+      const tours = await dataClient.bandTours.list(bandId);
 
-    loadTours(bandId, tours);
-  }, [loadTours, userId]);
+      loadTours(bandId, tours);
+    });
+  }, [loadTours, sharedLoad, userId]);
 
-  const refreshBandGigs = useCallback(async (bandId: string) => {
+  const refreshBandGigs = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    const gigs = await dataClient.bandGigs.list(bandId);
+    await sharedLoad(`gigs/${userId}/${bandId}`, options, async () => {
+      const gigs = await dataClient.bandGigs.list(bandId);
 
-    setBandGigsByBandId((prev) => ({ ...prev, [bandId]: gigs }));
-  }, [userId]);
+      setBandGigsByBandId((prev) => ({ ...prev, [bandId]: gigs }));
+    });
+  }, [sharedLoad, userId]);
 
   const updateBandGigsCache = useCallback((bandId: string, update: (gigs: Gig[]) => Gig[]) => {
     setBandGigsByBandId((prev) => ({ ...prev, [bandId]: update(prev[bandId] ?? []) }));
@@ -536,18 +555,20 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     updateBandPressKit(bandId, kitId, { icon })
   ), [updateBandPressKit]);
 
-  const refreshBandTrash = useCallback(async (bandId: string) => {
+  const refreshBandTrash = useCallback<RefreshBandItems>(async (bandId, options) => {
     if (!userId) return;
 
-    // The server sweeps expired trash rows (and deletes their underlying stored files) as
-    // part of this request, so the returned list is already free of expired items.
-    const items = await dataClient.bandTrash.list(bandId);
+    await sharedLoad(`trash/${userId}/${bandId}`, options, async () => {
+      // The server sweeps expired trash rows (and deletes their underlying stored files) as
+      // part of this request, so the returned list is already free of expired items.
+      const items = await dataClient.bandTrash.list(bandId);
 
-    setBandTrashByBandId((prev) => ({
-      ...prev,
-      [bandId]: items,
-    }));
-  }, [userId]);
+      setBandTrashByBandId((prev) => ({
+        ...prev,
+        [bandId]: items,
+      }));
+    });
+  }, [sharedLoad, userId]);
 
   const createBand = useCallback(async (name: string, description?: string, icon?: string) => {
     if (!userId) {

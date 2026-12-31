@@ -295,50 +295,51 @@ export default function Sidebar({ open, mobile = false, onNavigate }: Props) {
       && missingBandTrashCollections.length === 0
     ) return;
 
+    // `join`: this runs again as each kind arrives, while the others are still on their way.
     missingBandSongCollections.forEach((bandId) => {
-      void refreshBandSongs(bandId).catch(() => {
+      void refreshBandSongs(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandSongListCollections.forEach((bandId) => {
-      void refreshBandSongLists(bandId).catch(() => {
+      void refreshBandSongLists(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandSetlistCollections.forEach((bandId) => {
-      void refreshBandSetlists(bandId).catch(() => {
+      void refreshBandSetlists(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandInputListCollections.forEach((bandId) => {
-      void refreshBandInputLists(bandId).catch(() => {
+      void refreshBandInputLists(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandPressKitCollections.forEach((bandId) => {
-      void refreshBandPressKits(bandId).catch(() => {
+      void refreshBandPressKits(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandTourCollections.forEach((bandId) => {
-      void refreshBandTours(bandId).catch(() => {
+      void refreshBandTours(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandGigCollections.forEach((bandId) => {
-      void refreshBandGigs(bandId).catch(() => {
+      void refreshBandGigs(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });
 
     missingBandTrashCollections.forEach((bandId) => {
-      void refreshBandTrash(bandId).catch(() => {
+      void refreshBandTrash(bandId, { join: true }).catch(() => {
         // Sidebar counts are best-effort; detailed errors are handled on band pages.
       });
     });

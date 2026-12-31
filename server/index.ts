@@ -5,6 +5,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { attachSession, startSessionCleanup } from './middleware/session.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { compressJson } from './middleware/compressJson.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requireSameOriginWrites } from './middleware/sameOrigin.js';
 import { resolveOrigin } from './lib/http.js';
@@ -107,6 +108,7 @@ app.get('/api/time', (_req, res) => {
   res.json({ now: performance.timeOrigin + performance.now() });
 });
 
+app.use('/api', compressJson);
 app.use('/api', requireSameOriginWrites);
 app.use(cookieParser(process.env.SESSION_SECRET));
 app.use(attachSession);

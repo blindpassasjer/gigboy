@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- The Docker image is about half the size to download.
+- Opening a band is faster, above all on a slow connection: songs, setlists and the rest are fetched once
+  instead of several times, and sent compressed. The press kit editor loads only when you open a press kit.
+
 ## [0.7.6] - 2026-12-31
 
 ### Added
