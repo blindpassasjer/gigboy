@@ -66,3 +66,9 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .qm-tabs [aria-selected='true'] { background: var(--chord-bg); color: var(--accent); }
 .qm-tabpanel { display: flex; flex-direction: column; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .qm-switch::after { transition: none; } }
+/* Start autoscroll with its count-in tick: one box, two buttons. */
+.qm-start { flex: none; display: flex; flex-direction: column; border-radius: 14px; background: var(--chord-bg); }
+.qm-check { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; color: var(--text); font-size: 15px; font-weight: 500; }
+.qm-check i { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 7px; background: var(--surface); }
+.qm-check[aria-checked='true'] i { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
+.qm-check span { margin-left: auto; font-size: 13px; color: var(--muted); }

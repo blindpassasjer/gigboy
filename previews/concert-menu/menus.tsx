@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
-  AArrowUp, ArrowLeft, BookOpen, ChevronDown, ChevronRight, ChevronsDown, List, Minus, MoveVertical, Music, Pause, Play, Plus,
+  AArrowUp, ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, ChevronsDown, List, Minus, MoveVertical, Music, Pause, Play, Plus,
   SkipBack, SkipForward, SquarePen, Timer, Users, Volume2, VolumeX, X, Zap, ZapOff,
 } from 'lucide-react';
 import TuningFork from '../../src/components/TuningForkIcon';
@@ -127,14 +127,29 @@ function SwitchRow({ icon, label, on, onChange }: { icon: ReactNode; label: stri
 function Action({ icon, label, onClick, main }: { icon: ReactNode; label: string; onClick: () => void; main?: boolean }) {
   return <button type="button" className={`qm-action${main ? ' qm-action--main' : ''}`} onClick={onClick}>{icon}<span>{label}</span></button>;
 }
-const toggleScroll = (s: MenuState) => { s.setScrolling(!s.scrolling); s.act(s.scrolling ? 'Autoscroll paused' : 'Autoscroll started'); };
+const toggleScroll = (s: MenuState) => {
+  s.setScrolling(!s.scrolling);
+  s.act(s.scrolling ? 'Autoscroll paused' : s.countIn && s.sync !== 'follow' ? 'Counts one bar, then scrolls' : 'Autoscroll started');
+};
+/** Counting in also starts the scroll, so with autoscroll it is a tick on the start button. The
+ * other layouts have nothing to start: there it stays a button of its own. */
 function Actions({ s }: P) {
   const auto = s.layout === 'autoscroll';
+  const counts = s.sync !== 'follow';
   return (
     <>
-      {auto && <Action main icon={s.scrolling ? <Pause size={22} /> : <Play size={22} />} label={s.scrolling ? 'Pause autoscroll' : 'Start autoscroll'} onClick={() => toggleScroll(s)} />}
+      {auto && (
+        <div className="qm-start">
+          <Action main icon={s.scrolling ? <Pause size={22} /> : <Play size={22} />} label={s.scrolling ? 'Pause autoscroll' : 'Start autoscroll'} onClick={() => toggleScroll(s)} />
+          {counts && !s.scrolling && (
+            <button type="button" role="checkbox" aria-checked={s.countIn} className="qm-check" onClick={() => s.setCountIn(!s.countIn)}>
+              <i>{s.countIn && <Check size={16} strokeWidth={3} />}</i>Count in first<span>1 bar</span>
+            </button>
+          )}
+        </div>
+      )}
       <div className="qm-actions">
-        {s.sync !== 'follow' && <Action icon={<Timer size={22} />} label="Count in" onClick={() => s.act('Counting in')} />}
+        {!auto && counts && <Action icon={<Timer size={22} />} label="Count in" onClick={() => s.act('Counting in')} />}
         <Action icon={<TuningFork size={22} />} label="Tuner" onClick={() => s.act('Tuner opens')} />
         <Action icon={<SquarePen size={22} />} label="Edit song" onClick={() => s.act('Song editor opens')} />
       </div>

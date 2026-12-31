@@ -17,13 +17,14 @@ export function useMenuState() {
   const [click, setClick] = useState(false);
   const [sync, setSync] = useState<Sync>('solo');
   const [scrolling, setScrolling] = useState(false);
+  const [countIn, setCountIn] = useState(true);
   const [open, setOpen] = useState(true);
   const [note, setNote] = useState('');
   /** Closes the menu, as the app does after an action, and says what would happen. */
   const act = (message: string) => { setNote(message); setOpen(false); };
   return {
     song, setSong, layout, setLayout, content, setContent, text, setText, chord, setChord, seconds, setSeconds,
-    flash, setFlash, click, setClick, sync, setSync, scrolling, setScrolling, open, setOpen, note, setNote, act,
+    flash, setFlash, click, setClick, sync, setSync, scrolling, setScrolling, countIn, setCountIn, open, setOpen, note, setNote, act,
   };
 }
 export type MenuState = ReturnType<typeof useMenuState>;
