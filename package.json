@@ -87,5 +87,10 @@
     "workbox-range-requests": "^7.4.1",
     "workbox-routing": "^7.4.1",
     "workbox-strategies": "^7.4.1"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.14"
+    }
   }
 }

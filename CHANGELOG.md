@@ -21,6 +21,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - Concert menu: a right-click, a two-finger tap or the cog now closes the menu when it's open, instead of closing it
   and opening it again.
 
+### Security
+- Updated two packages used to build and check the app (`glob` and `minimatch`) that had known problems. Neither is
+  part of the running app or server.
+
 ## [0.7.7] - 2026-12-31
 
 ### Changed
