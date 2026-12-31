@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-31
+
 ### Added
 - Concert menu on phones: pull the handle up to see **Song**, **Display** and **Band** together, one above the other.
   Pull it down to go back to one tab, and down again to close.
