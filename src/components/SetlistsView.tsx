@@ -379,7 +379,7 @@ export default function SetlistsView({
           <div className="resource-header-actions">
             {songs.length > 0 ? (
               <Link
-                className="btn btn--concert"
+                className="btn btn--primary setlist-concert-btn"
                 to={effectiveConcertRoute}
                 title={t('setlists.startConcert', { name: setlistName })}
               >
@@ -388,7 +388,7 @@ export default function SetlistsView({
               </Link>
             ) : (
               <button
-                className="btn btn--concert"
+                className="btn btn--primary setlist-concert-btn"
                 type="button"
                 disabled
                 title={t('setlists.addSongsForConcert')}

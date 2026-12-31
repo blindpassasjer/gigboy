@@ -1994,13 +1994,13 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--accent-contrast);
 }
 .song-tool--active .song-tool-btn:hover { background: color-mix(in srgb, var(--accent) 86%, black); }
-/* Concert looks like the setlist's Concert button (.btn--concert): teal border, filled play. */
+/* Concert looks like the setlist's Concert button (.btn--primary): filled in the accent. */
 .song-tools-row .song-tool-btn.song-tool-btn--primary {
-  border: 2px solid var(--media-play);
-  background: var(--surface);
-  color: var(--media-play);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
-.song-tools-row .song-tool-btn.song-tool-btn--primary:hover { background: var(--media-play); color: #fff; }
+.song-tools-row .song-tool-btn.song-tool-btn--primary:hover { border-color: var(--accent-h); background: var(--accent-h); }
 /* "This song already has notes / takes / files". */
 .song-tool-dot {
   position: absolute;
@@ -2021,7 +2021,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   display: flex;
 }
 .song-tool--concert { margin-inline-start: auto; }
-.song-tool--concert .song-tool-caption { color: var(--media-play); }
 .song-tool-btn-label { display: none; }
 /* Once the key is moved, its caption turns into the way back. */
 .key-stepper-reset {
@@ -13115,6 +13114,10 @@ input.stageplot-legend-number:focus {
   .page-header.page-header .btn--primary { flex: 1 1 auto; }
   .page-header-icon,
   .page-header.page-header .resource-title > .resource-title-icon { width: 2.25rem; height: 2.25rem; }
+}
+/* Phones: Concert gets a row of its own, as on the song page, so the other five share one line. */
+@container page-header (max-width: 420px) {
+  .page-header.page-header .setlist-concert-btn { flex-basis: 100%; }
 }
 @media (max-width: 640px) {
   .page-header.page-header { padding: var(--space-lg) var(--space-xl); }
