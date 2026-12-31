@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { pollWhileVisible } from './pollWhileVisible';
 import { serverFetch } from './serverFetch';
 import { translateServerError } from '../i18n/serverErrors';
 import type { LyricNoteDocument } from '../types';
@@ -51,7 +52,7 @@ export async function loadSongHandNotes(bandId: string, songId: string): Promise
 }
 
 /**
- * Polls the notes list every 4s (matching the realtime feel `onSnapshot` used to give) and reports
+ * Polls the notes list every 4s while the app is on screen (matching the realtime feel `onSnapshot` used to give) and reports
  * changes, with the time each answer was asked for.
  */
 export function subscribeToSongHandNotes(
@@ -92,12 +93,11 @@ export function subscribeToSongHandNotes(
     }
   };
 
-  void poll();
-  const intervalId = window.setInterval(() => void poll(), POLL_INTERVAL_MS);
+  const stop = pollWhileVisible(() => void poll(), POLL_INTERVAL_MS);
 
   return () => {
     cancelled = true;
-    window.clearInterval(intervalId);
+    stop();
   };
 }
 
