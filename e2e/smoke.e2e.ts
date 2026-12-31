@@ -146,6 +146,33 @@ test('concert menu: settings keep it open, and autoscroll counts in first when t
   await expect(menu).toHaveCount(0);
 });
 
+for (const how of ['right-click', 'two-finger tap', 'cog'] as const) {
+  test(`concert menu: a ${how} opens it, and closes it when it is open`, async ({ page }) => {
+    await openSidebarLink(page, 'Saturday Night Gig');
+    await page.locator('a[title^="Start concert"]').first().click();
+    await expect(page.locator('.concert-song-position')).toHaveText('1/4');
+    const menu = page.getByRole('dialog', { name: 'Quick actions' });
+    const cdp = await page.context().newCDPSession(page);
+    const gesture = async () => {
+      if (how === 'cog') return page.locator('.concert-menu-btn').click();
+      const chart = (await page.locator('.concert-page-viewport').boundingBox())!;
+      const [x, y] = [chart.x + 60, chart.y + 40];
+      if (how === 'right-click') return page.mouse.click(x, y, { button: 'right' });
+      const one = { x, y, id: 1 };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [one] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [one, { x: x + 80, y, id: 2 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    for (const open of [1, 0, 1, 0]) {
+      await gesture();
+      await expect(menu).toHaveCount(open);
+      // It stays that way once the whole gesture is over.
+      await page.waitForTimeout(300);
+      await expect(menu).toHaveCount(open);
+    }
+  });
+}
+
 test('user guide opens an article with its pictures', async ({ page }) => {
   await page.goto('/help');
   await page.getByRole('link', { name: /Concert mode/i }).first().click();
