@@ -1,0 +1,68 @@
+/* Page around the phones. */
+body { margin: 0; background: var(--bg); color: var(--text); }
+.pv { padding: 24px 0 48px; }
+.pv-head { padding: 0 20px; display: grid; gap: 10px; }
+.pv-head h1 { margin: 0; font-size: clamp(26px, 5vw, 36px); line-height: 1.1; }
+.pv-head p, .pv-strip section > p { margin: 0; color: var(--muted); }
+.pv-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+.pv-seg { display: inline-flex; max-width: 100%; overflow-x: auto; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.pv-seg button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.pv-seg button.on { background: var(--accent); color: var(--accent-contrast); }
+.pv-strip { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x proximity; padding: 24px 20px; }
+.pv-strip section { flex: none; width: min(390px, calc(100vw - 24px)); scroll-snap-align: center; display: grid; grid-template-rows: auto 72px auto; gap: 6px; }
+.pv-strip section > h2 { margin: 0; font-size: 20px; }
+.pv-strip section > p { font-size: 15px; line-height: 1.45; }
+@media (min-width: 1700px) { .pv-strip { justify-content: center; } }
+/* transform: the menus are position: fixed, and this keeps them inside the phone. */
+.pv-phone { position: relative; height: 760px; overflow: hidden; transform: translateZ(0); border: 1px solid var(--border); border-radius: 28px; background: var(--surface); }
+.pv-chart { height: 100%; padding: 20px 16px; overflow: hidden; }
+.pv-chart h2 { margin: 0 0 12px; font-size: 20px; }
+.pv-chart pre { margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: calc(16px * var(--t))/1.4 'JetBrains Mono', monospace; white-space: pre; overflow: hidden; }
+.pv-chart pre.c { margin-top: .6em; color: var(--accent); font-weight: 700; font-size: calc(16px * var(--t) * var(--c)); }
+.pv-reopen { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: grid; gap: 2px; padding: 12px 20px; min-height: 48px; border-radius: 16px; background: var(--text); color: var(--surface); font-size: 14px; white-space: nowrap; text-align: center; }
+.pv-phone .concert-quick-menu { top: 50%; max-height: calc(100% - 1.5rem); }
+
+/* The new menu, using Gigboy's colours and sizes. */
+.qm { position: absolute; z-index: 40; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); overflow-y: auto; touch-action: manipulation; }
+.qm--panel { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(22rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); border-radius: 20px; }
+.qm--sheet { inset: auto 0 0; border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, .18); }
+.qm h3 { margin: 4px 4px -4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.qm p { margin: 0 4px; font-size: 15px; color: var(--muted); }
+.qm button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qm button:disabled { opacity: .3; }
+.qm-song { display: flex; align-items: center; gap: 4px; }
+.qm-round { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--text); }
+.qm-song-name { flex: 1; min-width: 0; min-height: 48px; display: grid; justify-items: center; align-content: center; color: var(--text); }
+.qm-song-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+.qm-song-name span { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--muted); }
+.qm-actions { display: flex; gap: 8px; }
+.qm-action { flex: 1 1 0; min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 14px; background: var(--chord-bg); color: var(--text); font-size: 14px; font-weight: 600; }
+.qm-action svg { color: var(--accent); }
+.qm-action--main { flex: none; flex-direction: row; gap: 10px; min-height: 52px; background: var(--accent); color: var(--accent-contrast); font-size: 16px; }
+.qm-action--main svg { color: inherit; }
+.qm-group { border: 1px solid var(--border); border-radius: 14px; }
+.qm-row { width: 100%; min-height: 50px; padding: 4px 6px 4px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text); font-size: 15px; font-weight: 500; text-align: left; }
+.qm-row + .qm-row { border-top: 1px solid var(--border); }
+.qm-row > span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.qm-row > span > svg, .qm-row--link > svg { flex: none; color: var(--muted); }
+.qm-row--switch, .qm-row--link { padding-right: 12px; }
+.qm-row small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.qm-row .qm-seg { flex: 0 1 230px; }
+.qm-row .qm-step { flex: 0 0 160px; }
+.qm-switch { flex: none; width: 46px; height: 28px; padding: 3px; border-radius: 99px; background: var(--muted); }
+.qm-switch::after { content: ''; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); transition: transform .15s; }
+[aria-checked='true'] > .qm-switch { background: var(--accent); }
+[aria-checked='true'] > .qm-switch::after { transform: translateX(18px); }
+.qm-seg { display: flex; padding: 3px; border-radius: 12px; background: var(--chord-bg); }
+.qm-seg button { flex: 1 1 auto; min-height: 38px; padding: 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 9px; color: var(--text); font-size: 14px; font-weight: 500; }
+.qm-seg button[aria-checked='true'] { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+.qm-seg button:has(svg) { min-height: 56px; }
+.qm-step { display: flex; align-items: center; border-radius: 12px; background: var(--chord-bg); }
+.qm-step button { display: grid; place-items: center; width: 52px; height: 42px; color: var(--accent); }
+.qm-step span { flex: 1; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.qm-back { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px; color: var(--text); font-size: 17px; font-weight: 700; }
+.qm-tabs { display: flex; align-items: center; gap: 4px; }
+.qm-tabs [role='tab'] { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; color: var(--muted); font-size: 15px; font-weight: 600; }
+.qm-tabs [aria-selected='true'] { background: var(--chord-bg); color: var(--accent); }
+.qm-tabpanel { display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .qm-switch::after { transition: none; } }
