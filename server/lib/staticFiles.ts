@@ -18,8 +18,8 @@ export function staticCacheControl(relativePath: string): string {
  * Serves the built web app: gzip-compressed (the default self-host setup has no reverse proxy
  * to do it, and the scripts and styles shrink to about a quarter), hashed assets cached for a
  * year, everything else revalidated, and index.html for any other path so the client-side
- * router can take over. Mount after the API routes, so API responses and the session event
- * stream are never compressed or buffered.
+ * router can take over. Mount after the API routes: they compress their own answers
+ * (see middleware/compressJson.ts), and the session event stream must never be buffered.
  */
 export function serveBuiltApp(app: express.Express, distDir: string): void {
   app.use(compression());

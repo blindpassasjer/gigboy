@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from '../utils/anchoredToast';
 import { Folder, FolderInput, Plus, Search, Settings, Upload, X } from 'lucide-react';
@@ -13,7 +13,6 @@ import SetlistsView from '../components/SetlistsView';
 import BandTechRiderPanel from '../components/BandTechRiderPanel';
 import TrashView, { type TrashListItem } from '../components/TrashView';
 import { isSameSong } from '../lib/sameSong';
-import PressKitView from '../components/PressKitView';
 import { dataClient } from '../lib/dataClient';
 import type { Song } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
@@ -24,6 +23,9 @@ import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
 import { buildSetlistEntries } from '../lib/setlistBreaks';
+
+// Brings a whole text editor along, which the library and setlists have no use for.
+const PressKitView = lazy(() => import('../components/PressKitView'));
 
 export default function BandDetailPage() {
   const { t } = useTranslation();
@@ -152,46 +154,49 @@ export default function BandDetailPage() {
     );
   }, [allBandsSongs, bandSongs, bandPickerQuery]);
 
+  // Not `band` itself, which is a new object whenever the list of bands is fetched or changed.
+  const bandFound = Boolean(band);
+
   useEffect(() => {
-    if (!id || !band) return;
-    void refreshBandSongs(id).catch((error) => {
+    if (!id || !bandFound) return;
+    void refreshBandSongs(id, { join: true }).catch((error) => {
       console.error('Failed to load band songs.', error);
       toast.error(i18n.t('bandDetail.loadLibraryFailed'));
     });
-  }, [band, id, refreshBandSongs]);
+  }, [bandFound, id, refreshBandSongs]);
 
   useEffect(() => {
-    if (!id || !band) return;
-    void refreshBandSongLists(id).catch((error) => {
+    if (!id || !bandFound) return;
+    void refreshBandSongLists(id, { join: true }).catch((error) => {
       console.error('Failed to load band songlists.', error);
     });
-  }, [band, id, refreshBandSongLists]);
+  }, [bandFound, id, refreshBandSongLists]);
 
   useEffect(() => {
-    if (!id || !band) return;
-    void refreshBandSetlists(id).catch((error) => {
+    if (!id || !bandFound) return;
+    void refreshBandSetlists(id, { join: true }).catch((error) => {
       console.error('Failed to load band setlists.', error);
     });
-  }, [band, id, refreshBandSetlists]);
+  }, [bandFound, id, refreshBandSetlists]);
 
   useEffect(() => {
-    if (!id || !band) return;
-    void refreshBandInputLists(id).catch((error: unknown) => {
+    if (!id || !bandFound) return;
+    void refreshBandInputLists(id, { join: true }).catch((error: unknown) => {
       console.error('Failed to load band technical riders.', error);
     });
-  }, [band, id, refreshBandInputLists]);
+  }, [bandFound, id, refreshBandInputLists]);
 
   useEffect(() => {
-    if (!id || !band) return;
+    if (!id || !bandFound) return;
     void loadBandTrash();
-  }, [band, id, loadBandTrash]);
+  }, [bandFound, id, loadBandTrash]);
 
   useEffect(() => {
-    if (!id || !band) return;
-    void refreshBandPressKits(id).catch((error) => {
+    if (!id || !bandFound) return;
+    void refreshBandPressKits(id, { join: true }).catch((error) => {
       console.error('Failed to load band press kits.', error);
     });
-  }, [band, id, refreshBandPressKits]);
+  }, [bandFound, id, refreshBandPressKits]);
 
   useRefreshOnReturn(() => {
     if (!id || !band) return;
@@ -704,24 +709,26 @@ export default function BandDetailPage() {
 
   if (bandSection === 'press-kit' && activeBandPressKit) {
     return (
-      <PressKitView
-        bandId={band.id}
-        bandName={band.name}
-        kit={activeBandPressKit}
-        canEdit={canEditBand}
-        userId={user?.id ?? null}
-        userEmail={user?.email ?? null}
-        onDelete={() => { navigate(`/bands/${band.id}/press-kit`); }}
-        onCreateNew={canEditBand ? () => void createPressKit() : undefined}
-        onRename={canEditBand ? async (name) => {
-          const error = await renameBandPressKit(band.id, activeBandPressKit.id, name);
-          if (error) toast.error(error);
-        } : undefined}
-        onUpdateIcon={canEditBand ? async (icon) => {
-          const error = await updateBandPressKitIcon(band.id, activeBandPressKit.id, icon);
-          if (error) toast.error(error);
-        } : undefined}
-      />
+      <Suspense fallback={<p className="bands-status">{t('common.loading')}</p>}>
+        <PressKitView
+          bandId={band.id}
+          bandName={band.name}
+          kit={activeBandPressKit}
+          canEdit={canEditBand}
+          userId={user?.id ?? null}
+          userEmail={user?.email ?? null}
+          onDelete={() => { navigate(`/bands/${band.id}/press-kit`); }}
+          onCreateNew={canEditBand ? () => void createPressKit() : undefined}
+          onRename={canEditBand ? async (name) => {
+            const error = await renameBandPressKit(band.id, activeBandPressKit.id, name);
+            if (error) toast.error(error);
+          } : undefined}
+          onUpdateIcon={canEditBand ? async (icon) => {
+            const error = await updateBandPressKitIcon(band.id, activeBandPressKit.id, icon);
+            if (error) toast.error(error);
+          } : undefined}
+        />
+      </Suspense>
     );
   }
 
