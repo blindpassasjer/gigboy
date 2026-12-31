@@ -1,6 +1,7 @@
 import i18n from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { isDemoMode } from '../lib/demo/demoMode';
+import { pollWhileVisible } from '../lib/pollWhileVisible';
 import { getStorageUsage } from '../lib/demo/demoStore';
 
 // Self-host has no plan tiers; storage quota is a raw per-user/per-band value.
@@ -68,19 +69,20 @@ export function useStorageUsage(userId: string | null | undefined, planQuotaByte
     let cancelled = false;
 
     const poll = async () => {
-      setState((current) => ({ ...current, loading: true }));
       try {
         const usage = await fetchStorageUsage(bandId);
         if (cancelled) return;
         const quotaBytes = planQuotaBytes !== undefined ? Math.max(usage.quotaBytes, planQuotaBytes) : usage.quotaBytes;
-        setState({
+        const next: UsageState = {
           usedBytes: usage.recordingBytes + usage.imageBytes + usage.attachmentBytes,
           recordingBytes: usage.recordingBytes,
           imageBytes: usage.imageBytes,
           attachmentBytes: usage.attachmentBytes,
           quotaBytes,
           loading: false,
-        });
+        };
+        // Mostly nothing has changed, and then what shows it needn't render again.
+        setState((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
       } catch (err) {
         if (cancelled) return;
         console.error('[useStorageUsage] Failed to load storage usage:', err);
@@ -88,12 +90,12 @@ export function useStorageUsage(userId: string | null | undefined, planQuotaByte
       }
     };
 
-    void poll();
-    const intervalId = window.setInterval(() => void poll(), POLL_INTERVAL_MS);
+    setState((current) => ({ ...current, loading: true }));
+    const stop = pollWhileVisible(() => void poll(), POLL_INTERVAL_MS);
 
     return () => {
       cancelled = true;
-      window.clearInterval(intervalId);
+      stop();
     };
   }, [userId, planQuotaBytes, bandId]);
 

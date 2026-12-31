@@ -1,5 +1,4 @@
-import i18n from '../i18n';
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useCallback, useDeferredValue, useEffect, useState, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -10,15 +9,12 @@ import {
   ArrowUpDown,
   Plus,
   X,
-  SquarePen,
   PenLine,
   Trash2,
-  ListMinus,
   SlidersHorizontal,
 } from 'lucide-react';
 import type { Song } from '../types';
-import LanguageBadge from './LanguageBadge';
-import SongMetaBadges from './SongMetaBadges';
+import { SongPreviewCard, SongRow } from './SongListItem';
 import { languageName } from '../utils/languages';
 import SongFilterPanel from './SongFilterPanel';
 import SongFilterBar from './SongFilterBar';
@@ -34,7 +30,6 @@ import {
   pickQuickArtists,
 } from '../utils/songFilters';
 import type { ArtistUsage, SongFilters } from '../utils/songFilters';
-import { parseChordPro } from '../utils/chordParser';
 import { useSongListBadges } from '../hooks/useSongListBadges';
 import { useAuth } from '../context/AuthContext';
 import { readStoredString, removeStoredString, writeStoredString } from '../lib/safeStorage';
@@ -61,21 +56,6 @@ function getInitialSortBy(): SortBy {
 
   return SORT_OPTIONS.includes(stored as SortBy) ? (stored as SortBy) : 'name-asc';
 }
-
-function getSongPreview(song: Song): string {
-  const lyricLines = parseChordPro(song.chordpro)
-    .filter((line) => line.type === 'chord-lyric')
-    .map((line) => line.segments?.map((segment) => segment.lyric).join('').trim() ?? '')
-    .filter(Boolean);
-
-  if (lyricLines.length === 0) {
-    return i18n.t('songList.noLyricPreview');
-  }
-
-  const preview = lyricLines.slice(0, 2).join(' ');
-  return preview.length > 150 ? `${preview.slice(0, 147).trimEnd()}...` : preview;
-}
-
 
 interface Props {
   songs: Song[];
@@ -217,9 +197,10 @@ export default function SongList({
     }
   }, [listName, isRenaming]);
   const renameInputRef = useRef<HTMLInputElement>(null);
-  const songPageStateBase = listName
-    ? { backTo: pathname, backLabel: listName, bandId: bandId ?? undefined }
-    : undefined;
+  const songPageState = useMemo(
+    () => (listName ? { backTo: pathname, backLabel: listName, bandId } : undefined),
+    [listName, pathname, bandId],
+  );
 
   const canAddSongsToList = Boolean(allSongs && onAddSong);
   const canTriggerAddSongs = canAddSongsToList || Boolean(onAddSongsClick);
@@ -251,19 +232,8 @@ export default function SongList({
   // Badge counts for every song (not just the filtered ones) so the "Has" filters can narrow the list.
   const songBadgeCounts = useSongListBadges(songs, bandId, user?.id);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const base = songs.filter((s) => {
-      const matchesQuery =
-        !q ||
-        s.title.toLowerCase().includes(q) ||
-        (s.artist ?? '').toLowerCase().includes(q) ||
-        (s.tags ?? []).some((t) => t.toLowerCase().includes(q)) ||
-        languageName(s.language).toLowerCase().includes(q);
-      return matchesQuery && matchesSongFilters(s, filters, songBadgeCounts);
-    });
-
-    const sorted = [...base];
+  const sorted = useMemo(() => {
+    const sorted = [...songs];
     if (sortBy === 'name-asc') {
       sorted.sort((a, b) => a.title.localeCompare(b.title));
     } else if (sortBy === 'name-desc') {
@@ -288,12 +258,36 @@ export default function SongList({
       sorted.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || a.title.localeCompare(b.title));
     }
     return sorted;
-  }, [songs, query, sortBy, filters, songBadgeCounts]);
+  }, [songs, sortBy]);
 
-  const songPreviews = useMemo(
-    () => Object.fromEntries(filtered.map((song) => [song.id, getSongPreview(song)])),
-    [filtered]
-  );
+  // The letters show up in the search box at once; the list follows when there is time.
+  const listQuery = useDeferredValue(query);
+  const filtered = useMemo(() => {
+    const q = listQuery.trim().toLowerCase();
+    return sorted.filter((s) => {
+      const matchesQuery =
+        !q ||
+        s.title.toLowerCase().includes(q) ||
+        (s.artist ?? '').toLowerCase().includes(q) ||
+        (s.tags ?? []).some((t) => t.toLowerCase().includes(q)) ||
+        languageName(s.language).toLowerCase().includes(q);
+      return matchesQuery && matchesSongFilters(s, filters, songBadgeCounts);
+    });
+  }, [sorted, listQuery, filters, songBadgeCounts]);
+
+  // The parent's callbacks are new on every render; these stay the same, so the rows needn't render again.
+  const actions = useRef({ onDeleteSong, onRemoveSong });
+  useEffect(() => { actions.current = { onDeleteSong, onRemoveSong }; });
+  const deleteSong = useCallback((song: Song) => void actions.current.onDeleteSong(song), []);
+  const removeSong = useCallback((song: Song) => actions.current.onRemoveSong?.(song), []);
+  const itemProps = (song: Song) => ({
+    song,
+    counts: songBadgeCounts[song.id],
+    pageState: songPageState,
+    canDelete: canDeleteSong?.(song) ?? true,
+    onDelete: deleteSong,
+    onRemove: onRemoveSong && removeSong,
+  });
 
   useEffect(() => {
     if (!isRenaming) return;
@@ -547,131 +541,11 @@ export default function SongList({
           )
         ) : viewMode === 'cards' ? (
           <div className="song-card-grid">
-            {filtered.map((song) => {
-              const songPageState = songPageStateBase
-                ? { ...songPageStateBase }
-                : undefined;
-
-              return (
-              <article
-                key={song.id}
-                className="song-preview-card"
-              >
-                <Link to={`/songs/${song.id}`} state={songPageState} className="song-preview-card-link" draggable={false}>
-                  <div className="song-preview-card-main">
-                    <span className="song-card-title">{song.title}</span>
-                    {song.artist && <span className="song-card-artist">{song.artist}</span>}
-                  </div>
-                  <p className="song-preview-text">{songPreviews[song.id]}</p>
-                  <div className="song-card-meta">
-                    <LanguageBadge code={song.language} size="sm" />
-                    {song.tags?.map((tag) => (
-                      <span key={tag} className="tag">
-                        {tag}
-                      </span>
-                    ))}
-                    <SongMetaBadges song={song} counts={songBadgeCounts[song.id]} />
-                  </div>
-                </Link>
-                <div className="song-actions song-actions--stacked">
-                  <Link
-                    to={`/songs/${song.id}/edit`}
-                    draggable={false}
-                    state={songPageState}
-                    className="song-action-btn song-action-btn--edit"
-                    title={t('songList.editSong', { title: song.title })}
-                    aria-label={t('songList.editSong', { title: song.title })}
-                  >
-                    <SquarePen size={14} />
-                  </Link>
-                  {onRemoveSong && (
-                    <button
-                      className="song-action-btn song-action-btn--remove"
-                      onClick={() => onRemoveSong(song)}
-                      title={t('songList.removeSong', { title: song.title })}
-                      aria-label={t('songList.removeSong', { title: song.title })}
-                    >
-                      <ListMinus size={14} />
-                    </button>
-                  )}
-                  {(canDeleteSong?.(song) ?? true) ? (
-                    <button
-                      className="song-action-btn song-action-btn--delete"
-                      onClick={() => onDeleteSong(song)}
-                      title={t('songList.deleteSong', { title: song.title })}
-                      aria-label={t('songList.deleteSong', { title: song.title })}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  ) : null}
-                </div>
-              </article>
-              );
-            })}
+            {filtered.map((song) => <SongPreviewCard key={song.id} {...itemProps(song)} />)}
           </div>
         ) : (
           <ul className="song-list">
-            {filtered.map((song) => {
-              const songPageState = songPageStateBase
-                ? { ...songPageStateBase }
-                : undefined;
-
-              return (
-              <li
-                key={song.id}
-              >
-                <div className="song-card">
-                  <Link to={`/songs/${song.id}`} state={songPageState} className="song-card-link" draggable={false}>
-                    <div className="song-card-main">
-                      <span className="song-card-title">{song.title}</span>
-                      {song.artist && <span className="song-card-artist">{song.artist}</span>}
-                    </div>
-                    <div className="song-card-meta">
-                      <LanguageBadge code={song.language} size="sm" />
-                      {song.tags?.map((tag) => (
-                        <span key={tag} className="tag">
-                          {tag}
-                        </span>
-                      ))}
-                      <SongMetaBadges song={song} counts={songBadgeCounts[song.id]} />
-                    </div>
-                  </Link>
-                  <div className="song-actions">
-                    <Link
-                      to={`/songs/${song.id}/edit`}
-                      draggable={false}
-                      state={songPageState}
-                      className="song-action-btn song-action-btn--edit"
-                      title={t('songList.editSong', { title: song.title })}
-                      aria-label={t('songList.editSong', { title: song.title })}
-                    >
-                      <SquarePen size={14} />
-                    </Link>
-                    {onRemoveSong && (
-                      <button
-                        className="song-action-btn song-action-btn--remove"
-                        onClick={() => onRemoveSong(song)}
-                        title={t('songList.removeSong', { title: song.title })}
-                        aria-label={t('songList.removeSong', { title: song.title })}
-                      >
-                        <ListMinus size={14} />
-                      </button>
-                    )}
-                    {(canDeleteSong?.(song) ?? true) ? (
-                      <button
-                        className="song-action-btn song-action-btn--delete"
-                        onClick={() => onDeleteSong(song)}
-                        title={t('songList.deleteSong', { title: song.title })}
-                        aria-label={t('songList.deleteSong', { title: song.title })}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-              </li>
-              );
-            })}
+            {filtered.map((song) => <SongRow key={song.id} {...itemProps(song)} />)}
           </ul>
         )}
       </div>
