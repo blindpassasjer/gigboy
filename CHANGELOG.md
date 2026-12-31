@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-12-31
+
 ### Changed
 - The Docker image is about half the size to download.
 - Opening a band is faster, above all on a slow connection: songs, setlists and the rest are fetched once
