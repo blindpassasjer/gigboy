@@ -13,6 +13,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   under it, a bigger fretboard (laid out like the chord diagrams) and piano with
   note names on the dots and keys, and a play button to hear
   the chord. Each instrument keeps what you put on it when you switch.
+- The **Concert** button on setlists and on the song page is blue, like the main button on the other pages.
 
 ## [0.7.5] - 2026-12-27
 
