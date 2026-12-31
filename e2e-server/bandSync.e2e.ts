@@ -60,7 +60,7 @@ test('followers turn to the song the leader is on, also after losing the connect
   follower.connection.set('down');
   await leader.page.keyboard.press('ArrowRight');
   await leader.page.keyboard.press('m');
-  await leader.page.getByRole('dialog').getByRole('button', { name: 'Next', exact: true }).click();
+  await leader.page.getByRole('dialog').getByRole('button', { name: 'Next song' }).click();
   await expect(position(leader.page)).toHaveText('2/2');
   await expect(position(follower.page)).toHaveText('1/2');
   follower.connection.set('up');
@@ -74,7 +74,7 @@ test('the leader still leads after losing the connection for a moment', async ({
 
   leader.connection.set('down');
   await leader.page.keyboard.press('m');
-  await leader.page.getByRole('dialog').getByRole('button', { name: 'Next', exact: true }).click();
+  await leader.page.getByRole('dialog').getByRole('button', { name: 'Next song' }).click();
   await expect(position(leader.page)).toHaveText('2/2');
   await follower.page.waitForTimeout(500);
   await expect(position(follower.page)).toHaveText('1/2');

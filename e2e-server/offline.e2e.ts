@@ -24,7 +24,7 @@ for (const state of ['down', 'stalled'] as const) {
     await expect(page.locator('.concert-song-position')).toHaveText('1/2', { timeout: 20_000 });
     await expect(page.getByText('Opener line').first()).toBeVisible();
     await page.keyboard.press('m');
-    await page.getByRole('dialog').getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Next song' }).click();
     await expect(page.getByText('Closer line').first()).toBeVisible();
   });
 }
