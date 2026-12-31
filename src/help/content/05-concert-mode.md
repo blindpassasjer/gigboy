@@ -66,18 +66,18 @@ They are in the same menu: tap with two fingers, or press the cog in the top rig
 
 ![Concert settings.](concert-settings)
 
-- **Autoscroll / Scroll / Pages** — how the song is shown:
+- **Pages / Scroll / Autoscroll** — how the song is shown:
   - **Pages** (the default) — split into pages that you turn.
   - **Scroll** — one long page that you scroll yourself.
   - **Autoscroll** — one long page that scrolls by itself, with its own button to set the speed (see [Autoscroll](#autoscroll)).
 - **Columns** — with pages on a wide screen, ticked (the default) shows the song in columns side by side; unticked keeps one column. It only shows where columns fit.
 - **Count in first** — with autoscroll, counts one bar before it starts from the top of a song, whichever way you start it. Carrying on after a pause doesn't count in. Off by default.
 - **Scroll time** — with autoscroll, how long the song takes to scroll through. **−** makes it shorter (faster) and **+** longer (slower), about a tenth at a time.
-- **Text size** — **−** and **+** make the whole chart smaller or larger.
 - **Show** — what the chart shows:
   - **Both** (the default) — the lyrics with the chords above them.
   - **Lyrics** — just the lyrics, for a singer who doesn't need the chords. Tabs and strumming patterns are hidden too.
   - **Chords** — just the chords of each line, in a row, for a player who knows the words. Lines without chords are left out.
+- **Text size** — **−** and **+** make the whole chart smaller or larger.
 - **Chord size** — how big the chords are next to the lyrics, from 60% to 200%. It adds to the text size, so **Text size** still makes everything bigger or smaller together.
 - **Solo / Follow / Lead** — see [Playing together](#playing-together).
 
@@ -117,13 +117,13 @@ While you lead or follow, the beat flash and click keep the same beat on every d
 
 ### Count in the band
 
-When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard; it's in the menu too). Press it and every screen in the session shows one big number per beat, at the song's BPM and time signature: one full bar, so 1-2-3-4 in 4/4. The number sits at the foot of the screen, or beside the chart where there's room, so you can read the first lines while it counts. On the first beat after it, everyone's autoscroll starts together. A song without a BPM is counted in at one beat a second. Tap the number to call it off.
+When you lead, a **Count in** button sits at the bottom of the screen (**C** on a keyboard). Press it and every screen in the session shows one big number per beat, at the song's BPM and time signature: one full bar, so 1-2-3-4 in 4/4. The number sits at the foot of the screen, or beside the chart where there's room, so you can read the first lines while it counts. On the first beat after it, everyone's autoscroll starts together. A song without a BPM is counted in at one beat a second. Tap the number to call it off.
 
 - **Autoscroll follows the leader.** When the leader starts, pauses, rewinds, scrolls by hand or changes the speed, everyone comes along. Each screen shows the same place in the song, whatever its size and text size.
 - **On pages**, a follower's pages turn by themselves as the leader's autoscroll gets there. If the leader uses pages too, followers get the leader's page turns, as before.
 - **Following, you can look around.** Scroll by hand and your screen goes back to the band after three seconds. Tap to stop just your own screen, and tap again to rejoin.
 - **From the middle of a song**, the count-in starts where the leader's screen is, handy for taking it again from the chorus.
-- **On your own**, with **Solo** or a single song, **Count in** in the menu counts you in on this screen only. With autoscroll, tick **Count in first** instead.
+- **On your own**, with **Solo** or a single song, tick **Count in first** in the menu to be counted in when autoscroll starts, on this screen only.
 
 ## Stopping
 

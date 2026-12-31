@@ -66,18 +66,18 @@ Si trovano nello stesso menu: tocca con due dita o premi l'ingranaggio in alto a
 
 ![Impostazioni concerto.](concert-settings)
 
-- **Scorrimento automatico / Scorrimento / Pagine**: come viene mostrato il brano:
+- **Pagine / Scorrimento / Scorrimento automatico**: come viene mostrato il brano:
   - **Pagine** (predefinito): diviso in pagine da girare.
   - **Scorrimento**: una lunga pagina che scorri da solo.
   - **Scorrimento automatico**: una lunga pagina che scorre da sola, con un pulsante apposito per la velocità (vedi sotto).
 - **Colonne**: con le pagine su uno schermo largo, se è spuntata (predefinito) mostra il brano in colonne affiancate; altrimenti tiene una sola colonna. Compare solo dove le colonne ci stanno.
 - **Conta prima**: con lo scorrimento automatico, conta una battuta prima di partire dall'inizio di un brano, comunque tu lo avvii. Quando riprendi dopo una pausa non conta. Disattivato per impostazione predefinita.
 - **Durata**: con lo scorrimento automatico, quanto dura lo scorrimento del brano. **−** la accorcia (più veloce) e **+** la allunga (più piano), circa un decimo alla volta.
-- **Dimensione del testo**: **−** e **+** rimpiccioliscono o ingrandiscono tutto lo spartito.
 - **Mostra**: cosa mostra lo spartito:
   - **Entrambi** (predefinito): il testo con gli accordi sopra.
   - **Testo**: solo il testo, per chi canta e non ha bisogno degli accordi. Anche tablature e ritmiche vengono nascoste.
   - **Accordi**: solo gli accordi di ogni riga, in fila, per chi conosce già il testo. Le righe senza accordi vengono omesse.
+- **Dimensione del testo**: **−** e **+** rimpiccioliscono o ingrandiscono tutto lo spartito.
 - **Dimensione degli accordi**: quanto sono grandi gli accordi rispetto al testo, dal 60% al 200%. Si somma alla dimensione del testo, quindi **Dimensione del testo** continua a ingrandire o rimpicciolire tutto insieme.
 - **Da solo / Segui / Guida**: vedi [Suonare insieme](#suonare-insieme).
 
@@ -117,13 +117,13 @@ Mentre guidi o segui, il lampeggio e il clic tengono lo stesso tempo su tutti i 
 
 ### Dare il conteggio alla band
 
-Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera; è anche nel menu). Premilo e tutti gli schermi della sessione mostrano un numero grande per ogni battito, con i BPM e il tempo del brano: una battuta intera, cioè 1-2-3-4 in 4/4. Il numero sta in fondo allo schermo, o accanto al testo se c'è spazio, così puoi leggere le prime righe durante il conteggio. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM si conta a un battito al secondo. Tocca il numero per annullare.
+Quando guidi, il pulsante **Conta** è in fondo allo schermo (**C** su una tastiera). Premilo e tutti gli schermi della sessione mostrano un numero grande per ogni battito, con i BPM e il tempo del brano: una battuta intera, cioè 1-2-3-4 in 4/4. Il numero sta in fondo allo schermo, o accanto al testo se c'è spazio, così puoi leggere le prime righe durante il conteggio. Sul primo battito successivo lo scorrimento automatico parte insieme per tutti. Un brano senza BPM si conta a un battito al secondo. Tocca il numero per annullare.
 
 - **Lo scorrimento automatico segue chi guida.** Quando chi guida lo avvia, lo mette in pausa, torna indietro, scorre a mano o cambia la velocità, tutti lo seguono. Ogni schermo mostra lo stesso punto del brano, qualunque siano le sue dimensioni e quelle del testo.
 - **Con le pagine**, quelle di chi segue si voltano da sole quando ci arriva lo scorrimento di chi guida. Se anche chi guida usa le pagine, gli altri seguono i suoi cambi di pagina, come prima.
 - **Mentre segui puoi guardare altrove.** Scorri a mano e il tuo schermo torna con la band dopo tre secondi. Tocca per fermare solo il tuo schermo e tocca di nuovo per rientrare.
 - **A metà brano**, il conteggio parte dal punto in cui si trova lo schermo di chi guida, comodo per riprendere dal ritornello.
-- **Per conto tuo**, con **Da solo** o un singolo brano, **Conta** nel menu conta solo su questo schermo. Con lo scorrimento automatico, spunta invece **Conta prima**.
+- **Per conto tuo**, con **Da solo** o un singolo brano, spunta **Conta prima** nel menu per avere il conteggio quando parte lo scorrimento automatico, solo su questo schermo.
 
 ## Fermarla
 

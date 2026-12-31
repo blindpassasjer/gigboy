@@ -1816,20 +1816,26 @@ export default function ConcertModeView({
   // Where the last press on the chart started: a click that ends far from it was a drag
   // (e.g. selecting text with the mouse), not a tap.
   const pressRef = useRef<{ x: number; y: number } | null>(null);
+  // The press on the chart that closed the menu (its event time). The right-click or two-finger
+  // tap it belongs to only ends after that, and must not open the menu again.
+  const menuClosingPressRef = useRef<number | null>(null);
   const multiTouchRef = useRef<{
     start: number;
     maxTouches: number;
     moved: boolean;
+    closedMenu: boolean;
   } | null>(null);
 
   const onSurfacePointerDownCapture = useCallback((e: React.PointerEvent) => {
     pressRef.current = { x: e.clientX, y: e.clientY };
+    const closedMenu = menuClosingPressRef.current === e.timeStamp;
+    if (!closedMenu) menuClosingPressRef.current = null;
     lastPointerTypeRef.current = e.pointerType;
     if (e.pointerType !== 'touch') return;
     const touches = touchesRef.current;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.size === 1) {
-      multiTouchRef.current = { start: e.timeStamp, maxTouches: 1, moved: false };
+      multiTouchRef.current = { start: e.timeStamp, maxTouches: 1, moved: false, closedMenu };
       const busy = !isMultiSong || chartLaneRef.current?.getAnimations().length;
       songSwipeRef.current = busy || (e.target as Element).closest('.concert-settings, .concert-autoscroll, input')
         ? null
@@ -1859,7 +1865,7 @@ export default function ConcertModeView({
     multiTouchRef.current = null;
     if (!gesture || gesture.maxTouches < 2) return;
     lastGestureEndRef.current = Date.now();
-    if (gesture.maxTouches === 2 && !gesture.moved && e.timeStamp - gesture.start < 500) {
+    if (gesture.maxTouches === 2 && !gesture.moved && !gesture.closedMenu && e.timeStamp - gesture.start < 500) {
       setActiveChord(null);
       setQuickMenu(true);
     }
@@ -1872,6 +1878,9 @@ export default function ConcertModeView({
     const target = e.target as Element;
     if (target.closest('input, textarea, select, a')) return;
     e.preventDefault();
+    const closedMenu = menuClosingPressRef.current !== null;
+    menuClosingPressRef.current = null;
+    if (closedMenu) return;
     setActiveChord(null);
     setQuickMenu(true);
   }, []);
@@ -1885,13 +1894,14 @@ export default function ConcertModeView({
   }, [quickMenu]);
 
   // Close the menu on outside press or Escape. Presses in the (now visible) top bar
-  // don't count, so its buttons can be used.
+  // don't count, so its buttons can be used, nor do presses on the cog: its click closes it.
   useEffect(() => {
     if (!quickMenu) return;
     const onPress = (e: PointerEvent) => {
       const target = e.target as Element;
-      if (!quickMenuRef.current?.contains(target) && !target.closest?.('.topbar')) {
+      if (!quickMenuRef.current?.contains(target) && !target.closest?.('.topbar, .concert-menu-btn')) {
         setQuickMenu(false);
+        menuClosingPressRef.current = e.timeStamp;
         // The press that closes the menu shouldn't also turn a page.
         lastGestureEndRef.current = Date.now();
       }
@@ -2340,9 +2350,9 @@ export default function ConcertModeView({
             value={viewMode}
             onChange={changeViewMode}
             options={[
-              { value: 'autoscroll', label: t('concert.autoscroll'), title: t('concert.viewAutoscrollTitle'), icon: <ChevronsDown size={18} /> },
-              { value: 'scroll', label: t('concert.viewScroll'), title: t('concert.viewScrollTitle'), icon: <MoveVertical size={18} /> },
               { value: 'pages', label: t('concert.viewPages'), title: t('concert.viewPagesTitle'), icon: <BookOpen size={18} /> },
+              { value: 'scroll', label: t('concert.viewScroll'), title: t('concert.viewScrollTitle'), icon: <MoveVertical size={18} /> },
+              { value: 'autoscroll', label: t('concert.autoscroll'), title: t('concert.viewAutoscrollTitle'), icon: <ChevronsDown size={18} /> },
             ]}
           />
           {scrolls && (
@@ -2401,17 +2411,6 @@ export default function ConcertModeView({
           </div>
         )}
         <div className="concert-menu-tools">
-          {/* With autoscroll, counting in is a tick on its start button instead. */}
-          {!scrolls && canCountIn && (
-            <button
-              type="button"
-              disabled={bandClock === null}
-              title={t('concert.countInTitle')}
-              onClick={() => { setQuickMenu(false); startCountIn(); }}
-            >
-              <Timer size={18} />{t('concert.countIn')}
-            </button>
-          )}
           <button
             type="button"
             aria-pressed={showTuner}
@@ -2434,16 +2433,6 @@ export default function ConcertModeView({
 
     const display = (
       <div className="concert-menu-group">
-        <MenuStepper
-          label={t('concert.textSize')}
-          value={`${Math.round(fontScale * 100)}%`}
-          lessLabel={t('concert.decreaseText')}
-          moreLabel={t('concert.increaseText')}
-          onLess={() => changeFontScale(-FONT_SCALE_STEP)}
-          onMore={() => changeFontScale(FONT_SCALE_STEP)}
-          canLess={fontScale > FONT_SCALE_MIN}
-          canMore={fontScale < FONT_SCALE_MAX}
-        />
         <div className="concert-menu-row">
           <span>{t('concert.show')}</span>
           <MenuChoice
@@ -2455,6 +2444,16 @@ export default function ConcertModeView({
             }))}
           />
         </div>
+        <MenuStepper
+          label={t('concert.textSize')}
+          value={`${Math.round(fontScale * 100)}%`}
+          lessLabel={t('concert.decreaseText')}
+          moreLabel={t('concert.increaseText')}
+          onLess={() => changeFontScale(-FONT_SCALE_STEP)}
+          onMore={() => changeFontScale(FONT_SCALE_STEP)}
+          canLess={fontScale > FONT_SCALE_MIN}
+          canMore={fontScale < FONT_SCALE_MAX}
+        />
         {showChords && (
           <MenuStepper
             label={t('concert.chordSize')}
