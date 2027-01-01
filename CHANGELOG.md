@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.12] - 2027-01-01
+
 ### Added
 - Songs can have a **Feel** next to the time signature: straight, syncopated 8ths (1 & 2 &), syncopated 16ths (1 e & a)
   or swing / shuffle. The song page shows it with the time signature, and the metronome, the count-in and concert mode's
