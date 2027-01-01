@@ -1,20 +1,15 @@
 import { createLucideIcon, type IconNode } from 'lucide-react';
 
-// Lucide has no chord symbol, so draw one in its 24x24 stroke style: a chord as
-// written on a staff, three stacked noteheads on one stem. Notation rather than
-// a fretboard grid, because the chord finder covers guitar, ukulele and piano.
-const noteHead = (cy: number, key: string): IconNode[number] =>
-  ['ellipse', {
-    cx: '9', cy: String(cy), rx: '3', ry: '1.9',
-    transform: `rotate(-20 9 ${cy})`,
-    fill: 'currentColor', stroke: 'none', key,
-  }];
+// Lucide has no chord symbol, so draw a small chord diagram in its 24x24 style: a thick nut,
+// four strings, one fret and two fingers. The thin strings keep it from clotting at 13px.
+const finger = (cx: number, cy: number, key: string): IconNode[number] =>
+  ['circle', { cx: String(cx), cy: String(cy), r: '2.6', fill: 'currentColor', stroke: 'none', key }];
 
 const ChordIcon = createLucideIcon('chord', [
-  noteHead(20, 'root'),
-  noteHead(13.5, 'third'),
-  noteHead(7, 'fifth'),
-  ['path', { d: 'M11.9 19.5V1.5', key: 'stem' }],
+  ['path', { d: 'M3 3.5h18', strokeWidth: '3', key: 'nut' }],
+  ['path', { d: 'M3 4v17.5M9 4v17.5M15 4v17.5M21 4v17.5M3 12.5h18', strokeWidth: '1.3', key: 'neck' }],
+  finger(15, 8.3, 'finger-1'),
+  finger(9, 17.3, 'finger-2'),
 ]);
 
 export default ChordIcon;
