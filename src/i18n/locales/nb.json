@@ -390,6 +390,7 @@
     "date": "Dato: {{date}}",
     "duration": "Lengde: {{duration}}",
     "tempo": "Tempo: {{tempo}} BPM",
+    "time": "Takt: {{time}}",
     "notes_one": "{{count}} notat",
     "notes_other": "{{count}} notater",
     "attachments_one": "{{count}} fil",
@@ -514,6 +515,8 @@
     "key": "Toneart",
     "bpm": "BPM",
     "timeSignature": "Taktart",
+    "feel": "Rytme",
+    "feelHint": "Telles {{pattern}}",
     "date": "Dato",
     "duration": "Varighet",
     "playbackLink": "Avspillingslenke (YouTube eller Spotify)",
@@ -548,6 +551,12 @@
     "bandSeesUp_other": "Bandet ser den {{count}} halvtoner opp.",
     "bandSeesDown_one": "Bandet ser den {{count}} halvtone ned.",
     "bandSeesDown_other": "Bandet ser den {{count}} halvtoner ned."
+  },
+  "feel": {
+    "straight": "Rett",
+    "eighths": "Synkoperte åttendedeler",
+    "sixteenths": "Synkoperte sekstendedeler",
+    "swing": "Swing / shuffle"
   },
   "songPages": {
     "newSong": "Ny sang",
@@ -617,6 +626,7 @@
       "key": "Toneart",
       "tempo": "Tempo",
       "timeSignature": "Taktart",
+      "feel": "Rytme",
       "date": "Dato",
       "duration": "Varighet"
     }
@@ -671,8 +681,11 @@
     "eighth": "Åttendedeler",
     "triplet": "Trioler",
     "sixteenth": "Sekstendedeler",
+    "swing": "Swing (lang, kort)",
     "padTitle": "Trykk for å endre hvor kraftig dette slaget er",
+    "offBeatTitle": "Trykk for å endre hvor kraftig dette lille slaget er",
     "beatLabel": "Slag {{beat}}: {{level}}",
+    "offBeatLabel": "Slag {{beat}} «{{count}}»: {{level}}",
     "accent": "aksent",
     "normal": "normal",
     "soft": "svak",

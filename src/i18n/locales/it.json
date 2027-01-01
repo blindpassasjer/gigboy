@@ -393,6 +393,7 @@
     "date": "Data: {{date}}",
     "duration": "Durata: {{duration}}",
     "tempo": "Tempo: {{tempo}} BPM",
+    "time": "Metro: {{time}}",
     "notes_one": "{{count}} nota",
     "notes_other": "{{count}} note",
     "attachments_one": "{{count}} file",
@@ -522,6 +523,8 @@
     "key": "Tonalità",
     "bpm": "BPM",
     "timeSignature": "Tempo (metro)",
+    "feel": "Andamento ritmico",
+    "feelHint": "Si conta {{pattern}}",
     "date": "Data",
     "duration": "Durata",
     "playbackLink": "Link di riproduzione (YouTube o Spotify)",
@@ -558,6 +561,12 @@
     "bandSeesDown_one": "La band la vede {{count}} semitono sotto.",
     "bandSeesDown_other": "La band la vede {{count}} semitoni sotto.",
     "bandSeesDown_many": "La band la vede {{count}} semitoni sotto."
+  },
+  "feel": {
+    "straight": "Dritto",
+    "eighths": "Crome sincopate",
+    "sixteenths": "Semicrome sincopate",
+    "swing": "Swing / shuffle"
   },
   "songPages": {
     "newSong": "Nuovo brano",
@@ -627,6 +636,7 @@
       "key": "Tonalità",
       "tempo": "Tempo",
       "timeSignature": "Tempo (metro)",
+      "feel": "Andamento ritmico",
       "date": "Data",
       "duration": "Durata"
     },
@@ -685,8 +695,11 @@
     "eighth": "Crome",
     "triplet": "Terzine",
     "sixteenth": "Semicrome",
+    "swing": "Swing (lunga, corta)",
     "padTitle": "Tocca per cambiare l'intensità di questo movimento",
+    "offBeatTitle": "Tocca per cambiare l'intensità di questo piccolo battito",
     "beatLabel": "Movimento {{beat}}: {{level}}",
+    "offBeatLabel": "Movimento {{beat}} “{{count}}”: {{level}}",
     "accent": "accento",
     "normal": "normale",
     "soft": "leggero",

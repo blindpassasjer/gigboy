@@ -13,24 +13,27 @@ import {
   tempoMarking,
   type BeatAccent,
 } from '../utils/metronome';
+import { SPLITS, splitFor, type SongFeel, type Split } from '../utils/feel';
 import { markReloadUnsafe } from '../lib/reloadGuard';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 
 interface Props {
   tempo?: number;
   timeSignature?: string;
+  /** The song's feel: sets which small beats it starts with. */
+  feel?: SongFeel;
   className?: string;
   /** When provided, syncs the metronome start/stop to external playback */
   isPlaying?: boolean;
 }
 
-/** Clicks per beat: quarters, eighths, triplets, sixteenths. */
-const SUBDIVISIONS = [
-  { count: 1, symbol: '♩', key: 'quarter' },
-  { count: 2, symbol: '♫', key: 'eighth' },
-  { count: 3, symbol: '3', key: 'triplet' },
-  { count: 4, symbol: '♬', key: 'sixteenth' },
-] as const;
+/** The small beats on offer between two beats, by the note that stands for them. */
+const SPLIT_SYMBOLS: Record<Split, string> = { quarter: '♩', eighth: '♫', triplet: '3', sixteenth: '♬', swing: '♩♪' };
+const SPLIT_KEYS = Object.keys(SPLIT_SYMBOLS) as Split[];
+
+/** Small beats start out soft, under the beats. */
+const softOffBeats = (beatsPerBar: number, split: Split): BeatAccent[][] =>
+  Array.from({ length: beatsPerBar }, () => SPLITS[split].map((): BeatAccent => 1));
 
 const ACCENT_KEYS = ['silent', 'soft', 'normal', 'accent'] as const;
 
@@ -48,8 +51,8 @@ function scheduleClick(ctx: AudioContext, at: number, accent: BeatAccent, offBea
   try {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    const pitch = offBeat ? 700 : accent === 3 ? 1560 : 1050;
-    const peak = offBeat ? 0.16 : accent === 3 ? 0.6 : accent === 2 ? 0.42 : 0.2;
+    const pitch = offBeat ? (accent === 3 ? 820 : 700) : accent === 3 ? 1560 : 1050;
+    const peak = offBeat ? [0, 0.16, 0.32, 0.5][accent] : accent === 3 ? 0.6 : accent === 2 ? 0.42 : 0.2;
     const length = accent === 3 && !offBeat ? 0.09 : 0.06;
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(pitch * 1.5, at);
@@ -68,14 +71,14 @@ function scheduleClick(ctx: AudioContext, at: number, accent: BeatAccent, offBea
 
 /**
  * The song metronome: a pad for each beat of the bar that lights as it plays, a big tempo
- * with a sliding ruler, tap tempo, clicks per beat, and per-beat accents (tap a pad to step
- * it through accent, normal, soft and silent). Tempo and accents are session-only and never
- * saved to the song.
+ * with a sliding ruler, tap tempo, small beats in between (as the song's feel has them, to
+ * start with), and accents (tap a beat, big or small, to step it through accent, normal, soft
+ * and silent). Tempo, small beats and accents are session-only and never saved to the song.
  *
  * Beats sit on a fixed grid of page times. Clicks are queued a little ahead on the audio
  * clock, so they stay steady when the page is busy; the pads follow the same grid each frame.
  */
-export default function VisualMetronome({ tempo, timeSignature, className = '', isPlaying }: Props) {
+export default function VisualMetronome({ tempo, timeSignature, feel, className = '', isPlaying }: Props) {
   const { t } = useTranslation();
   const baseBpm = typeof tempo === 'number' && Number.isFinite(tempo) && tempo > 0
     ? clampBpm(tempo)
@@ -85,9 +88,11 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
   const [bpm, setBpmState] = useState<number>(baseBpm ?? 80);
   const [isRunning, setIsRunning] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [subdivision, setSubdivision] = useState(1);
+  const songSplit = splitFor(feel, timeSignature);
+  const [split, setSplit] = useState<Split>(songSplit);
   const [accents, setAccents] = useState<BeatAccent[]>(() => defaultAccents(beatsPerBar));
-  // Which click of the bar is sounding: counted in clicks since start (-1 before the first).
+  const [offAccents, setOffAccents] = useState<BeatAccent[][]>(() => softOffBeats(beatsPerBar, songSplit));
+  // What is sounding, counted in clicks (beats and the small ones between) since start; -1 before the first.
   const [clickCount, setClickCount] = useState(-1);
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState('');
@@ -100,16 +105,19 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
   const grid = useRef({
     bpm,
     beatsPerBar,
-    subdivision,
+    split,
     accents,
+    offAccents,
     soundEnabled,
     /** Page time (performance.now) of beat 0. */
     start: 0,
-    /** Next click still to be queued, in beats from beat 0 (a multiple of 1/subdivision). */
-    nextAt: 0,
+    /** Next click still to be queued: its beat, and its place in the beat (0 = on it). */
+    nextBeat: 0,
+    nextPart: 0,
   });
   grid.current.beatsPerBar = beatsPerBar;
   grid.current.accents = accents;
+  grid.current.offAccents = offAccents;
   grid.current.soundEnabled = soundEnabled;
 
   // The click is queued from a timer, which is not a user gesture — Safari would create the
@@ -141,12 +149,19 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
     });
   }, []);
 
-  const changeSubdivision = (count: number) => {
+  const changeSplit = useCallback((next: Split, beats: number) => {
     const g = grid.current;
-    g.nextAt = Math.ceil(g.nextAt * count - 1e-6) / count;
-    g.subdivision = count;
-    setSubdivision(count);
-  };
+    if (next !== g.split) {
+      // Carry on from the first click of the new split after the last one queued.
+      const due = g.nextBeat + (g.nextPart ? SPLITS[g.split][g.nextPart - 1].at : 0);
+      const part = [0, ...SPLITS[next].map((off) => off.at)].findIndex((at) => Math.floor(due) + at >= due - 1e-6);
+      g.nextBeat = Math.floor(due) + (part < 0 ? 1 : 0);
+      g.nextPart = Math.max(0, part);
+      g.split = next;
+    }
+    setSplit(next);
+    setOffAccents(softOffBeats(beats, next));
+  }, []);
 
   useEffect(() => {
     if (!baseBpm) return;
@@ -155,7 +170,8 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
 
   useEffect(() => {
     setAccents(defaultAccents(beatsPerBar));
-  }, [beatsPerBar]);
+    changeSplit(songSplit, beatsPerBar);
+  }, [beatsPerBar, songSplit, changeSplit]);
 
   useEffect(() => {
     return () => {
@@ -179,25 +195,30 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
     }
     const g = grid.current;
     g.start = performance.now() + 60;
-    g.nextAt = 0;
+    g.nextBeat = 0;
+    g.nextPart = 0;
 
     const schedule = () => {
       const now = performance.now();
       const beatMs = 60000 / g.bpm;
       const ctx = audioCtxRef.current;
       for (;;) {
-        const due = g.start + g.nextAt * beatMs;
+        const offs = SPLITS[g.split];
+        const due = g.start + (g.nextBeat + (g.nextPart ? offs[g.nextPart - 1].at : 0)) * beatMs;
         if (due > now + LOOKAHEAD_MS) break;
         if (due >= now - 10 && g.soundEnabled && ctx && ctx.state === 'running') {
-          const step = Math.round(g.nextAt * g.subdivision);
-          const offBeat = step % g.subdivision !== 0;
-          const beat = Math.floor(step / g.subdivision) % g.beatsPerBar;
-          const accent = g.accents[beat] ?? 2;
+          const offBeat = g.nextPart > 0;
+          const beat = g.nextBeat % g.beatsPerBar;
+          const accent = offBeat ? g.offAccents[beat]?.[g.nextPart - 1] ?? 1 : g.accents[beat] ?? 2;
           // Allow for output latency so the click is heard as its pad lights.
           const at = ctx.currentTime + (due - now) / 1000 - (ctx.outputLatency || 0);
-          scheduleClick(ctx, Math.max(ctx.currentTime, at), offBeat ? (accent === 0 ? 0 : 1) : accent, offBeat);
+          scheduleClick(ctx, Math.max(ctx.currentTime, at), accent, offBeat);
         }
-        g.nextAt = (Math.round(g.nextAt * g.subdivision) + 1) / g.subdivision;
+        g.nextPart += 1;
+        if (g.nextPart > offs.length) {
+          g.nextBeat += 1;
+          g.nextPart = 0;
+        }
       }
     };
     schedule();
@@ -206,7 +227,9 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
     let frame = 0;
     const follow = () => {
       const position = (performance.now() - g.start) / (60000 / g.bpm);
-      setClickCount(position < 0 ? -1 : Math.floor(position * g.subdivision));
+      const beat = Math.floor(position);
+      const part = SPLITS[g.split].filter((off) => position - beat >= off.at).length;
+      setClickCount(position < 0 ? -1 : beat * (SPLITS[g.split].length + 1) + part);
       frame = requestAnimationFrame(follow);
     };
     frame = requestAnimationFrame(follow);
@@ -218,9 +241,11 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
   }, [isRunning]);
 
   const live = isRunning && clickCount >= 0;
-  const beatCount = live ? Math.floor(clickCount / subdivision) : -1;
+  const offBeats = SPLITS[split];
+  const clicksPerBeat = offBeats.length + 1;
+  const beatCount = live ? Math.floor(clickCount / clicksPerBeat) : -1;
   const activeBeat = live ? beatCount % beatsPerBar : -1;
-  const clickInBeat = live ? clickCount % subdivision : -1;
+  const clickInBeat = live ? clickCount % clicksPerBeat : -1;
   // The pad's flash fades over most of a beat, but never lingers past half a second.
   const flashMs = Math.min(500, Math.round((60000 / bpm) * 0.85));
 
@@ -357,29 +382,44 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
         {accents.map((accent, index) => {
           const isActive = index === activeBeat;
           return (
-            <button
-              key={`${beatsPerBar}-${index}`}
-              type="button"
-              className={`metronome-pad${index === 0 ? ' is-downbeat' : ''}${isActive ? ' is-active' : ''}${accent === 0 ? ' is-silent' : ''}`}
-              onClick={() => setAccents((previous) => previous.map((a, i) => (i === index ? nextAccent(a) : a)))}
-              aria-label={t('metronome.beatLabel', { beat: index + 1, level: t(`metronome.${ACCENT_KEYS[accent]}`) })}
-              title={t('metronome.padTitle')}
-            >
-              {isActive && <span key={beatCount} className="metronome-pad-flash" aria-hidden="true" />}
-              <span className="metronome-pad-level" aria-hidden="true">
-                {[3, 2, 1].map((level) => (
-                  <span key={level} className={`metronome-pad-bar${accent >= level ? ' is-on' : ''}`} />
-                ))}
-              </span>
-              <span className="metronome-pad-number" aria-hidden="true">{index + 1}</span>
-              {subdivision > 1 && (
-                <span className="metronome-pad-clicks" aria-hidden="true">
-                  {Array.from({ length: subdivision }, (_, click) => (
-                    <span key={click} className={isActive && click <= clickInBeat ? 'is-on' : ''} />
+            <div key={`${beatsPerBar}-${index}`} className="metronome-beat">
+              <button
+                type="button"
+                className={`metronome-pad${index === 0 ? ' is-downbeat' : ''}${isActive ? ' is-active' : ''}${accent === 0 ? ' is-silent' : ''}`}
+                onClick={() => setAccents((previous) => previous.map((a, i) => (i === index ? nextAccent(a) : a)))}
+                aria-label={t('metronome.beatLabel', { beat: index + 1, level: t(`metronome.${ACCENT_KEYS[accent]}`) })}
+                title={t('metronome.padTitle')}
+              >
+                {isActive && <span key={beatCount} className="metronome-pad-flash" aria-hidden="true" />}
+                <span className="metronome-pad-level" aria-hidden="true">
+                  {[3, 2, 1].map((level) => (
+                    <span key={level} className={`metronome-pad-bar${accent >= level ? ' is-on' : ''}`} />
                   ))}
                 </span>
+                <span className="metronome-pad-number" aria-hidden="true">{index + 1}</span>
+              </button>
+              {offBeats.length > 0 && (
+                <div className="metronome-offbeats">
+                  {offBeats.map((off, i) => {
+                    const level = offAccents[index]?.[i] ?? 1;
+                    return (
+                      <button
+                        key={off.label}
+                        type="button"
+                        data-level={ACCENT_KEYS[level]}
+                        className={`metronome-offbeat${isActive && clickInBeat === i + 1 ? ' is-active' : ''}`}
+                        onClick={() => setOffAccents((previous) => previous.map((beat, b) =>
+                          (b === index ? beat.map((a, o) => (o === i ? nextAccent(a) : a)) : beat)))}
+                        aria-label={t('metronome.offBeatLabel', { beat: index + 1, count: off.label, level: t(`metronome.${ACCENT_KEYS[level]}`) })}
+                        title={t('metronome.offBeatTitle')}
+                      >
+                        {off.label}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            </button>
+            </div>
           );
         })}
       </div>
@@ -396,18 +436,18 @@ export default function VisualMetronome({ tempo, timeSignature, className = '', 
           {t('metronome.tap')}
         </button>
         <div className="metronome-subdivisions" role="radiogroup" aria-label={t('metronome.subdivision')}>
-          {SUBDIVISIONS.map((option) => (
+          {SPLIT_KEYS.map((option) => (
             <button
-              key={option.count}
+              key={option}
               type="button"
               role="radio"
-              aria-checked={subdivision === option.count}
-              className={subdivision === option.count ? 'is-selected' : ''}
-              onClick={() => changeSubdivision(option.count)}
-              aria-label={t(`metronome.${option.key}`)}
-              title={t(`metronome.${option.key}`)}
+              aria-checked={split === option}
+              className={split === option ? 'is-selected' : ''}
+              onClick={() => { if (option !== split) changeSplit(option, beatsPerBar); }}
+              aria-label={t(`metronome.${option}`)}
+              title={t(`metronome.${option}`)}
             >
-              {option.symbol}
+              {SPLIT_SYMBOLS[option]}
             </button>
           ))}
         </div>

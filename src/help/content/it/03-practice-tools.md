@@ -9,7 +9,7 @@ Gli strumenti della riga **Impostazioni e strumenti** di ogni pagina del brano m
 
 ![Il pannello Tempo, un metronomo.](tool-metronome)
 
-Premi play per avviare la pulsazione. Parte dal BPM del brano. Fai scorrere il righello per cambiare il tempo, tocca il numero per digitarne uno, o premi **Tap** a tempo con la band. C'è un pad per ogni movimento della battuta, e si illumina quando suona; tocca un pad per rendere quel movimento accentato, normale, leggero o muto. Le note accanto a **Tap** aggiungono clic tra i movimenti (crome, terzine o semicrome), e il pulsante dell'altoparlante attiva o disattiva il clic.
+Premi play per avviare la pulsazione. Parte dal BPM del brano. Fai scorrere il righello per cambiare il tempo, tocca il numero per digitarne uno, o premi **Tap** a tempo con la band. C'è un pad per ogni movimento della battuta, e si illumina quando suona; tocca un pad per rendere quel movimento accentato, normale, leggero o muto. Le note accanto a **Tap** aggiungono piccoli battiti in mezzo (crome, terzine, semicrome o swing), e il pulsante dell'altoparlante attiva o disattiva il clic. I piccoli battiti sono sotto i pad (1 e & a) e partono leggeri, secondo l'**Andamento ritmico** del brano. Toccane uno per cambiarne l'intensità, proprio come un pad: silenzia i movimenti principali per esercitarti sui controtempi.
 
 ## Accordatore
 

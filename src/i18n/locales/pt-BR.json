@@ -393,6 +393,7 @@
     "date": "Data: {{date}}",
     "duration": "Duração: {{duration}}",
     "tempo": "Andamento: {{tempo}} BPM",
+    "time": "Compasso: {{time}}",
     "notes_one": "{{count}} nota",
     "notes_other": "{{count}} notas",
     "attachments_one": "{{count}} arquivo",
@@ -522,6 +523,8 @@
     "key": "Tom",
     "bpm": "BPM",
     "timeSignature": "Fórmula de compasso",
+    "feel": "Levada",
+    "feelHint": "Conta-se {{pattern}}",
     "date": "Data",
     "duration": "Duração",
     "playbackLink": "Link de reprodução (YouTube ou Spotify)",
@@ -558,6 +561,12 @@
     "bandSeesDown_one": "A banda vê {{count}} semitom abaixo.",
     "bandSeesDown_other": "A banda vê {{count}} semitons abaixo.",
     "bandSeesDown_many": "A banda vê {{count}} semitons abaixo."
+  },
+  "feel": {
+    "straight": "Reta",
+    "eighths": "Colcheias sincopadas",
+    "sixteenths": "Semicolcheias sincopadas",
+    "swing": "Swing / shuffle"
   },
   "songPages": {
     "newSong": "Nova música",
@@ -627,6 +636,7 @@
       "key": "Tom",
       "tempo": "Andamento",
       "timeSignature": "Fórmula de compasso",
+      "feel": "Levada",
       "date": "Data",
       "duration": "Duração"
     },
@@ -685,8 +695,11 @@
     "eighth": "Colcheias",
     "triplet": "Tercinas",
     "sixteenth": "Semicolcheias",
+    "swing": "Swing (longa, curta)",
     "padTitle": "Toque para mudar a força deste tempo",
+    "offBeatTitle": "Toque para mudar a força deste tempo pequeno",
     "beatLabel": "Tempo {{beat}}: {{level}}",
+    "offBeatLabel": "Tempo {{beat}} “{{count}}”: {{level}}",
     "accent": "acento",
     "normal": "normal",
     "soft": "fraco",

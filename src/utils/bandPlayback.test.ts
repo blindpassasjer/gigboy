@@ -28,7 +28,7 @@ describe('count-in', () => {
     const p = playback({ ...plan, at: plan.downbeatAt! });
     const start = countInStart(p)!;
     expect(start).toBe(1000 + COUNT_IN_LEAD_MS);
-    expect(countInAt(p, start - 1)).toEqual({ beat: -1, label: null });
+    expect(countInAt(p, start - 1)).toEqual({ beat: -1, label: null, offBeats: 0 });
     expect([0, 500, 1000, 1500].map((ms) => countInAt(p, start + ms)?.label)).toEqual([1, 2, 3, 4]);
     expect(countInAt(p, start + 2000)).toBeNull();
   });

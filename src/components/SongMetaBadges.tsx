@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Gauge, KeyRound, StickyNote, Paperclip, Mic, Calendar, Clock, Guitar } from 'lucide-react';
+import { Gauge, KeyRound, StickyNote, Paperclip, Mic, Calendar, Clock, Guitar, Music2 } from 'lucide-react';
 import type { Song } from '../types';
 import type { SongBadgeCounts } from '../hooks/useSongListBadges';
 import { formatDuration } from '../utils/duration';
@@ -11,16 +11,21 @@ interface Props {
   song: Song;
   counts?: SongBadgeCounts;
   pulseTempo?: boolean;
+  /** Show the time signature and feel too: on the song's own page, lists have no room. */
+  showTime?: boolean;
 }
 
-export default function SongMetaBadges({ song, counts, pulseTempo = false }: Props) {
+export default function SongMetaBadges({ song, counts, pulseTempo = false, showTime = false }: Props) {
   const { t } = useTranslation();
   // A song "has tabs" if its ChordPro contains at least one non-empty {start_of_tab} block — the same
   // definition the song view uses to render tablature.
   const hasTabs = useMemo(() => extractTabBlocks(song.chordpro ?? '').length > 0, [song.chordpro]);
 
+  // A feel is only worth a badge when it isn't the ordinary one.
+  const time = showTime ? [song.timeSignature, song.feel && t(`feel.${song.feel}`)].filter(Boolean).join(' · ') : '';
+
   const hasAny =
-    hasTabs || song.tempo || song.key || song.date || song.durationSeconds
+    hasTabs || time || song.tempo || song.key || song.date || song.durationSeconds
     || (counts && (counts.notes > 0 || counts.attachments > 0 || counts.recordings > 0));
 
   if (!hasAny) return null;
@@ -56,6 +61,11 @@ export default function SongMetaBadges({ song, counts, pulseTempo = false }: Pro
           {pulseTempo && <TempoPulse bpm={song.tempo} timeSignature={song.timeSignature} ring />}
         </span>
       ) : null}
+      {time && (
+        <span className="song-meta-badge" title={t('songMeta.time', { time })}>
+          <Music2 size={11} /> {time}
+        </span>
+      )}
       {counts && counts.notes > 0 && (
         <span className="song-meta-badge" title={t('songMeta.notes', { count: counts.notes })}>
           <StickyNote size={11} /> {counts.notes}

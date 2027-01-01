@@ -9,7 +9,7 @@ As ferramentas da linha **Ajustes e ferramentas** em cada página de música dei
 
 ![O painel Tempo, um metrônomo.](tool-metronome)
 
-Aperte play para começar a pulsação. Ela começa no BPM da própria música. Deslize a régua para mudar o andamento, toque no número para digitar um, ou aperte **Tap** no ritmo da banda. Há um pad para cada tempo do compasso, e ele acende quando toca; toque em um pad para deixar aquele tempo com acento, normal, fraco ou mudo. As notas ao lado de **Tap** acrescentam cliques entre os tempos (colcheias, tercinas ou semicolcheias), e o botão do alto-falante liga ou desliga o clique.
+Aperte play para começar a pulsação. Ela começa no BPM da própria música. Deslize a régua para mudar o andamento, toque no número para digitar um, ou aperte **Tap** no ritmo da banda. Há um pad para cada tempo do compasso, e ele acende quando toca; toque em um pad para deixar aquele tempo com acento, normal, fraco ou mudo. As notas ao lado de **Tap** acrescentam tempos pequenos no meio (colcheias, tercinas, semicolcheias ou swing), e o botão do alto-falante liga ou desliga o clique. Os tempos pequenos ficam embaixo dos pads (1 e & a) e começam fracos, conforme a **Levada** da música. Toque em um para mudar a força dele, como num pad: silencie os tempos principais para praticar contra os contratempos.
 
 ## Afinador
 

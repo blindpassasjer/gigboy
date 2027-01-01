@@ -120,6 +120,8 @@ export const songs = pgTable(
     preferredTranspose: integer('preferred_transpose'),
     tempo: integer('tempo'),
     timeSignature: text('time_signature'),
+    /** How it's counted between the beats: 'eighths', 'sixteenths' or 'swing'. Null = straight. */
+    feel: text('feel'),
     sortOrder: integer('sort_order'),
     /** Free-form, user-editable date for the song itself (e.g. when it was written, learned,
      * or last performed) — distinct from `createdAt`/`updatedAt`, which track this row's

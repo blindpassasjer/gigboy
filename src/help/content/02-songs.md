@@ -52,7 +52,7 @@ Press the pencil next to the title, or **Edit** on the song page.
 
 ![The song form.](song-edit)
 
-Fill in the title, artist, who wrote the music and the lyrics (**Music by**, **Lyrics by**), language, key, BPM, time signature, duration and tags. Add a YouTube or Spotify link to get a small player in the song's toolbar.
+Fill in the title, artist, who wrote the music and the lyrics (**Music by**, **Lyrics by**), language, key, BPM, time signature, feel, duration and tags. Add a YouTube or Spotify link to get a small player in the song's toolbar. **Feel** tells the band how to count between the beats: **Straight**, **Syncopated 8ths** (1 & 2 &), **Syncopated 16ths** (1 e & a) or **Swing / shuffle**. It shows beside the time signature on the song page, and the metronome, the count-in and concert mode's click add the small beats.
 
 The **− / +** buttons next to the key set the band's transpose for the song: everyone sees it in that key, the same as moving **Key** on the song page. The chart itself isn't changed.
 
