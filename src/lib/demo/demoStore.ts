@@ -39,7 +39,7 @@ import { BREAK_ID_PREFIX } from '../setlistBreaks';
 
 const STORAGE_KEY = 'gigboy-demo-store';
 /** Bump when the seeded sample data changes, so returning visitors get the new content. */
-const SEED_VERSION = 8;
+const SEED_VERSION = 9;
 const SESSION_KEY = 'gigboy-demo-session';
 const DEMO_USER_ID = 'demo-user';
 const DEMO_BAND_ID = 'demo-band';
@@ -645,6 +645,11 @@ function seed(): DemoState {
     selectedVideoUrls: [] as string[],
     presaveUrls: [] as string[],
     selectedPresaveUrls: [] as string[],
+    tagline: 'Folk and roots for festivals, weddings and big rooms',
+    contactName: 'Demo Booking',
+    contactEmail: 'booking@example.com',
+    contactPhone: '+47 555 01 234',
+    links: ['https://example.com', 'https://www.instagram.com/example', 'https://example.bandcamp.com'],
     createdAt: now(),
   };
   const pressKits: PressKit[] = [
@@ -1157,7 +1162,7 @@ export function getPublicPressKit(token: string): { kit: PressKit; bandName: str
   if (!share) return null;
   const kit = state.pressKits.find((k) => k.id === share.kitId);
   if (!kit) return null;
-  const images = state.pressKitImages.filter((img) => kit.imageIds.includes(img.id));
+  const images = kit.imageIds.flatMap((id) => state.pressKitImages.find((img) => img.id === id) ?? []);
   // Mirrors the server: only gigs picked on the kit, and of those only confirmed, upcoming ones, with public fields.
   const kitGigs = kit.gigIds ?? [];
   const tourDates: PublicTourDate[] = state.gigs

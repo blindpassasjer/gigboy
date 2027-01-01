@@ -104,6 +104,32 @@ describe('public assets', () => {
     expect((await call('/api/public/press-kits/bogus/images/img1/thumb')).status).toBe(404);
   });
 
+  it('serves small copies of a shared photo, and the original when no copy can be made', async () => {
+    const { default: sharp } = await import('sharp');
+    const { localStorageAdapter } = await import('../storage/localStorageAdapter.js');
+    const photo = await sharp({ create: { width: 3000, height: 1500, channels: 3, background: '#888' } }).jpeg().toBuffer();
+    await localStorageAdapter.save('k/photo.jpg', photo, 'image/jpeg');
+    await localStorageAdapter.save('k/broken.jpg', Buffer.from('not a photo'), 'image/jpeg');
+    await h.exec(`
+      INSERT INTO press_kit_images (id, band_id, title, storage_key, thumb_storage_key, mime_type, size_bytes, thumb_size_bytes)
+        VALUES ('big', 'b1', 'Big', 'k/photo.jpg', 'k/t', 'image/jpeg', 1, 1), ('broken', 'b1', 'Broken', 'k/broken.jpg', 'k/t', 'image/jpeg', 1, 1);
+      INSERT INTO press_kits (id, band_id, name, image_ids) VALUES ('kit', 'b1', 'Kit', '["big", "broken"]');
+      INSERT INTO press_kit_shares (token, band_id, kit_id) VALUES ('shared', 'b1', 'kit');
+    `);
+    const get = (path: string) => fetch(`${base}/api/public/press-kits/shared/images/${path}`);
+    for (const [size, width, height] of [['small', 720, 360], ['large', 1800, 900]] as const) {
+      const res = await get(`big/${size}`);
+      expect(res.headers.get('content-type')).toBe('image/webp');
+      expect(await sharp(Buffer.from(await res.arrayBuffer())).metadata()).toMatchObject({ width, height });
+    }
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    expect(await (await get('broken/small')).text()).toBe('not a photo');
+    expect((await get('img1/small')).status).toBe(404);
+    expect((await get('big/huge')).status).toBe(404);
+    // The storage tests below count what this band has stored.
+    await h.exec("DELETE FROM press_kit_images WHERE id IN ('big', 'broken')");
+  });
+
   it('only serves a band logo while the band has a live public surface and a logo', async () => {
     // b2 has no shared rider or active share; b1 has a shared rider but no logo selected.
     expect((await call('/api/public/bands/b2/logo')).status).toBe(404);

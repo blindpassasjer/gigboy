@@ -174,6 +174,21 @@ const PRESAVE_PLATFORM_HOSTS: Array<{ match: (host: string) => boolean; label: s
   { match: (h) => isHostOrSubdomain(h, 'lnk.to') || isHostOrSubdomain(h, 'orcd.co') || isHostOrSubdomain(h, 'song.link'), label: 'Smart Link' },
 ];
 
+const LINK_HOSTS: Array<[domain: string, label: string]> = [
+  ['instagram.com', 'Instagram'], ['facebook.com', 'Facebook'], ['tiktok.com', 'TikTok'], ['bandcamp.com', 'Bandcamp'],
+  ['threads.net', 'Threads'], ['bsky.app', 'Bluesky'], ['x.com', 'X'], ['twitter.com', 'X'],
+  ['bandsintown.com', 'Bandsintown'], ['songkick.com', 'Songkick'], ['linktr.ee', 'Linktree'],
+];
+
+/** What to call a band's link: the service, or the address of a site of its own. */
+export function linkLabel(rawUrl: string): string {
+  const host = normalizeUrl(rawUrl)?.hostname.toLowerCase() ?? '';
+  const known = LINK_HOSTS.find(([domain]) => isHostOrSubdomain(host, domain))?.[1];
+  if (known) return known;
+  const platform = detectPresavePlatformLabel(rawUrl);
+  return platform === 'Link' ? host.replace(/^www\./, '') || rawUrl : platform;
+}
+
 /** Best-effort platform label for a presave/release link, for display purposes only. */
 export function detectPresavePlatformLabel(rawUrl: string): string {
   const url = normalizeUrl(rawUrl);

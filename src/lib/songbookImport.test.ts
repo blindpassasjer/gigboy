@@ -27,7 +27,7 @@ const gig: Gig = {
   venue: 'Lake Meadow', setlistId: 's1', riderId: 'r1', pressKitId: 'k1', songIds: ['sB'], songListIds: ['l1'],
 };
 const rehearsal: Gig = { id: 'g2', kind: 'rehearsal', title: 'Run-through', startsAt: '2027-07-08T17:00:00.000Z', status: 'confirmed' };
-const kit: PressKit = { id: 'k1', name: 'EPK', richText: '<p>Hi</p>', imageIds: ['img1'], videoUrls: ['https://youtu.be/x'], gigIds: ['g1'] };
+const kit: PressKit = { id: 'k1', name: 'EPK', richText: '<p>Hi</p>', imageIds: ['img1'], videoUrls: ['https://youtu.be/x'], gigIds: ['g1'], tagline: 'Two voices', contactName: 'Kari', contactPhone: '555 01', contactEmail: 'kari@example.com', links: ['https://band.example/'] };
 const recording = { id: 'rec1', name: 'Take 1', mimeType: 'audio/webm', downloadUrl: 'https://files.test/rec1' } as SongRecording;
 
 async function exportZip(): Promise<ArrayBuffer> {
@@ -129,6 +129,7 @@ describe('songbook import', () => {
     });
     expect(store.gigs.find((g) => g.title === 'Run-through')?.kind).toBe('rehearsal');
     expect(store.pressKits[0].gigIds).toEqual([importedGig.id]);
+    expect(store.pressKits[0]).toMatchObject({ tagline: 'Two voices', contactName: 'Kari', contactPhone: '555 01', contactEmail: 'kari@example.com', links: ['https://band.example/'] });
 
     const again = await importBandIntoBand(api, 'target', 'The Lakesiders', plan.bands[0]);
     expect(Object.values(again.added).every((n) => n === 0)).toBe(true);

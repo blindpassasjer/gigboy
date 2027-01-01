@@ -10559,25 +10559,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   padding: var(--space-3xl) 0;
 }
 
-.public-presskit-page {
-  max-width: 980px;
-  position: relative;
-}
-
-.public-presskit-page::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: .035;
-}
-
-[data-theme="dark"] .public-presskit-page::before {
-  opacity: .06;
-}
-
 .technical-rider-public-page {
   max-width: 980px;
 }
@@ -10716,45 +10697,406 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   }
 }
 
-.public-presskit-download-wrap {
-  margin-top: var(--space-md);
+/* The press kit page a band sends out. */
+.presskit {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
 }
 
-.public-presskit-body {
+.presskit-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 max(1rem, 3vw);
+}
+
+.presskit-hero {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3xl);
+  align-items: flex-end;
+  padding: var(--space-4xl) 0 var(--space-2xl);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
-.public-presskit-section-heading {
-  margin: 0 0 var(--space-xl);
-  font-size: var(--text-base);
-  font-weight: 600;
-  letter-spacing: .01em;
-  color: var(--muted, #888);
+.presskit-hero--photo {
+  min-height: clamp(26rem, 62vh, 39rem);
+  background: #111;
+  border-bottom: 0;
+  color: #fff;
 }
 
-.public-presskit-text-grid {
+.presskit-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+/* Keeps the name readable on any photo. */
+.presskit-hero--photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, .4) 45%, rgba(0, 0, 0, 0) 78%);
+}
+
+.presskit-hero .presskit-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.presskit-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.presskit-name img {
+  max-width: 7rem;
+  height: 4.5rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.presskit-name h1 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.875rem, 1.2rem + 3vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+
+.presskit-tagline {
+  margin: var(--space-md) 0 0;
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+.presskit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-2xl);
+}
+
+.presskit-actions .btn,
+.presskit-lightbox-actions .btn {
+  min-height: 2.75rem;
+}
+
+/* On a photo this button looks the same in every theme. */
+.presskit-hero--photo .btn--secondary {
+  background: rgba(0, 0, 0, .5);
+  border-color: rgba(255, 255, 255, .6);
+  color: #fff;
+}
+
+.presskit-intro {
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-2xl);
+  align-items: start;
+  padding: var(--space-3xl) 0 var(--space-xl);
 }
 
-.public-presskit-images-grid {
-  display: grid;
-  gap: var(--space-lg);
-}
-
-.public-presskit-text-item {
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+.presskit-contact {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  padding: var(--space-xl);
+  scroll-margin-top: var(--space-xl);
 }
 
-.public-presskit-text-block {
+.presskit-contact h2 {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-md);
+}
+
+.presskit-contact p {
+  margin: 0;
+  padding: var(--space-sm) 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.presskit-contact a {
+  color: var(--accent);
+}
+
+.presskit-links {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presskit-contact p + .presskit-links {
+  margin-top: var(--space-md);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--border);
+}
+
+.presskit-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: var(--chord-bg);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.presskit-links a:hover {
+  text-decoration: underline;
+}
+
+.presskit-section {
+  padding: var(--space-2xl) 0;
+}
+
+.presskit-section h2 {
+  margin: 0 0 var(--space-xl);
+  font-size: var(--text-lg);
+}
+
+.presskit-section h3 {
+  margin: var(--space-xl) 0 var(--space-sm);
+  font-size: var(--text-base);
+}
+
+.presskit-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.presskit-media iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.presskit-media .presskit-video {
+  aspect-ratio: 16 / 9;
+  background: #111;
+}
+
+.presskit-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presskit-photos li {
+  position: relative;
+}
+
+.presskit-photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+  cursor: zoom-in;
+}
+
+.presskit-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.presskit-photo:focus-visible,
+.presskit-photo-download:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.presskit-photo-download {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, .65);
+  color: #fff;
+  cursor: pointer;
+}
+
+.presskit-dates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presskit-dates li {
+  display: grid;
+  gap: var(--space-2xs) var(--space-2xl);
+  padding: var(--space-xl) 0;
+  border-top: 1px solid var(--border);
+}
+
+.presskit-dates strong {
+  font-weight: 600;
+}
+
+.presskit-muted {
+  color: var(--muted);
+}
+
+.presskit-release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.presskit-release p {
+  margin: 0;
+}
+
+.presskit-footer {
+  margin-top: var(--space-2xl);
+  padding: var(--space-2xl) var(--space-xl) calc(var(--space-2xl) + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.presskit-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.presskit-lightbox-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 760px) {
+  .presskit-intro--two {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 2.5rem;
+  }
+
+  .presskit-media {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .presskit-photos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .presskit-dates li {
+    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .presskit-actions .btn {
+    flex: 1 1 9rem;
+  }
+
+  .presskit-name img {
+    max-width: 5rem;
+    height: 3.5rem;
+  }
+}
+
+.press-kit-contact-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.press-kit-contact-wide {
+  grid-column: 1 / -1;
+}
+
+.press-kit-contact-fields label {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.press-kit-contact-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  font-weight: 400;
+}
+
+.press-kit-links-title {
+  margin: var(--space-xl) 0 var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.press-kit-links {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.press-kit-links li {
+  display: flex;
+  align-items: center;
   gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+}
+
+.press-kit-links span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.press-kit-add-link {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 .public-presskit-rich-text {
@@ -10782,184 +11124,7 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   text-decoration: underline;
 }
 
-.public-presskit-image-card {
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
-}
-
-.public-presskit-image {
-  width: 100%;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 86%, var(--surface));
-  max-height: 460px;
-  object-fit: contain;
-  display: block;
-}
-
-.public-presskit-image-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
-  padding: 0 var(--space-2xs);
-}
-
-.public-presskit-dl-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-md);
-  border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
-  background: var(--surface);
-  color: var(--accent);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.12s, border-color 0.12s;
-  flex-shrink: 0;
-}
-
-.public-presskit-dl-btn:hover {
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  border-color: var(--accent);
-}
-
-.public-presskit-dl-btn:disabled {
-  opacity: .55;
-  cursor: default;
-}
-
-.public-presskit-videos-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-}
-
-.public-presskit-video-card {
-  gap: var(--space-sm);
-}
-
-.public-presskit-video-shell {
-  width: 100%;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
-  overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
-}
-
-/* 4:3 gives a taller frame than 16:9 for public embeds. */
-.public-presskit-video-shell--widescreen {
-  aspect-ratio: 4 / 3;
-}
-
-.public-presskit-video-shell--spotify {
-  aspect-ratio: auto;
-}
-
-.public-presskit-video-embed {
-  display: block;
-  width: 100%;
-  border: 0;
-}
-
-.public-presskit-video-shell--widescreen .public-presskit-video-embed {
-  height: 100%;
-}
-
-.public-presskit-video-footer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.public-presskit-video-url {
-  flex: 1;
-  min-width: 0;
-  padding: var(--space-sm) var(--space-lg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  outline: none;
-}
-
-.public-presskit-video-url:focus {
-  border-color: var(--accent);
-}
-
-.public-presskit-presave-list {
-  list-style: none;
-  margin: var(--space-lg) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.public-presskit-presave-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.public-presskit-presave-link {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.public-presskit-presave-link:hover {
-  text-decoration: underline;
-}
-
-.public-presskit-presave-platform {
-  flex-shrink: 0;
-  font-weight: 600;
-  font-size: var(--text-xs);
-  color: var(--accent);
-}
-
-.public-presskit-presave-url {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
 @media (min-width: 900px) {
-  .public-presskit-images-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .public-presskit-images-grid > .public-presskit-image-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .public-presskit-videos-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .public-presskit-videos-grid > .public-presskit-video-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
 }
 
 .tech-rider-panels {
@@ -12912,38 +13077,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-sm) var(--space-md);
-}
-
-.public-presskit-dates {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.public-presskit-date {
-  display: flex;
-  gap: var(--space-lg);
-  align-items: baseline;
-  flex-wrap: wrap;
-}
-
-.public-presskit-date-when {
-  min-width: 9rem;
-  font-weight: 600;
-}
-
-.public-presskit-date-where {
-  color: var(--muted);
-}
-
-.public-presskit-date-tour {
-  margin: var(--space-md) 0 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--muted);
 }
 
 .press-kit-tour-group {

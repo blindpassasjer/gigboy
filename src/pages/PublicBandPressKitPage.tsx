@@ -1,16 +1,15 @@
 import { dateLocale, formatDate } from '../i18n/format';
 import i18n from '../i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Download, ArrowDownToLine, Copy } from 'lucide-react';
+import { ArrowDownToLine, ChevronLeft, ChevronRight, Download, Mail, X } from 'lucide-react';
 import DOMPurify from 'dompurify';
-import BrandMark from '../components/BrandMark';
 import BrandLogo from '../components/BrandLogo';
 import { dataClient } from '../lib/dataClient';
 import type { PublicTourDate } from '../lib/dataClient/types';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { saveBlob } from '../lib/download';
-import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
+import { linkLabel, parsePressKitMedia, normalizePresaveUrl } from '../utils/pressKitMedia';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
 
@@ -25,13 +24,22 @@ interface PublicPressKitPayload {
   bandLogo?: string;
   createdAt?: string;
   texts: Array<{ title: string; body: string }>;
-  images: Array<{ title: string; url: string; mimeType: string }>;
+  /** `url` is the original; the smaller copies are what the page shows. */
+  images: Array<{ id: string; title: string; url: string; smallUrl: string; largeUrl: string; mimeType: string }>;
   videoUrls: string[];
   presaveReleaseName?: string;
   presaveReleaseDate?: string;
   presaveUrls: string[];
   tourDates: PublicTourDate[];
+  tagline?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  links: string[];
 }
+
+/** Web links only: these become hrefs on a public page. */
+const isWebLink = (url: string) => /^https?:\/\//i.test(url) && normalizePresaveUrl(url) !== null;
 
 async function fetchPublicPressKit(token: string): Promise<PublicPressKitPayload> {
   const result = await dataClient.publicPressKits.get(token);
@@ -42,13 +50,20 @@ async function fetchPublicPressKit(token: string): Promise<PublicPressKitPayload
     bandLogo: bandLogo ?? undefined,
     createdAt: kit.createdAt,
     texts: kit.richText ? [{ title: kit.name, body: kit.richText }] : [],
-    images: images.map((image) => ({ title: image.title, url: image.url, mimeType: image.mimeType })),
+    images: images.map((image) => ({
+      id: image.id, title: image.title, url: image.url, mimeType: image.mimeType,
+      smallUrl: image.smallUrl ?? image.url, largeUrl: image.largeUrl ?? image.url,
+    })),
     videoUrls: kit.selectedVideoUrls ?? kit.videoUrls ?? [],
     presaveReleaseName: kit.presaveReleaseName,
     presaveReleaseDate: kit.presaveReleaseDate,
-    // Web links only: these become hrefs on a public page.
-    presaveUrls: (kit.selectedPresaveUrls ?? kit.presaveUrls ?? []).filter((url) => /^https?:\/\//i.test(url) && normalizePresaveUrl(url) !== null),
+    presaveUrls: (kit.selectedPresaveUrls ?? kit.presaveUrls ?? []).filter(isWebLink),
     tourDates: tourDates ?? [],
+    tagline: kit.tagline?.trim(),
+    contactName: kit.contactName?.trim(),
+    contactPhone: kit.contactPhone?.trim(),
+    contactEmail: kit.contactEmail?.trim(),
+    links: (kit.links ?? []).filter(isWebLink),
   };
 }
 
@@ -133,19 +148,10 @@ export default function PublicBandPressKitPage() {
   const [error, setError] = useState<string | null>(null);
   const [busyDownload, setBusyDownload] = useState(false);
   const [downloadingImage, setDownloadingImage] = useState<string | null>(null);
-  const [copiedVideoUrl, setCopiedVideoUrl] = useState<string | null>(null);
+  const [openPhoto, setOpenPhoto] = useState<number | null>(null);
   const [payload, setPayload] = useState<PublicPressKitPayload | null>(null);
-  const copyResetTimer = useRef<number | null>(null);
 
   useDocumentTitle(payload ? t('publicPressKit.docTitle', { band: payload.bandName }) : t('publicPressKit.title'));
-
-  useEffect(() => {
-    return () => {
-      if (copyResetTimer.current) {
-        window.clearTimeout(copyResetTimer.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -204,6 +210,11 @@ export default function PublicBandPressKitPage() {
         presaveReleaseName: payload.presaveReleaseName,
         presaveReleaseDate: payload.presaveReleaseDate,
         presaveUrls: payload.presaveUrls,
+        tagline: payload.tagline,
+        contactName: payload.contactName,
+        contactPhone: payload.contactPhone,
+        contactEmail: payload.contactEmail,
+        links: payload.links,
         tourDates: payload.tourDates,
         generatedAt: new Date().toISOString(),
       });
@@ -213,47 +224,17 @@ export default function PublicBandPressKitPage() {
     }
   };
 
-  const handleCopyVideoUrl = async (url: string) => {
-    const text = url.trim();
-    if (!text) return;
-
-    const copyWithLegacyFallback = () => {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', 'true');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      const copied = document.execCommand('copy');
-      document.body.removeChild(textarea);
-      if (!copied) throw new Error('Unable to copy');
+  useEffect(() => {
+    if (openPhoto === null) return;
+    const count = payload?.images.length ?? 0;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenPhoto(null);
+      if (event.key === 'ArrowRight') setOpenPhoto((openPhoto + 1) % count);
+      if (event.key === 'ArrowLeft') setOpenPhoto((openPhoto + count - 1) % count);
     };
-
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        copyWithLegacyFallback();
-      }
-
-      setCopiedVideoUrl(url);
-      if (copyResetTimer.current) {
-        window.clearTimeout(copyResetTimer.current);
-      }
-      copyResetTimer.current = window.setTimeout(() => {
-        setCopiedVideoUrl((current) => (current === url ? null : current));
-      }, 1800);
-    } catch {
-      try {
-        copyWithLegacyFallback();
-        setCopiedVideoUrl(url);
-      } catch {
-        // Ignore clipboard errors.
-      }
-    }
-  };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [openPhoto, payload]);
 
   if (loading) {
     return <main className="public-setlist-page"><p className="public-setlist-status">{t('publicPressKit.loading')}</p></main>;
@@ -265,9 +246,17 @@ export default function PublicBandPressKitPage() {
 
   const hasTexts = payload.texts.length > 0;
   const hasImages = payload.images.length > 0;
-  const hasVideos = payload.videoUrls.length > 0;
   const hasPresaves = payload.presaveUrls.length > 0;
   const hasDates = payload.tourDates.length > 0;
+  const hasContact = Boolean(payload.contactName || payload.contactEmail || payload.contactPhone);
+  const hasLinks = payload.links.length > 0;
+  const heroImage = payload.images[0];
+  const photo = openPhoto === null ? undefined : payload.images[openPhoto];
+  const media = payload.videoUrls.flatMap((url) => parsePressKitMedia(url) ?? []);
+  const mediaTitle = {
+    youtube: t('publicPressKit.youtubeVideo'), vevo: t('publicPressKit.vevoVideo'), vimeo: t('publicPressKit.vimeoVideo'),
+    spotify: t('mediaPlayer.spotify'), soundcloud: t('pressKit.soundcloudPlayer'),
+  };
   // Group by tour (dates arrive soonest-first), with single gigs that have no tour under "Other dates". When all
   // dates share one label there's nothing to separate, so no heading is shown.
   const dateGroups = (() => {
@@ -281,59 +270,107 @@ export default function PublicBandPressKitPage() {
   })();
 
   return (
-    <main className="public-setlist-page public-presskit-page">
-      <header className="public-setlist-header public-share-header">
-        <Link to="/" className="public-page-nav-brand public-page-nav-brand--large"><BrandLogo size={26} /><BrandMark size={22} /></Link>
-        <div className="public-share-branding-row public-share-branding-row--header">
-          {(payload.bandName || payload.bandLogo) ? (
-            <div className="public-share-band-stack public-share-band-stack--header">
-              {payload.bandLogo ? (
-                <img
-                  src={payload.bandLogo}
-                  alt={t('publicPressKit.logoAlt', { band: payload.bandName })}
-                  className="public-setlist-band-logo public-setlist-band-logo--large"
-                  loading="lazy"
-                />
-              ) : null}
-              {payload.bandName ? <p className="public-share-band-name">{payload.bandName}</p> : null}
-            </div>
-          ) : null}
-        </div>
-        <h1 className="public-setlist-title">{t('publicPressKit.title')}</h1>
-        <p className="public-setlist-count">{t('publicPressKit.promoPackage')}</p>
-        <div className="public-presskit-download-wrap">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => void handleDownload()}
-            disabled={busyDownload}
-            title={t('publicPressKit.downloadZipTitle')}
-          >
-            <Download size={14} />
-            <span>{t('rider.downloadZip')}</span>
-          </button>
+    <main className="presskit">
+      <header className={`presskit-hero${heroImage ? ' presskit-hero--photo' : ''}`}>
+        {heroImage && <img className="presskit-hero-image" src={heroImage.largeUrl} alt="" fetchPriority="high" />}
+        <div className="presskit-wrap">
+          <div className="presskit-name">
+            {payload.bandLogo && <img src={payload.bandLogo} alt={t('publicPressKit.logoAlt', { band: payload.bandName })} />}
+            <h1>{payload.bandName || t('publicPressKit.title')}</h1>
+          </div>
+          {payload.tagline && <p className="presskit-tagline">{payload.tagline}</p>}
+          <div className="presskit-actions">
+            {hasContact && (
+              <a className="btn btn--primary" href="#contact">
+                <Mail size={16} aria-hidden="true" />
+                <span>{t('rider.contact')}</span>
+              </a>
+            )}
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={() => void handleDownload()}
+              disabled={busyDownload}
+              title={t('publicPressKit.downloadZipTitle')}
+            >
+              <Download size={16} aria-hidden="true" />
+              <span>{busyDownload ? t('publicPressKit.downloading') : t('songView.download')}</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="public-presskit-body">
-        {hasPresaves && (
-          <section className="public-presskit-videos-section public-presskit-presave-section">
-            <h2 className="public-presskit-section-heading">
-              {payload.presaveReleaseName || t('publicPressKit.presaveDefault')}
-            </h2>
-            {payload.presaveReleaseDate ? (
-              <p className="public-setlist-count">{t('publicPressKit.outOn', { date: formatReleaseDate(payload.presaveReleaseDate) })}</p>
-            ) : null}
-            <ul className="public-presskit-presave-list">
-              {payload.presaveUrls.map((url) => (
-                <li key={url} className="public-presskit-presave-item">
-                  <a href={url} target="_blank" rel="noreferrer" className="public-presskit-presave-link">
-                    <span className="public-presskit-presave-platform">{detectPresavePlatformLabel(url)}</span>
-                    <span className="public-presskit-presave-url">{url}</span>
-                  </a>
-                  <button type="button" className="public-presskit-dl-btn" onClick={() => void handleCopyVideoUrl(url)}>
-                    <Copy size={13} />
-                    <span>{copiedVideoUrl === url ? t('publicPressKit.copied') : t('pressKit.copyUrl')}</span>
+      <div className="presskit-wrap">
+        {(hasTexts || hasContact || hasLinks) && (
+          <div className={`presskit-intro${hasTexts && (hasContact || hasLinks) ? ' presskit-intro--two' : ''}`}>
+            {payload.texts.map((entry) => (
+              <article
+                key={entry.title}
+                className="public-presskit-rich-text"
+                dangerouslySetInnerHTML={{ __html: sanitizePressKitHtml(entry.body) || `<p>${escapeHtml(entry.body)}</p>` }}
+              />
+            ))}
+            {(hasContact || hasLinks) && (
+              <aside className="presskit-contact" id="contact">
+                {hasContact && (
+                  <>
+                    <h2>{t('publicPressKit.bookingAndPress')}</h2>
+                    {payload.contactName && <p>{payload.contactName}</p>}
+                    {payload.contactEmail && <p><a href={`mailto:${payload.contactEmail}`}>{payload.contactEmail}</a></p>}
+                    {payload.contactPhone && <p><a href={`tel:${payload.contactPhone.replace(/[^+\d]/g, '')}`}>{payload.contactPhone}</a></p>}
+                  </>
+                )}
+                {hasLinks && (
+                  <ul className="presskit-links">
+                    {payload.links.map((url) => (
+                      <li key={url}><a href={url} target="_blank" rel="noreferrer">{linkLabel(url)}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </aside>
+            )}
+          </div>
+        )}
+
+        {media.length > 0 && (
+          <section className="presskit-section">
+            <h2>{t('pressKit.musicVideos')}</h2>
+            <div className="presskit-media">
+              {media.map(({ provider, originalUrl, embedUrl, embedHeight }) => (
+                <iframe
+                  key={originalUrl}
+                  src={embedUrl}
+                  title={mediaTitle[provider]}
+                  height={embedHeight}
+                  className={embedHeight ? undefined : 'presskit-video'}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {hasImages && (
+          <section className="presskit-section">
+            <h2>{t('publicPressKit.photos')}</h2>
+            <ul className="presskit-photos">
+              {payload.images.map((entry, index) => (
+                <li key={entry.id}>
+                  <button type="button" className="presskit-photo" onClick={() => setOpenPhoto(index)} aria-label={t('bandSettings.preview', { title: entry.title })}>
+                    <img src={entry.smallUrl} alt={entry.title} loading="lazy" />
+                  </button>
+                  <button
+                    type="button"
+                    className="presskit-photo-download"
+                    disabled={downloadingImage === entry.url}
+                    onClick={() => void handleImageDownload(entry.url, entry.title)}
+                    title={t('publicPressKit.downloadHighRes')}
+                    aria-label={t('pressKit.downloadTitle', { title: entry.title })}
+                  >
+                    <ArrowDownToLine size={16} aria-hidden="true" />
                   </button>
                 </li>
               ))}
@@ -342,21 +379,17 @@ export default function PublicBandPressKitPage() {
         )}
 
         {hasDates && (
-          <section className="public-presskit-videos-section public-presskit-dates-section">
-            <h2 className="public-presskit-section-heading">{t('publicPressKit.upcomingDates')}</h2>
+          <section className="presskit-section">
+            <h2>{t('publicPressKit.upcomingDates')}</h2>
             {dateGroups.map((group) => (
               <div key={group.label ?? 'ungrouped'}>
-                {group.label && <p className="public-presskit-date-tour">{group.label}</p>}
-                <ul className="public-presskit-dates">
+                {group.label && <h3>{group.label}</h3>}
+                <ul className="presskit-dates">
                   {group.dates.map((date) => (
-                    <li key={date.id} className="public-presskit-date">
-                      <span className="public-presskit-date-when">{formatTourDate(date)}</span>
-                      <span className="public-presskit-date-title">{date.title}</span>
-                      {(date.venue || date.address) && (
-                        <span className="public-presskit-date-where">
-                          {[date.venue, date.address].filter(Boolean).join(', ')}
-                        </span>
-                      )}
+                    <li key={date.id}>
+                      <strong>{formatTourDate(date)}</strong>
+                      <span>{date.title}</span>
+                      <span className="presskit-muted">{[date.venue, date.address].filter(Boolean).join(', ')}</span>
                     </li>
                   ))}
                 </ul>
@@ -365,144 +398,53 @@ export default function PublicBandPressKitPage() {
           </section>
         )}
 
-        {hasTexts && (
-          <section className="public-presskit-texts-section">
-            <div className="public-presskit-text-grid">
-              {payload.texts.map((entry) => (
-                <div key={`${entry.title}-${entry.body.slice(0, 16)}`} className="public-presskit-text-block">
-                  <article className="public-presskit-text-item">
-                    <div
-                      className="public-presskit-rich-text"
-                      dangerouslySetInnerHTML={{ __html: sanitizePressKitHtml(entry.body) || `<p>${escapeHtml(entry.body)}</p>` }}
-                    />
-                  </article>
-                </div>
-              ))}
+        {hasPresaves && (
+          <section className="presskit-section">
+            <h2>{payload.presaveReleaseName || t('publicPressKit.presaveDefault')}</h2>
+            <div className="presskit-release">
+              {payload.presaveReleaseDate && <p>{t('publicPressKit.outOn', { date: formatReleaseDate(payload.presaveReleaseDate) })}</p>}
+              <ul className="presskit-links">
+                {payload.presaveUrls.map((url) => (
+                  <li key={url}><a href={url} target="_blank" rel="noreferrer">{linkLabel(url)}</a></li>
+                ))}
+              </ul>
             </div>
           </section>
         )}
 
-        {hasImages && (
-          <section className="public-presskit-images-section">
-            <h2 className="public-presskit-section-heading">{t('publicPressKit.photos')}</h2>
-            <div className="public-presskit-images-grid">
-              {payload.images.map((entry) => (
-                <article key={`${entry.title}-${entry.url}`} className="public-presskit-image-card">
-                  <img src={entry.url} alt={entry.title} className="public-presskit-image" loading="lazy" />
-                  <div className="public-presskit-image-footer">
-                    <button
-                      type="button"
-                      className="public-presskit-dl-btn"
-                      disabled={downloadingImage === entry.url}
-                      onClick={() => void handleImageDownload(entry.url, entry.title)}
-                      title={t('publicPressKit.downloadHighRes')}
-                    >
-                      <ArrowDownToLine size={13} />
-                      <span>{downloadingImage === entry.url ? t('publicPressKit.downloading') : t('songView.download')}</span>
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {hasVideos && (
-          <section className="public-presskit-videos-section">
-            <h2 className="public-presskit-section-heading">{t('pressKit.musicVideos')}</h2>
-            <div className="public-presskit-videos-grid">
-              {payload.videoUrls.map((url) => {
-                const media = parsePressKitMedia(url);
-                if (!media) return null;
-
-                if (media.provider === 'youtube' || media.provider === 'vevo') {
-                  return (
-                    <article key={url} className="public-presskit-image-card public-presskit-video-card">
-                      <div className="public-presskit-video-shell public-presskit-video-shell--widescreen">
-                        <iframe
-                          src={media.embedUrl}
-                          width="100%"
-                          title={media.provider === 'vevo' ? t('publicPressKit.vevoVideo') : t('publicPressKit.youtubeVideo')}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                          allowFullScreen
-                          loading="lazy"
-                          referrerPolicy="strict-origin-when-cross-origin"
-                          className="public-presskit-video-embed"
-                        />
-                      </div>
-                      <div className="public-presskit-video-footer">
-                        <input type="text" readOnly value={url} className="public-presskit-video-url" onFocus={(event) => event.currentTarget.select()} />
-                        <button type="button" className="public-presskit-dl-btn" onClick={() => void handleCopyVideoUrl(url)}>
-                          <Copy size={13} />
-                          <span>{copiedVideoUrl === url ? t('publicPressKit.copied') : t('pressKit.copyUrl')}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                }
-
-                if (media.provider === 'vimeo') {
-                  return (
-                    <article key={url} className="public-presskit-image-card public-presskit-video-card">
-                      <div className="public-presskit-video-shell public-presskit-video-shell--widescreen">
-                        <iframe
-                          src={media.embedUrl}
-                          width="100%"
-                          title={t('publicPressKit.vimeoVideo')}
-                          allow="autoplay; fullscreen; picture-in-picture"
-                          allowFullScreen
-                          loading="lazy"
-                          className="public-presskit-video-embed"
-                        />
-                      </div>
-                      <div className="public-presskit-video-footer">
-                        <input type="text" readOnly value={url} className="public-presskit-video-url" onFocus={(event) => event.currentTarget.select()} />
-                        <button type="button" className="public-presskit-dl-btn" onClick={() => void handleCopyVideoUrl(url)}>
-                          <Copy size={13} />
-                          <span>{copiedVideoUrl === url ? t('publicPressKit.copied') : t('pressKit.copyUrl')}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                }
-
-                if (media.provider === 'spotify' || media.provider === 'soundcloud') {
-                  return (
-                    <article key={url} className="public-presskit-image-card public-presskit-video-card">
-                      <div className="public-presskit-video-shell public-presskit-video-shell--spotify">
-                        <iframe
-                          src={media.embedUrl}
-                          width="100%"
-                          height={media.embedHeight}
-                          title={media.provider === 'spotify' ? t('mediaPlayer.spotify') : t('pressKit.soundcloudPlayer')}
-                          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                          loading="lazy"
-                          className="public-presskit-video-embed"
-                        />
-                      </div>
-                      <div className="public-presskit-video-footer">
-                        <input type="text" readOnly value={url} className="public-presskit-video-url" onFocus={(event) => event.currentTarget.select()} />
-                        <button type="button" className="public-presskit-dl-btn" onClick={() => void handleCopyVideoUrl(url)}>
-                          <Copy size={13} />
-                          <span>{copiedVideoUrl === url ? t('publicPressKit.copied') : t('pressKit.copyUrl')}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                }
-
-                return null;
-              })}
-            </div>
-          </section>
-        )}
-
-        {!hasTexts && !hasImages && !hasVideos && !hasPresaves && !hasDates && (
+        {!hasTexts && !hasImages && media.length === 0 && !hasPresaves && !hasDates && !hasContact && !hasLinks && (
           <p className="public-setlist-status">{t('publicPressKit.empty')}</p>
         )}
       </div>
 
-      <footer className="footer"><BrandLogo size={14} className="footer-logo" />{t('app.footerTagline')}</footer>
+      <footer className="presskit-footer"><Link to="/"><BrandLogo size={14} />{t('riderSheet.madeWith')}</Link></footer>
+
+      {photo && (
+        <div className="image-lightbox-overlay" onClick={() => setOpenPhoto(null)} role="dialog" aria-modal="true" aria-label={t('bandSettings.previewOf', { title: photo.title })}>
+          <div className="image-lightbox" onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="image-lightbox-close" onClick={() => setOpenPhoto(null)} aria-label={t('bandSettings.closePreview')} autoFocus>
+              <X size={18} aria-hidden="true" />
+            </button>
+            <img src={photo.largeUrl} alt={photo.title} className="image-lightbox-image" />
+            <div className="presskit-lightbox-actions">
+              {payload.images.length > 1 && (
+                <button type="button" className="btn btn--secondary" onClick={() => setOpenPhoto((openPhoto! + payload.images.length - 1) % payload.images.length)} aria-label={t('concert.previous')}>
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </button>
+              )}
+              <button type="button" className="btn btn--secondary" disabled={downloadingImage === photo.url} onClick={() => void handleImageDownload(photo.url, photo.title)}>
+                <ArrowDownToLine size={16} aria-hidden="true" />
+                <span>{downloadingImage === photo.url ? t('publicPressKit.downloading') : t('songView.download')}</span>
+              </button>
+              {payload.images.length > 1 && (
+                <button type="button" className="btn btn--secondary" onClick={() => setOpenPhoto((openPhoto! + 1) % payload.images.length)} aria-label={t('concert.next')}>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

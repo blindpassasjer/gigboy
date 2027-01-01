@@ -12,7 +12,8 @@ Os kits de imprensa ficam na barra lateral, em **Kits de imprensa**. Aperte **+*
 ![Um kit de imprensa.](press-kit)
 
 - **Texto**: escreva a bio e a descrição da banda, com formatação simples: negrito, itálico, títulos e listas.
-- **Imagens**: arraste fotos para dentro, marque as que vão entrar e arraste-as na ordem que quiser. O **logo da banda** também é usado.
+- **Imagens**: arraste fotos para dentro, marque as que vão entrar e arraste-as na ordem que quiser. O **logo da banda** também é usado. A primeira é a foto grande no topo da página que você compartilha.
+- **Contato e links**: uma linha sobre a banda, quem contatar para contratação e links para o site e os perfis. Qualquer pessoa com o link pode vê-los; o que você deixar vazio não aparece.
 - **Datas da turnê**: marque os próximos shows a listar. Marcar uma turnê lista todos os shows dela; abra-a para escolher um a um. Só aparecem shows confirmados e futuros, apenas com título, data e local.
 
 Crie quantos kits precisar: uma folha curta para casas de show e um kit mais longo para festivais, por exemplo.

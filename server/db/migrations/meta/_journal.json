@@ -211,6 +211,13 @@
       "when": 1798810013830,
       "tag": "0029_rider_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798817527657,
+      "tag": "0030_press_kit_contact",
+      "breakpoints": true
     }
   ]
 }

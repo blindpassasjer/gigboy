@@ -207,6 +207,14 @@ export interface PressKit {
   richTextBase?: string;
   /** Gigs listed as dates on the shared press kit. Picking a gig here is the opt-in to publish it. */
   gigIds?: string[];
+  /** One line about the band, under its name on the shared page. */
+  tagline?: string;
+  /** Who to write or call about booking and press. Public, like the rest of a shared kit. */
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  /** Website and social links. */
+  links?: string[];
   createdAt?: string;
 }
 

@@ -45,8 +45,9 @@ function replaceTitle(html: string, title: string): string {
 export function renderPressKitOgHtml(indexHtml: string, data: PublicPressKitData, pageUrl: string, origin: string): string {
   const title = escapeHtml(`${data.bandName} — Press Kit`);
   const descriptionSource = data.kit.richText ?? '';
+  const tagline = data.kit.tagline?.trim();
   const description = escapeHtml(
-    stripHtml(descriptionSource).slice(0, 200) || `Press kit and media for ${data.bandName}, shared via GIGBOY.`,
+    tagline || stripHtml(descriptionSource).slice(0, 200) || `Press kit and media for ${data.bandName}, shared via GIGBOY.`,
   );
   const rawImage = data.bandLogo ?? data.images[0]?.url ?? `${origin}/pwa-512.png`;
   const image = escapeHtml(rawImage.startsWith('http') ? rawImage : `${origin}${rawImage}`);
