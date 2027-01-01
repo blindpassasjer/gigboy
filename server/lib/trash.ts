@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, lt, max } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, max } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import {
   attachments,
@@ -133,6 +133,24 @@ async function stillInBand(
   return found?.id ?? null;
 }
 
+type GigLink = 'tourId' | 'setlistId' | 'pressKitId' | 'riderId';
+
+/** The gigs something is attached to. Deleting it takes it off them, so its trash row remembers them. */
+export async function gigsWith(link: GigLink, id: string): Promise<{ linkedGigIds: string[] }> {
+  const rows = await db.select({ id: gigs.id }).from(gigs).where(eq(gigs[link], id));
+  return { linkedGigIds: rows.map((row) => row.id) };
+}
+
+/** Attaches a restored item to its gigs again, except those that have been given another one since. */
+async function attachToGigsAgain(link: GigLink, payload: Record<string, unknown>, bandId: string): Promise<void> {
+  const ids = Array.isArray(payload.linkedGigIds) ? payload.linkedGigIds.filter((id): id is string => typeof id === 'string') : [];
+  if (ids.length === 0 || typeof payload.id !== 'string') return;
+  await db
+    .update(gigs)
+    .set({ [link]: payload.id })
+    .where(and(eq(gigs.bandId, bandId), inArray(gigs.id, ids), isNull(gigs[link])));
+}
+
 /** `userId` if that account still exists, else null (the person may have left the server since). */
 async function stillAUser(userId: unknown): Promise<string | null> {
   if (typeof userId !== 'string') return null;
@@ -227,6 +245,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
       });
+      await attachToGigsAgain('setlistId', payload, row.bandId!);
       return { ok: true };
     }
     case 'tour': {
@@ -241,6 +260,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
       });
+      await attachToGigsAgain('tourId', payload, row.bandId!);
       return { ok: true };
     }
     case 'gig': {
@@ -296,6 +316,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
       });
+      await attachToGigsAgain('riderId', payload, row.bandId!);
       return { ok: true };
     }
     case 'attachment': {
@@ -380,6 +401,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
           createdBy: await stillAUser(share.createdBy),
         });
       }
+      await attachToGigsAgain('pressKitId', payload, row.bandId!);
       return { ok: true };
     }
     case 'pressKitImage': {

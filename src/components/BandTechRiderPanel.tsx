@@ -10,6 +10,7 @@ import { useBands } from '../context/BandsContext';
 import { buildBandPublicShareUrl } from '../utils/publicShare';
 import { appOrigin } from '../lib/appOrigin';
 import { showConfirmToast } from '../utils/toastDialogs';
+import { copyText } from '../utils/copyText';
 import { saveBlob } from '../lib/download';
 import { stageplotPng } from '../lib/stageplotPng';
 import { generatePressKitZip } from '../lib/pressKitZip';
@@ -93,15 +94,11 @@ export default function BandTechRiderPanel({
     });
   }, [initialRiderId, riders]);
 
-  useEffect(() => {
-    if (!activeRider) {
-      setRenameValue('');
-      setIsRenaming(false);
-      return;
-    }
-    setRenameValue(activeRider.name);
-    setIsRenaming(false);
-  }, [activeRider]);
+  // By id and name, not by the rider itself: that is a new object after every save, also a bandmate's.
+  const shownRiderId = activeRider?.id;
+  const shownRiderName = activeRider?.name ?? '';
+  useEffect(() => { setIsRenaming(false); }, [shownRiderId]);
+  useEffect(() => { if (!isRenaming) setRenameValue(shownRiderName); }, [isRenaming, shownRiderId, shownRiderName]);
 
   useEffect(() => {
     if (!isRenaming) return;
@@ -110,11 +107,9 @@ export default function BandTechRiderPanel({
   }, [isRenaming]);
 
   useEffect(() => {
-    if (!canEdit || !activeRider || autoStartRenameToken == null) return;
-    setRenameValue(activeRider.name);
+    if (!canEdit || !shownRiderId || autoStartRenameToken == null) return;
     setIsRenaming(true);
-  }, [activeRider, autoStartRenameToken, canEdit]);
-
+  }, [shownRiderId, autoStartRenameToken, canEdit]);
 
   const handleRenameCommit = async () => {
     if (!activeRider) return;
@@ -150,12 +145,8 @@ export default function BandTechRiderPanel({
       'riders',
       riderId,
     );
-    try {
-      await navigator.clipboard.writeText(publicUrl);
-      toast.success(t('rider.linkCopied'));
-    } catch {
-      toast.error(t('rider.copyFailedShare', { url: publicUrl }));
-    }
+    if (await copyText(publicUrl)) toast.success(t('rider.linkCopied'));
+    else toast.error(t('rider.copyFailedShare', { url: publicUrl }));
   };
 
   const [busyDownload, setBusyDownload] = useState(false);
@@ -321,17 +312,19 @@ export default function BandTechRiderPanel({
                       <Link2 size={15} aria-hidden="true" />
                       <span className="btn-label">{t('gigs.copyLink')}</span>
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn--secondary"
-                      onClick={() => void handleDisableRiderPublicLink(activeRider.id)}
-                      title={t('rider.disablePublicLink')}
-                    >
-                      <Link2Off size={15} aria-hidden="true" />
-                      <span className="btn-label">{t('rider.disableLink')}</span>
-                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className="btn btn--secondary"
+                        onClick={() => void handleDisableRiderPublicLink(activeRider.id)}
+                        title={t('rider.disablePublicLink')}
+                      >
+                        <Link2Off size={15} aria-hidden="true" />
+                        <span className="btn-label">{t('rider.disableLink')}</span>
+                      </button>
+                    )}
                   </>
-                ) : (
+                ) : canEdit && (
                   <button
                     type="button"
                     className="btn btn--secondary"
@@ -398,12 +391,12 @@ export default function BandTechRiderPanel({
                 stageplot={activeRiderAsStageplot}
                 canEdit={canEdit}
                 phoneTab={phoneTab === 'list' ? 'list' : 'stage'}
-                onSaveContent={async (items, drawingLayers) => {
+                onSaveContent={async (items, itemsBefore) => {
                   const error = await updateBandInputListStageplotContent({
                     bandId,
                     riderId: activeRiderAsStageplot.id,
                     items,
-                    drawingLayers,
+                    itemsBefore,
                   });
                   if (error) { toast.error(error); throw new Error(error); }
                 }}

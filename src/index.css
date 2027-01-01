@@ -9990,6 +9990,7 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 
 .profile-invite-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
@@ -11942,6 +11943,8 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 
 .rider-sheet-header > div {
   flex: 1 1 14em;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .rider-sheet h1 {

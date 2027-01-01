@@ -1,5 +1,6 @@
 import type { InputList, StageplotItem } from '../types';
 import { stageplotChannelNumbers, stageplotItemBadge, stageplotLists, type StageplotListEntry } from '../lib/stageplotIcons';
+import { emailHref, phoneHref } from '../lib/gigs';
 import { formatDate } from '../i18n/format';
 import SongHandNotesOverlay from './SongHandNotesOverlay';
 import StageplotPicture from './StageplotPicture';
@@ -27,6 +28,8 @@ function countEqual(lines: string[]): string[] {
 /** What the sound engineer gets: stage, input list, monitor mixes and notes, made to fit one A4 page. */
 export default function RiderSheet({ rider, bandName, bandLogo }: Props) {
   const { t } = useTranslation();
+  const phoneLink = phoneHref(rider.contactPhone ?? '');
+  const emailLink = emailHref(rider.contactEmail ?? '');
   const items = rider.items ?? [];
   const drawingLayers = rider.drawingLayers ?? [];
   const { inputs, monitors, others } = stageplotLists(items);
@@ -97,8 +100,8 @@ export default function RiderSheet({ rider, bandName, bandLogo }: Props) {
         {rider.contactName || rider.contactPhone || rider.contactEmail ? (
           <address>
             {rider.contactName ? <strong>{rider.contactName}</strong> : null}
-            {rider.contactPhone ? <a href={`tel:${rider.contactPhone.replace(/[^\d+]/g, '')}`}>{rider.contactPhone}</a> : null}
-            {rider.contactEmail ? <a href={`mailto:${rider.contactEmail}`}>{rider.contactEmail}</a> : null}
+            {rider.contactPhone ? (phoneLink ? <a href={phoneLink}>{rider.contactPhone}</a> : <span>{rider.contactPhone}</span>) : null}
+            {rider.contactEmail ? (emailLink ? <a href={emailLink}>{rider.contactEmail}</a> : <span>{rider.contactEmail}</span>) : null}
           </address>
         ) : null}
       </header>

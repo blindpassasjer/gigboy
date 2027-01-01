@@ -52,10 +52,10 @@ describe('PressKitContactCard', () => {
     fireEvent.change(field, { target: { value: 'band.example' } });
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(field).toHaveValue(''));
-    expect(mocks.update).toHaveBeenLastCalledWith('b1', 'k1', { links: ['https://instagram.com/band', 'https://band.example/'] });
+    expect(mocks.update).toHaveBeenLastCalledWith('b1', 'k1', { links: ['https://instagram.com/band', 'https://band.example/'] }, expect.objectContaining({ id: 'k1' }));
 
     await act(async () => { fireEvent.click(screen.getByLabelText('Remove Instagram')); });
-    expect(mocks.update).toHaveBeenLastCalledWith('b1', 'k1', { links: [] });
+    expect(mocks.update).toHaveBeenLastCalledWith('b1', 'k1', { links: [] }, expect.objectContaining({ id: 'k1' }));
   });
 
   it('shows readers what is filled in, with nothing to change', () => {

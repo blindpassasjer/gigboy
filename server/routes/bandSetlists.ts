@@ -1,5 +1,6 @@
 import { setlists } from '../db/schema.js';
 import { buildBandCrudRouter } from './bandResources.js';
+import { gigsWith } from '../lib/trash.js';
 import { removeNullish } from '../lib/serialize.js';
 import { sanitizeSetlistBreaks } from '../lib/setlistBreaks.js';
 
@@ -44,4 +45,5 @@ export const bandSetlistsRouter = buildBandCrudRouter({
   toApi,
   fromBody,
   partialUpdates: true,
+  trashExtras: (row) => gigsWith('setlistId', (row as SetlistRow).id),
 });

@@ -220,6 +220,27 @@ describe('deleting and restoring', () => {
     expect(await trash()).toHaveLength(2);
   });
 
+  it('puts a restored setlist, tour, rider and press kit back on their gigs, unless the gig has another by now', async () => {
+    const { rider } = await ok('POST', 'riders', { name: 'Rider' });
+    const { pressKit } = await ok('POST', 'press-kits', { name: 'Kit' });
+    await ok('POST', 'setlists', { id: 'linked', name: 'Set', songIds: [] });
+    await ok('POST', 'setlists', { id: 'other', name: 'Other', songIds: [] });
+    await ok('POST', 'tours', { id: 'linked', name: 'Tour' });
+    const links = { setlistId: 'linked', tourId: 'linked', riderId: rider.id, pressKitId: pressKit.id };
+    const gig = { title: 'Gig', startsAt: '2027-05-01T18:00:00.000Z', ...links };
+    await ok('POST', 'gigs', { id: 'g1', ...gig });
+    await ok('POST', 'gigs', { id: 'g2', ...gig });
+    for (const path of ['setlists/linked', 'tours/linked', `riders/${rider.id}`, `press-kits/${pressKit.id}`]) await ok('DELETE', path);
+    await ok('PUT', 'gigs/g2', { ...gig, setlistId: 'other', tourId: null, riderId: null, pressKitId: null });
+
+    for (const item of await trash()) await ok('POST', `trash/${item.trashId}/restore`);
+
+    const { gigs } = await ok('GET', 'gigs');
+    expect(gigs.find((entry: { id: string }) => entry.id === 'g1')).toMatchObject(links);
+    expect(gigs.find((entry: { id: string }) => entry.id === 'g2')).toMatchObject({ ...links, setlistId: 'other' });
+    for (const path of ['setlists/linked', 'setlists/other', 'tours/linked', `riders/${rider.id}`]) await ok('DELETE', path);
+  });
+
   it('says so when the item is already back', async () => {
     await ok('POST', 'tours', { id: 'twice', name: 'Twice' });
     await ok('DELETE', 'tours/twice');

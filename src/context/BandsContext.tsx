@@ -1,5 +1,6 @@
 import i18n from '../i18n';
 /* eslint-disable react-refresh/only-export-components */
+import { mergeItems, mergeList } from '../lib/mergeEdits';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { generateId } from '../lib/uuid';
@@ -39,6 +40,8 @@ import { saveBandTranspose } from '../lib/songMemberPrefs';
 import { saveLatest } from '../lib/saveLatest';
 
 /** Strip keys with undefined values so the API doesn't choke on them. */
+const PRESS_KIT_LISTS = ['imageIds', 'videoUrls', 'selectedVideoUrls', 'presaveUrls', 'selectedPresaveUrls', 'gigIds', 'links'] as const;
+
 function stripUndefinedFields<T extends object>(obj: T): T {
   return Object.fromEntries(
     Object.entries(obj as Record<string, unknown>).filter(([, v]) => v !== undefined),
@@ -182,7 +185,8 @@ interface BandsContextValue {
   deleteBandPressKit: (bandId: string, kitId: string) => Promise<string | null>;
   renameBandPressKit: (bandId: string, kitId: string, name: string) => Promise<string | null>;
   /** Saves only the given parts of a press kit, leaving the rest as the server has it. */
-  updateBandPressKit: (bandId: string, kitId: string, changes: Partial<PressKit>) => Promise<string | null>;
+  /** `shown` is the kit the changes were made on. With it, pictures and links a bandmate added or removed since are kept. */
+  updateBandPressKit: (bandId: string, kitId: string, changes: Partial<PressKit>, shown?: PressKit) => Promise<string | null>;
   /** Saves the text written on top of `base`. Returns it as stored, which may include a bandmate's changes, or null on failure. */
   saveBandPressKitText: (bandId: string, kitId: string, text: string, base: string) => Promise<string | null>;
   updateBandPressKitIcon: (bandId: string, kitId: string, icon?: string) => Promise<string | null>;
@@ -208,7 +212,10 @@ interface BandsContextValue {
     bandId: string;
     riderId: string;
     items: StageplotItem[];
-    drawingLayers: SongHandNoteDocument[];
+    /** Replaces the drawings; without it they are left alone. */
+    drawingLayers?: SongHandNoteDocument[];
+    /** The items as they were before this edit. With it, what a bandmate changed since is kept. */
+    itemsBefore?: StageplotItem[];
   }) => Promise<string | null>;
   deleteBandInputList: (bandId: string, riderId: string) => Promise<string | null>;
   restoreBandTrashItem: (bandId: string, trashId: string) => Promise<string | null>;
@@ -543,10 +550,17 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     });
   }, [editPressKit, whyNot]);
 
-  const updateBandPressKit = useCallback(async (bandId: string, kitId: string, changes: Partial<PressKit>) => {
+  const updateBandPressKit = useCallback(async (bandId: string, kitId: string, changes: Partial<PressKit>, shown?: PressKit) => {
     const refused = whyNot(bandId, 'member', 'bandErrors.bandPressKitsRequireCloudSync');
     if (refused) return refused;
-    return editPressKit(bandId, kitId, changes, {
+    const lists = PRESS_KIT_LISTS.filter((field) => changes[field]);
+    const change = shown && lists.length > 0
+      ? (current: PressKit) => ({
+        ...changes,
+        ...Object.fromEntries(lists.map((field) => [field, mergeList(shown[field] ?? [], changes[field] ?? [], current[field] ?? [])])),
+      })
+      : changes;
+    return editPressKit(bandId, kitId, change, {
       missing: i18n.t('serverErrors.pressKitNotFound'),
       failed: i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'),
     });
@@ -1466,22 +1480,29 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     });
   }, [editRider, whyNot]);
 
-  const updateBandInputListStageplotContent = useCallback(async ({ bandId, riderId, items, drawingLayers }: {
+  const updateBandInputListStageplotContent = useCallback(async ({ bandId, riderId, items, drawingLayers, itemsBefore }: {
     bandId: string;
     riderId: string;
     items: StageplotItem[];
-    drawingLayers: SongHandNoteDocument[];
+    drawingLayers?: SongHandNoteDocument[];
+    itemsBefore?: StageplotItem[];
   }) => {
     const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
     if (refused) return refused;
-    return editRider(bandId, riderId, {
-      items: items.map((item) => stripUndefinedFields(item)),
-      drawingLayers: drawingLayers.map((layer) => ({
-        ...stripUndefinedFields(layer),
-        viewport: stripUndefinedFields(layer.viewport),
-        strokes: layer.strokes.map((stroke) => stripUndefinedFields(stroke)),
-      })),
-    }, {
+    const content = (next: StageplotItem[]): Partial<InputList> => ({
+      items: next.map((item) => stripUndefinedFields(item)),
+      ...(drawingLayers ? {
+        drawingLayers: drawingLayers.map((layer) => ({
+          ...stripUndefinedFields(layer),
+          viewport: stripUndefinedFields(layer.viewport),
+          strokes: layer.strokes.map((stroke) => stripUndefinedFields(stroke)),
+        })),
+      } : {}),
+    });
+    const change = itemsBefore
+      ? (rider: InputList) => content(mergeItems(itemsBefore, items, rider.items ?? []))
+      : content(items);
+    return editRider(bandId, riderId, change, {
       missing: i18n.t('bandErrors.technicalRiderNotFound'),
       failed: i18n.t('bandErrors.failedToUpdateStageplotData'),
     });

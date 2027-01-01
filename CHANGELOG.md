@@ -31,6 +31,21 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - Shared press kits: the logo is smaller and never cropped, videos fit on phones, the release date is written out,
   underlined text stays underlined, and your own name for the kit is no longer shown.
 - Shared press kits: "&" looks right in link previews.
+- Shared press kits: a failed download says so, and a kit whose text was deleted shows that it's empty.
+- Press kits: if one picture fails to upload, the others are still added, and you see which one failed and why.
+- Press kits: two bandmates can change pictures, links, videos and dates at the same time without undoing each other.
+- Technical riders: when two bandmates work on the same rider, stage items, notes and contact details from one no
+  longer disappear when the other saves, and what you are typing isn't lost.
+- Technical riders: after **Import**, the old notes no longer come back and overwrite the imported ones.
+- Technical riders: an item no longer jumps back while you drag it, and the name field of a new rider closes when you
+  are done.
+- Technical riders: members who can only read no longer see **Share**, and the print page no longer flashes "not found"
+  while it loads.
+- Shared riders and press kits: phone numbers written like "+47 (0)400 00 001" now call the right number.
+- Shared riders: a very long name no longer makes the page wider than the phone.
+- Trash: a restored setlist, tour, technical rider or press kit is put back on the gigs it was on.
+- Copying a link works on servers without https, for riders, the calendar feed and invites.
+- Admin: the delete button under **Users** stays inside the card on phones.
 
 ## [0.7.9] - 2027-01-01
 

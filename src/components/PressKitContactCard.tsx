@@ -39,7 +39,7 @@ export default function PressKitContactCard({ bandId, kit, canEdit }: Props) {
   };
 
   const saveLinks = async (next: string[]) => {
-    const error = await updateBandPressKit(bandId, kit.id, { links: next });
+    const error = await updateBandPressKit(bandId, kit.id, { links: next }, kit);
     if (error) toast.error(error);
     return !error;
   };

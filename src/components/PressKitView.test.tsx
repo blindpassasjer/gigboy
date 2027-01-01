@@ -6,6 +6,8 @@ import type { PressKit } from '../types';
 const mocks = vi.hoisted(() => ({
   updateBandPressKit: vi.fn(async () => null),
   saveBandPressKitText: vi.fn(async (_band: string, _kit: string, text: string) => text),
+  upload: vi.fn(async (_band: string, file: File) => ({ id: file.name, title: file.name, url: `/${file.name}`, mimeType: 'image/png', createdAt: 'z' })),
+  toastError: vi.fn(),
   zip: vi.fn<(payload: unknown) => Promise<Blob>>(async () => new Blob()),
   onUpdate: null as null | ((props: { editor: { getHTML: () => string } }) => void),
 }));
@@ -18,12 +20,14 @@ vi.mock('../context/BandsContext', () => ({
 }));
 vi.mock('../lib/dataClient', () => ({
   dataClient: {
-    bandPressKitImages: { list: async () => ['a', 'b', 'c'].map((id) => ({ id, title: id, url: `/${id}`, mimeType: 'image/png', createdAt: id })) },
+    bandPressKitImages: { upload: mocks.upload, list: async () => ['a', 'b', 'c'].map((id) => ({ id, title: id, url: `/${id}`, mimeType: 'image/png', createdAt: id })) },
     bandPressKitShares: { get: async () => null },
     bandGigs: { list: async () => [] },
   },
 }));
 vi.mock('../lib/pressKitZip', () => ({ generatePressKitZip: mocks.zip }));
+vi.mock('../utils/imageThumbnail', () => ({ createWebpThumbnail: async () => new Blob(), toUploadableImage: async (file: File) => file }));
+vi.mock('../utils/anchoredToast', () => ({ default: { success: vi.fn(), error: mocks.toastError } }));
 vi.mock('./OfflineButton', () => ({ default: () => null }));
 // The rich text editor needs a real browser; what matters here is what happens to its text.
 vi.mock('@tiptap/react', () => ({
@@ -68,7 +72,7 @@ describe('PressKitView saving', () => {
     expect(mocks.updateBandPressKit.mock.calls).toEqual([['b1', 'k1', {
       videoUrls: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
       selectedVideoUrls: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
-    }]]);
+    }, expect.objectContaining({ id: 'k1' })]]);
   });
 
   it('keeps a release name being typed when another part is saved', async () => {
@@ -88,13 +92,24 @@ describe('PressKitView saving', () => {
     rerender(view(kit({ presaveReleaseName: 'EP' })));
     expect(date).toHaveValue('2027-02-01');
     fireEvent.blur(date);
-    expect(mocks.updateBandPressKit.mock.calls).toEqual([['b1', 'k1', { presaveReleaseDate: '2027-02-01' }]]);
+    expect(mocks.updateBandPressKit.mock.calls).toEqual([['b1', 'k1', { presaveReleaseDate: '2027-02-01' }, expect.objectContaining({ id: 'k1' })]]);
   });
 
   it('adds the remaining images after the ones already put in order', async () => {
     render(view(kit({ imageIds: ['b', 'a'] })));
     fireEvent.click(await screen.findByLabelText('Select all'));
-    expect(mocks.updateBandPressKit.mock.calls).toEqual([['b1', 'k1', { imageIds: ['b', 'a', 'c'] }]]);
+    expect(mocks.updateBandPressKit.mock.calls).toEqual([['b1', 'k1', { imageIds: ['b', 'a', 'c'] }, expect.objectContaining({ id: 'k1' })]]);
+  });
+
+  it('adds the other pictures when one of them cannot be uploaded', async () => {
+    mocks.upload.mockImplementationOnce(async () => { throw new Error('File is too large.'); });
+    const { container } = render(view(kit({ imageIds: ['a'] })));
+    await act(async () => {});
+    const files = ['huge.png', 'fine.png'].map((name) => new File(['x'], name, { type: 'image/png' }));
+    fireEvent.change(container.querySelector('#pk-img-input')!, { target: { files } });
+    await waitFor(() => expect(mocks.updateBandPressKit).toHaveBeenCalled());
+    expect(mocks.updateBandPressKit.mock.calls).toEqual([['b1', 'k1', { imageIds: ['a', 'fine.png'] }, expect.objectContaining({ id: 'k1' })]]);
+    expect(mocks.toastError.mock.calls[0][0]).toBe('huge.png: File is too large.');
   });
 
   it('leaves unticked links out of the ZIP', async () => {

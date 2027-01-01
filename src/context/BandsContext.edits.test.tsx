@@ -130,6 +130,32 @@ describe('editing a list a bandmate has changed since it was loaded', () => {
     expect(server.rows.songLists[0]).toEqual({ id: 'l1', name: 'Better', songIds: ['a', 'theirs'] });
   });
 
+  it('keeps what a bandmate put on the stage while another thing was moved', async () => {
+    const vocals = { id: 'v', kind: 'vocals', label: 'Vocals', x: 0.1, y: 0.1 };
+    const bass = { id: 'b', kind: 'bass', label: 'Bass', x: 0.5, y: 0.5 };
+    server.rows.riders = [{ id: 'r1', name: 'Rider', items: [vocals], sortOrder: 0 }];
+    await ready();
+    server.rows.riders = [{ id: 'r1', name: 'Rider', items: [{ ...vocals, player: 'Kari' }, bass], sortOrder: 0 }];
+
+    const error = await run(() => api.updateBandInputListStageplotContent({
+      bandId: 'band-1', riderId: 'r1', items: [{ ...vocals, x: 0.9 }], itemsBefore: [vocals],
+    }));
+
+    expect(error).toBeNull();
+    expect(server.rows.riders[0].items).toEqual([{ ...vocals, x: 0.9, player: 'Kari' }, bass]);
+  });
+
+  it('adds a picture to a press kit without taking out the ones the bandmate added', async () => {
+    server.rows.pressKits = [{ id: 'k1', name: 'Kit', imageIds: ['a'] }];
+    await ready();
+    const shown = api.bandPressKitsByBandId['band-1'][0];
+    server.rows.pressKits = [{ id: 'k1', name: 'Kit', imageIds: ['a', 'theirs'] }];
+
+    await run(() => api.updateBandPressKit('band-1', 'k1', { imageIds: ['a', 'mine'] }, shown));
+
+    expect(server.rows.pressKits[0].imageIds).toEqual(['a', 'theirs', 'mine']);
+  });
+
   it('puts the list back and reports the error when the save fails', async () => {
     server.rows.setlists = [{ id: 's1', name: 'Main', songIds: ['a'] }];
     await ready();

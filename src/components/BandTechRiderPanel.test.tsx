@@ -1,12 +1,12 @@
 import { MemoryRouter } from 'react-router-dom';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InputList } from '../types';
 import BandTechRiderPanel from './BandTechRiderPanel';
 
 vi.mock('../context/BandsContext', () => ({
   useBands: () => ({
-    renameBandInputList: vi.fn(),
+    renameBandInputList: vi.fn(async () => null),
     updateBandInputListIcon: vi.fn(),
     setBandInputListPublicShare: vi.fn(),
     updateBandInputListContent: vi.fn(),
@@ -42,6 +42,28 @@ describe('BandTechRiderPanel', () => {
     rerender(<BandTechRiderPanel bandId="b1" bandName="Band" riders={riders} canEdit initialRiderId="r2" />);
     expect(screen.getByTestId('input-list').textContent).toBe('r2');
     expect(screen.getByTestId('stageplot').textContent).toBe('r2');
+  });
+
+  it('lets go of the name of a new rider once it is named', async () => {
+    const panel = (name: string) => (
+      <BandTechRiderPanel bandId="b1" bandName="Band" riders={[rider('r1', name)]} canEdit initialRiderId="r1" autoStartRenameToken={1} />
+    );
+    const { rerender } = render(panel('New rider'), { wrapper: MemoryRouter });
+    const field = screen.getByDisplayValue('New rider');
+    fireEvent.change(field, { target: { value: 'Main' } });
+    rerender(panel('New rider')); // saved or changed by a bandmate: a new object
+    expect(field).toHaveValue('Main');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    rerender(panel('Main'));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Main'));
+  });
+
+  it('offers sharing only to those who can edit', () => {
+    const panel = (canEdit: boolean) => <BandTechRiderPanel bandId="b1" bandName="Band" riders={[rider('r1', 'One')]} canEdit={canEdit} initialRiderId="r1" />;
+    const { rerender } = render(panel(true), { wrapper: MemoryRouter });
+    expect(screen.queryByText('Share')).toBeInTheDocument();
+    rerender(panel(false));
+    expect(screen.queryByText('Share')).not.toBeInTheDocument();
   });
 
   it('falls back to the first rider when the URL rider does not exist', () => {

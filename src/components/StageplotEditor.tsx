@@ -2,7 +2,7 @@ import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Maximize2, Plug, Plus, RotateCw, Trash2, Unplug, X, ZoomIn, ZoomOut } from 'lucide-react';
-import type { SongHandNoteDocument, Stageplot, StageplotItem } from '../types';
+import type { Stageplot, StageplotItem } from '../types';
 import { generateId } from '../lib/uuid';
 import {
   stageplotIconForKind,
@@ -31,7 +31,8 @@ interface StageplotEditorProps {
   canEdit: boolean;
   /** Which half to show on a phone, where the stage and the lists take turns. */
   phoneTab?: 'stage' | 'list';
-  onSaveContent: (items: StageplotItem[], drawingLayers: SongHandNoteDocument[]) => Promise<void>;
+  /** `before` is what the items were before this edit. */
+  onSaveContent: (items: StageplotItem[], before: StageplotItem[]) => Promise<void>;
 }
 
 const ITEM_DRAG_MIME = 'application/x-gigboy-stageplot-item-template';
@@ -452,7 +453,9 @@ export default function StageplotEditor({ stageplot, canEdit, phoneTab = 'stage'
   const itemsRef = useRef(items);
   /** Whether the press that is ending moved something, so that its click isn't taken for a tap. */
   const draggedRef = useRef(false);
-  const drawingLayers = useMemo(() => stageplot.drawingLayers ?? [], [stageplot.drawingLayers]);
+  /** While something is being moved, what comes in from outside waits, so it doesn't jump back. */
+  const draggingRef = useRef(false);
+  const waitingItemsRef = useRef<StageplotItem[] | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [category, setCategory] = useState(PALETTE_CATEGORIES[0].name);
   const [panel, setPanel] = useState<'item' | 'add' | null>(null);
@@ -463,14 +466,18 @@ export default function StageplotEditor({ stageplot, canEdit, phoneTab = 'stage'
     setItems(next);
   }, []);
 
-  useEffect(() => showItems(stageplot.items), [showItems, stageplot]);
+  const shownItems = stageplot.items;
+  useEffect(() => {
+    if (draggingRef.current) waitingItemsRef.current = shownItems;
+    else showItems(shownItems);
+  }, [showItems, shownItems]);
   useEffect(() => { setSelectedItemId(null); setPanel(null); }, [stageplot.id]);
 
-  const saveItems = useCallback((next: StageplotItem[]) => {
+  const saveItems = useCallback((next: StageplotItem[], before = itemsRef.current) => {
     showItems(next);
-    // The page says so when saving fails; the edit stays on screen for another try.
-    void onSaveContent(next, drawingLayers).catch(() => {});
-  }, [drawingLayers, onSaveContent, showItems]);
+    // The page says so when saving fails.
+    void onSaveContent(next, before).catch(() => {});
+  }, [onSaveContent, showItems]);
 
   const lists = useMemo(() => stageplotLists(items), [items]);
   const selectedItem = items.find((item) => item.id === selectedItemId);
@@ -570,7 +577,9 @@ export default function StageplotEditor({ stageplot, canEdit, phoneTab = 'stage'
     target.setPointerCapture(event.pointerId);
     const { clientX, clientY } = event;
     const patchFor = begin(start, rect);
+    const before = itemsRef.current;
     let latestItems: StageplotItem[] | null = null;
+    draggingRef.current = true;
 
     const move = (moveEvent: PointerEvent) => {
       const distance = Math.hypot(moveEvent.clientX - clientX, moveEvent.clientY - clientY);
@@ -585,7 +594,10 @@ export default function StageplotEditor({ stageplot, canEdit, phoneTab = 'stage'
       target.removeEventListener('pointerup', release);
       target.removeEventListener('pointercancel', release);
       draggedRef.current = latestItems !== null;
-      if (latestItems) saveItems(latestItems);
+      draggingRef.current = false;
+      if (latestItems) saveItems(latestItems, before);
+      else if (waitingItemsRef.current) showItems(waitingItemsRef.current);
+      waitingItemsRef.current = null;
     };
 
     target.addEventListener('pointermove', move);

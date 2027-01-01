@@ -5,7 +5,7 @@ import { bandRiders } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { removeNullish } from '../lib/serialize.js';
-import { insertTrashItem } from '../lib/trash.js';
+import { gigsWith, insertTrashItem } from '../lib/trash.js';
 
 type RiderRow = typeof bandRiders.$inferSelect;
 
@@ -137,7 +137,7 @@ bandRidersRouter.delete('/:id', requireBandEditor, async (req, res) => {
       res.status(404).json({ error: 'Rider not found.' });
       return;
     }
-    await insertTrashItem({ bandId }, 'technicalRider', toApi(existing[0]));
+    await insertTrashItem({ bandId }, 'technicalRider', { ...toApi(existing[0]), ...(await gigsWith('riderId', id)) });
     await db.delete(bandRiders).where(eq(bandRiders.id, id));
     res.json({});
   } catch (err) {

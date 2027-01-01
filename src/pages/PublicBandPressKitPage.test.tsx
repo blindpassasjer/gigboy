@@ -36,6 +36,11 @@ describe('the press kit page people are sent', () => {
     expect(screen.queryByText('My own name')).not.toBeInTheDocument();
   });
 
+  it('says so when there is nothing in the kit but an emptied text', async () => {
+    await open({ richText: '<p></p>' });
+    expect(screen.getByText('This press kit has no content yet.')).toBeInTheDocument();
+  });
+
   it('puts the first photo on top in large, and opens photos from small copies', async () => {
     const { container } = await open({}, [photo('a'), photo('b')]);
     expect(container.querySelector('.presskit-hero-image')).toHaveAttribute('src', '/a/large');
