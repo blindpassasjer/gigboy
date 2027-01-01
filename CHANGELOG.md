@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.11] - 2027-01-01
+
 ### Security
 - Technical riders: turning a public link off now ends it for good, as for press kits. **Share** makes a new link, and the
   old one stays closed. Links you have already sent out keep working until you turn them off.
