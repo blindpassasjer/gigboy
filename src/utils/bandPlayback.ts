@@ -1,3 +1,4 @@
+import type { OffBeat } from './feel';
 import { parseBeatsPerBar } from './metronome';
 
 /**
@@ -63,15 +64,23 @@ export interface CountInStep {
   beat: number;
   /** What to show, counting up: 1 2 3 4 in 4/4; null before the first beat. */
   label: number | null;
+  /** How many of the small beats after this beat have passed. */
+  offBeats: number;
 }
 
-/** Where the count-in is at `now`; null when there's none, or it's over. */
-export function countInAt(playback: SessionPlayback, now: number): CountInStep | null {
+/** Where the count-in is at `now`, with the song's small beats if it has any; null when there's
+ * none, or it's over. */
+export function countInAt(playback: SessionPlayback, now: number, offBeats: OffBeat[] = []): CountInStep | null {
   const start = countInStart(playback);
   if (start === null || !playback.running || playback.countInBeats <= 0 || now >= playback.downbeatAt!) return null;
-  const beat = Math.min(playback.countInBeats - 1, Math.floor((now - start) / beatMs(playback.bpm)));
-  if (beat < 0) return { beat: -1, label: null };
-  return { beat, label: (beat % playback.beatsPerBar) + 1 };
+  const position = (now - start) / beatMs(playback.bpm);
+  const beat = Math.min(playback.countInBeats - 1, Math.floor(position));
+  if (beat < 0) return { beat: -1, label: null, offBeats: 0 };
+  return {
+    beat,
+    label: (beat % playback.beatsPerBar) + 1,
+    offBeats: offBeats.filter((off) => position - beat >= off.at).length,
+  };
 }
 
 /**

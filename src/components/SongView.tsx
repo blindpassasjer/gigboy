@@ -438,7 +438,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             <LanguageBadge size="sm" code={song.language} />
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
             {song.tags?.map((t) => <span key={t} className="tag">{t}</span>)}
-            <SongMetaBadges song={song} counts={badgeCounts} />
+            <SongMetaBadges song={song} counts={badgeCounts} showTime />
             {(song.capo ?? 0) > 0 && (
               <span className="song-meta-badge" title={t('songView.capoNoteHint')}>
                 {t('songView.capoNote', { capo: song.capo })}
@@ -742,6 +742,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     <VisualMetronome
                       tempo={song.tempo}
                       timeSignature={song.timeSignature}
+                      feel={song.feel}
                       className="song-view-metronome"
                     />
                   </div>

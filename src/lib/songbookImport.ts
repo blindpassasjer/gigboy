@@ -1,3 +1,4 @@
+import { parseFeel } from '../utils/feel';
 import JSZip from 'jszip';
 import i18n from '../i18n';
 import type { Gig, GigStatus, InputList, PressKit, Setlist, SetlistBreak, Song, SongHandNoteDocument, SongList, StageplotItem, Tour } from '../types';
@@ -243,6 +244,7 @@ async function readBandFolder(zip: JSZip, folder: string): Promise<ImportBand> {
         preferredTranspose: meta ? num(meta.preferredTranspose) : undefined,
         tempo: meta ? num(meta.tempo) : draft.tempo,
         timeSignature: meta ? str(meta.timeSignature) : draft.timeSignature,
+        feel: meta ? parseFeel(meta.feel) : undefined,
         date: meta ? str(meta.date) : undefined,
         durationSeconds: meta ? num(meta.durationSeconds) : undefined,
         scrollSeconds: meta ? num(meta.scrollSeconds) : undefined,

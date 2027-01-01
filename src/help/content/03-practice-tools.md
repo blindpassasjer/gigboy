@@ -9,7 +9,7 @@ The tools in the **Settings and tools** row on every song page puts the things y
 
 ![The Tempo panel, a metronome.](tool-metronome)
 
-Press play to start the beat. It starts at the song's own BPM. Slide the ruler to change the tempo, tap the number to type one, or press **Tap** in time with the band. There's a pad for each beat of the bar, and it lights as it plays; tap a pad to make that beat accented, normal, soft or silent. The notes beside **Tap** add clicks between the beats (eighths, triplets or sixteenths), and the speaker button turns the click on or off.
+Press play to start the beat. It starts at the song's own BPM. Slide the ruler to change the tempo, tap the number to type one, or press **Tap** in time with the band. There's a pad for each beat of the bar, and it lights as it plays; tap a pad to make that beat accented, normal, soft or silent. The notes beside **Tap** add small beats in between (eighths, triplets, sixteenths or swing), and the speaker button turns the click on or off. The small beats sit under the pads (1 e & a) and start out soft, following the song's **Feel**. Tap one to change how loud it is, just like a pad: silence the main beats to practise against the offbeats.
 
 ## Tuner
 

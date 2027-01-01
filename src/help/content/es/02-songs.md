@@ -52,7 +52,7 @@ Pulsa el lápiz junto al título, o **Editar** en la página de la canción.
 
 ![El formulario de la canción.](song-edit)
 
-Rellena título, artista, quién escribió la música y la letra (**Música**, **Letra**), idioma, tonalidad, BPM, compás, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción.
+Rellena título, artista, quién escribió la música y la letra (**Música**, **Letra**), idioma, tonalidad, BPM, compás, ritmo, duración y etiquetas. Añade un enlace de YouTube o Spotify para tener un pequeño reproductor en la barra de herramientas de la canción. **Ritmo** le dice a la banda cómo contar entre los tiempos: **Recto**, **Corcheas sincopadas** (1 & 2 &), **Semicorcheas sincopadas** (1 e & a) o **Swing / shuffle**. Aparece junto al compás en la página de la canción, y el metrónomo, la cuenta y el clic del modo concierto añaden los tiempos pequeños.
 
 Los botones **− / +** junto a la tonalidad fijan el transporte de la banda para la canción: todos la ven en esa tonalidad, igual que al mover **Tono** en la página de la canción. La partitura en sí no cambia.
 

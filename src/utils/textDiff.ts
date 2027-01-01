@@ -63,6 +63,7 @@ const FIELD_LABELS: Record<string, string> = {
   key: 'Key',
   tempo: 'Tempo',
   timeSignature: 'Time signature',
+  feel: 'Feel',
 };
 
 function displayValue(value: unknown): string {

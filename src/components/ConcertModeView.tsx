@@ -49,6 +49,7 @@ import { transposeKey, type ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { clampScrollSeconds, SCROLL_SECONDS_MAX, SCROLL_SECONDS_MIN } from '../lib/songScroll';
+import { offBeatsFor } from '../utils/feel';
 import { parsePause, pauseSeconds } from '../utils/scrollPause';
 import {
   countInAt, countInStart, makeTimeline, openHoldBetween, placeAt, planCountIn, playbackSeconds, secondsAt,
@@ -2524,6 +2525,7 @@ export default function ConcertModeView({
           key={currentSong.id /* each song starts its own bar */}
           tempo={currentSong.tempo}
           timeSignature={currentSong.timeSignature}
+          feel={currentSong.feel}
           flash={pulse}
           audioContext={clickSound ? clickAudio : null}
           downbeatColor={downbeatColorCss(user?.preferences?.concertDownbeatColor)}
@@ -2537,6 +2539,7 @@ export default function ConcertModeView({
           playback={playback}
           clock={bandClock}
           chart={contentRef}
+          offBeats={offBeatsFor(currentSong.feel, currentSong.timeSignature)}
           onCancel={sessionMode === 'follow' ? undefined : () => publishPlayback(null)}
         />
       )}

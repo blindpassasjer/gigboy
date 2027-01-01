@@ -8,6 +8,16 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- Songs can have a **Feel** next to the time signature: straight, syncopated 8ths (1 & 2 &), syncopated 16ths (1 e & a)
+  or swing / shuffle. The song page shows it with the time signature, and the metronome, the count-in and concert mode's
+  click add the small beats between 1, 2, 3, 4. The flash in concert mode stays on the main beats.
+- Metronome: the small beats are now buttons under the beat pads. Tap one to make it accented, normal, soft or silent,
+  so you can silence the main beats and practise against the offbeats. There is a swing setting too.
+
+### Changed
+- Metronome: silencing a beat no longer silences the small beats after it.
+
 ### Fixed
 - The installed app now turns with the device. On Android tablets it stayed upright in landscape, in a narrow strip in
   the middle of the screen. An app that is already installed picks this up by itself after a while, or at once if you

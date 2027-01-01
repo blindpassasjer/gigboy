@@ -52,7 +52,7 @@ Aperte o lápis ao lado do título, ou **Editar** na página da música.
 
 ![O formulário da música.](song-edit)
 
-Preencha título, artista, quem fez a música e a letra (**Música**, **Letra**), idioma, tom, BPM, fórmula de compasso, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música.
+Preencha título, artista, quem fez a música e a letra (**Música**, **Letra**), idioma, tom, BPM, fórmula de compasso, levada, duração e tags. Adicione um link do YouTube ou Spotify para ter um pequeno player na barra de ferramentas da música. **Levada** diz à banda como contar entre os tempos: **Reta**, **Colcheias sincopadas** (1 & 2 &), **Semicolcheias sincopadas** (1 e & a) ou **Swing / shuffle**. Ela aparece ao lado da fórmula de compasso na página da música, e o metrônomo, a contagem e o clique do modo show acrescentam os tempos pequenos.
 
 Os botões **− / +** ao lado do tom definem a transposição da banda para a música: todos a veem nesse tom, como ao mudar o **Tom** na página da música. A cifra em si não é alterada.
 

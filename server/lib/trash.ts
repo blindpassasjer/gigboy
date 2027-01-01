@@ -205,6 +205,7 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
           preferredTranspose: (payload.preferredTranspose as number | undefined) ?? null,
           tempo: (payload.tempo as number | undefined) ?? null,
           timeSignature: (payload.timeSignature as string | undefined) ?? null,
+          feel: (payload.feel as string | undefined) ?? null,
           date: (payload.date as string | undefined) ?? null,
           durationSeconds: (payload.durationSeconds as number | undefined) ?? null,
           scrollSeconds: (payload.scrollSeconds as number | undefined) ?? null,

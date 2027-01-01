@@ -19,6 +19,7 @@ function songMetaLine(song: Song): string {
   if (song.capo && song.capo > 0) parts.push(i18n.t('songView.capoNote', { capo: song.capo }));
   if (song.tempo) parts.push(i18n.t('setlistPages.metaBpm', { tempo: song.tempo }));
   if (song.timeSignature) parts.push(song.timeSignature);
+  if (song.feel) parts.push(i18n.t(`feel.${song.feel}`));
   if (song.durationSeconds) parts.push(formatDuration(song.durationSeconds));
   return parts.join(' · ');
 }

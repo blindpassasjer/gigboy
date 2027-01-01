@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { Song } from '../types';
 import { loadSongRevisions, restoreSongRevision, type SongRevision } from '../lib/songRevisions';
+import { parseFeel } from '../utils/feel';
 import { diffLines, fieldChanges } from '../utils/textDiff';
 import { showConfirmToast } from '../utils/toastDialogs';
 import toast from '../utils/anchoredToast';
@@ -12,12 +13,18 @@ import { useTranslation } from 'react-i18next';
 /** Field labels arrive in English from the server and from `fieldChanges`; show them in the UI language. */
 const FIELD_LABEL_KEYS: Record<string, string> = {
   Title: 'title', Artist: 'artist', 'Music by': 'composer', 'Lyrics by': 'lyricist', Language: 'language', Languages: 'languages', Tags: 'tags',
-  'Lyrics & chords': 'lyrics', Capo: 'capo', Key: 'key', Tempo: 'tempo', 'Time signature': 'timeSignature', Date: 'date', Duration: 'duration',
+  'Lyrics & chords': 'lyrics', Capo: 'capo', Key: 'key', Tempo: 'tempo', 'Time signature': 'timeSignature', Feel: 'feel', Date: 'date', Duration: 'duration',
 };
 
 function fieldLabel(label: string): string {
   const key = FIELD_LABEL_KEYS[label];
   return key ? i18n.t(`songHistory.fields.${key}`) : label;
+}
+
+/** A value as shown: a feel is stored as a keyword, the rest as people typed it. */
+function fieldValue(label: string, value: string): string {
+  const feel = label === 'Feel' ? parseFeel(value) : undefined;
+  return feel ? i18n.t(`feel.${feel}`) : value;
 }
 
 interface Props {
@@ -134,8 +141,8 @@ export default function SongHistoryPanel({ bandId, song, canRestore, onRestored 
                       {metaChanges.map((change) => (
                         <tr key={change.label}>
                           <th>{fieldLabel(change.label)}</th>
-                          <td className="song-history-before">{change.before}</td>
-                          <td className="song-history-after">{change.after}</td>
+                          <td className="song-history-before">{fieldValue(change.label, change.before)}</td>
+                          <td className="song-history-after">{fieldValue(change.label, change.after)}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -1,3 +1,4 @@
+import type { SongFeel } from '../utils/feel';
 export interface SongListCategory {
   id: string;
   name: string;
@@ -252,6 +253,8 @@ export interface Song {
   preferredTranspose?: number;
   tempo?: number;
   timeSignature?: string;
+  /** How it's counted between the beats; absent = straight. */
+  feel?: SongFeel;
   sortOrder?: number;
   /** Free-form, user-editable date for the song itself (written/learned/last performed),
    * as YYYY-MM-DD — distinct from `createdAt`/`updatedAt`, which track this record's own

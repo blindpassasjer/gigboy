@@ -52,7 +52,7 @@ Trykk på blyanten ved tittelen, eller **Rediger** på sangsiden.
 
 ![Sangskjemaet.](song-edit)
 
-Fyll inn tittel, artist, hvem som skrev musikken og teksten (**Musikk**, **Tekst**), språk, toneart, BPM, taktart, varighet og stikkord. Legg til en YouTube- eller Spotify-lenke for å få en liten spiller i sangens verktøylinje.
+Fyll inn tittel, artist, hvem som skrev musikken og teksten (**Musikk**, **Tekst**), språk, toneart, BPM, taktart, rytme, varighet og stikkord. Legg til en YouTube- eller Spotify-lenke for å få en liten spiller i sangens verktøylinje. **Rytme** forteller bandet hvordan det telles mellom slagene: **Rett**, **Synkoperte åttendedeler** (1 & 2 &), **Synkoperte sekstendedeler** (1 e & a) eller **Swing / shuffle**. Den står ved taktarten på sangsiden, og metronomen, inntellingen og klikket i konsertmodus legger til de små slagene.
 
 Knappene **− / +** ved tonearten setter bandets transponering for sangen: alle ser den i den tonearten, akkurat som når du flytter **Toneart** på sangsiden. Selve arket endres ikke.
 

@@ -9,7 +9,7 @@ Verktøyene i raden **Innstillinger og verktøy** på hver sangside gjør det du
 
 ![Tempo-panelet, en metronom.](tool-metronome)
 
-Trykk på play for å starte slaget. Det starter på sangens egen BPM. Dra linjalen sidelengs for å endre tempoet, trykk på tallet for å skrive inn et, eller trykk på **Tapp** i takt med bandet. Det er en flate for hvert slag i takten, og den lyser når slaget spilles; trykk på en flate for å gjøre slaget aksentuert, normalt, svakt eller stille. Notene ved siden av **Tapp** legger til klikk mellom slagene (åttendedeler, trioler eller sekstendedeler), og høyttalerknappen slår klikket av eller på.
+Trykk på play for å starte slaget. Det starter på sangens egen BPM. Dra linjalen sidelengs for å endre tempoet, trykk på tallet for å skrive inn et, eller trykk på **Tapp** i takt med bandet. Det er en flate for hvert slag i takten, og den lyser når slaget spilles; trykk på en flate for å gjøre slaget aksentuert, normalt, svakt eller stille. Notene ved siden av **Tapp** legger til små slag imellom (åttendedeler, trioler, sekstendedeler eller swing), og høyttalerknappen slår klikket av eller på. De små slagene ligger under flatene (1 e & a) og er svake til å begynne med, etter sangens **Rytme**. Trykk på et for å endre hvor kraftig det er, akkurat som en flate: gjør hovedslagene stille for å øve mot de små slagene.
 
 ## Stemmeapparat
 
