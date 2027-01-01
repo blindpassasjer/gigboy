@@ -1151,8 +1151,6 @@
     "scrollSlower": "Scroll slower",
     "scrollFaster": "Scroll faster",
     "waitingForTap": "Waiting: tap to carry on",
-    "scrollingAgainIn_one": "Scrolling again in {{count}} second",
-    "scrollingAgainIn_other": "Scrolling again in {{count}} seconds",
     "chordSize": "Chord size",
     "smallerChords": "Smaller chords",
     "largerChords": "Larger chords",
