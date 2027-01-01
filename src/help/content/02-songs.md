@@ -25,7 +25,7 @@ You have three ways to get a song in:
 
 - **Write it**: press **New song** at the top of the Library and fill in the form (see [Writing a song](#writing-a-song)).
 - **Import files**: press **Import** at the top of the Library ("Import song files or a zip backup"). Drop in ChordPro or OnSong files, or a whole `.zip` backup or SongbookPro backup (`.sbpbackup`), and Gigboy converts them.
-- **Paste a chart** — paste a chord sheet from Ultimate Guitar, Chordify or CifraClub into the lyrics box and Gigboy converts it to ChordPro. Chords written in solfège (Do Re Mi) are recognised too.
+- **Paste a chart** — paste a chord sheet from Ultimate Guitar, Chordify or CifraClub into the lyrics box and Gigboy converts it to ChordPro. Chords written in solfège (Do Re Mi) are recognised too. **Find chords online**, just above the lyrics box, opens a search for the song on Ultimate Guitar, Nortabs or LaCuerda in a new tab, so you can copy a chart there.
 
 > **Tip:** Choose a list under **Save to song list** on the form, or add the song while you are looking at a songlist, to file it straight away.
 

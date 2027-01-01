@@ -25,7 +25,7 @@ Der er tre måder at få en sang ind på:
 
 - **Skriv den**: tryk på **Ny sang** øverst i Biblioteket, og udfyld formularen (se [Skriv en sang](#skriv-en-sang)).
 - **Importér filer**: tryk på **Importér** øverst i Biblioteket ("Importér sangfiler eller en zip-sikkerhedskopi"). Slip ChordPro- eller OnSong-filer ind, eller en hel `.zip`-sikkerhedskopi eller en SongbookPro-sikkerhedskopi (`.sbpbackup`), så konverterer Gigboy dem.
-- **Indsæt et ark**: indsæt et akkordark fra Ultimate Guitar, Chordify eller CifraClub i tekstfeltet, så konverterer Gigboy det til ChordPro. Akkorder skrevet i solfège (Do Re Mi) genkendes også.
+- **Indsæt et ark**: indsæt et akkordark fra Ultimate Guitar, Chordify eller CifraClub i tekstfeltet, så konverterer Gigboy det til ChordPro. Akkorder skrevet i solfège (Do Re Mi) genkendes også. **Find akkorder på nettet**, lige over tekstfeltet, åbner en søgning efter sangen på Ultimate Guitar, Nortabs eller LaCuerda i en ny fane, så du kan kopiere et ark der.
 
 > **Tip:** Vælg en liste under **Gem i sangliste** i formularen, eller tilføj sangen, mens du ser en sangliste, så ligger den det rigtige sted med det samme.
 

@@ -10,6 +10,7 @@ import { Button } from './ui/Button';
 import PageHeader from './ui/PageHeader';
 import ChordDisplay from './ChordDisplay';
 import ChordProToolbar from './ChordProToolbar';
+import FindChordsOnline from './FindChordsOnline';
 import TabDisplay from './TabDisplay';
 import TabSequencerModal from './TabSequencerModal';
 import { LANGUAGE_NAMES } from '../utils/languages';
@@ -872,6 +873,8 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
             </div>
           )}
         </div>
+
+        {mode === 'add' && <FindChordsOnline title={title} artist={artist} />}
 
         <div className="form-field form-field--full">
           <div className="chordpro-label-row">

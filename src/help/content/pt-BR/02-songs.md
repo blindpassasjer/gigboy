@@ -25,7 +25,7 @@ Há três formas de incluir uma música:
 
 - **Escrever**: aperte **Nova música** no topo da Biblioteca e preencha o formulário (veja [Escrevendo uma música](#escrevendo-uma-musica)).
 - **Importar arquivos**: aperte **Importar** no topo da Biblioteca ("Importar arquivos de música ou um backup zip"). Solte arquivos ChordPro ou OnSong, ou um backup `.zip` inteiro ou um backup do SongbookPro (`.sbpbackup`), e o Gigboy os converte.
-- **Colar uma cifra**: cole uma cifra do Ultimate Guitar, Chordify ou CifraClub na caixa da letra e o Gigboy a converte para ChordPro. Acordes escritos em solfejo (Dó Ré Mi) também são reconhecidos.
+- **Colar uma cifra**: cole uma cifra do Ultimate Guitar, Chordify ou CifraClub na caixa da letra e o Gigboy a converte para ChordPro. Acordes escritos em solfejo (Dó Ré Mi) também são reconhecidos. **Buscar cifras na internet**, logo acima da caixa da letra, abre uma busca da música no Ultimate Guitar, Nortabs ou LaCuerda em uma nova aba, para você copiar uma cifra de lá.
 
 > **Dica:** Escolha uma lista em **Salvar na lista de músicas** no formulário, ou adicione a música enquanto estiver vendo uma lista de músicas, para já deixá-la organizada.
 

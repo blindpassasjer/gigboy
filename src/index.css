@@ -5177,6 +5177,26 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 }
 .preview-toggle:hover { background: var(--accent); color: #fff; }
 
+/* New song: links that search the chord sites in a new tab. */
+.find-chords-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.find-chords-row input { flex: 1 1 14rem; width: auto; min-width: 0; }
+.find-chords-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.find-chords-sites .preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  text-decoration: none;
+}
+
 .form-submit-inline {
   min-height: auto;
   padding: var(--space-2xs) var(--space-md);

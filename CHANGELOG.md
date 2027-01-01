@@ -8,6 +8,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Find chords online** on the New song page: type a song, or use the title and artist you've filled in, and open
+  the search on Ultimate Guitar, Nortabs or LaCuerda in a new tab. Copy a chart there and paste it into Gigboy, which
+  converts it as before. Gigboy doesn't fetch anything from these sites itself.
+- Pasted charts with Norwegian and Danish section names (Vers, Refreng, Omkvæd, Mellomspill) get proper sections.
+
 ## [0.7.8] - 2026-12-31
 
 ### Added

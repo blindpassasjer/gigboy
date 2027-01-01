@@ -349,4 +349,10 @@ describe('songwriter credits (composer / lyricist)', () => {
     expect(parsed.composer).toBe('Jane Doe');
     expect(parsed.lyricist).toBe('Jane Doe');
   });
+
+  it('reads Norwegian section names', () => {
+    const { chordpro } = parsePastedSong('Vers 1:\nG     Hm\nEn liten sang\n\nRefreng:\nC     D\nSyng den med meg');
+    expect(chordpro).toContain('{start_of_verse: Vers 1}');
+    expect(chordpro).toContain('{start_of_chorus: Refreng}');
+  });
 });

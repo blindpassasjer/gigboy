@@ -52,13 +52,13 @@ function detectLikelySource(text: string): string | undefined {
 
 // Section label → ChordPro section type mapping (verse / chorus / bridge / null=generic)
 const SECTION_TYPE_MAP: Array<[RegExp, string | null]> = [
-  [/^(verse|verso|estrofa|copla|strophe|stanza|couplet|parte|parte\s+\d+|primeira\s+parte|segunda\s+parte)(\s+\d+)?$/i, 'verse'],
-  [/^(chorus|coro|refrain|refrán|refr[oã]o|estribillo)(\s+\d+)?$/i, 'chorus'],
+  [/^(verse|vers|verso|estrofa|copla|strophe|stanza|couplet|parte|parte\s+\d+|primeira\s+parte|segunda\s+parte)(\s+\d+)?$/i, 'verse'],
+  [/^(chorus|coro|refreng|omkved|omkvæd|refrain|refrán|refr[oã]o|estribillo)(\s+\d+)?$/i, 'chorus'],
   [/^pre[ -.]?(chorus|coro|refr[oã]o|estribillo)(\s+\d+)?$/i, 'chorus'],
   [/^post[ -.]?(chorus|coro|refr[oã]o|estribillo)(\s+\d+)?$/i, 'chorus'],
   [/^(bridge|ponte|puente|middle[- ]?8?)(\s+\d+)?$/i, 'bridge'],
   [/^(hook)(\s+\d+)?$/i, 'chorus'],
-  [/^(intro|outro|solo|interlude|interludio|coda|tag|instrumental|breakdown)(\s+\d+)?$/i, null],
+  [/^(intro|outro|solo|interlude|interludio|mellomspill|mellemspil|coda|tag|instrumental|breakdown)(\s+\d+)?$/i, null],
 ];
 
 function getSectionType(label: string): string | null | undefined {
