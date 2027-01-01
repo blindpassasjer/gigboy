@@ -2,6 +2,7 @@ import type { Response } from 'express';
 import multer from 'multer';
 import type { pressKitImages } from '../db/schema.js';
 import type { localStorageAdapter } from '../storage/localStorageAdapter.js';
+import { withoutLocation } from './photoLocation.js';
 import { sendStream } from './sendFile.js';
 import { UPLOAD_FORM_LIMITS } from './uploadLimits.js';
 import { removeNullish } from './serialize.js';
@@ -74,6 +75,27 @@ export function pressKitImageToApi(row: PressKitImageRow, urlBase: string) {
     createdAt: row.createdAt.toISOString(),
     createdBy: row.createdBy ?? undefined,
   });
+}
+
+/**
+ * Sends a stored image to someone outside the band, without the place it was taken. New uploads are
+ * stored without it (see routes/bandPressKitImages.ts), but older ones still have it.
+ */
+export async function sendPublicImage(
+  res: Response,
+  storageAdapter: typeof localStorageAdapter,
+  storageKey: string,
+  mimeType: string,
+): Promise<void> {
+  const file = await storageAdapter.read(storageKey);
+  if (!file) {
+    res.status(404).json({ error: 'Image file not found.' });
+    return;
+  }
+  const chunks: Buffer[] = [];
+  for await (const chunk of file.stream) chunks.push(chunk as Buffer);
+  res.set({ 'Content-Type': mimeType, 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff' });
+  res.send(withoutLocation(Buffer.concat(chunks)));
 }
 
 /** Streams a stored press-kit image (full or thumb) to the response, or 404s. */

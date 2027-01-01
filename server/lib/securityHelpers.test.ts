@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { httpUrlList, httpUrlOrNull } from './safeUrl.js';
+import { mergeRichText } from './mergeRichText.js';
 import { renderPressKitOgHtml } from './pressKitOg.js';
 import { inlineScriptHashes, securityHeaders } from '../middleware/securityHeaders.js';
 import { rateLimitKey } from '../middleware/rateLimit.js';
@@ -9,6 +10,35 @@ import { parsePressKitMedia } from '../../src/utils/pressKitMedia.js';
 import { requireSameOriginWrites } from '../middleware/sameOrigin.js';
 import type { NextFunction, Request, Response } from 'express';
 import type { PublicPressKitData } from '../routes/publicPressKits.js';
+
+describe('texts made to keep the server busy', () => {
+  const quick = (work: () => unknown) => {
+    const start = performance.now();
+    work();
+    expect(performance.now() - start).toBeLessThan(1000);
+  };
+
+  it('are merged and stripped without holding up everyone else', () => {
+    for (const text of ['<'.repeat(200_000), '<a'.repeat(100_000), '<a "'.repeat(50_000), '<hr>'.repeat(50_000)]) {
+      quick(() => mergeRichText('<p>Was</p>', text, '<p>Is</p>'));
+      quick(() => renderPressKitOgHtml('<html><head></head></html>', { bandName: 'B', bandLogo: null, images: [], tourDates: [], kit: { richText: text } } as unknown as PublicPressKitData, 'https://x', 'https://x'));
+    }
+  });
+});
+
+describe('search engines', () => {
+  it('are told to leave shared links alone, but not the front page', () => {
+    const robots = (path: string) => {
+      const sent: Record<string, string> = {};
+      securityHeaders(null)({ path } as Request, { setHeader: (name: string, value: string) => { sent[name] = value; } } as unknown as Response, () => undefined);
+      return sent['X-Robots-Tag'];
+    };
+    for (const path of ['/public/press-kit/t', '/public/bands/b/riders/r', '/api/public/press-kits/t', '/band-invite/i']) {
+      expect(robots(path), path).toBe('noindex');
+    }
+    expect(robots('/')).toBeUndefined();
+  });
+});
 
 describe('safeUrl', () => {
   it('keeps http(s) links and scheme-less ones the editor reads as https', () => {

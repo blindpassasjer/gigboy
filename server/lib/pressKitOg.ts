@@ -12,7 +12,8 @@ export function escapeHtml(value: string): string {
 
 function stripHtml(html: string): string {
   return html
-    .replace(/<[^>]*>/g, ' ')
+    // Not `[^>]*`: on a text of only `<` that reads to the end again from every one of them.
+    .replace(/<[^<>]*>/g, ' ')
     // The text is escaped again on its way into the page. `&amp;` goes last, or `&amp;lt;` would become `<`.
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')

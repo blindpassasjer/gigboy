@@ -40,7 +40,7 @@ export interface Answer {
 /** Serves routers over real HTTP. Who is asking goes by name instead of a session. */
 export async function serve(routes: Record<string, Router>) {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '5mb' })); // as in index.ts
   app.use((req, _res, next) => {
     req.userId = req.header('x-user-id') ?? undefined;
     next();

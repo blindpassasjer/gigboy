@@ -17,6 +17,13 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   **Download** are right there. Photos open large when you press them, and the page loads much smaller copies. The
   originals are what people download.
 
+### Security
+- Photos on shared press kits no longer tell where they were taken. Phones write the place into every picture, and the
+  originals people download still had it. It is taken out of new uploads, and out of older ones when they are shared.
+- A press kit text made for it could freeze the server for everyone, when saved or when its shared link was opened.
+  Texts can now be 200,000 characters at most.
+- Search engines are asked not to list shared riders, shared press kits and invite links.
+
 ### Fixed
 - Press kits from **Import data** arrived with only their name on a real server.
 - Press kits: reloading a press kit, or opening it from a bookmark, could end in "Something went wrong".

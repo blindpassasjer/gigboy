@@ -161,6 +161,17 @@ describe('deleting and restoring', () => {
     expect(pressKit.richText).toBe('<p>One!</p><p>Two!</p>');
   });
 
+  it('refuses a press kit text no one could have written, and keeps the one there was', async () => {
+    const id = (await ok('POST', 'press-kits', { name: 'Festival', richText: '<p>One</p>' })).pressKit.id;
+    const endless = '<'.repeat(200_001);
+    for (const body of [{ richText: endless }, { richText: '<p>x</p>', richTextBase: endless }]) {
+      expect((await app.call('editor', 'PUT', `${B}/press-kits/${id}`, body)).status).toBe(413);
+    }
+    expect((await app.call('editor', 'POST', `${B}/press-kits`, { richText: endless })).status).toBe(413);
+    const { pressKits } = await ok('GET', 'press-kits');
+    expect(pressKits.find((kit: { id: string }) => kit.id === id).richText).toBe('<p>One</p>');
+  });
+
   it('brings a press kit back at the link already sent out, but not one that was turned off', async () => {
     const id = (await ok('POST', 'press-kits', { name: 'Festival' })).pressKit.id;
     const off = (await ok('POST', `press-kits/${id}/share`)).share.token;
