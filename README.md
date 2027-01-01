@@ -107,6 +107,8 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
 - **Press kits, technical riders, stage plots** — build them once, share via a public link, with
   OG-tag previews that look right when pasted into a booking email or Discord; pick the upcoming
   gigs a press kit lists and they appear as dates on its shared page
+- **One page for the sound engineer** — a technical rider prints, or saves as a PDF, as a single A4
+  page with the stage, input list, monitor mixes and contact
 - **Concert Mode** — a stripped-down, phone-first performance view: one-line song header, text
   size controls, paged or continuous scrolling with hands-free autoscroll, a silent BPM pulse,
   page-turner pedal support, a tuner in the menu, and a settings cog for the rest (all remembered
