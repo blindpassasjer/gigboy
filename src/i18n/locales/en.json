@@ -1274,6 +1274,8 @@
     "allGigs": "All gigs",
     "titleRequired": "Give the gig a title.",
     "endAfterStart": "The end time must be after the start.",
+    "getInBeforeStart": "The get-in must be before the show starts.",
+    "soundCheckBeforeStart": "The sound check must be before the show starts.",
     "updated": "Gig updated.",
     "added": "Gig added.",
     "saveFailed": "Failed to save gig.",
@@ -1383,19 +1385,7 @@
     "songLists": "Song lists",
     "addSongList": "Add a song list…",
     "noSongLists": "No song lists in the band yet",
-    "removeItem": "Remove {{name}}",
-    "availability": {
-      "question": "Can you make it?",
-      "title": "Who’s in",
-      "yes": "Yes",
-      "maybe": "Maybe",
-      "no": "No",
-      "none": "Not answered",
-      "you": "{{name}} (you)",
-      "clear": "Tap again to clear your answer",
-      "summary": "{{yes}} yes · {{maybe}} maybe · {{no}} no · {{none}} not answered",
-      "saveFailed": "Could not save your answer."
-    }
+    "removeItem": "Remove {{name}}"
   },
   "bandMembers": {
     "removeConfirm": "Remove {{name}} from {{band}}? They need a new invite link to come back.",
@@ -1911,9 +1901,9 @@
     "noSpace": "There isn't enough free space on this device for \"{{name}}\".",
     "gone": "\"{{name}}\" no longer exists.",
     "title": "Offline",
-    "description": "Gigs, setlists, songlists, tech riders and press kits saved on this device. They open without a connection and update themselves when you're online.",
+    "description": "Setlists, songlists, tech riders and press kits saved on this device. They open without a connection and update themselves when you're online.",
     "unsupported": "This browser can't save anything for offline use. Gigboy has to be opened over HTTPS for that.",
-    "empty": "Nothing saved yet. Press Offline on a gig, setlist, songlist, tech rider or press kit.",
+    "empty": "Nothing saved yet. Press Offline on a setlist, songlist, tech rider or press kit.",
     "recordings": "Include recordings",
     "recordingsHint": "Turn off to save space and mobile data. Charts, notes and PDFs are always saved.",
     "total": "{{size}} in total",

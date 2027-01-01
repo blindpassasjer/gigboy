@@ -1096,6 +1096,8 @@
     "allGigs": "Alle konserter",
     "titleRequired": "Gi konserten en tittel.",
     "endAfterStart": "Sluttiden må være etter starttiden.",
+    "getInBeforeStart": "Get-in må være før konserten starter.",
+    "soundCheckBeforeStart": "Lydsjekken må være før konserten starter.",
     "updated": "Konserten er oppdatert.",
     "added": "Konserten er lagt til.",
     "saveFailed": "Kunne ikke lagre konserten.",
@@ -1205,19 +1207,7 @@
     "songLists": "Sanglister",
     "addSongList": "Legg til en sangliste …",
     "noSongLists": "Ingen sanglister i bandet ennå",
-    "removeItem": "Fjern {{name}}",
-    "availability": {
-      "question": "Kan du?",
-      "title": "Hvem er med",
-      "yes": "Ja",
-      "maybe": "Kanskje",
-      "no": "Nei",
-      "none": "Ikke svart",
-      "you": "{{name}} (deg)",
-      "clear": "Trykk igjen for å fjerne svaret ditt",
-      "summary": "{{yes}} ja · {{maybe}} kanskje · {{no}} nei · {{none}} ikke svart",
-      "saveFailed": "Kunne ikke lagre svaret ditt."
-    }
+    "removeItem": "Fjern {{name}}"
   },
   "bandMembers": {
     "removeConfirm": "Fjerne {{name}} fra {{band}}? De trenger en ny invitasjonslenke for å komme tilbake.",
@@ -1911,9 +1901,9 @@
     "noSpace": "Det er ikke nok ledig plass på denne enheten til «{{name}}».",
     "gone": "«{{name}}» finnes ikke lenger.",
     "title": "Offline",
-    "description": "Konserter, settlister, sanglister, tekniske ridere og pressekit som er lagret på denne enheten. De åpnes uten nett og oppdaterer seg selv når du er på nett.",
+    "description": "Settlister, sanglister, tekniske ridere og pressekit som er lagret på denne enheten. De åpnes uten nett og oppdaterer seg selv når du er på nett.",
     "unsupported": "Denne nettleseren kan ikke lagre noe for offline bruk. Da må Gigboy åpnes over HTTPS.",
-    "empty": "Ingenting er lagret ennå. Trykk på Offline på en konsert, settliste, sangliste, teknisk rider eller et pressekit.",
+    "empty": "Ingenting er lagret ennå. Trykk på Offline på en settliste, sangliste, teknisk rider eller et pressekit.",
     "recordings": "Ta med opptak",
     "recordingsHint": "Slå av for å spare plass og mobildata. Besifringer, notater og PDF-er lagres alltid.",
     "total": "{{size}} totalt",

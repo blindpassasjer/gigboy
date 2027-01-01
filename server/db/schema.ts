@@ -260,9 +260,8 @@ export const gigs = pgTable(
 );
 
 /**
- * One member's answer to "can you make it?" for one gig or rehearsal: 'yes', 'no' or 'maybe'.
- * No row means the member hasn't answered. Rows of members who later leave the band are kept but
- * not listed (the API joins band_members), so they reappear if the member rejoins.
+ * No longer used: members' yes / no / maybe answers to gigs, a feature removed after 0.7.8. The
+ * table stays for a few releases so nobody's answers are lost if the feature comes back.
  */
 export const gigAvailability = pgTable(
   'gig_availability',

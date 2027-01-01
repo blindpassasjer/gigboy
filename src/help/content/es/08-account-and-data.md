@@ -30,11 +30,11 @@ La barra bajo el nombre de la banda en la barra lateral muestra cuánto almacena
 
 ## Sin conexión
 
-Pulsa **Offline** en un setlist, una lista de canciones o un concierto para guardarlo en el dispositivo que estás usando. El botón se pone verde y dice **Guardado offline** cuando está todo: los acordes, tus tonalidades, las notas, los PDF y las grabaciones de cada canción. A partir de ahí se abre sin conexión, también en modo concierto, y rápido cuando la señal es débil.
+Pulsa **Offline** en un setlist o una lista de canciones para guardarlos en el dispositivo que estás usando. El botón se pone verde y dice **Guardado offline** cuando está todo: los acordes, tus tonalidades, las notas, los PDF y las grabaciones de cada canción. A partir de ahí se abre sin conexión, también en modo concierto, y rápido cuando la señal es débil.
 
 ![La tarjeta Offline de la página de perfil, con lo guardado en este dispositivo.](offline)
 
-- Un rider técnico o un dossier de prensa tiene el mismo botón. El dossier incluye su texto y sus imágenes; los vídeos siguen necesitando conexión. Un concierto trae consigo su rider y su dossier de prensa.
+- Un rider técnico o un dossier de prensa tiene el mismo botón. El dossier incluye su texto y sus imágenes; los vídeos siguen necesitando conexión. Guardes lo que guardes, los conciertos de la banda vienen incluidos, con horarios, dirección y contacto.
 - Pulsa el botón verde para quitarlo del dispositivo. No se borra nada de Gigboy.
 - Cuando tienes conexión, Gigboy actualiza solo lo que has guardado, así que un cambio de última hora en el setlist también llega. Abre la app una vez antes de salir de casa.
 - En **Offline**, en tu perfil, ves todo lo guardado en este dispositivo y cuánto espacio ocupa. Desactiva ahí **Incluir grabaciones** para ahorrar espacio y datos móviles.

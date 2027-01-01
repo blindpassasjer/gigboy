@@ -50,15 +50,13 @@ Per ogni concerto puoi tenere:
 - la **scaletta**, il **rider tecnico** e la **cartella stampa** di quel concerto;
 - i **brani** e le **liste di brani** da suonare, oltre alla scaletta.
 
+Nella scheda, tocca la scaletta, il rider tecnico o la cartella stampa per aprirli, il numero di telefono per chiamare, l'email per scrivere e l'indirizzo per vederlo su una mappa.
+
 Premi **Nuovo concerto** in cima alla pagina Concerti per aggiungere un concerto, e raggruppa i concerti in un **tour** con il **+** accanto a **Tour** nella barra laterale. I concerti passati finiscono da soli in un archivio.
 
 ### Prove
 
 Una prova va nello stesso calendario. Quando aggiungi o modifichi una voce, scegli **Prova** in cima al modulo. Una prova ha orario, luogo, scaletta, i **brani da provare**, liste di brani e note. Compare in verde nel calendario, è nel tuo feed calendario e non viene mai mostrata in una cartella stampa.
-
-### Chi c’è
-
-Tutti i membri, anche chi può solo vedere, possono dire se ci saranno a un concerto o a una prova. Sotto **Ci sei?** nella scheda, tocca **Sì**, **Forse** o **No**; tocca di nuovo la tua risposta per toglierla. Le risposte di tutti compaiono sotto, con un conteggio, così vedi subito chi c’è e chi non ha risposto. Nella vista elenco, il conteggio è alla fine di ogni riga. Non puoi cambiare la risposta quando il concerto o la prova è iniziato, e uno annullato non chiede nulla.
 
 ### Iscriviti dal tuo calendario
 

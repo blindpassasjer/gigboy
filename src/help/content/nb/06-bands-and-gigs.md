@@ -50,15 +50,13 @@ For hver konsert kan du lagre:
 - **settlisten**, den **tekniske rideren** og **pressekitet** for den konserten;
 - **sanger** og **sanglister** dere skal spille, i tillegg til settlisten.
 
+På kortet kan du trykke på settlisten, rideren eller pressekitet for å åpne dem, på telefonnummeret for å ringe, på e-postadressen for å skrive og på adressen for å se den på et kart.
+
 Trykk på **Ny konsert** øverst på Konserter-siden for å legge til en konsert, og samle konserter i en **turné** med **+** ved **Turneer** i sidepanelet. Gamle konserter flyttes til et arkiv av seg selv.
 
 ### Øvinger
 
 En øving legges i den samme kalenderen. Når du legger til eller redigerer en oppføring, velger du **Øving** øverst i skjemaet. En øving har tid, sted, settliste, **sanger å øve på**, sanglister og notater. Den vises i grønt i kalenderen, er med i kalenderfeeden din og vises aldri på et pressekit.
-
-### Hvem kan
-
-Alle medlemmer, også de som bare kan se, kan si om de kan komme på en spillejobb eller øving. Under **Kan du?** på kortet trykker du **Ja**, **Kanskje** eller **Nei**; trykk på svaret ditt igjen for å fjerne det. Alle svarene vises under, med en opptelling, så du ser med en gang hvem som er med og hvem som ikke har svart. I listevisningen står opptellingen på slutten av hver rad. Du kan ikke endre svaret når spillejobben eller øvingen har startet, og en avlyst en spør ikke.
 
 ### Abonner i kalenderen din
 

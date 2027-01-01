@@ -10,7 +10,6 @@ import type {
   BandsClient,
   BandTrashClient,
   CalendarFeedClient,
-  GigAvailabilityClient,
   DataClient,
   PressKitImagesClient,
   PressKitSharesClient,
@@ -153,11 +152,6 @@ const bandPressKitImagesClient: PressKitImagesClient = {
   remove: (bandId, imageId) => delay(store.removePressKitImage(bandId, imageId)).then(() => undefined),
 };
 
-const gigAvailabilityClient: GigAvailabilityClient = {
-  list: (bandId) => delay(store.listGigAvailability(bandId)),
-  set: (bandId, gigId, status) => delay(store.setGigAvailability(bandId, gigId, status)),
-};
-
 const calendarFeedClient: CalendarFeedClient = {
   get: (bandId) => delay(store.getCalendarFeed(bandId)),
   create: (bandId) => delay(store.createCalendarFeed(bandId)),
@@ -212,7 +206,6 @@ export const demoClient: DataClient = {
   bandRiders: crudClient<InputList>(store.ridersCrud),
   bandTours: crudClient<Tour>(store.toursCrud),
   bandGigs: crudClient<Gig>(store.gigsCrud),
-  gigAvailability: gigAvailabilityClient,
   calendarFeed: calendarFeedClient,
   publicRiders: publicRidersClient,
   bandAttachments: bandAttachmentsClient,

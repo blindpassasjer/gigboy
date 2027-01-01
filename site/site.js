@@ -179,23 +179,6 @@ function drawScreens() {
   const saturday = new Date()
   saturday.setDate(saturday.getDate() + 7 + wrap(6 - saturday.getDay(), 7))
   el('when').textContent = saturday.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
-
-  const people = [['Ida', 'Yes'], ['Jonas', 'Maybe'], ['Sam', 'Yes'], ['You', '']]
-  const you = people[3]
-  const buttons = [...el('answers').children]
-  const draw = () => {
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.textContent === you[1]))
-    const count = (answer) => people.filter((person) => person[1] === answer).length
-    el('count').textContent = `${count('Yes')} yes, ${count('Maybe')} maybe, ${count('No')} no${you[1] ? '' : ', 1 not answered'}`
-    el('people').innerHTML = people.map(([name, answer]) => `<li class="${answer}">${name}: ${answer ? answer.toLowerCase() : 'no answer'}</li>`).join('')
-  }
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      you[1] = you[1] === button.textContent ? '' : button.textContent
-      draw()
-    })
-  }
-  draw()
 }
 
 // ─── A stage plot ────────────────────────────────────────────────────────────
