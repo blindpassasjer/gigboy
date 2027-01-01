@@ -58,4 +58,4 @@ A rehearsal goes on the same calendar. When you add or edit an entry, pick **Reh
 
 ### Subscribe in your calendar
 
-Press **RSS feed** on the Gigs page to get your private calendar link. Add it to Google Calendar, Apple Calendar or Outlook and the band's gigs — with the schedule and the contact — show up there and stay up to date. The link is private to you, so don't share it.
+Press **Calendar feed** on the Gigs page to get your private calendar link. Add it to Google Calendar, Apple Calendar or Outlook and the band's gigs — with the schedule and the contact — show up there and stay up to date. The link is private to you, so don't share it.
