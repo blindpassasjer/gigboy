@@ -58,7 +58,7 @@ const REFRESH_EVERY_MS = 15 * 60_000;
 /** The band-wide answers the app asks for on its way to a saved item. Riders are whole in theirs. */
 const BAND_RESOURCES = [
   'songs', 'song-lists', 'setlists', 'gigs', 'tours', 'riders', 'press-kits',
-  'gig-availability', 'calendar-feed', 'chord-voicings', 'song-prefs',
+  'calendar-feed', 'chord-voicings', 'song-prefs',
 ];
 
 export function offlineKey(target: OfflineTarget): string {

@@ -1096,6 +1096,8 @@
     "allGigs": "Alle koncerter",
     "titleRequired": "Giv koncerten en titel.",
     "endAfterStart": "Sluttidspunktet skal være efter starten.",
+    "getInBeforeStart": "Get-in skal være før koncerten starter.",
+    "soundCheckBeforeStart": "Lydprøven skal være før koncerten starter.",
     "updated": "Koncerten er opdateret.",
     "added": "Koncerten er tilføjet.",
     "saveFailed": "Kunne ikke gemme koncerten.",
@@ -1205,19 +1207,7 @@
     "songLists": "Sanglister",
     "addSongList": "Tilføj en sangliste …",
     "noSongLists": "Ingen sanglister i bandet endnu",
-    "removeItem": "Fjern {{name}}",
-    "availability": {
-      "question": "Kan du?",
-      "title": "Hvem er med",
-      "yes": "Ja",
-      "maybe": "Måske",
-      "no": "Nej",
-      "none": "Ikke svaret",
-      "you": "{{name}} (dig)",
-      "clear": "Tryk igen for at fjerne dit svar",
-      "summary": "{{yes}} ja · {{maybe}} måske · {{no}} nej · {{none}} ikke svaret",
-      "saveFailed": "Kunne ikke gemme dit svar."
-    }
+    "removeItem": "Fjern {{name}}"
   },
   "bandMembers": {
     "removeConfirm": "Fjern {{name}} fra {{band}}? De skal bruge et nyt invitationslink for at komme tilbage.",
@@ -1963,9 +1953,9 @@
     "noSpace": "Der er ikke nok ledig plads på denne enhed til \"{{name}}\".",
     "gone": "\"{{name}}\" findes ikke længere.",
     "title": "Offline",
-    "description": "Koncerter, sætlister, sanglister, tekniske riders og pressekit, der er gemt på denne enhed. De åbner uden net og opdaterer sig selv, når du er online.",
+    "description": "Sætlister, sanglister, tekniske riders og pressekit, der er gemt på denne enhed. De åbner uden net og opdaterer sig selv, når du er online.",
     "unsupported": "Denne browser kan ikke gemme noget til offline brug. Det kræver, at Gigboy åbnes over HTTPS.",
-    "empty": "Intet gemt endnu. Tryk på Offline på en koncert, sætliste, sangliste, teknisk rider eller et pressekit.",
+    "empty": "Intet gemt endnu. Tryk på Offline på en sætliste, sangliste, teknisk rider eller et pressekit.",
     "recordings": "Medtag optagelser",
     "recordingsHint": "Slå fra for at spare plads og mobildata. Becifringer, noter og PDF'er gemmes altid.",
     "total": "{{size}} i alt",

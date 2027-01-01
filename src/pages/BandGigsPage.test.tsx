@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BandGigsPage from './BandGigsPage';
-import type { Gig, GigAvailability } from '../types';
+import type { Gig } from '../types';
 
 const day = 86_400_000;
 const at = (days: number) => new Date(Date.now() + days * day).toISOString();
@@ -14,11 +14,10 @@ const gig = (id: string, extra: Partial<Gig> = {}): Gig => ({
 const mocks = vi.hoisted(() => ({
   listGigs: vi.fn(),
   update: vi.fn(),
-  setAnswer: vi.fn(),
   confirm: vi.fn(),
   toastError: vi.fn(),
-  answers: [] as unknown[],
   cached: [] as unknown[],
+  setlists: [] as unknown[],
 }));
 
 vi.mock('../lib/dataClient', () => {
@@ -26,16 +25,14 @@ vi.mock('../lib/dataClient', () => {
   return {
     dataClient: {
       bandGigs: { list: mocks.listGigs, update: mocks.update },
-      bandSetlists: none, bandSongLists: none, bandPressKits: none, bandRiders: none,
+      bandSetlists: { list: async () => mocks.setlists }, bandSongLists: none, bandPressKits: none, bandRiders: none,
       calendarFeed: { get: async () => null },
-      gigAvailability: { list: async () => mocks.answers, set: mocks.setAnswer },
     },
   };
 });
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'anna' } }) }));
 vi.mock('../utils/toastDialogs', () => ({ showConfirmToast: mocks.confirm }));
 vi.mock('../utils/anchoredToast', () => ({ default: { error: mocks.toastError, success: vi.fn() } }));
-vi.mock('../components/OfflineButton', () => ({ default: () => null }));
 
 const bands = [{
   id: 'band-1', name: 'Crew Band', ownerId: 'anna', memberIds: ['anna'], memberRoles: {}, memberEmails: {},
@@ -68,10 +65,9 @@ const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 beforeEach(() => {
   localStorage.setItem('gigboy-gigs-view', 'cards');
   mocks.cached = [gig('1', { venue: 'Old hall' }), gig('2')];
-  mocks.answers = [];
+  mocks.setlists = [];
   mocks.listGigs.mockImplementation(async () => mocks.cached);
   mocks.update.mockImplementation(async (_: string, item: Gig) => item);
-  mocks.setAnswer.mockResolvedValue(undefined);
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
@@ -117,22 +113,32 @@ describe('BandGigsPage', () => {
     expect(field('Title').value).toBe('Gig 2');
   });
 
-  it('takes back only the answer that failed to save', async () => {
-    let fail: (error: Error) => void = () => {};
-    mocks.setAnswer.mockImplementationOnce(() => new Promise((_, reject) => { fail = reject; }));
+  it('opens the setlist, a call, a mail and a map from the card', async () => {
+    mocks.setlists = [{ id: 'set-1', name: 'Main set' }];
+    mocks.cached = [gig('1', {
+      setlistId: 'set-1', venue: 'Old hall', address: '1 High Street', contactPhone: '+47 400 00 001', contactEmail: 'sam@pub.example',
+    })];
     await openPage();
-    const yes = () => screen.getAllByRole('button', { name: 'Yes' });
-    fireEvent.click(yes()[0]);
-    fireEvent.click(yes()[1]);
-    fail(new Error('offline'));
-    await waitFor(() => expect(yes()[0].getAttribute('aria-pressed')).toBe('false'));
-    expect(yes()[1].getAttribute('aria-pressed')).toBe('true');
+    const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+    expect(await screen.findByRole('link', { name: 'Main set' })).toBeTruthy();
+    expect(href('Main set')).toBe('/bands/band-1/setlists/set-1');
+    expect(href('+47 400 00 001')).toBe('tel:+4740000001');
+    expect(href('sam@pub.example')).toBe('mailto:sam@pub.example');
+    expect(href('Old hall, 1 High Street')).toContain('query=Old%20hall%2C%201%20High%20Street');
   });
 
-  it('shows what bandmates answered when the app is opened again', async () => {
+  it('keeps a gig that is on now under Upcoming', async () => {
+    mocks.cached = [gig('1', { startsAt: at(-1 / 24), endsAt: at(1 / 24) })];
     await openPage();
-    mocks.answers = [{ gigId: '1', userId: 'anna', status: 'maybe', updatedAt: at(0) } satisfies GigAvailability];
-    window.dispatchEvent(new Event('online'));
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Maybe' })[0].getAttribute('aria-pressed')).toBe('true'));
+    expect(screen.queryByRole('region', { name: 'Archive' })).toBeNull();
+  });
+
+  it('refuses a get-in after the show starts', async () => {
+    mocks.cached = [gig('1', { getInAt: at(3) })];
+    await openPage();
+    edit('Gig 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Save gig' }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('The get-in must be before the show starts.'));
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 });

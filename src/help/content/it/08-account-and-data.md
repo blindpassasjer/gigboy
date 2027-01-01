@@ -30,11 +30,11 @@ La barra sotto il nome della band nella barra laterale mostra quanto spazio ha u
 
 ## Usarla offline
 
-Premi **Offline** su una scaletta, una lista di brani o un concerto per salvarlo sul dispositivo che stai usando. Il pulsante diventa verde e mostra **Salvato offline** quando c'è tutto: gli accordi, le tue tonalità, le note, i PDF e le registrazioni di ogni brano. Da quel momento si apre senza connessione, anche in modalità concerto, e rapidamente quando il segnale è debole.
+Premi **Offline** su una scaletta o una lista di brani per salvarla sul dispositivo che stai usando. Il pulsante diventa verde e mostra **Salvato offline** quando c'è tutto: gli accordi, le tue tonalità, le note, i PDF e le registrazioni di ogni brano. Da quel momento si apre senza connessione, anche in modalità concerto, e rapidamente quando il segnale è debole.
 
 ![Il riquadro Offline nella pagina del profilo, con ciò che è salvato su questo dispositivo.](offline)
 
-- Un rider tecnico o una cartella stampa ha lo stesso pulsante. La cartella stampa include il testo e le immagini; i video richiedono ancora la connessione. Un concerto porta con sé il suo rider e la sua cartella stampa.
+- Un rider tecnico o una cartella stampa ha lo stesso pulsante. La cartella stampa include il testo e le immagini; i video richiedono ancora la connessione. Qualunque cosa salvi, i concerti della band sono inclusi, con orari, indirizzo e contatto.
 - Premi il pulsante verde per rimuoverlo dal dispositivo. Da Gigboy non viene eliminato nulla.
 - Quando sei online, Gigboy aggiorna da solo ciò che hai salvato, quindi arriva anche una modifica dell'ultimo minuto alla scaletta. Apri l'app una volta prima di uscire di casa.
 - In **Offline**, nel tuo profilo, vedi tutto ciò che è salvato su questo dispositivo e quanto spazio occupa. Disattiva lì **Includi le registrazioni** per risparmiare spazio e dati mobili.

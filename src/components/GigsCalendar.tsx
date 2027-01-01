@@ -2,6 +2,7 @@ import { dateTimeFormat } from '../i18n/format';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Gig } from '../types';
+import { gigIsOver } from '../lib/gigs';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
@@ -116,7 +117,7 @@ export default function GigsCalendar({ gigs, month, onMonthChange, selectedId, o
                 <button
                   key={gig.id}
                   type="button"
-                  className={`gigs-chip gigs-chip--${gig.status}${gig.kind === 'rehearsal' ? ' gigs-chip--rehearsal' : ''}${new Date(gig.startsAt).getTime() < nowMs ? ' gigs-chip--past' : ''}${selectedId === gig.id ? ' gigs-chip--selected' : ''}`}
+                  className={`gigs-chip gigs-chip--${gig.status}${gig.kind === 'rehearsal' ? ' gigs-chip--rehearsal' : ''}${gigIsOver(gig, nowMs) ? ' gigs-chip--past' : ''}${selectedId === gig.id ? ' gigs-chip--selected' : ''}`}
                   onClick={() => onSelect(selectedId === gig.id ? null : gig.id)}
                   title={`${timeLabel(gig.startsAt)} ${gig.kind === 'rehearsal' ? `${t('gigs.rehearsal')}: ` : ''}${gig.title}`}
                   aria-label={gig.kind === 'rehearsal' ? `${t('gigs.rehearsal')}, ${timeLabel(gig.startsAt)} ${gig.title}` : undefined}

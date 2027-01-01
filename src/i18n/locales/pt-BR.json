@@ -1126,6 +1126,8 @@
     "allGigs": "Todos os shows",
     "titleRequired": "Dê um título ao show.",
     "endAfterStart": "O horário de término deve ser depois do início.",
+    "getInBeforeStart": "A chegada deve ser antes do início do show.",
+    "soundCheckBeforeStart": "A passagem de som deve ser antes do início do show.",
     "updated": "Show atualizado.",
     "added": "Show adicionado.",
     "saveFailed": "Falha ao salvar o show.",
@@ -1239,19 +1241,7 @@
     "songLists": "Listas de músicas",
     "addSongList": "Adicionar uma lista de músicas…",
     "noSongLists": "A banda ainda não tem listas de músicas",
-    "removeItem": "Remover {{name}}",
-    "availability": {
-      "question": "Você pode ir?",
-      "title": "Quem vai",
-      "yes": "Sim",
-      "maybe": "Talvez",
-      "no": "Não",
-      "none": "Sem resposta",
-      "you": "{{name}} (você)",
-      "clear": "Toque de novo para apagar sua resposta",
-      "summary": "{{yes}} sim · {{maybe}} talvez · {{no}} não · {{none}} sem resposta",
-      "saveFailed": "Não foi possível salvar sua resposta."
-    }
+    "removeItem": "Remover {{name}}"
   },
   "bandMembers": {
     "removeConfirm": "Remover {{name}} de {{band}}? A pessoa vai precisar de um novo link de convite para voltar.",
@@ -2016,9 +2006,9 @@
     "noSpace": "Não há espaço livre suficiente neste aparelho para \"{{name}}\".",
     "gone": "\"{{name}}\" não existe mais.",
     "title": "Offline",
-    "description": "Shows, setlists, listas de músicas, riders técnicos e kits de imprensa salvos neste aparelho. Abrem sem conexão e se atualizam sozinhos quando você está online.",
+    "description": "Setlists, listas de músicas, riders técnicos e kits de imprensa salvos neste aparelho. Abrem sem conexão e se atualizam sozinhos quando você está online.",
     "unsupported": "Este navegador não consegue salvar nada para uso offline. Para isso, o Gigboy precisa ser aberto por HTTPS.",
-    "empty": "Nada salvo ainda. Toque em Offline em um show, setlist, lista de músicas, rider técnico ou kit de imprensa.",
+    "empty": "Nada salvo ainda. Toque em Offline em um setlist, lista de músicas, rider técnico ou kit de imprensa.",
     "recordings": "Incluir gravações",
     "recordingsHint": "Desative para economizar espaço e dados móveis. Cifras, anotações e PDFs são sempre salvos.",
     "total": "{{size}} no total",

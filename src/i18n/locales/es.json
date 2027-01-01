@@ -1126,6 +1126,8 @@
     "allGigs": "Todos los conciertos",
     "titleRequired": "Ponle un título al concierto.",
     "endAfterStart": "La hora de fin debe ser posterior al inicio.",
+    "getInBeforeStart": "La llegada debe ser antes de que empiece el concierto.",
+    "soundCheckBeforeStart": "La prueba de sonido debe ser antes de que empiece el concierto.",
     "updated": "Concierto actualizado.",
     "added": "Concierto añadido.",
     "saveFailed": "No se pudo guardar el concierto.",
@@ -1239,19 +1241,7 @@
     "songLists": "Listas de canciones",
     "addSongList": "Añadir una lista de canciones…",
     "noSongLists": "La banda aún no tiene listas de canciones",
-    "removeItem": "Quitar {{name}}",
-    "availability": {
-      "question": "¿Puedes ir?",
-      "title": "Quién va",
-      "yes": "Sí",
-      "maybe": "Quizás",
-      "no": "No",
-      "none": "Sin respuesta",
-      "you": "{{name}} (tú)",
-      "clear": "Toca de nuevo para borrar tu respuesta",
-      "summary": "{{yes}} sí · {{maybe}} quizás · {{no}} no · {{none}} sin respuesta",
-      "saveFailed": "No se pudo guardar tu respuesta."
-    }
+    "removeItem": "Quitar {{name}}"
   },
   "bandMembers": {
     "removeConfirm": "¿Quitar a {{name}} de {{band}}? Necesitará un nuevo enlace de invitación para volver.",
@@ -2016,9 +2006,9 @@
     "noSpace": "No hay suficiente espacio libre en este dispositivo para \"{{name}}\".",
     "gone": "\"{{name}}\" ya no existe.",
     "title": "Offline",
-    "description": "Conciertos, setlists, listas de canciones, riders técnicos y dossiers de prensa guardados en este dispositivo. Se abren sin conexión y se actualizan solos cuando tienes conexión.",
+    "description": "Setlists, listas de canciones, riders técnicos y dossiers de prensa guardados en este dispositivo. Se abren sin conexión y se actualizan solos cuando tienes conexión.",
     "unsupported": "Este navegador no puede guardar nada para usarlo offline. Para eso hay que abrir Gigboy por HTTPS.",
-    "empty": "Aún no hay nada guardado. Pulsa Offline en un concierto, setlist, lista de canciones, rider técnico o dossier de prensa.",
+    "empty": "Aún no hay nada guardado. Pulsa Offline en un setlist, lista de canciones, rider técnico o dossier de prensa.",
     "recordings": "Incluir grabaciones",
     "recordingsHint": "Desactívalo para ahorrar espacio y datos móviles. Los acordes, las notas y los PDF se guardan siempre.",
     "total": "{{size}} en total",

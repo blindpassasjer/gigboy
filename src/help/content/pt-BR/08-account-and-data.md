@@ -30,11 +30,11 @@ A barra abaixo do nome da banda na barra lateral mostra quanto armazenamento a b
 
 ## Usando offline
 
-Toque em **Offline** em um setlist, uma lista de músicas ou um show para salvá-lo no aparelho que você está usando. O botão fica verde e mostra **Salvo offline** quando está tudo lá: as cifras, seus tons, as anotações, os PDFs e as gravações de cada música. A partir daí ele abre sem conexão, inclusive no modo show, e rapidamente quando o sinal está fraco.
+Toque em **Offline** em um setlist ou uma lista de músicas para salvá-los no aparelho que você está usando. O botão fica verde e mostra **Salvo offline** quando está tudo lá: as cifras, seus tons, as anotações, os PDFs e as gravações de cada música. A partir daí ele abre sem conexão, inclusive no modo show, e rapidamente quando o sinal está fraco.
 
 ![O cartão Offline na página de perfil, com o que está salvo neste aparelho.](offline)
 
-- Um rider técnico ou um kit de imprensa tem o mesmo botão. O kit de imprensa vem com o texto e as imagens; os vídeos ainda precisam de conexão. Um show traz junto o seu rider e o seu kit de imprensa.
+- Um rider técnico ou um kit de imprensa tem o mesmo botão. O kit de imprensa vem com o texto e as imagens; os vídeos ainda precisam de conexão. O que quer que você salve, os shows da banda vêm junto, com horários, endereço e contato.
 - Toque no botão verde para remover do aparelho. Nada é excluído do Gigboy.
 - Quando você está online, o Gigboy atualiza sozinho o que está salvo, então uma mudança de última hora no setlist vem junto. Abra o app uma vez antes de sair de casa.
 - Em **Offline**, no seu perfil, você vê tudo o que está salvo neste aparelho e quanto espaço ocupa. Desative **Incluir gravações** ali para economizar espaço e dados móveis.

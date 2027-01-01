@@ -94,8 +94,6 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
   venue, a contact person, and the setlist, songs, technical rider and press kit for that gig.
   Rehearsals sit on the same calendar. See them as a calendar, cards or a list, group them into
   tours, and let old gigs fall into an archive
-- **Who can make it** — every member answers Yes, Maybe or No for each gig and rehearsal, with
-  a count everyone can see
 - **Calendar subscription** — each member gets a private link that keeps Google, Apple or Outlook
   calendar up to date with the band's gigs, including the schedule and contact
 - **Now-playing sync** — one device leads Concert Mode and the whole band's screens follow
@@ -130,7 +128,7 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
 - **Full export, no lock-in** — download every band's entire songbook (songs as plain ChordPro
   files, plus every recording, press kit image, technical rider, and gig) as a single ZIP, any time,
   from account settings — and **Import data** brings that ZIP back into a new or existing band
-- **Works offline** — installable as an app; press **Offline** on a setlist, songlist, gig, tech
+- **Works offline** — installable as an app; press **Offline** on a setlist, songlist, tech
   rider or press kit and it opens without a connection, with charts, notes, PDFs, recordings and
   pictures, and stays up to date when there is one
 - **Admin-controlled storage quotas** — self-hosters can cap how much each user's bands are

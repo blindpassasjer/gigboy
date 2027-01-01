@@ -16,15 +16,33 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 - Technical riders: a contact (name, phone, email), shown to everyone who has the link.
 - Stage plot: **Stage gear**, with power, DI box, riser, laptop and music stand.
 - **Download ZIP** of a rider now has a picture of the stage.
+- Gig cards: tap the setlist, technical rider or press kit to open it, the phone number to call, the email to write, and
+  the address to see it on a map.
 
 ### Changed
 - Stage plot on phones: **Stage**, **List** and **Notes** are separate tabs, tapping an item opens its details at the
   bottom, and you can zoom in on the stage.
 - Stage plot: the stage shows **Stage left** and **Stage right**, and names and players under the items.
 
+### Removed
+- **Can you make it?** The Yes, Maybe and No answers on gigs and rehearsals are gone, along with the counts in the list
+  view. You could only answer inside Gigboy. The calendar link only goes one way, so Google, Apple and Outlook calendar
+  can't send an answer back, and making that work would mean every Gigboy server has to send and receive email. An
+  answer list that only some of the band fills in doesn't tell you who is coming, so we took it out.
+  Gigs, rehearsals and the calendar link work as before. Answers already given stay in the database for now, but
+  aren't shown anywhere.
+- The **Offline** button on gig and rehearsal cards. Save the setlist instead: the band's gigs come along with their
+  times, address and contact. Gigs you have already saved stay saved, and you can remove them on your profile page.
+
 ### Fixed
 - Technical riders brought in with **Import data** arrived empty. They now keep their stage plot, notes and drawings.
 - Notes on items under **Also on stage** were missing on the shared link.
+- New gig on phones: the form no longer runs off the right edge of the screen.
+- A gig stays under **Upcoming** until it's over, instead of moving to the archive the minute it starts. Without an end
+  time, it stays for three hours.
+- The get-in and sound check can't be set after the show starts. If one is on another day than the show, the card says
+  which day.
+- Demo: a new gig no longer shows up twice.
 
 ## [0.7.8] - 2026-12-31
 

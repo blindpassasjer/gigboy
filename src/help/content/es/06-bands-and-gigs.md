@@ -50,15 +50,13 @@ Para cada concierto puedes guardar:
 - el **setlist**, el **rider técnico** y el **dossier de prensa** de ese concierto;
 - las **canciones** y **listas de canciones** que vais a tocar, además del setlist.
 
+En la tarjeta, toca el setlist, el rider técnico o el dossier de prensa para abrirlo, el teléfono para llamar, el correo para escribir y la dirección para verla en un mapa.
+
 Pulsa **Nuevo concierto** arriba de la página de Conciertos para añadir un concierto, y agrupa conciertos en una **gira** con el **+** junto a **Giras** en la barra lateral. Los conciertos pasados se mueven solos a un archivo.
 
 ### Ensayos
 
 Un ensayo va en el mismo calendario. Al añadir o editar una entrada, elige **Ensayo** arriba del formulario. Un ensayo tiene hora, lugar, setlist, las **canciones para trabajar**, listas de canciones y notas. Se ve en verde en el calendario, aparece en tu feed de calendario y nunca se muestra en un dossier de prensa.
-
-### Quién puede ir
-
-Todos los miembros, también los que solo pueden ver, pueden decir si pueden ir a un concierto o ensayo. En **¿Puedes ir?** de la tarjeta, toca **Sí**, **Quizás** o **No**; toca tu respuesta otra vez para quitarla. Las respuestas de todos aparecen debajo, con un recuento, para ver de un vistazo quién va y quién no ha respondido. En la vista de lista, el recuento está al final de cada fila. No puedes cambiar tu respuesta cuando el concierto o ensayo ya ha empezado, y uno cancelado no pregunta.
 
 ### Suscríbete en tu calendario
 

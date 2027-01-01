@@ -7,7 +7,6 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
-  CircleArrowDown,
   CalendarPlus,
   Copy,
   LayoutGrid,
@@ -36,14 +35,11 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import GigsCalendar from '../components/GigsCalendar';
-import GigAvailabilityPanel, { AvailabilitySummary } from '../components/GigAvailabilityPanel';
 import SearchClearButton from '../components/SearchClearButton';
-import type { AvailabilityStatus, Gig, GigAvailability, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
+import type { Gig, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
+import { emailHref, gigIsOver, mapHref, phoneHref } from '../lib/gigs';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from '../components/ui/MoreMenu';
-import OfflineButton from '../components/OfflineButton';
-import { offlineKey, offlineStatus } from '../lib/offline/offlineItems';
-import { useOffline } from '../hooks/useOffline';
 
 type ViewMode = 'calendar' | 'cards' | 'list';
 
@@ -99,6 +95,12 @@ function formatDate(iso: string): string {
 
 function formatTime(iso: string): string {
   return dateTimeFormat(TIME_OPTIONS).format(new Date(iso));
+}
+
+/** The time alone on the day of the show, with the date in front on any other day (a get-in the day before). */
+function formatTimeNear(iso: string, showIso: string): string {
+  const sameDay = new Date(iso).toDateString() === new Date(showIso).toDateString();
+  return sameDay ? formatTime(iso) : `${formatDate(iso)} ${formatTime(iso)}`;
 }
 
 type Draft = Omit<Gig, 'createdAt' | 'updatedAt'>;
@@ -204,9 +206,6 @@ export default function BandGigsPage() {
   const [songLists, setSongLists] = useState<SongList[]>([]);
   const [pressKits, setPressKits] = useState<PressKit[]>([]);
   const [riders, setRiders] = useState<InputList[]>([]);
-  const [availability, setAvailability] = useState<GigAvailability[]>([]);
-  // Gigs the signed-in member answered while the band's answers were still loading, so the load can't undo them.
-  const answeredWhileLoading = useRef(new Set<string>());
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   // The draft as it was opened: tells whether anything was typed, and what to save.
@@ -249,8 +248,6 @@ export default function BandGigsPage() {
     ? band.ownerId === user?.id || band.memberRoles[user?.id ?? ''] === 'editor'
     : false;
 
-  const offline = useOffline();
-
   const load = useCallback(async (bandId: string) => {
     try {
       const [, s, l, p, r, f] = await Promise.all([
@@ -272,17 +269,7 @@ export default function BandGigsPage() {
     } finally {
       setLoaded(true);
     }
-    // Loaded on its own so a failure here never hides the gigs themselves.
-    try {
-      answeredWhileLoading.current.clear();
-      const answers = await dataClient.gigAvailability.list(bandId);
-      const touched = answeredWhileLoading.current;
-      const mineTouched = (a: GigAvailability) => a.userId === user?.id && touched.has(a.gigId);
-      setAvailability((prev) => [...answers.filter((a) => !mineTouched(a)), ...prev.filter(mineTouched)]);
-    } catch (error) {
-      console.error('Failed to load availability.', error);
-    }
-  }, [refreshBandGigs, user?.id]);
+  }, [refreshBandGigs]);
 
   useEffect(() => {
     if (id && band) void load(id);
@@ -367,18 +354,12 @@ export default function BandGigsPage() {
   const { upcoming, past } = useMemo(() => {
     const nowMs = Date.now();
     return {
-      upcoming: visibleGigs.filter((g) => new Date(g.startsAt).getTime() >= nowMs),
-      past: visibleGigs.filter((g) => new Date(g.startsAt).getTime() < nowMs).reverse(),
+      upcoming: visibleGigs.filter((g) => !gigIsOver(g, nowMs)),
+      past: visibleGigs.filter((g) => gigIsOver(g, nowMs)).reverse(),
     };
   }, [visibleGigs]);
 
   const selectedGig = visibleGigs.find((g) => g.id === selectedId) ?? null;
-
-  const availabilityByGig = useMemo(() => {
-    const map = new Map<string, GigAvailability[]>();
-    for (const answer of availability) map.set(answer.gigId, [...(map.get(answer.gigId) ?? []), answer]);
-    return map;
-  }, [availability]);
 
   if (loading && !band) return <p className="bands-status">{t('bandDetail.loading')}</p>;
 
@@ -426,6 +407,16 @@ export default function BandGigsPage() {
     }
     if (cleaned.endsAt && new Date(cleaned.endsAt).getTime() <= new Date(cleaned.startsAt).getTime()) {
       toast.error(t('gigs.endAfterStart'));
+      return;
+    }
+    const isAfterStart = (iso: string | undefined) =>
+      iso !== undefined && new Date(iso).getTime() > new Date(cleaned.startsAt).getTime();
+    if (isAfterStart(cleaned.getInAt)) {
+      toast.error(t('gigs.getInBeforeStart'));
+      return;
+    }
+    if (isAfterStart(cleaned.soundCheckAt)) {
+      toast.error(t('gigs.soundCheckBeforeStart'));
       return;
     }
     setSaving(true);
@@ -490,38 +481,6 @@ export default function BandGigsPage() {
     navigate(`/bands/${id}/gigs`);
   };
 
-  /** Saves the signed-in member's answer, showing it at once and rolling back if the save fails. */
-  const handleAnswer = async (gig: Gig, status: AvailabilityStatus | null) => {
-    const userId = user?.id;
-    if (!userId) return;
-    const isMine = (a: GigAvailability) => a.gigId === gig.id && a.userId === userId;
-    const previous = availability.find(isMine);
-    const answer = status ? { gigId: gig.id, userId, status, updatedAt: new Date().toISOString() } : undefined;
-    const replaceMine = (all: GigAvailability[], mine: GigAvailability | undefined) =>
-      [...all.filter((a) => !isMine(a)), ...(mine ? [mine] : [])];
-    answeredWhileLoading.current.add(gig.id);
-    setAvailability((all) => replaceMine(all, answer));
-    try {
-      await dataClient.gigAvailability.set(id, gig.id, status);
-    } catch (error) {
-      // A newer answer to the same gig stays.
-      setAvailability((all) => (all.find(isMine) === answer ? replaceMine(all, previous) : all));
-      toast.error(error instanceof Error ? error.message : t('gigs.availability.saveFailed'));
-    }
-  };
-
-  /** Who's in: hidden for cancelled entries, read-only once the gig or rehearsal has started. */
-  const renderAvailability = (gig: Gig) =>
-    gig.status !== 'cancelled' && (
-      <GigAvailabilityPanel
-        band={band}
-        currentUserId={user?.id}
-        answers={availabilityByGig.get(gig.id) ?? []}
-        canAnswer={new Date(gig.startsAt).getTime() > Date.now()}
-        onAnswer={(status) => void handleAnswer(gig, status)}
-      />
-    );
-
   const runFeed = async (action: () => Promise<CalendarFeed | null>, success?: string) => {
     setFeedBusy(true);
     try {
@@ -568,19 +527,35 @@ export default function BandGigsPage() {
       </div>
     );
 
+  /** The venue and address, opening a map when there is an address to find. */
+  const renderPlace = (gig: Gig) => {
+    const place = [gig.venue, gig.address].filter(Boolean).join(', ');
+    return (
+      <>
+        <MapPin size={13} />{' '}
+        {gig.address ? <a href={mapHref(place)} target="_blank" rel="noopener noreferrer">{place}</a> : place}
+      </>
+    );
+  };
+
   /** The full-detail card, used by Cards view, the Calendar's selected gig and an expanded List row. */
   const renderGigCard = (gig: Gig) => {
     if (isRehearsal(gig)) return renderRehearsalCard(gig);
     const attachments = [
-      { label: t('gigs.setlist'), name: nameOf(gig.setlistId) },
-      { label: t('gigs.techRider'), name: nameOf(gig.riderId) },
-      { label: t('gigs.pressKit'), name: nameOf(gig.pressKitId) },
+      { label: t('gigs.setlist'), name: nameOf(gig.setlistId), to: `/bands/${id}/setlists/${gig.setlistId}` },
+      { label: t('gigs.techRider'), name: nameOf(gig.riderId), to: `/bands/${id}/riders/${gig.riderId}` },
+      { label: t('gigs.pressKit'), name: nameOf(gig.pressKitId), to: `/bands/${id}/press-kit/${gig.pressKitId}` },
     ].filter((a) => a.name);
     const schedule = [
-      gig.getInAt ? t('gigs.getInAt', { time: formatTime(gig.getInAt) }) : null,
-      gig.soundCheckAt ? t('gigs.soundCheckAt', { time: formatTime(gig.soundCheckAt) }) : null,
+      gig.getInAt ? t('gigs.getInAt', { time: formatTimeNear(gig.getInAt, gig.startsAt) }) : null,
+      gig.soundCheckAt ? t('gigs.soundCheckAt', { time: formatTimeNear(gig.soundCheckAt, gig.startsAt) }) : null,
       t('gigs.onStageAt', { time: formatTime(gig.startsAt) }),
     ].filter(Boolean);
+    const contact = [
+      { text: gig.contactName, href: null },
+      { text: gig.contactPhone, href: gig.contactPhone ? phoneHref(gig.contactPhone) : null },
+      { text: gig.contactEmail, href: gig.contactEmail ? emailHref(gig.contactEmail) : null },
+    ].filter((part) => part.text);
     const tourName = tourId ? null : nameOf(gig.tourId);
     return (
       <div key={gig.id} className={`gigs-item gigs-item--${gig.status}`}>
@@ -595,27 +570,33 @@ export default function BandGigsPage() {
           </h3>
           {(gig.venue || gig.address) && (
             <p className="gigs-item-line">
-              <MapPin size={13} /> {[gig.venue, gig.address].filter(Boolean).join(', ')}
+              {renderPlace(gig)}
             </p>
           )}
           <p className="gigs-item-line">{schedule.join(' · ')}</p>
-          {(gig.contactName || gig.contactPhone || gig.contactEmail) && (
+          {contact.length > 0 && (
             <p className="gigs-item-line">
               <UserIcon size={13} />{' '}
-              {[gig.contactName, gig.contactPhone, gig.contactEmail].filter(Boolean).join(' · ')}
+              {contact.map((part, i) => (
+                <span key={i}>
+                  {i > 0 && ' · '}
+                  {part.href ? <a href={part.href}>{part.text}</a> : part.text}
+                </span>
+              ))}
             </p>
           )}
           {attachments.length > 0 && (
-            <p className="gigs-item-line">{attachments.map((a) => `${a.label}: ${a.name}`).join(' · ')}</p>
+            <p className="gigs-item-line">
+              {attachments.map((a, i) => (
+                <span key={a.label}>
+                  {i > 0 && ' · '}
+                  {a.label}: <Link to={a.to}>{a.name}</Link>
+                </span>
+              ))}
+            </p>
           )}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
-          {renderAvailability(gig)}
-          {gig.status !== 'cancelled' && (
-            <div className="gigs-item-offline">
-              <OfflineButton kind="gig" bandId={id} id={gig.id} name={gig.title} version={JSON.stringify(gig)} />
-            </div>
-          )}
         </div>
         {gigActions(gig)}
       </div>
@@ -686,19 +667,13 @@ export default function BandGigsPage() {
             {(gig.venue || gig.address) && (
               <>
                 {' · '}
-                <MapPin size={13} /> {[gig.venue, gig.address].filter(Boolean).join(', ')}
+                {renderPlace(gig)}
               </>
             )}
           </p>
-          {setlistName && <p className="gigs-item-line">{t('gigs.setlist')}: {setlistName}</p>}
+          {setlistName && <p className="gigs-item-line">{t('gigs.setlist')}: <Link to={`/bands/${id}/setlists/${gig.setlistId}`}>{setlistName}</Link></p>}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
-          {renderAvailability(gig)}
-          {gig.status !== 'cancelled' && (
-            <div className="gigs-item-offline">
-              <OfflineButton kind="gig" bandId={id} id={gig.id} name={gig.title} version={JSON.stringify(gig)} />
-            </div>
-          )}
         </div>
         {gigActions(gig)}
       </div>
@@ -725,12 +700,6 @@ export default function BandGigsPage() {
           <span className="gigs-row-time">{formatTime(gig.startsAt)}</span>
           <span className="gigs-row-end">
             {gig.status !== 'confirmed' && <span className="gigs-status">{statusLabel(gig.status)}</span>}
-            {offlineStatus(offline, offlineKey({ kind: 'gig', bandId: id, id: gig.id })).state === 'saved' && (
-              <span className="gigs-row-offline" title={t('offline.saved')}>
-                <CircleArrowDown size={16} role="img" aria-label={t('offline.saved')} />
-              </span>
-            )}
-            {gig.status !== 'cancelled' && <AvailabilitySummary band={band} answers={availabilityByGig.get(gig.id) ?? []} />}
           </span>
         </button>
         {expanded && <div className="gigs-row-detail">{renderGigCard(gig)}</div>}

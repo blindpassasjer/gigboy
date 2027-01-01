@@ -49,6 +49,23 @@ test('a saved recording plays without a connection, also from the middle', async
   expect(answer).toEqual({ duration: 1, status: 206, bytes: 100 });
 });
 
+test('the gigs come along with a saved setlist', async ({ band }) => {
+  const { page, connection } = await band.join();
+  const created = await page.request.post(`/api/bands/${band.id}/gigs`, {
+    data: { id: `gig-${band.id}`, title: 'Harbour show', venue: 'The Quay', contactName: 'Sam', startsAt: new Date(Date.now() + 86_400_000).toISOString(), status: 'confirmed' },
+  });
+  expect(created.ok()).toBe(true);
+  await saveSetlist(page, band);
+  connection.set('down');
+
+  await page.goto(`/bands/${band.id}/gigs`);
+  await page.getByRole('button', { name: 'Cards view' }).click();
+  const card = page.locator('.gigs-item', { hasText: 'Harbour show' });
+  await expect(card).toContainText('The Quay');
+  await expect(card).toContainText('Sam');
+  await expect(card.getByRole('button', { name: /on this device/ })).toHaveCount(0);
+});
+
 test('a change made elsewhere arrives once the connection is back', async ({ band }) => {
   const [here, elsewhere] = [await band.join(), await band.join()];
   await saveSetlist(here.page, band);
