@@ -17,6 +17,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ### Changed
 - Metronome: silencing a beat no longer silences the small beats after it.
+- When autoscroll waits at a `{hold}`, the scroll button counts the last bar in like a drummer, 1-2-3-4 at the song's
+  tempo, and then the chart moves on. It used to count the seconds down.
 
 ### Fixed
 - The installed app now turns with the device. On Android tablets it stayed upright in landscape, in a narrow strip in

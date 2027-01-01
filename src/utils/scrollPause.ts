@@ -51,6 +51,19 @@ export function pauseSeconds(pause: ScrollPause, tempo: number | undefined, time
   return (pause.bars * beatsPerBar(timeSignature) * 60) / tempo;
 }
 
+/**
+ * The beat to count with `secondsLeft` of a pause to go, like a drummer counting the band back in:
+ * 1 2 3 4 through its last bar (3 4 when there's only room for that). Null before that bar, and
+ * when the pause is over. A song without a tempo is counted a beat a second.
+ */
+export function pauseCountIn(secondsLeft: number, tempo: number | undefined, timeSignature: string | undefined): number | null {
+  if (secondsLeft <= 0) return null;
+  const beats = beatsPerBar(timeSignature);
+  // A hair off, so that rounding doesn't put a beat boundary on the wrong side.
+  const beatsLeft = Math.ceil(secondsLeft / (60 / (tempo && tempo > 0 ? tempo : 60)) - 1e-6);
+  return beatsLeft > beats ? null : beats - beatsLeft + 1;
+}
+
 /** The marker's text in a chart, e.g. "Guitar solo · 16 bars", "Hold · 20 s", "Hold". */
 export function describePause(pause: ScrollPause): string {
   const amount = pause.bars !== undefined

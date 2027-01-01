@@ -50,7 +50,7 @@ import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { clampScrollSeconds, SCROLL_SECONDS_MAX, SCROLL_SECONDS_MIN } from '../lib/songScroll';
 import { offBeatsFor } from '../utils/feel';
-import { parsePause, pauseSeconds } from '../utils/scrollPause';
+import { parsePause, pauseCountIn, pauseSeconds } from '../utils/scrollPause';
 import {
   countInAt, countInStart, makeTimeline, openHoldBetween, placeAt, planCountIn, playbackSeconds, secondsAt,
   type ScrollTimeline, type SessionPlayback,
@@ -1446,19 +1446,28 @@ export default function ConcertModeView({
     return () => observer.disconnect();
   }, [showScrollSaveBar]);
 
-  // While holding at a pause: its marker lights up, and the countdown ticks.
-  const [pauseNow, setPauseNow] = useState(() => performance.now());
+  // While holding at a pause: its marker lights up, and its last bar is counted in, 1 2 3 4.
+  const [pauseBeat, setPauseBeat] = useState<number | null>(null);
+  const pauseTempo = activeSong?.tempo;
+  const pauseTimeSignature = activeSong?.timeSignature;
   useEffect(() => {
     if (!activePause) return;
     const marker = contentRef.current?.querySelectorAll<HTMLElement>('[data-scroll-pause]')[activePause.index];
     marker?.classList.add('is-active');
-    setPauseNow(performance.now());
-    const timer = activePause.endsAt === null ? 0 : window.setInterval(() => setPauseNow(performance.now()), 250);
+    const { endsAt } = activePause;
+    let raf = 0;
+    const tick = () => {
+      if (endsAt === null) return;
+      setPauseBeat(pauseCountIn((endsAt - performance.now()) / 1000, pauseTempo, pauseTimeSignature));
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
     return () => {
-      window.clearInterval(timer);
+      cancelAnimationFrame(raf);
+      setPauseBeat(null);
       marker?.classList.remove('is-active');
     };
-  }, [activePause]);
+  }, [activePause, pauseTempo, pauseTimeSignature]);
 
   // How a song is shown: one choice of three, stored as the two (exclusive) flags it's made of.
   const viewMode = pagination ? 'pages' : autoscroll ? 'autoscroll' : 'scroll';
@@ -2743,9 +2752,8 @@ export default function ConcertModeView({
               scrolling={shownScrolling}
               speed={Math.min(SCROLL_SPEED_MAX, Math.max(SCROLL_SPEED_MIN, Math.round(scrollPxPerSecond)))}
               speedLabel={shownScrollSeconds !== null ? formatDuration(shownScrollSeconds) : undefined}
-              countdown={activePause && activePause.endsAt !== null
-                ? Math.ceil(Math.max(0, activePause.endsAt - pauseNow) / 1000)
-                : null}
+              holding={activePause !== null && activePause.endsAt !== null}
+              countIn={pauseBeat}
               waitingForTap={activePause?.endsAt === null}
               min={SCROLL_SPEED_MIN}
               max={SCROLL_SPEED_MAX}

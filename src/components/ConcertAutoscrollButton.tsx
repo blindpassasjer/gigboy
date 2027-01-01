@@ -8,9 +8,11 @@ interface Props {
   speed: number;
   /** Shown on the handle while adjusting instead of the raw speed, e.g. the song's scroll time. */
   speedLabel?: string;
-  /** Seconds until the chart moves again after a timed scroll pause: shown on the button in
-   * place of the pause sign while scrolling. */
-  countdown?: number | null;
+  /** Holding still at a timed scroll pause. */
+  holding?: boolean;
+  /** The beat counted in the last bar of that pause, shown in place of the pause sign: 1 2 3 4,
+   * then the chart moves again. */
+  countIn?: number | null;
   /** Holding at a pause that waits for a tap: the button shows the start arrow. */
   waitingForTap?: boolean;
   min: number;
@@ -41,7 +43,7 @@ const REWIND_MAX_PX_PER_S = 400;
  * Dragged on up past the track's top (the slowest end), it scrolls the chart back instead,
  * faster the further up: for when the song ran ahead. Back on the track, autoscroll carries on.
  */
-export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, countdown, waitingForTap, min, max, onToggle, onSpeedChange, onRewind }: Props) {
+export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, holding, countIn, waitingForTap, min, max, onToggle, onSpeedChange, onRewind }: Props) {
   const { t } = useTranslation();
   const [adjusting, setAdjusting] = useState(false);
   // How far the handle is above the track (0 = on it).
@@ -84,8 +86,8 @@ export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, 
     : overshoot > 0 ? trackTop - overshoot
       : (fraction(speed) - startFraction) * TRACK_PX;
 
-  // What the button shows: the speed (or rewinding) while held; while scrolling, a countdown when
-  // the chart is holding still for a while, the start arrow when it waits for a tap, else the
+  // What the button shows: the speed (or rewinding) while held; while scrolling, the count
+  // back in at the end of a timed pause, the start arrow when it waits for a tap, else the
   // pause sign; the start arrow when paused.
   const face = () => {
     if (adjusting && overshoot > 0) return <ChevronsUp size={22} aria-label={t('concert.scrollingBack')} />;
@@ -102,10 +104,10 @@ export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, 
     }
     if (!scrolling) return <ChevronsDown size={20} />;
     if (waitingForTap) return <ChevronsDown size={20} aria-label={t('concert.waitingForTap')} />;
-    if (countdown != null) {
+    if (countIn != null) {
       return (
-        <span className="concert-autoscroll-speed" role="timer" aria-label={t('concert.scrollingAgainIn', { count: countdown })}>
-          {countdown}
+        <span className="concert-autoscroll-speed" role="timer" aria-label={t('concert.countIn')}>
+          {countIn}
         </span>
       );
     }
@@ -134,7 +136,7 @@ export default function ConcertAutoscrollButton({ scrolling, speed, speedLabel, 
         type="button"
         className={`concert-autoscroll-btn${scrolling ? ' is-playing' : ''}${adjusting ? ' is-adjusting' : ''}`}
         aria-label={!scrolling ? t('concert.startAutoscrollHold')
-          : waitingForTap || countdown != null ? t('concert.carryOnHold')
+          : waitingForTap || holding ? t('concert.carryOnHold')
             : t('concert.pauseAutoscrollHold')}
         aria-pressed={scrolling}
         style={{ transform: `translateY(${offset}px)` }}

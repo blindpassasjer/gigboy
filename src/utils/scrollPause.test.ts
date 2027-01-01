@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parsePause, pauseSeconds, beatsPerBar, describePause } from './scrollPause';
+import { parsePause, pauseSeconds, pauseCountIn, beatsPerBar, describePause } from './scrollPause';
 import { parseChordPro } from './chordParser';
 
 describe('parsePause', () => {
@@ -41,6 +41,20 @@ describe('pauseSeconds', () => {
   it('waits for a tap without a tempo, or without an amount', () => {
     expect(pauseSeconds({ bars: 16 }, undefined, '4/4')).toBeNull();
     expect(pauseSeconds({}, 120, '4/4')).toBeNull();
+  });
+});
+
+describe('pauseCountIn', () => {
+  it('counts up through the last bar, at the tempo', () => {
+    // 120 BPM: a beat every half second, so the last bar is 2 s.
+    expect([8, 2.1, 2, 1.5, 1, 0.5, 0.1, 0].map((left) => pauseCountIn(left, 120, '4/4')))
+      .toEqual([null, null, 1, 2, 3, 4, 4, null]);
+    expect([3, 2, 1].map((left) => pauseCountIn(left, 60, '3/4'))).toEqual([1, 2, 3]);
+  });
+
+  it('counts a beat a second without a tempo, and joins in late when the pause is under a bar', () => {
+    expect([5, 4, 3, 2, 1].map((left) => pauseCountIn(left, undefined, undefined))).toEqual([null, 1, 2, 3, 4]);
+    expect([1, 0.5].map((left) => pauseCountIn(left, 120, '4/4'))).toEqual([3, 4]);
   });
 });
 

@@ -985,8 +985,6 @@
     "scrollSlower": "Rul langsommere",
     "scrollFaster": "Rul hurtigere",
     "waitingForTap": "Venter: tryk for at fortsætte",
-    "scrollingAgainIn_one": "Ruller igen om {{count}} sekund",
-    "scrollingAgainIn_other": "Ruller igen om {{count}} sekunder",
     "chordSize": "Akkordstørrelse",
     "smallerChords": "Mindre akkorder",
     "largerChords": "Større akkorder",
