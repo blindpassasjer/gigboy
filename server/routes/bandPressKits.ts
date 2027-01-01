@@ -44,6 +44,12 @@ export async function loadBandPressKit(bandId: string, id: string): Promise<Pres
   return rows[0] ?? null;
 }
 
+/** Far more than any bio. The text is worked through on every save and every visit to the shared page. */
+export const MAX_RICH_TEXT_LENGTH = 200_000;
+
+const textTooLong = (body: Record<string, unknown>) =>
+  [body.richText, body.richTextBase].some((text) => typeof text === 'string' && text.length > MAX_RICH_TEXT_LENGTH);
+
 /** The parts of a press kit that a request sends; the ones it leaves out stay as they are. */
 async function pressKitContent(body: Record<string, unknown>, bandId: string): Promise<Partial<typeof pressKits.$inferInsert>> {
   const updates: Partial<typeof pressKits.$inferInsert> = {};
@@ -96,6 +102,10 @@ bandPressKitsRouter.post('/', requireBandEditor, async (req, res) => {
   try {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const bandId = req.params.bandId;
+    if (textTooLong(body)) {
+      res.status(413).json({ error: 'This text is too long.' });
+      return;
+    }
 
     const [row] = await db
       .insert(pressKits)
@@ -119,6 +129,10 @@ bandPressKitsRouter.put('/:id', requireBandEditor, async (req, res) => {
     }
 
     const body = (req.body ?? {}) as Record<string, unknown>;
+    if (textTooLong(body)) {
+      res.status(413).json({ error: 'This text is too long.' });
+      return;
+    }
     const updates = await pressKitContent(body, req.params.bandId);
 
     // The editor says which version its text was written on, so a bandmate's newer text isn't lost.

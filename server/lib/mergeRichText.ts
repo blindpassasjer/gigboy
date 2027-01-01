@@ -4,6 +4,9 @@
  * so it must stay free of both Node and DOM.
  */
 
+/** More paragraphs than this aren't compared: the work grows with their number squared. */
+const MAX_BLOCKS = 2000;
+
 const VOID_TAGS = new Set(['br', 'hr', 'img']);
 
 /** The top-level blocks (paragraphs, headings, lists) of the editor's HTML. */
@@ -19,7 +22,7 @@ export function richTextBlocks(html: string): string[] {
     if (block.trim()) blocks.push(block);
     start = end;
   };
-  for (const tag of trimmed.matchAll(/<(\/?)([a-z][a-z0-9]*)\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
+  for (const tag of trimmed.matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^<>]*>/gi)) {
     if (VOID_TAGS.has(tag[2].toLowerCase())) {
       if (depth === 0) push(tag.index + tag[0].length);
     } else if (!tag[1]) {
@@ -82,11 +85,13 @@ function editsFrom(base: string[], next: string[]): Edits {
 /**
  * `mine` and `theirs` both started from `base`. Changes to different paragraphs are both kept. When
  * both changed the same paragraph, both versions are kept, theirs first: nobody's writing is lost.
+ * (Except in a text of thousands of paragraphs, where the last one to save wins.)
  */
 export function mergeRichText(base: string, mine: string, theirs: string): string {
   const same = (a: string | null, b: string | null) => a === b || (a !== null && b !== null && sameKey(a) === sameKey(b));
   const was = richTextBlocks(base);
   const now = { mine: richTextBlocks(mine), theirs: richTextBlocks(theirs) };
+  if (Math.max(was.length, now.mine.length, now.theirs.length) > MAX_BLOCKS) return mine;
   const equal = (a: string[], b: string[]) => a.length === b.length && a.every((block, i) => same(block, b[i]));
   if (equal(was, now.theirs) || equal(now.mine, now.theirs)) return mine;
   if (equal(was, now.mine)) return theirs;

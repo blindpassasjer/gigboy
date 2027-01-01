@@ -18,6 +18,9 @@ export function inlineScriptHashes(html: string): string[] {
   return hashes;
 }
 
+/** Pages reached by a link someone was sent, and the API behind them. */
+const UNLISTED_PATHS = /^\/(api|public|invite|band-invite)\//i;
+
 /**
  * Baseline security response headers, applied to every response. Kept deliberately small (no
  * `helmet` dependency): the SPA is served from the same origin as the API, loads no third-party
@@ -54,11 +57,14 @@ export function securityHeaders(indexHtml: string | null) {
     "object-src 'none'",
   ].join('; ');
 
-  return function applySecurityHeaders(_req: Request, res: Response, next: NextFunction): void {
+  return function applySecurityHeaders(req: Request, res: Response, next: NextFunction): void {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Content-Security-Policy', policy);
+    // Riders and press kits are for whoever gets the link, and have phone numbers on them: a link
+    // posted somewhere mustn't put them in a search engine. Previews in chats still work.
+    if (UNLISTED_PATHS.test(req.path)) res.setHeader('X-Robots-Tag', 'noindex');
     next();
   };
 }

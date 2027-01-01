@@ -18,6 +18,7 @@ import {
 import { insertTrashItem } from '../lib/trash.js';
 import { assertUploadWithinQuota } from '../lib/storageQuota.js';
 import { imageBytesMatchMime } from '../lib/imageSniff.js';
+import { withoutLocation } from '../lib/photoLocation.js';
 import { uploadedFileName } from '../lib/attachments.js';
 
 function downloadUrlBase(req: Request): string {
@@ -127,12 +128,14 @@ bandPressKitImagesRouter.post(
         return;
       }
 
+      const picture = withoutLocation(file.buffer);
+      const thumbnail = withoutLocation(thumb.buffer);
       const id = crypto.randomUUID();
       const ext = extensionForImageMimeType(file.mimetype);
       const storageKey = `${bandId}/press-kit/${id}.${ext}`;
       const thumbStorageKey = `${bandId}/press-kit/${id}-thumb.${extensionForImageMimeType(thumb.mimetype)}`;
-      await localStorageAdapter.save(storageKey, file.buffer, file.mimetype);
-      await localStorageAdapter.save(thumbStorageKey, thumb.buffer, thumb.mimetype);
+      await localStorageAdapter.save(storageKey, picture, file.mimetype);
+      await localStorageAdapter.save(thumbStorageKey, thumbnail, thumb.mimetype);
 
       const title = uploadedFileName(file.originalname) || 'image';
       const [row] = await db
@@ -144,8 +147,8 @@ bandPressKitImagesRouter.post(
           storageKey,
           thumbStorageKey,
           mimeType: file.mimetype,
-          sizeBytes: file.size,
-          thumbSizeBytes: thumb.size,
+          sizeBytes: picture.length,
+          thumbSizeBytes: thumbnail.length,
           createdBy: req.userId!,
         })
         .returning();

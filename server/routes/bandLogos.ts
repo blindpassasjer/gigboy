@@ -17,6 +17,7 @@ import {
 } from '../lib/bandLogos.js';
 import { toBandApi } from '../lib/band.js';
 import { assertUploadWithinQuota } from '../lib/storageQuota.js';
+import { withoutLocation } from '../lib/photoLocation.js';
 import { imageBytesMatchMime } from '../lib/imageSniff.js';
 
 /** Reads :bandId via a widened Request type — route handlers on '/' otherwise infer params as {}. */
@@ -117,11 +118,12 @@ bandLogosRouter.post(
         return;
       }
 
+      const picture = withoutLocation(file.buffer);
       const id = crypto.randomUUID();
       const ext = extensionForImageMimeType(file.mimetype);
       const storageKey = `${bandId}/logos/${id}.${ext}`;
       const thumbStorageKey = `${bandId}/logos/${id}-thumb.webp`;
-      await localStorageAdapter.save(storageKey, file.buffer, file.mimetype);
+      await localStorageAdapter.save(storageKey, picture, file.mimetype);
       await localStorageAdapter.save(thumbStorageKey, thumbBuffer, BAND_LOGO_THUMB_MIME_TYPE);
 
       const [row] = await db
@@ -132,7 +134,7 @@ bandLogosRouter.post(
           storageKey,
           thumbStorageKey,
           mimeType: file.mimetype,
-          sizeBytes: file.size,
+          sizeBytes: picture.length,
           thumbSizeBytes: thumbBuffer.byteLength,
           createdBy: req.userId!,
         })
