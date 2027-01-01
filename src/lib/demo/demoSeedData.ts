@@ -169,6 +169,9 @@ export interface RiderSpec {
   icon?: string;
   hospitalityNotes: string;
   logisticsNotes: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
   items: RiderItem[];
 }
 
@@ -193,11 +196,17 @@ const PLOT_COLORS: Record<string, string> = {
   'guitar-amp': '#14b8a6',
   'bass-amp': '#06b6d4',
   'keyboard-amp': '#8b5cf6',
+  power: '#6b7280',
+  di: '#6b7280',
+  riser: '#6b7280',
+  laptop: '#6b7280',
+  'music-stand': '#6b7280',
 };
 
 /**
  * One stage-plot item. x runs left→right and y back→front (the audience is at y=1), both 0–1 as in the editor.
- * Keep y at 0.65 or less: any closer to the front, items cover the audience bar on a phone.
+ * Keep y at 0.76 or less, or the name below an item runs into the audience bar. Seen from the audience,
+ * the left of the picture is stage right.
  * Players standing at their own amp are position markers without a channel (`noChannel`), like on a real plot.
  */
 function plotItem(
@@ -212,30 +221,36 @@ function plotItem(
   return { kind, label, x, y, color: PLOT_COLORS[kind], ...(channel ? { channel } : { noChannel: true }), ...(description ? { description } : {}), ...extra };
 }
 
-/** A drum kit spread over the back of the stage, one mic per piece (channels start at `ch`). */
-function drumKit(cx: number, cy: number, ch: number): RiderItem[] {
+/** A drum kit on a riser at the back of the stage, one mic per piece (channels start at `ch`). */
+function drumKit(cx: number, ch: number, player: string): RiderItem[] {
+  const piece = (kind: string, label: string, x: number, y: number, offset: number, mic: string, stand: string, extra: Partial<RiderItem> = {}) => (
+    plotItem(kind, label, x, y, String(ch + offset), undefined, { player, mic, stand, broughtBy: 'venue', ...extra })
+  );
   return [
-    plotItem('drum-kick', 'Kick', cx, cy + 0.07, String(ch), 'Kick in / out'),
-    plotItem('drum-snare', 'Snare', cx - 0.08, cy, String(ch + 1), 'Top + bottom'),
-    plotItem('drum-hihat', 'Hi-Hat', cx - 0.15, cy - 0.04, String(ch + 2), 'Small-diaphragm condenser'),
-    plotItem('drum-rack-tom', 'Rack Tom', cx, cy - 0.06, String(ch + 3), 'Clip mic'),
-    plotItem('drum-floor-tom', 'Floor Tom', cx + 0.12, cy, String(ch + 4), 'Clip mic'),
-    plotItem('drum-overhead', 'OH L', cx - 0.12, cy - 0.13, String(ch + 5), 'Condenser', { stand: 'Tall boom' }),
-    plotItem('drum-overhead', 'OH R', cx + 0.12, cy - 0.13, String(ch + 6), 'Condenser', { stand: 'Tall boom' }),
+    plotItem('riser', 'Riser 3 × 2 m', cx, 0.185, undefined, undefined, { scale: 2, broughtBy: 'venue' }),
+    piece('drum-kick', 'Kick', cx, 0.235, 0, 'Beta 52', 'Short boom'),
+    piece('drum-snare', 'Snare', cx - 0.065, 0.205, 1, 'SM57', 'Short boom', { scale: 0.85 }),
+    piece('drum-hihat', 'Hi-Hat', cx - 0.125, 0.2, 2, 'Condenser', 'Short boom', { phantom: true, scale: 0.85 }),
+    piece('drum-rack-tom', 'Rack Tom', cx, 0.11, 3, 'e604', 'Clip', { scale: 0.8 }),
+    piece('drum-floor-tom', 'Floor Tom', cx + 0.075, 0.215, 4, 'e604', 'Clip', { scale: 0.85 }),
+    piece('drum-overhead', 'Overhead stage right', cx - 0.095, 0.07, 5, 'Condenser', 'Tall boom', { phantom: true, scale: 0.9 }),
+    piece('drum-overhead', 'Overhead stage left', cx + 0.1, 0.07, 6, 'Condenser', 'Tall boom', { phantom: true, scale: 0.9 }),
   ];
 }
 
 /** The 4-piece band used by the default demo rider (and as the base of the club show). */
 export const STANDARD_PLOT: RiderItem[] = [
-  ...drumKit(0.5, 0.2, 1),
-  plotItem('guitar-amp', 'Guitar Amp', 0.17, 0.32, '8', 'Miked cab, SM57'),
-  plotItem('guitar', 'Guitar', 0.22, 0.46, undefined, 'Stage left, plays acoustic on 2 songs'),
-  plotItem('bass-amp', 'Bass Amp', 0.83, 0.32, '9', 'DI + amp mic'),
-  plotItem('bass', 'Bass', 0.78, 0.46, undefined, 'Stage right'),
-  plotItem('vocals', 'Lead Vox', 0.5, 0.5, '10', 'SM58, boom stand', { stand: 'Tall boom' }),
-  plotItem('vocals', 'Backing Vox', 0.68, 0.5, '11', 'SM58', { stand: 'Short boom' }),
-  plotItem('monitor', 'Wedge 1', 0.5, 0.65, '1', 'Monitor mix 1: Lead vocal + guitar', { rotation: 180 }),
-  plotItem('monitor', 'Wedge 2', 0.7, 0.65, '2', 'Monitor mix 2: Bass + drums', { rotation: 180 }),
+  ...drumKit(0.5, 1, 'Erik'),
+  plotItem('guitar-amp', 'Guitar Amp', 0.17, 0.28, '8', undefined, { player: 'Nora', mic: 'SM57', stand: 'Short boom', broughtBy: 'band' }),
+  plotItem('guitar', 'Guitar', 0.24, 0.5, undefined, 'Plays acoustic on 2 songs', { player: 'Nora', broughtBy: 'band' }),
+  plotItem('bass-amp', 'Bass Amp', 0.83, 0.28, '9', undefined, { player: 'Jonas', mic: 'DI', broughtBy: 'band' }),
+  plotItem('bass', 'Bass', 0.83, 0.5, undefined, undefined, { player: 'Jonas', broughtBy: 'band' }),
+  plotItem('vocals', 'Lead Vox', 0.5, 0.53, '10', undefined, { player: 'Maja', mic: 'SM58', stand: 'Tall boom', broughtBy: 'venue' }),
+  plotItem('vocals', 'Backing Vox', 0.69, 0.53, '11', undefined, { player: 'Jonas', mic: 'SM58', stand: 'Short boom', broughtBy: 'venue' }),
+  plotItem('monitor', 'Wedge', 0.5, 0.74, '1', 'Lead vocal, guitar', { player: 'Maja', rotation: 180, broughtBy: 'venue' }),
+  plotItem('monitor', 'Wedge', 0.69, 0.74, '2', 'Bass, drums', { player: 'Jonas', rotation: 180, broughtBy: 'venue' }),
+  plotItem('power', '230 V', 0.1, 0.5, undefined, undefined, { broughtBy: 'venue' }),
+  plotItem('power', '230 V', 0.93, 0.42, undefined, undefined, { broughtBy: 'venue' }),
 ];
 
 export const RIDER_SPECS: RiderSpec[] = [
@@ -244,22 +259,29 @@ export const RIDER_SPECS: RiderSpec[] = [
     icon: '🎛️',
     hospitalityNotes: 'Water and towels on stage. Hot meal for 6 after soundcheck, vegetarian option for 1.',
     logisticsNotes: 'Changeover 15 min max. Our own in-ear system (2 packs) — please provide a rack position and a clear frequency. Parking for one van next to the stage.',
+    contactName: 'Jonas Berg (bass)',
+    contactPhone: '+47 555 01 234',
+    contactEmail: 'jonas@example.com',
     items: [
-      ...drumKit(0.5, 0.18, 1),
-      plotItem('keyboard-amp', 'Keys Amp', 0.14, 0.3, '8-9', 'Stereo DI'),
-      plotItem('keys', 'Keys', 0.2, 0.46, undefined, 'Stage left'),
-      plotItem('bass-amp', 'Bass Amp', 0.9, 0.26, '10', 'DI + amp mic'),
-      plotItem('bass', 'Bass', 0.86, 0.46),
-      plotItem('guitar-amp', 'Acoustic / DI', 0.32, 0.38, '11', 'Active DI, XLR'),
-      plotItem('guitar', 'Guitar', 0.32, 0.54),
-      plotItem('violin', 'Fiddle', 0.66, 0.36, '12', 'Clip-on condenser, DI backup'),
-      plotItem('vocals', 'Lead Vox', 0.5, 0.5, '13', 'Wireless handheld, boom stand spare', { stand: 'Tall boom' }),
-      plotItem('vocals', 'Backing Vox', 0.72, 0.5, '14', 'SM58', { stand: 'Short boom' }),
-      plotItem('iem', 'IEM Pack 1', 0.36, 0.65, '1-2', 'Monitor mix 1-2: Own pack, stereo'),
-      plotItem('iem', 'IEM Pack 2', 0.64, 0.65, '3-4', 'Monitor mix 3-4: Own pack, stereo'),
-      plotItem('monitor', 'Wedge', 0.5, 0.65, '5', 'Monitor mix 5: Lead vocal wedge', { rotation: 180 }),
-      plotItem('pa', 'PA', 0.04, 0.65, undefined, 'House PA, stage left', { rotation: 90 }),
-      plotItem('pa', 'PA', 0.96, 0.65, undefined, 'House PA, stage right', { rotation: 270 }),
+      ...drumKit(0.5, 1, 'Erik'),
+      plotItem('bass-amp', 'Bass Amp', 0.87, 0.15, '8', undefined, { player: 'Jonas', mic: 'DI', broughtBy: 'band' }),
+      plotItem('bass', 'Bass', 0.87, 0.35, undefined, undefined, { player: 'Jonas', broughtBy: 'band' }),
+      plotItem('keys', 'Keys', 0.16, 0.42, '9-10', undefined, { player: 'Ingrid', mic: 'Stereo DI', broughtBy: 'band' }),
+      plotItem('laptop', 'Backing tracks', 0.16, 0.2, '11-12', undefined, { player: 'Ingrid', mic: 'Stereo DI', broughtBy: 'band' }),
+      plotItem('guitar', 'Acoustic guitar', 0.37, 0.53, '13', undefined, { player: 'Maja', mic: 'DI', broughtBy: 'band' }),
+      plotItem('violin', 'Fiddle', 0.655, 0.48, '14', undefined, { player: 'Nora', mic: 'Clip-on', phantom: true, broughtBy: 'band' }),
+      plotItem('vocals', 'Lead Vox', 0.5, 0.53, '15', undefined, { player: 'Maja', mic: 'SM58', stand: 'Tall boom', broughtBy: 'venue' }),
+      plotItem('vocals', 'Backing Vox', 0.88, 0.54, '16', undefined, { player: 'Jonas', mic: 'SM58', stand: 'Tall boom', broughtBy: 'venue' }),
+      plotItem('monitor', 'Wedge', 0.5, 0.74, '1', 'Own vocal and guitar', { player: 'Maja', rotation: 180, broughtBy: 'venue' }),
+      plotItem('monitor', 'Wedge', 0.88, 0.74, '2', 'Bass, kick, lead vocal', { player: 'Jonas', rotation: 180, broughtBy: 'venue' }),
+      plotItem('iem', 'In-ears', 0.16, 0.64, '3-4', 'Full mix, stereo', { player: 'Ingrid', broughtBy: 'band' }),
+      plotItem('iem', 'In-ears', 0.655, 0.7, '5', 'Fiddle, lead vocal', { player: 'Nora', broughtBy: 'band' }),
+      plotItem('monitor', 'Drum fill', 0.73, 0.14, '6', 'Backing tracks, bass', { player: 'Erik', broughtBy: 'venue' }),
+      plotItem('power', '230 V', 0.27, 0.3, undefined, undefined, { broughtBy: 'venue' }),
+      plotItem('power', '230 V', 0.775, 0.32, undefined, undefined, { broughtBy: 'venue' }),
+      plotItem('power', '230 V', 0.37, 0.76, undefined, undefined, { broughtBy: 'venue' }),
+      plotItem('di', 'DI box', 0.27, 0.5, undefined, undefined, { broughtBy: 'venue' }),
+      plotItem('music-stand', 'Music stand', 0.765, 0.55, undefined, undefined, { player: 'Nora', broughtBy: 'venue' }),
     ],
   },
   {

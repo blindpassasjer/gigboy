@@ -18,7 +18,7 @@ const setlist: Setlist = {
   id: 's1', name: 'Festival Set', songIds: ['sA', 'break:1', 'sB'], songNotes: { sB: 'segue' }, breaks: { 'break:1': { label: 'Encore', minutes: 5 } },
 };
 const rider: InputList = {
-  id: 'r1', name: 'Duo rider', bandName: 'The Lakesiders', hospitalityNotes: 'Water', logisticsNotes: 'Parking',
+  id: 'r1', name: 'Duo rider', bandName: 'The Lakesiders', hospitalityNotes: 'Water', logisticsNotes: 'Parking', contactName: 'Kari', contactPhone: '555 01', contactEmail: 'kari@example.com',
   items: [{ id: 'i1', kind: 'mic', label: 'Vox', x: 1, y: 2 }],
 };
 const tour: Tour = { id: 't1', name: 'Summer 2027' };
@@ -115,7 +115,7 @@ describe('songbook import', () => {
     expect(importedSetlist.breaks?.[importedSetlist.songIds[1]]).toEqual({ label: 'Encore', minutes: 5 });
     expect(importedSetlist.songIds[2]).toBe(idOf('Old Pier'));
     expect(importedSetlist.songNotes).toEqual({ [idOf('Old Pier')]: 'segue' });
-    expect(store.riders[0]).toMatchObject({ hospitalityNotes: 'Water', items: [{ label: 'Vox' }] });
+    expect(store.riders[0]).toMatchObject({ hospitalityNotes: 'Water', contactName: 'Kari', contactPhone: '555 01', contactEmail: 'kari@example.com', items: [{ label: 'Vox' }] });
     expect(store.recordings).toEqual([{ songId: idOf('Morning Tide'), name: 'take-1' }]);
 
     const importedGig = store.gigs.find((g) => g.title === 'Lakeside Days')!;

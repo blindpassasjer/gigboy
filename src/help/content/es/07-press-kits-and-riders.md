@@ -29,10 +29,20 @@ Los riders técnicos están en la barra lateral, en **Riders técnicos**. Un rid
 
 ![El editor del plano de escenario.](stage-plot)
 
-Pulsa un instrumento, una pieza de batería o un amplificador para ponerlo en el escenario y luego arrástralo a su sitio. Los marcadores numerados coinciden con tu lista de canales. Usa **+ Personalizado** para cualquier cosa que no esté en la lista.
+Pulsa un instrumento, una pieza de batería o un amplificador para ponerlo en el escenario y luego arrástralo a su sitio. Los marcadores numerados coinciden con tu lista de canales. La corriente, las cajas DI, las tarimas, los portátiles y los atriles están en **Equipo de escenario**. Usa **+ Personalizado** para cualquier cosa que no esté en la lista.
+
+La izquierda y la derecha del escenario se indican desde el punto de vista de la banda, mirando al público.
+
+En el móvil, **Escenario**, **Lista** y **Notas** son pestañas separadas. Toca un elemento para editarlo y pulsa **Ampliar** para ver los nombres.
+
+### Lista de canales
+
+Debajo del escenario, indica quién toca, el micro o la DI, 48 V, el soporte y si lo trae la sala o la banda. Un canal usado dos veces se pone en rojo. Los monitores tienen su propia lista, donde escribes lo que quiere oír cada músico.
+
+Más abajo, añade un **contacto** para que el técnico de sonido sepa a quién llamar. Lo ve cualquiera que tenga el enlace.
 
 ### Compartir un rider
 
-Igual que con un dossier de prensa, pulsa **Compartir** para obtener un enlace público que puedes enviar a la sala, o usa **Descargar ZIP** en el menú **⋯**.
+Igual que con un dossier de prensa, pulsa **Compartir** para obtener un enlace público que puedes enviar a la sala, o usa **Descargar ZIP** en el menú **⋯**. **Imprimir / Guardar como PDF**, en el mismo menú, crea una página A4 para el técnico de sonido.
 
 > **Consejo:** Asocia el rider y el dossier de prensa adecuados a cada concierto en la [página de Conciertos](/help/bands-and-gigs) para tener todo lo del concierto en un mismo sitio.

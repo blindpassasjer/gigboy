@@ -436,6 +436,10 @@ export const bandRiders = pgTable('band_riders', {
   icon: text('icon'),
   hospitalityNotes: text('hospitality_notes'),
   logisticsNotes: text('logistics_notes'),
+  /** Who the venue's sound engineer can ask. Shown on the shared rider. */
+  contactName: text('contact_name'),
+  contactPhone: text('contact_phone'),
+  contactEmail: text('contact_email'),
   items: jsonb('items').$type<unknown[]>().notNull().default([]),
   drawingLayers: jsonb('drawing_layers').$type<unknown[]>().notNull().default([]),
   publicShareEnabled: boolean('public_share_enabled').notNull().default(false),

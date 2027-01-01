@@ -279,3 +279,12 @@ test('moving a song to the trash asks first, and says so on the next page', asyn
   await page.waitForTimeout(1500);
   await expect(page.locator('.toast--success')).toBeVisible();
 });
+
+test('technical rider: the sheet for the sound engineer', async ({ page }) => {
+  await openSidebarLink(page, 'Festival Full Band');
+  await page.getByRole('button', { name: /More actions/ }).first().click();
+  await page.getByRole('menuitem', { name: /Print/ }).click();
+  await expect(page.getByRole('heading', { name: 'Input list' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Overhead stage left' })).toBeVisible();
+  await expect(page.getByText('Jonas Berg (bass)')).toBeVisible();
+});

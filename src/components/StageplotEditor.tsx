@@ -1,35 +1,37 @@
 import i18n from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link2, PenLine, Plus, Trash2, Map, RotateCw, Maximize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, Plug, Plus, RotateCw, Trash2, Unplug, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { SongHandNoteDocument, Stageplot, StageplotItem } from '../types';
-import { showConfirmToast } from '../utils/toastDialogs';
 import { generateId } from '../lib/uuid';
-import toast from '../utils/anchoredToast';
 import {
   stageplotIconForKind,
   stageplotItemDisplayScale,
   stageplotItemBadge,
-  stageplotItemBadgeCorner,
+  stageplotItemBadgeSide,
+  stageplotItemCaption,
   stageplotIsOutputKind,
+  stageplotStartsWithoutChannel,
+  stageplotChannelClash,
   stageplotChannelNumbers,
   stageplotChannelsOverlap,
-  compareStageplotItemsByChannel,
+  stageplotLists,
   STAGEPLOT_ITEM_SCALE_MIN,
   STAGEPLOT_ITEM_SCALE_MAX,
+  STAGEPLOT_RISER_ASPECT,
+  STAGEPLOT_RISER_WIDTH,
+  type StageplotListEntry,
 } from '../lib/stageplotIcons';
 import { clamp01 } from '../lib/lineAnchor';
+import { useIsPhone } from '../hooks/useIsPhone';
 import { useTranslation } from 'react-i18next';
 
 interface StageplotEditorProps {
   stageplot: Stageplot;
   canEdit: boolean;
-  showHeader?: boolean;
-  toolbarPortalTarget?: HTMLElement | null;
-  onRename: (name: string) => void;
-  onDelete: () => Promise<void>;
+  /** Which half to show on a phone, where the stage and the lists take turns. */
+  phoneTab?: 'stage' | 'list';
   onSaveContent: (items: StageplotItem[], drawingLayers: SongHandNoteDocument[]) => Promise<void>;
-  onCopyPublicLink: () => Promise<void>;
 }
 
 const ITEM_DRAG_MIME = 'application/x-gigboy-stageplot-item-template';
@@ -66,7 +68,7 @@ interface PaletteCategory {
   items: PaletteItem[];
 }
 
-const CATEGORY_KEYS: Record<string, string> = { Instruments: 'instruments', 'Drum Kit': 'drumKit', 'Speakers & Amps': 'speakers' };
+const CATEGORY_KEYS: Record<string, string> = { Instruments: 'instruments', 'Drum Kit': 'drumKit', 'Speakers & Amps': 'speakers', 'Stage Gear': 'stageGear' };
 
 const PALETTE_CATEGORIES: PaletteCategory[] = [
   {
@@ -108,260 +110,370 @@ const PALETTE_CATEGORIES: PaletteCategory[] = [
       { kind: 'keyboard-amp', label: 'Keyboard Amp', color: '#8b5cf6' },
     ],
   },
+  {
+    name: 'Stage Gear',
+    items: [
+      { kind: 'power', label: 'Power', color: '#6b7280' },
+      { kind: 'di', label: 'DI Box', color: '#6b7280' },
+      { kind: 'riser', label: 'Riser', color: '#6b7280' },
+      { kind: 'laptop', label: 'Laptop', color: '#6b7280' },
+      { kind: 'music-stand', label: 'Music Stand', color: '#6b7280' },
+    ],
+  },
 ];
-
 
 function normalizeRotation(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-  const wrapped = ((value % 360) + 360) % 360;
-  return wrapped;
+  return ((value % 360) + 360) % 360;
 }
 
-interface LegendItemRowProps {
-  item: StageplotItem;
-  index: number;
-  canEdit: boolean;
-  selected: boolean;
-  /** Other items on the same list (inputs or outputs), used to block manually
-   * typing a channel number that's already claimed by a sibling. */
-  siblingItems: StageplotItem[];
-  onSelect: () => void;
-  onCommit: (patch: Partial<Pick<StageplotItem, 'label' | 'channel' | 'description' | 'stand' | 'noChannel'>>) => void;
-  onRemove: () => void;
+type ItemPatch = Partial<Pick<StageplotItem, 'label' | 'channel' | 'player' | 'mic' | 'phantom' | 'stand' | 'broughtBy' | 'description' | 'noChannel'>>;
+type TextField = 'label' | 'channel' | 'player' | 'mic' | 'stand' | 'description';
+
+const MIC_LIST = 'stageplot-mics';
+const STAND_LIST = 'stageplot-stands';
+/** Suggestions only: anything can be typed. */
+const MICS = ['SM58', 'SM57', 'Beta 52', 'e604', 'DI', 'Stereo DI'];
+
+interface DraftInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
+  value: string;
+  onCommit: (value: string) => void;
 }
 
-// Each legend row doubles as the editor for that item's channel info, with its
-// own local draft state so typing doesn't fight updates from sibling rows or
-// canvas drags. Edits commit on blur/Enter, matching the rest of the editor.
-function LegendItemRow({ item, index, canEdit, selected, siblingItems, onSelect, onCommit, onRemove }: LegendItemRowProps) {
-  const { t } = useTranslation();
-  const badge = stageplotItemBadge(item, index);
-  const [label, setLabel] = useState(item.label);
-  const [channel, setChannel] = useState(item.channel ?? '');
-  const [description, setDescription] = useState(item.description ?? '');
-  const [stand, setStand] = useState(item.stand ?? '');
+/**
+ * A text field that keeps what is typed to itself until it is left, so typing doesn't fight updates
+ * from elsewhere. Also saves when it disappears while still in use, as iPhones keep a field focused
+ * when a button is tapped.
+ */
+function DraftInput({ value, onCommit, ...props }: DraftInputProps) {
+  const [draft, setDraft] = useState(value);
+  const latest = useRef({ draft, value, onCommit });
+  latest.current = { draft, value, onCommit };
 
-  useEffect(() => {
-    setLabel(item.label);
-    setChannel(item.channel ?? '');
-    setDescription(item.description ?? '');
-    setStand(item.stand ?? '');
-  }, [item.id, item.label, item.channel, item.description, item.stand]);
+  useEffect(() => setDraft(value), [value]);
 
-  const commit = () => {
-    const nextLabel = label.trim() || item.label;
-    let nextChannel = channel.trim();
-    const nextDescription = description.trim();
-    const nextStand = stand.trim();
-
-    if (nextChannel && nextChannel !== (item.channel ?? '')) {
-      const claimedBy = siblingItems.find((other) => other.id !== item.id && !other.noChannel && stageplotIsOutputKind(other.kind) === stageplotIsOutputKind(item.kind) && stageplotChannelsOverlap(other.channel, nextChannel));
-      if (claimedBy) {
-        toast.error(t('stageplot.channelInUse', { channel: nextChannel, label: claimedBy.label || t('stageplot.anotherItem') }));
-        nextChannel = item.channel ?? '';
-        setChannel(nextChannel);
-      }
-    }
-
-    if (
-      nextLabel === item.label
-      && nextChannel === (item.channel ?? '')
-      && nextDescription === (item.description ?? '')
-      && nextStand === (item.stand ?? '')
-    ) return;
-    onCommit({
-      label: nextLabel,
-      channel: nextChannel || undefined,
-      description: nextDescription || undefined,
-      stand: nextStand || undefined,
-    });
-  };
-
-  const blurOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') (event.target as HTMLInputElement).blur();
-  };
-
-  const meta = [item.description?.trim(), item.stand?.trim()].filter(Boolean).join(' · ');
-  const isOutput = stageplotIsOutputKind(item.kind);
-  const hasChannel = channel.trim().length > 0;
-  const numberClassName = `stageplot-legend-number${hasChannel ? (isOutput ? ' stageplot-legend-number--output' : ' stageplot-legend-number--input') : ' stageplot-legend-number--index'}`;
-  // Keep rows compact by default — only show the stand/description editors
-  // once the row is selected or already has something in them, rather than
-  // always showing two empty inputs per item.
-  const showDetails = selected || stand.trim().length > 0 || description.trim().length > 0;
+  const commit = useCallback(() => {
+    const { draft: typed, value: saved, onCommit: save } = latest.current;
+    if (typed.trim() !== saved) save(typed.trim());
+  }, []);
+  useEffect(() => commit, [commit]);
 
   return (
-    <li>
-      <div className={`stageplot-legend-row${selected ? ' stageplot-legend-row--selected' : ''}`} style={{ color: item.color ?? 'var(--text)' }}>
-        <div className="stageplot-legend-row-main">
-          {item.noChannel ? (
-            <span className="stageplot-legend-number stageplot-legend-number--none" title={t('stageplot.noOwnChannel')}>–</span>
-          ) : canEdit ? (
-            <input
-              type="text"
-              value={channel}
-              onChange={(event) => setChannel(event.target.value)}
-              onBlur={commit}
-              onKeyDown={blurOnEnter}
-              placeholder={`#${index + 1}`}
-              aria-label={t('stageplot.channelNumber')}
-              className={numberClassName}
-            />
-          ) : (
-            <span className={numberClassName}>{badge.value}</span>
-          )}
-          {canEdit ? (
-            <button
-              type="button"
-              className={`stageplot-channel-switch${item.noChannel ? '' : ' stageplot-channel-switch--active'}`}
-              role="switch"
-              aria-checked={!item.noChannel}
-              onClick={() => onCommit({ noChannel: !item.noChannel })}
-              title={item.noChannel ? t('stageplot.noOwnChannelLong') : t('stageplot.needsChannel')}
-            >
-              <span className="stageplot-channel-switch-track">{t('stageplot.channel')}</span>
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="stageplot-legend-select"
-            onClick={onSelect}
-            title={t('stageplot.selectOnStage')}
-            aria-label={t('stageplot.selectItemOnStage', { label: item.label || t('stageplot.item') })}
-          >
-            <img
-              src={stageplotIconForKind(item.kind)}
-              alt=""
-              aria-hidden="true"
-              className="stageplot-instrument-icon stageplot-instrument-icon--legend"
-            />
-          </button>
-          {canEdit ? (
-            <input
-              type="text"
-              value={label}
-              onChange={(event) => setLabel(event.target.value)}
-              onBlur={commit}
-              onKeyDown={blurOnEnter}
-              placeholder={t('tabs.label')}
-              aria-label={t('stageplot.itemLabel')}
-              className="stageplot-legend-input stageplot-legend-input--label"
-            />
-          ) : (
-            <span className="stageplot-legend-label">{item.label || t('stageplot.untitled')}</span>
-          )}
-          {canEdit ? (
-            <button type="button" className="stageplot-legend-remove" onClick={onRemove} title={t('stageplot.removeItem')} aria-label={t('stageplot.removeItem')}>
-              <Trash2 size={12} />
-            </button>
-          ) : null}
-        </div>
-        {canEdit && showDetails ? (
-          <input
-            type="text"
-            value={stand}
-            onChange={(event) => setStand(event.target.value)}
-            onBlur={commit}
-            onKeyDown={blurOnEnter}
-            placeholder={t('stageplot.standPlaceholder')}
-            aria-label={t('stageplot.itemStand')}
-            className="stageplot-legend-input stageplot-legend-input--stand"
-          />
-        ) : null}
-        {canEdit && showDetails ? (
-          <input
-            type="text"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            onBlur={commit}
-            onKeyDown={blurOnEnter}
-            placeholder={t('stageplot.descriptionPlaceholder')}
-            aria-label={t('stageplot.itemDescription')}
-            className="stageplot-legend-input stageplot-legend-input--description"
-          />
-        ) : null}
-        {canEdit && !showDetails ? (
-          <button type="button" className="stageplot-legend-add-details" onClick={onSelect}>
-            {t('stageplot.addDetails')}
-          </button>
-        ) : null}
-        {!canEdit && meta ? <span className="stageplot-legend-meta">{meta}</span> : null}
-      </div>
-    </li>
+    <input
+      type="text"
+      {...props}
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+    />
   );
 }
 
-export default function StageplotEditor({
-  stageplot,
-  canEdit,
-  showHeader = true,
-  toolbarPortalTarget = null,
-  onRename,
-  onDelete,
-  onSaveContent,
-  onCopyPublicLink,
-}: StageplotEditorProps) {
+interface FieldProps {
+  item: StageplotItem;
+  onCommit: (patch: ItemPatch) => void;
+}
+
+function ItemTextInput({ item, field, onCommit, label, ...props }: FieldProps & { field: TextField; label: string } & Omit<DraftInputProps, 'value' | 'onCommit'>) {
+  const list = field === 'mic' ? MIC_LIST : field === 'stand' ? STAND_LIST : undefined;
+  return (
+    <DraftInput
+      list={list}
+      {...props}
+      aria-label={label}
+      value={item[field] ?? ''}
+      // An item always keeps a name.
+      onCommit={(value) => onCommit({ [field]: value || (field === 'label' ? item.label : undefined) })}
+    />
+  );
+}
+
+function BroughtBySelect({ item, onCommit, label }: FieldProps & { label: string }) {
   const { t } = useTranslation();
+  return (
+    <select
+      aria-label={label}
+      value={item.broughtBy ?? ''}
+      onChange={(event) => onCommit({ broughtBy: (event.target.value || undefined) as StageplotItem['broughtBy'] })}
+    >
+      <option value="">–</option>
+      <option value="venue">{t('stageplot.venue')}</option>
+      <option value="band">{t('stageplot.band')}</option>
+    </select>
+  );
+}
+
+function PhantomCheckbox({ item, onCommit, label }: FieldProps & { label?: string }) {
+  return (
+    <input
+      type="checkbox"
+      aria-label={label}
+      checked={item.phantom === true}
+      onChange={(event) => onCommit({ phantom: event.target.checked || undefined })}
+    />
+  );
+}
+
+function StageplotIcon({ kind, className }: { kind: string; className: string }) {
+  return <img src={stageplotIconForKind(kind)} alt="" aria-hidden="true" draggable={false} className={`stageplot-instrument-icon ${className}`} />;
+}
+
+interface ListProps {
+  items: StageplotItem[];
+  canEdit: boolean;
+  selectedItemId: string | null;
+  onSelect: (itemId: string) => void;
+  onCommit: (itemId: string, patch: ItemPatch) => void;
+  onRemove: (itemId: string) => void;
+}
+
+/** One of the three lists under the stage, as a table to fill in. */
+function ItemTable({ list, entries, items, canEdit, selectedItemId, onSelect, onCommit, onRemove }: ListProps & {
+  list: 'inputs' | 'monitors' | 'others';
+  entries: StageplotListEntry[];
+}) {
+  const { t } = useTranslation();
+  const columns: Array<{ field: TextField | 'phantom' | 'broughtBy'; title: string }> = [
+    { field: 'label', title: t(list === 'inputs' ? 'stageplot.source' : list === 'monitors' ? 'stageplot.type' : 'stageplot.itemTitle') },
+    { field: 'player', title: t(list === 'inputs' ? 'stageplot.player' : 'stageplot.for') },
+    ...(list === 'inputs' ? [
+      { field: 'mic' as const, title: t('stageplot.mic') },
+      { field: 'phantom' as const, title: t('stageplot.phantomShort') },
+      { field: 'stand' as const, title: t('stageplot.stand') },
+    ] : []),
+    ...(list === 'monitors' ? [{ field: 'description' as const, title: t('stageplot.wantsToHear') }] : []),
+    { field: 'broughtBy', title: t('stageplot.broughtBy') },
+    ...(list === 'monitors' ? [] : [{ field: 'description' as const, title: t('stageplot.notes') }]),
+  ];
+
+  const readOnly = (item: StageplotItem, field: (typeof columns)[number]['field']) => {
+    if (field === 'phantom') return item.phantom ? t('stageplot.yes') : '';
+    if (field === 'broughtBy') return item.broughtBy ? t(`stageplot.${item.broughtBy}`) : '';
+    return item[field] ?? '';
+  };
+
+  return (
+    <div className="stageplot-table-scroll">
+      <table className={`stageplot-table stageplot-table--${list}`}>
+        <thead>
+          <tr>
+            {list === 'others' ? null : <th>{t(list === 'inputs' ? 'stageplot.channelShort' : 'stageplot.mix')}</th>}
+            <th aria-label={t('stageplot.selectOnStage')} />
+            {columns.map(({ field, title }) => <th key={field}>{title}</th>)}
+            {canEdit ? <th aria-label={t('pageHeader.moreActions')} /> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(({ item, index }) => {
+            const commit = (patch: ItemPatch) => onCommit(item.id, patch);
+            const clash = stageplotChannelClash(item, items);
+            const clashNote = clash ? t('stageplot.channelInUse', { channel: item.channel, label: clash.label || t('stageplot.anotherItem') }) : undefined;
+            const numberClass = `stageplot-channel${list === 'monitors' ? ' stageplot-channel--output' : ''}${item.channel?.trim() ? '' : ' stageplot-channel--unset'}${clash ? ' stageplot-channel--clash' : ''}`;
+            return (
+              <tr key={item.id} className={selectedItemId === item.id ? 'is-selected' : undefined}>
+                {list === 'others' ? null : (
+                  <td>
+                    {canEdit ? (
+                      <ItemTextInput item={item} field="channel" label={t('stageplot.channelNumber')} placeholder={`#${index + 1}`} title={clashNote} aria-invalid={clash ? true : undefined} className={numberClass} onCommit={commit} />
+                    ) : (
+                      <span className={numberClass} title={clashNote}>{stageplotItemBadge(item, index).value}</span>
+                    )}
+                  </td>
+                )}
+                <td>
+                  <button
+                    type="button"
+                    className="stageplot-row-btn"
+                    onClick={() => onSelect(item.id)}
+                    title={t('stageplot.selectOnStage')}
+                    aria-label={t('stageplot.selectItemOnStage', { label: item.label || t('stageplot.item') })}
+                  >
+                    <StageplotIcon kind={item.kind} className="stageplot-instrument-icon--legend" />
+                  </button>
+                </td>
+                {columns.map(({ field, title }) => (
+                  <td key={field} className={`stageplot-cell--${field}`}>
+                    {!canEdit ? <span className="stageplot-cell-text">{readOnly(item, field)}</span>
+                      : field === 'phantom' ? <PhantomCheckbox item={item} label={t('stageplot.phantom')} onCommit={commit} />
+                        : field === 'broughtBy' ? <BroughtBySelect item={item} label={title} onCommit={commit} />
+                          : <ItemTextInput item={item} field={field} label={title} onCommit={commit} />}
+                  </td>
+                ))}
+                {canEdit ? (
+                  <td className="stageplot-row-actions">
+                    <button
+                      type="button"
+                      className="stageplot-row-btn"
+                      onClick={() => commit({ noChannel: !item.noChannel })}
+                      title={item.noChannel ? t('stageplot.needsChannel') : t('stageplot.noOwnChannelLong')}
+                      aria-label={item.noChannel ? t('stageplot.needsChannel') : t('stageplot.noOwnChannel')}
+                    >
+                      {item.noChannel ? <Plug size={15} aria-hidden="true" /> : <Unplug size={15} aria-hidden="true" />}
+                    </button>
+                    <button type="button" className="stageplot-row-btn stageplot-row-btn--remove" onClick={() => onRemove(item.id)} title={t('stageplot.removeItem')} aria-label={t('stageplot.removeItem')}>
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  </td>
+                ) : null}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The same list on a phone: one line per item, which opens it for editing. */
+function PhoneList({ entries, canEdit, onOpen }: { entries: StageplotListEntry[]; canEdit: boolean; onOpen: (itemId: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="stageplot-phone-list">
+      {entries.map(({ item, index }) => {
+        const details = [
+          item.player,
+          item.mic,
+          item.phantom && t('stageplot.phantomShort'),
+          item.stand,
+          item.broughtBy === 'band' && t('stageplot.bandBringsIt'),
+          item.description,
+        ].filter(Boolean).join(' · ');
+        const line = (
+          <>
+            {item.noChannel ? <span className="stageplot-channel stageplot-channel--none">–</span> : (
+              <span className={`stageplot-channel${stageplotIsOutputKind(item.kind) ? ' stageplot-channel--output' : ''}${item.channel?.trim() ? '' : ' stageplot-channel--unset'}`}>
+                {stageplotItemBadge(item, index).value}
+              </span>
+            )}
+            <StageplotIcon kind={item.kind} className="stageplot-instrument-icon--legend" />
+            <span className="stageplot-phone-line">
+              {item.label || t('stageplot.untitled')}
+              {details ? <small>{details}</small> : null}
+            </span>
+          </>
+        );
+        return (
+          <li key={item.id}>
+            {canEdit ? <button type="button" onClick={() => onOpen(item.id)}>{line}</button> : <div>{line}</div>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A panel at the bottom of a phone's screen, with the stage still in sight above it. */
+function PhonePanel({ title, icon, actions, onClose, children }: { title: string; icon?: React.ReactNode; actions?: React.ReactNode; onClose: () => void; children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close.current(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+  return createPortal(
+    <div className="stageplot-panel" role="dialog" aria-label={title}>
+      <div className="stageplot-panel-header">
+        {icon}
+        <strong>{title}</strong>
+        {actions}
+        <button type="button" className="stageplot-panel-btn" onClick={onClose} aria-label={t('common.close')}><X size={18} aria-hidden="true" /></button>
+      </div>
+      <div className="stageplot-panel-body">{children}</div>
+    </div>,
+    document.body,
+  );
+}
+
+function ItemPanel({ item, items, onCommit, onRemove, onStep, onClose }: FieldProps & { items: StageplotItem[]; onRemove: () => void; onStep: (by: 1 | -1) => void; onClose: () => void }) {
+  const { t } = useTranslation();
+  const isOutput = stageplotIsOutputKind(item.kind);
+  const clash = stageplotChannelClash(item, items);
+  const field = (name: TextField, label: string) => (
+    <label>
+      <span>{label}</span>
+      <ItemTextInput item={item} field={name} label={label} onCommit={onCommit} />
+    </label>
+  );
+  return (
+    <PhonePanel
+      title={item.label || t('stageplot.untitled')}
+      icon={<StageplotIcon kind={item.kind} className="stageplot-instrument-icon--legend" />}
+      onClose={onClose}
+      actions={(
+        <>
+          <button type="button" className="stageplot-panel-btn" onClick={() => onStep(-1)} aria-label={t('stageplot.previousItem')}><ChevronLeft size={18} aria-hidden="true" /></button>
+          <button type="button" className="stageplot-panel-btn" onClick={() => onStep(1)} aria-label={t('stageplot.nextItem')}><ChevronRight size={18} aria-hidden="true" /></button>
+        </>
+      )}
+    >
+      {/* Keyed by item, so that what was being typed is saved to the item it was typed in. */}
+      <div key={item.id} className="stageplot-panel-fields">
+        {field('label', t('stageplot.name'))}
+        {field('player', t(isOutput ? 'stageplot.for' : 'stageplot.player'))}
+        {item.noChannel ? null : field('channel', t(isOutput ? 'stageplot.mix' : 'stageplot.channel'))}
+        {isOutput || item.noChannel ? null : field('mic', t('stageplot.mic'))}
+        {isOutput || item.noChannel ? null : field('stand', t('stageplot.stand'))}
+        <label>
+          <span>{t('stageplot.broughtBy')}</span>
+          <BroughtBySelect item={item} label={t('stageplot.broughtBy')} onCommit={onCommit} />
+        </label>
+        {clash ? <p className="stageplot-panel-wide stageplot-panel-warning">{t('stageplot.channelInUse', { channel: item.channel, label: clash.label || t('stageplot.anotherItem') })}</p> : null}
+        <div className="stageplot-panel-wide">{field('description', t(isOutput && !item.noChannel ? 'stageplot.wantsToHear' : 'stageplot.notes'))}</div>
+        {isOutput || item.noChannel ? null : (
+          <label className="stageplot-panel-check stageplot-panel-wide"><PhantomCheckbox item={item} onCommit={onCommit} />{t('stageplot.phantom')}</label>
+        )}
+        <label className="stageplot-panel-check stageplot-panel-wide">
+          <input type="checkbox" checked={!item.noChannel} onChange={(event) => onCommit({ noChannel: !event.target.checked })} />
+          {t('stageplot.needsChannel')}
+        </label>
+        <button type="button" className="stageplot-panel-remove" onClick={onRemove}><Trash2 size={15} aria-hidden="true" /> {t('stageplot.removeItem')}</button>
+      </div>
+    </PhonePanel>
+  );
+}
+
+function showStage(stage: HTMLElement | null, block: ScrollLogicalPosition) {
+  stage?.scrollIntoView?.({
+    block,
+    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  });
+}
+
+export default function StageplotEditor({ stageplot, canEdit, phoneTab = 'stage', onSaveContent }: StageplotEditorProps) {
+  const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const stageRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<StageplotItem[]>(stageplot.items);
-  const [drawingLayers, setDrawingLayers] = useState<SongHandNoteDocument[]>(stageplot.drawingLayers ?? []);
-  const [renameValue, setRenameValue] = useState(stageplot.name);
-  const [renaming, setRenaming] = useState(false);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  // What the next edit builds on. State alone is a render behind when two edits come at once, as
+  // when leaving a field by pressing a button.
+  const itemsRef = useRef(items);
+  /** Whether the press that is ending moved something, so that its click isn't taken for a tap. */
+  const draggedRef = useRef(false);
+  const drawingLayers = useMemo(() => stageplot.drawingLayers ?? [], [stageplot.drawingLayers]);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const saveStateResetTimerRef = useRef<number | null>(null);
+  const [category, setCategory] = useState(PALETTE_CATEGORIES[0].name);
+  const [panel, setPanel] = useState<'item' | 'add' | null>(null);
+  const [zoomed, setZoomed] = useState(false);
 
-  useEffect(() => {
-    setItems(stageplot.items);
-    setDrawingLayers(stageplot.drawingLayers ?? []);
-    setRenameValue(stageplot.name);
-  }, [stageplot]);
-
-  useEffect(() => {
-    return () => {
-      if (saveStateResetTimerRef.current !== null) {
-        window.clearTimeout(saveStateResetTimerRef.current);
-      }
-    };
+  const showItems = useCallback((next: StageplotItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
   }, []);
 
-  // Split for the legend: most items feed a numbered input channel, but a
-  // few (monitors, PA, subs, IEM) are outputs from the desk and belong on
-  // their own list rather than mixed in with input channel numbers. Items
-  // toggled to "no channel" (e.g. a player position) move out of both
-  // numbered lists into their own reference list.
-  const inputListItems = useMemo(
-    () => items.map((item, index) => ({ item, index }))
-      .filter(({ item }) => !stageplotIsOutputKind(item.kind) && !item.noChannel)
-      .sort(compareStageplotItemsByChannel),
-    [items]
-  );
-  const outputListItems = useMemo(
-    () => items.map((item, index) => ({ item, index }))
-      .filter(({ item }) => stageplotIsOutputKind(item.kind) && !item.noChannel)
-      .sort(compareStageplotItemsByChannel),
-    [items]
-  );
-  const referenceListItems = useMemo(
-    () => items.map((item, index) => ({ item, index })).filter(({ item }) => item.noChannel),
-    [items]
-  );
+  useEffect(() => showItems(stageplot.items), [showItems, stageplot]);
+  useEffect(() => { setSelectedItemId(null); setPanel(null); }, [stageplot.id]);
 
-  const persistContent = useCallback(async (nextItems: StageplotItem[], nextLayers: SongHandNoteDocument[]) => {
-    setSaveState('saving');
-    try {
-      await onSaveContent(nextItems, nextLayers);
-      setSaveState('saved');
-      if (saveStateResetTimerRef.current !== null) {
-        window.clearTimeout(saveStateResetTimerRef.current);
-      }
-      saveStateResetTimerRef.current = window.setTimeout(() => {
-        setSaveState((current) => (current === 'saved' ? 'idle' : current));
-      }, 1800);
-    } catch {
-      setSaveState('error');
-    }
-  }, [onSaveContent]);
+  const saveItems = useCallback((next: StageplotItem[]) => {
+    showItems(next);
+    // The page says so when saving fails; the edit stays on screen for another try.
+    void onSaveContent(next, drawingLayers).catch(() => {});
+  }, [drawingLayers, onSaveContent, showItems]);
+
+  const lists = useMemo(() => stageplotLists(items), [items]);
+  const selectedItem = items.find((item) => item.id === selectedItemId);
 
   // Lowest channel number not already claimed by another item on the same
   // list, so new items (or items switched back to needing a channel) get
@@ -370,9 +482,9 @@ export default function StageplotEditor({
   // separate sequences, matching how a real input list vs. monitor list works.
   // Items currently marked "no channel" don't count as occupying their old
   // number — that number is free for anyone else to claim while it's unused.
-  const nextAvailableChannel = (currentItems: StageplotItem[], isOutput: boolean, excludeItemId?: string): string => {
+  const nextAvailableChannel = (isOutput: boolean, excludeItemId?: string): string => {
     const usedChannels = new Set(
-      currentItems
+      itemsRef.current
         .filter((item) => item.id !== excludeItemId && !item.noChannel && stageplotIsOutputKind(item.kind) === isOutput)
         .flatMap((item) => stageplotChannelNumbers(item.channel))
     );
@@ -381,36 +493,36 @@ export default function StageplotEditor({
     return String(candidate);
   };
 
-  const makeItem = (template: { kind: string; label: string; color: string }, x: number, y: number): StageplotItem => ({
-    id: generateId(),
-    kind: template.kind,
-    label: paletteLabel(template),
-    color: template.color,
-    x,
-    y,
-    rotation: 0,
-    channel: nextAvailableChannel(items, stageplotIsOutputKind(template.kind)),
-  });
-
-  const addItemAtPosition = (template: { kind: string; label: string; color: string }, x: number, y: number) => {
-    const item = makeItem(template, x, y);
-    const nextItems = [...items, item];
-    setItems(nextItems);
-    void persistContent(nextItems, drawingLayers);
+  const addItemAtPosition = (template: PaletteItem, x: number, y: number) => {
+    const item: StageplotItem = {
+      id: generateId(),
+      kind: template.kind,
+      label: paletteLabel(template),
+      color: template.color,
+      x,
+      y,
+      rotation: 0,
+      ...(stageplotStartsWithoutChannel(template.kind)
+        ? { noChannel: true }
+        : { channel: nextAvailableChannel(stageplotIsOutputKind(template.kind)) }),
+    };
+    saveItems([...itemsRef.current, item]);
+    setSelectedItemId(item.id);
+    if (isPhone) setPanel('item');
   };
 
-  const handlePaletteDragStart = (event: React.DragEvent<HTMLButtonElement>, template: { kind: string; label: string; color: string }) => {
+  const handlePaletteDragStart = (event: React.DragEvent<HTMLButtonElement>, template: PaletteItem) => {
     event.dataTransfer.effectAllowed = 'copy';
     event.dataTransfer.setData(ITEM_DRAG_MIME, JSON.stringify(template));
     event.dataTransfer.setData('text/plain', paletteLabel(template));
   };
 
-  const handlePaletteAddClick = (template: { kind: string; label: string; color: string }) => {
+  const handlePaletteAddClick = (template: PaletteItem) => {
     if (!canEdit) return;
     // Stagger successive click-added items around the center instead of
     // dropping every one on the exact same spot, so they don't perfectly
     // overlap and need to be dragged apart by hand.
-    const offset = CLICK_ADD_OFFSETS[items.length % CLICK_ADD_OFFSETS.length];
+    const offset = CLICK_ADD_OFFSETS[itemsRef.current.length % CLICK_ADD_OFFSETS.length];
     addItemAtPosition(template, clamp01(0.5 + offset.dx), clamp01(0.5 + offset.dy));
   };
 
@@ -451,7 +563,7 @@ export default function StageplotEditor({
     begin: (item: StageplotItem, rect: DOMRect) => (moveEvent: PointerEvent) => Partial<StageplotItem>,
   ) => {
     const rect = stageRef.current?.getBoundingClientRect();
-    const start = items.find((item) => item.id === itemId);
+    const start = itemsRef.current.find((item) => item.id === itemId);
     if (!canEdit || !rect || !start) return;
 
     const target = event.currentTarget;
@@ -464,15 +576,16 @@ export default function StageplotEditor({
       const distance = Math.hypot(moveEvent.clientX - clientX, moveEvent.clientY - clientY);
       if (!latestItems && distance < DRAG_THRESHOLD_PX) return;
       const patch = patchFor(moveEvent);
-      latestItems = items.map((item) => (item.id === itemId ? { ...item, ...patch } : item));
-      setItems(latestItems);
+      latestItems = itemsRef.current.map((item) => (item.id === itemId ? { ...item, ...patch } : item));
+      showItems(latestItems);
     };
 
     const release = () => {
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', release);
       target.removeEventListener('pointercancel', release);
-      if (latestItems) void persistContent(latestItems, drawingLayers);
+      draggedRef.current = latestItems !== null;
+      if (latestItems) saveItems(latestItems);
     };
 
     target.addEventListener('pointermove', move);
@@ -488,46 +601,49 @@ export default function StageplotEditor({
     }));
   };
 
-  const updateItemFields = (itemId: string, patch: Partial<Pick<StageplotItem, 'label' | 'channel' | 'description' | 'stand' | 'noChannel'>>) => {
-    if (!canEdit) return;
-    const current = items.find((item) => item.id === itemId);
+  const updateItemFields = (itemId: string, patch: ItemPatch) => {
+    const current = itemsRef.current.find((item) => item.id === itemId);
+    if (!canEdit || !current) return;
     const nextPatch = { ...patch };
-    if (typeof patch.noChannel === 'boolean' && current) {
+    if (typeof patch.noChannel === 'boolean') {
       const isOutput = stageplotIsOutputKind(current.kind);
-      if (patch.noChannel === true) {
-        // An item with no channel yet shows a position-based fallback number
-        // (e.g. "#3") that isn't actually stored — freeze a real one so
-        // there's something concrete to try to reclaim if it's switched back
-        // on before anyone else claims the number.
-        if (!current.channel?.trim()) {
-          nextPatch.channel = nextAvailableChannel(items, isOutput, itemId);
-        }
-      } else {
-        // Switching back on: reclaim the remembered number if it's still
-        // free, otherwise (another item claimed it while this one was
-        // channel-less) fall back to the next available number instead.
-        const remembered = current.channel?.trim();
-        const stillFree = remembered && !items.some((item) => (
-          item.id !== itemId && !item.noChannel && stageplotIsOutputKind(item.kind) === isOutput && stageplotChannelsOverlap(item.channel, remembered)
-        ));
-        if (!stillFree) {
-          nextPatch.channel = nextAvailableChannel(items, isOutput, itemId);
-        }
-      }
+      const remembered = current.channel?.trim();
+      // Switched off, an item remembers its number (or the one it was shown with), to get it back
+      // if it is switched on again before another item has taken it.
+      const taken = !patch.noChannel && itemsRef.current.some((item) => (
+        item.id !== itemId && !item.noChannel && stageplotIsOutputKind(item.kind) === isOutput && stageplotChannelsOverlap(item.channel, remembered)
+      ));
+      if (!remembered || taken) nextPatch.channel = nextAvailableChannel(isOutput, itemId);
     }
-    const nextItems = items.map((item) => (item.id === itemId ? { ...item, ...nextPatch } : item));
-    setItems(nextItems);
-    void persistContent(nextItems, drawingLayers);
+    saveItems(itemsRef.current.map((item) => (item.id === itemId ? { ...item, ...nextPatch } : item)));
   };
 
-  const removeItem = (itemId: string) => {
+  const removeItem = useCallback((itemId: string) => {
     if (!canEdit) return;
-    setItems((prev) => {
-      const nextItems = prev.filter((item) => item.id !== itemId);
-      void persistContent(nextItems, drawingLayers);
-      return nextItems;
-    });
+    saveItems(itemsRef.current.filter((item) => item.id !== itemId));
     setSelectedItemId((current) => (current === itemId ? null : current));
+    setPanel(null);
+  }, [canEdit, saveItems]);
+
+  const openItem = (itemId: string) => {
+    setSelectedItemId(itemId);
+    setPanel('item');
+  };
+
+  // With a panel open, the stage moves up to stay in sight above it.
+  useEffect(() => {
+    if (panel === 'item' && phoneTab === 'stage') showStage(stageRef.current, 'start');
+  }, [panel, phoneTab]);
+
+  const selectFromTable = (itemId: string) => {
+    setSelectedItemId(itemId);
+    showStage(stageRef.current, 'nearest');
+  };
+
+  const stepItem = (by: 1 | -1) => {
+    const order = [...lists.inputs, ...lists.monitors, ...lists.others].map(({ item }) => item.id);
+    const at = order.indexOf(selectedItemId ?? '');
+    setSelectedItemId(order[(at + by + order.length) % order.length] ?? null);
   };
 
   const rotateItemWithHandle = (itemId: string, event: React.PointerEvent<HTMLSpanElement>) => {
@@ -568,338 +684,227 @@ export default function StageplotEditor({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Delete' && event.key !== 'Backspace') return;
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       event.preventDefault();
-      const nextItems = items.filter((item) => item.id !== selectedItemId);
-      setItems(nextItems);
-      setSelectedItemId(null);
-      void persistContent(nextItems, drawingLayers);
+      removeItem(selectedItemId);
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [canEdit, selectedItemId, items, drawingLayers, persistContent]);
+  }, [canEdit, selectedItemId, removeItem]);
 
-  const handleRenameCommit = () => {
-    const trimmed = renameValue.trim();
-    if (trimmed && trimmed !== stageplot.name) {
-      onRename(trimmed);
-    }
-    setRenameValue(stageplot.name);
-    setRenaming(false);
+  const paletteButton = (entry: PaletteItem) => (
+    <button
+      key={entry.kind}
+      type="button"
+      className="stageplot-palette-btn"
+      draggable
+      onDragStart={(event) => handlePaletteDragStart(event, entry)}
+      onClick={() => handlePaletteAddClick(entry)}
+      title={t('stageplot.dragToStage', { label: paletteLabel(entry) })}
+    >
+      <StageplotIcon kind={entry.kind} className="stageplot-instrument-icon--palette" />
+      <span>{paletteLabel(entry)}</span>
+    </button>
+  );
+  const categoryName = (name: string) => t(`stageplot.categories.${CATEGORY_KEYS[name]}`);
+  const customButton = (
+    <button
+      type="button"
+      className="stageplot-palette-btn stageplot-palette-btn--custom"
+      draggable
+      onDragStart={(event) => handlePaletteDragStart(event, CUSTOM_ITEM_TEMPLATE)}
+      onClick={() => handlePaletteAddClick(CUSTOM_ITEM_TEMPLATE)}
+      title={t('stageplot.addCustom')}
+    >
+      <Plus size={14} aria-hidden="true" />
+      <span>{t('stageplot.custom')}</span>
+    </button>
+  );
+
+  const stageItem = (item: StageplotItem, index: number) => {
+    const badge = stageplotItemBadge(item, index);
+    const caption = stageplotItemCaption(item);
+    const selected = selectedItemId === item.id;
+    const isRiser = item.kind === 'riser';
+    return (
+      <button
+        key={item.id}
+        type="button"
+        draggable={false}
+        className={`stageplot-item${isRiser ? ' stageplot-item--riser' : ''}${selected ? ' stageplot-item--selected' : ''}`}
+        style={{
+          left: `${item.x * 100}%`,
+          top: `${item.y * 100}%`,
+          ['--item-scale' as string]: stageplotItemDisplayScale(item),
+          ...(isRiser ? {
+            ['--riser-width' as string]: `${STAGEPLOT_RISER_WIDTH * 100}cqw`,
+            aspectRatio: STAGEPLOT_RISER_ASPECT,
+          } : null),
+        }}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          setSelectedItemId(item.id);
+          moveItem(item.id, event);
+        }}
+        onClick={() => {
+          setSelectedItemId(item.id);
+          if (isPhone && canEdit && !draggedRef.current) setPanel('item');
+          draggedRef.current = false;
+        }}
+        title={[item.label, item.noChannel ? null : (badge.isChannel ? t('stageplot.chBadge', { value: badge.value }) : t('stageplot.itemBadge', { value: badge.value }))].filter(Boolean).join(' — ')}
+      >
+        <span className="stageplot-item-icon-wrap" style={{ transform: `rotate(${normalizeRotation(item.rotation)}deg)` }}>
+          {isRiser ? <span className="stageplot-riser-label">{item.label}</span> : <StageplotIcon kind={item.kind} className="stageplot-instrument-icon--item" />}
+          {canEdit && selected ? (
+            <span
+              className="stageplot-rotation-handle"
+              aria-label={t('stageplot.rotate')}
+              title={t('stageplot.dragRotate')}
+              onPointerDown={(event) => rotateItemWithHandle(item.id, event)}
+            >
+              <RotateCw size={13} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+          ) : null}
+        </span>
+        {canEdit && selected ? (
+          <span
+            className="stageplot-resize-handle"
+            aria-label={t('stageplot.resize')}
+            title={t('stageplot.dragResize')}
+            onPointerDown={(event) => resizeItemWithHandle(item.id, event)}
+          >
+            <Maximize2 size={13} strokeWidth={2.5} aria-hidden="true" />
+          </span>
+        ) : null}
+        {!isRiser && (caption.name || caption.player) ? (
+          <span className="stageplot-item-caption">
+            {caption.name}
+            {caption.player ? <small>{caption.player}</small> : null}
+          </span>
+        ) : null}
+        {item.noChannel ? null : (
+          <span
+            className={`stageplot-item-number stageplot-item-number--${stageplotItemBadgeSide(item, items)}${badge.isChannel ? (stageplotIsOutputKind(item.kind) ? ' stageplot-item-number--output' : ' stageplot-item-number--input') : ' stageplot-item-number--index'}`}
+            aria-hidden="true"
+          >
+            {badge.value}
+          </span>
+        )}
+      </button>
+    );
   };
 
-  const handleDeleteStageplot = async () => {
-    const confirmed = await showConfirmToast(t('stageplot.moveToTrashConfirm', { name: stageplot.name }), {
-      confirmLabel: t('common.moveToTrash'),
-    });
-    if (!confirmed) return;
-    await onDelete();
-  };
-
-  const summaryLabel = `${items.length} item${items.length === 1 ? '' : 's'}`;
-
-  const saveStatusLabel = saveState === 'saving'
-    ? t('rider.autosaving')
-    : saveState === 'saved'
-      ? t('rider.allSaved')
-      : saveState === 'error'
-        ? t('rider.autosaveFailed')
-      : t('songForm.autosaveOn');
-
-  const saveStatusClassName = saveState === 'saving'
-    ? 'notes-save-status notes-save-status--saving'
-    : saveState === 'saved'
-      ? 'notes-save-status notes-save-status--saved'
-      : saveState === 'error'
-        ? 'notes-save-status notes-save-status--error'
-        : 'notes-save-status notes-save-status--idle';
-
-  const toolbarPanel = canEdit ? (
-    <>
-      <div className="stageplot-palette">
-        {PALETTE_CATEGORIES.map((category) => (
-          <div key={category.name} className="stageplot-palette-category">
-            <div className="stageplot-palette-category-name">{t(`stageplot.categories.${CATEGORY_KEYS[category.name] ?? 'instruments'}`)}</div>
-            <div className="stageplot-palette-category-items">
-              {category.items.map((entry) => (
-                <button
-                  key={entry.kind}
-                  type="button"
-                  className="stageplot-palette-btn"
-                  draggable
-                  onDragStart={(event) => handlePaletteDragStart(event, entry)}
-                  onClick={() => handlePaletteAddClick(entry)}
-                  title={t('stageplot.dragToStage', { label: paletteLabel(entry) })}
-                >
-                  <img
-                    src={stageplotIconForKind(entry.kind)}
-                    alt=""
-                    aria-hidden="true"
-                    className="stageplot-instrument-icon stageplot-instrument-icon--palette"
-                  />
-                  <span>{paletteLabel(entry)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-        <button
-          type="button"
-          className="stageplot-palette-btn stageplot-palette-btn--custom"
-          draggable
-          onDragStart={(event) => handlePaletteDragStart(event, CUSTOM_ITEM_TEMPLATE)}
-          onClick={() => handlePaletteAddClick(CUSTOM_ITEM_TEMPLATE)}
-          title={t('stageplot.addCustom')}
-        >
-          <Plus size={14} aria-hidden="true" />
-          <span>{t('stageplot.custom')}</span>
-        </button>
-      </div>
-    </>
-  ) : null;
+  const listSections = [
+    { list: 'inputs' as const, title: t('stageplot.inputList') },
+    { list: 'monitors' as const, title: t('stageplot.monitorMixes') },
+    { list: 'others' as const, title: t('stageplot.alsoOnStage') },
+  ].filter(({ list }) => lists[list].length > 0);
 
   return (
     <>
-      {showHeader ? (
-        <div className="list-sticky-header list-sticky-header--scroll-away">
-          <div className="page-section-header resource-header page-header">
-            <div className="setlist-title-block">
-              {renaming ? (
-                <input
-                  type="text"
-                  value={renameValue}
-                  onChange={(event) => setRenameValue(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') handleRenameCommit();
-                    if (event.key === 'Escape') {
-                      setRenameValue(stageplot.name);
-                      setRenaming(false);
-                    }
-                  }}
-                  onBlur={handleRenameCommit}
-                  className="setlist-name-input"
-                />
-              ) : (
-                <div className="song-list-title-row">
-                  <h1 className="resource-title setlist-title resource-title--setlist" onDoubleClick={() => canEdit && setRenaming(true)}>
-                    <span className="resource-title-icon" aria-hidden="true"><Map size={20} /></span>
-                    <span>{stageplot.name}</span>
-                  </h1>
-                  {canEdit ? (
-                    <button
-                      type="button"
-                      className="title-rename-btn"
-                      onClick={() => setRenaming(true)}
-                      title={t('stageplot.rename')}
-                      aria-label={t('stageplot.rename')}
-                    >
-                      <PenLine size={14} />
-                    </button>
-                  ) : null}
-                </div>
-              )}
-              <div className="autosave-status-row">
-                <p className="song-list-summary setlist-song-count">{summaryLabel}</p>
-                {canEdit ? (
-                  <span className={saveStatusClassName} aria-live="polite">{saveStatusLabel}</span>
-                ) : null}
+      {isPhone && phoneTab !== 'stage' ? null : (
+        <section className="technical-rider-section">
+          <div className="technical-rider-section-header"><h2>{t('rider.stagePlot')}</h2></div>
+          {canEdit && !isPhone ? (
+            <div className="stageplot-palette" role="region" aria-label={t('stageplot.tools')}>
+              <div className="stageplot-categories">
+                {PALETTE_CATEGORIES.map(({ name }) => (
+                  <button key={name} type="button" className="stageplot-category" aria-pressed={category === name} onClick={() => setCategory(name)}>
+                    {categoryName(name)}
+                  </button>
+                ))}
+              </div>
+              <div className="stageplot-palette-items">
+                {PALETTE_CATEGORIES.find(({ name }) => name === category)?.items.map(paletteButton)}
+                {customButton}
               </div>
             </div>
-            <div className="resource-header-actions">
-              <button
-                type="button"
-                className="btn btn--accent"
-                onClick={() => void onCopyPublicLink()}
-                title={stageplot.publicShareEnabled ? t('rider.copyPublicLink') : t('rider.createPublicLink')}
-                aria-label={stageplot.publicShareEnabled ? t('rider.copyPublicLink') : t('rider.createPublicLink')}
-              >
-                <Link2 size={14} />
-              </button>
-              {canEdit ? (
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => void handleDeleteStageplot()}
-                  title={t('stageplot.deleteStageplot', { name: stageplot.name })}
-                  aria-label={t('stageplot.deleteStageplot', { name: stageplot.name })}
-                >
-                  <Trash2 size={14} />
-                </button>
-              ) : null}
+          ) : null}
+          <div className={`stageplot-stage-scroll${isPhone && zoomed ? ' stageplot-stage-scroll--zoomed' : ''}`}>
+            <div
+              ref={stageRef}
+              className="stageplot-stage"
+              onDragOver={(event) => {
+                if (!canEdit) return;
+                if (!event.dataTransfer.types.includes(ITEM_DRAG_MIME)) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'copy';
+              }}
+              onDrop={handleStageDrop}
+            >
+              <div className="stageplot-stage-grid" />
+              <div className="stageplot-front-edge">
+                <span>{t('stageplot.stageRight')}</span>
+                <strong>{t('stageplot.audience')}</strong>
+                <span>{t('stageplot.stageLeft')}</span>
+              </div>
+              {items.map(stageItem)}
             </div>
           </div>
+          {isPhone ? (
+            <>
+              <div className="stageplot-phone-actions">
+                {canEdit ? <button type="button" className="btn btn--primary" onClick={() => setPanel('add')}><Plus size={15} aria-hidden="true" /> {t('stageplot.addItem')}</button> : null}
+                <button type="button" className="btn btn--secondary" aria-pressed={zoomed} onClick={() => setZoomed((current) => !current)}>
+                  {zoomed ? <ZoomOut size={15} aria-hidden="true" /> : <ZoomIn size={15} aria-hidden="true" />} {t(zoomed ? 'stageplot.fitToScreen' : 'stageplot.zoomIn')}
+                </button>
+              </div>
+              <p className="stageplot-phone-hint">{canEdit ? t('stageplot.phoneHint') : t('stageplot.phoneNamesHint')}</p>
+            </>
+          ) : null}
+        </section>
+      )}
 
+      {isPhone && phoneTab !== 'list' ? null : listSections.map(({ list, title }) => (
+        <section key={list} className="technical-rider-section">
+          <div className="technical-rider-section-header"><h2>{title}</h2></div>
+          {isPhone ? <PhoneList entries={lists[list]} canEdit={canEdit} onOpen={openItem} /> : (
+            <ItemTable
+              list={list}
+              entries={lists[list]}
+              items={items}
+              canEdit={canEdit}
+              selectedItemId={selectedItemId}
+              onSelect={selectFromTable}
+              onCommit={updateItemFields}
+              onRemove={removeItem}
+            />
+          )}
+        </section>
+      ))}
+      {isPhone && phoneTab === 'list' && items.length === 0 ? <p className="bands-status">{t('stageplot.emptyList')}</p> : null}
 
+      <datalist id={MIC_LIST}>
+        {[...MICS, t('stageplot.condenser'), t('stageplot.wireless')].map((mic) => <option key={mic} value={mic} />)}
+      </datalist>
+      <datalist id={STAND_LIST}>
+        {(['tallBoom', 'shortBoom', 'straight', 'clip'] as const).map((stand) => <option key={stand} value={t(`stageplot.stands.${stand}`)} />)}
+      </datalist>
 
-        </div>
+      {/* Room to scroll the stage up above the panel. */}
+      {isPhone && panel ? <div className="stageplot-panel-room" /> : null}
+      {isPhone && panel === 'item' && selectedItem ? (
+        <ItemPanel
+          item={selectedItem}
+          items={items}
+          onCommit={(patch) => updateItemFields(selectedItem.id, patch)}
+          onRemove={() => removeItem(selectedItem.id)}
+          onStep={stepItem}
+          onClose={() => setPanel(null)}
+        />
       ) : null}
-
-      {toolbarPortalTarget
-        ? createPortal(toolbarPanel, toolbarPortalTarget)
-        : toolbarPanel
-          ? (
-            <div className="stageplot-toolbar" role="region" aria-label={t('stageplot.tools')}>
-              {toolbarPanel}
+      {isPhone && panel === 'add' ? (
+        <PhonePanel title={t('stageplot.addItem')} onClose={() => setPanel(null)}>
+          {PALETTE_CATEGORIES.map(({ name, items: entries }) => (
+            <div key={name} className="stageplot-palette-category">
+              <div className="stageplot-palette-category-name">{categoryName(name)}</div>
+              <div className="stageplot-palette-items">{entries.map(paletteButton)}</div>
             </div>
-          )
-          : null}
-
-      <div className="stageplot-content-row">
-      <div
-          ref={stageRef}
-          className="stageplot-stage song-notes-stage"
-          onDragOver={(event) => {
-            if (!canEdit) return;
-            if (!event.dataTransfer.types.includes(ITEM_DRAG_MIME)) return;
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'copy';
-          }}
-          onDrop={handleStageDrop}
-        >
-        <div className="stageplot-stage-grid" />
-        <div className="stageplot-front-edge" aria-hidden="true" />
-        <div className="stageplot-audience-marker" aria-label={t('stageplot.audienceSide')}>
-          {t('stageplot.audience')}
-        </div>
-        {items.map((item, index) => {
-          const badge = stageplotItemBadge(item, index);
-          return (
-          <button
-            key={item.id}
-            type="button"
-            draggable={false}
-            className={`stageplot-item${selectedItemId === item.id ? ' stageplot-item--selected' : ''}`}
-            style={{
-              left: `${item.x * 100}%`,
-              top: `${item.y * 100}%`,
-              color: item.color ?? 'var(--text)',
-              ['--item-scale' as string]: stageplotItemDisplayScale(item),
-            }}
-            onPointerDown={(event) => {
-              event.preventDefault();
-              setSelectedItemId(item.id);
-              moveItem(item.id, event);
-            }}
-            onClick={() => setSelectedItemId(item.id)}
-            title={[item.label, item.noChannel ? null : (badge.isChannel ? t('stageplot.chBadge', { value: badge.value }) : t('stageplot.itemBadge', { value: badge.value }))].filter(Boolean).join(' — ')}
-          >
-            <div
-              className="stageplot-item-icon-wrap"
-              style={{ transform: `rotate(${normalizeRotation(item.rotation)}deg)` }}
-            >
-              <img
-                src={stageplotIconForKind(item.kind)}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                className="stageplot-instrument-icon stageplot-instrument-icon--item"
-              />
-              {canEdit && selectedItemId === item.id ? (
-                <span
-                  className="stageplot-rotation-handle"
-                  aria-label={t('stageplot.rotate')}
-                  title={t('stageplot.dragRotate')}
-                  onPointerDown={(event) => rotateItemWithHandle(item.id, event)}
-                >
-                  <RotateCw size={13} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-              ) : null}
-            </div>
-            {canEdit && selectedItemId === item.id ? (
-              <span
-                className="stageplot-resize-handle"
-                aria-label={t('stageplot.resize')}
-                title={t('stageplot.dragResize')}
-                onPointerDown={(event) => resizeItemWithHandle(item.id, event)}
-              >
-                <Maximize2 size={13} strokeWidth={2.5} aria-hidden="true" />
-              </span>
-            ) : null}
-            {item.noChannel ? null : (
-              <span
-                className={`stageplot-item-number stageplot-item-number--${stageplotItemBadgeCorner(item, items)}${badge.isChannel ? (stageplotIsOutputKind(item.kind) ? ' stageplot-item-number--output' : ' stageplot-item-number--input') : ' stageplot-item-number--index'}`}
-                aria-hidden="true"
-              >
-                {badge.value}
-              </span>
-            )}
-          </button>
-          );
-        })}
-        </div>
-      {(inputListItems.length > 0 || outputListItems.length > 0 || referenceListItems.length > 0) ? (
-        <div className="stageplot-legend-section">
-          {inputListItems.length > 0 ? (
-            <div className="stageplot-legend-group">
-              <div className="stageplot-legend-heading">{t('stageplot.inputs')}</div>
-              <ol className="stageplot-legend">
-                {inputListItems.map(({ item, index }) => (
-                  <LegendItemRow
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    canEdit={canEdit}
-                    selected={selectedItemId === item.id}
-                    siblingItems={inputListItems.map(({ item: other }) => other)}
-                    onSelect={() => setSelectedItemId(item.id)}
-                    onCommit={(patch) => updateItemFields(item.id, patch)}
-                    onRemove={() => removeItem(item.id)}
-                  />
-                ))}
-              </ol>
-            </div>
-          ) : null}
-          {inputListItems.length > 0 && (outputListItems.length > 0 || referenceListItems.length > 0) ? (
-            <div className="stageplot-legend-divider" aria-hidden="true" />
-          ) : null}
-          {outputListItems.length > 0 ? (
-            <div className="stageplot-legend-group">
-              <div className="stageplot-legend-heading">{t('stageplot.monitors')}</div>
-              <ol className="stageplot-legend">
-                {outputListItems.map(({ item, index }) => (
-                  <LegendItemRow
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    canEdit={canEdit}
-                    selected={selectedItemId === item.id}
-                    siblingItems={outputListItems.map(({ item: other }) => other)}
-                    onSelect={() => setSelectedItemId(item.id)}
-                    onCommit={(patch) => updateItemFields(item.id, patch)}
-                    onRemove={() => removeItem(item.id)}
-                  />
-                ))}
-              </ol>
-            </div>
-          ) : null}
-          {outputListItems.length > 0 && referenceListItems.length > 0 ? (
-            <div className="stageplot-legend-divider" aria-hidden="true" />
-          ) : null}
-          {referenceListItems.length > 0 ? (
-            <div className="stageplot-legend-group">
-              <div className="stageplot-legend-heading">{t('stageplot.alsoOnStage')}</div>
-              <ol className="stageplot-legend">
-                {referenceListItems.map(({ item, index }) => (
-                  <LegendItemRow
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    canEdit={canEdit}
-                    selected={selectedItemId === item.id}
-                    siblingItems={[]}
-                    onSelect={() => setSelectedItemId(item.id)}
-                    onCommit={(patch) => updateItemFields(item.id, patch)}
-                    onRemove={() => removeItem(item.id)}
-                  />
-                ))}
-              </ol>
-            </div>
-          ) : null}
-        </div>
+          ))}
+          {customButton}
+        </PhonePanel>
       ) : null}
-      </div>
     </>
   );
 }

@@ -121,7 +121,16 @@ export interface StageplotItem {
   /** Input-list channel number/name this item feeds, e.g. "8" or "10". Free text so it
    * can hold non-numeric channel labels too. */
   channel?: string;
-  /** Free-text notes for this input, e.g. mic model or DI requirements. */
+  /** Who plays or uses it, e.g. "Maja". Shown under the item on the stage. */
+  player?: string;
+  /** Mic or DI for this input, e.g. "SM58" or "Stereo DI". */
+  mic?: string;
+  /** True when the input needs 48 V phantom power. */
+  phantom?: boolean;
+  /** Who brings the gear. Unset until someone picks. */
+  broughtBy?: 'venue' | 'band';
+  /** Free-text notes. For a monitor mix: what the player wants to hear. Before the fields above
+   * existed, mic and DI details were written here too, so older riders still have them here. */
   description?: string;
   /** Stand/clip requirement for this input, e.g. "Short boom", "Tall boom + clip", "Clip". */
   stand?: string;
@@ -159,6 +168,10 @@ export interface InputList {
   hospitalityNotes?: string;
   /** Free-text logistics notes for venues (load-in time, parking, on-site contact, power, etc). */
   logisticsNotes?: string;
+  /** Who the venue's sound engineer can ask. Shown on the shared rider. */
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
   publicShareEnabled?: boolean;
   /** Band name denormalized for unauthenticated public reads. */
   bandName?: string;
@@ -166,6 +179,9 @@ export interface InputList {
   updatedAt?: string;
   sortOrder?: number;
 }
+
+/** The written parts of a rider, saved together from its text fields. */
+export type RiderContent = Pick<InputList, 'hospitalityNotes' | 'logisticsNotes' | 'contactName' | 'contactPhone' | 'contactEmail'>;
 
 export type TrashItemType = 'song' | 'songlist' | 'setlist' | 'technicalRider' | 'pressKit' | 'pressKitImage' | 'bandLogo' | 'attachment';
 

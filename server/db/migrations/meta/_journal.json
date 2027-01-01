@@ -204,6 +204,13 @@
       "when": 1798106433341,
       "tag": "0028_member_capo",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798810013830,
+      "tag": "0029_rider_contact",
+      "breakpoints": true
     }
   ]
 }

@@ -29,10 +29,20 @@ Tekniske riders ligger i sidepanelet under **Tekniske ridere**. En rider indehol
 
 ![Sceneplaneditoren.](stage-plot)
 
-Tryk på et instrument, en del af trommesættet eller en forstærker for at sætte det på scenen, og træk det derefter på plads. De nummererede markører svarer til din inputliste. Brug **+ Eget** til alt, der ikke er på listen.
+Tryk på et instrument, en del af trommesættet eller en forstærker for at sætte det på scenen, og træk det derefter på plads. De nummererede markører svarer til din inputliste. Strøm, DI-bokse, podier, laptops og nodestativer ligger under **Sceneudstyr**. Brug **+ Eget** til alt, der ikke er på listen.
+
+Venstre og højre side af scenen er set fra bandet, med ansigtet mod publikum.
+
+På telefonen er **Scene**, **Liste** og **Noter** hver sin fane. Tryk på et element for at redigere det, og på **Zoom ind** for at se navnene.
+
+### Inputliste
+
+Under scenen udfylder du, hvem der spiller, mikrofon eller DI, 48 V, stativ, og om spillestedet eller bandet har det med. En kanal, der bruges to gange, bliver rød. Monitorerne har deres egen liste, hvor du skriver, hvad hver musiker vil høre.
+
+Tilføj en **kontakt** længere nede, så lydteknikeren ved, hvem de kan ringe til. Alle med linket kan se den.
 
 ### Del en rider
 
-Ligesom med et pressekit trykker du på **Del** for at få et offentligt link, du kan sende til spillestedet, eller bruger **Download ZIP** i menuen **⋯**.
+Ligesom med et pressekit trykker du på **Del** for at få et offentligt link, du kan sende til spillestedet, eller bruger **Download ZIP** i menuen **⋯**. **Udskriv / Gem som PDF**, i samme menu, laver én A4-side til lydteknikeren.
 
 > **Tip:** Knyt den rigtige rider og det rigtige pressekit til hver koncert på [siden Koncerter](/help/bands-and-gigs), så alt til showet ligger ét sted.

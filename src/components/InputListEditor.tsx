@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, Link2, Trash2, PenLine } from 'lucide-react';
-import type { InputList } from '../types';
+import type { InputList, RiderContent } from '../types';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { useDelayedSave } from '../hooks/useDelayedSave';
 import { useTranslation } from 'react-i18next';
@@ -11,13 +11,16 @@ interface Props {
   showHeader?: boolean;
   onRename: (name: string) => Promise<void> | void;
   onDelete?: () => Promise<void> | void;
-  onSaveContent: (params: {
-    hospitalityNotes: string;
-    logisticsNotes: string;
-  }) => Promise<void> | void;
+  onSaveContent: (content: RiderContent) => Promise<void> | void;
   onCopyPublicLink: () => Promise<void> | void;
 }
 
+
+const FIELDS = ['contactName', 'contactPhone', 'contactEmail', 'logisticsNotes', 'hospitalityNotes'] as const;
+
+function contentOf(rider: InputList): Record<(typeof FIELDS)[number], string> {
+  return Object.fromEntries(FIELDS.map((field) => [field, rider[field] ?? ''])) as Record<(typeof FIELDS)[number], string>;
+}
 
 export default function InputListEditor({
   rider,
@@ -31,8 +34,7 @@ export default function InputListEditor({
   const { t } = useTranslation();
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(rider.name);
-  const [hospitalityNotes, setHospitalityNotes] = useState(rider.hospitalityNotes ?? '');
-  const [logisticsNotes, setLogisticsNotes] = useState(rider.logisticsNotes ?? '');
+  const [content, setContent] = useState(() => contentOf(rider));
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const saveStateResetTimerRef = useRef<number | null>(null);
   const saveRequestIdRef = useRef(0);
@@ -46,10 +48,9 @@ export default function InputListEditor({
     autosave.flush();
     saveRequestIdRef.current += 1;
     setRenameValue(rider.name);
-    setHospitalityNotes(rider.hospitalityNotes ?? '');
-    setLogisticsNotes(rider.logisticsNotes ?? '');
+    setContent(contentOf(rider));
     setSaveState('idle');
-  }, [autosave, rider.id, rider.name, rider.hospitalityNotes, rider.logisticsNotes]);
+  }, [autosave, rider]);
 
   useEffect(() => {
     return () => {
@@ -64,9 +65,8 @@ export default function InputListEditor({
     if (!isRenaming) setRenameValue(rider.name);
   }, [isRenaming, rider.name]);
 
-  const hasChanges = useMemo(() => {
-    return hospitalityNotes !== (rider.hospitalityNotes ?? '') || logisticsNotes !== (rider.logisticsNotes ?? '');
-  }, [hospitalityNotes, logisticsNotes, rider.hospitalityNotes, rider.logisticsNotes]);
+  const changed = FIELDS.filter((field) => content[field] !== (rider[field] ?? ''));
+  const hasChanges = changed.length > 0;
 
   const handleRenameCommit = async () => {
     const trimmed = renameValue.trim().slice(0, 150);
@@ -96,7 +96,7 @@ export default function InputListEditor({
     saveRequestIdRef.current = requestId;
 
     autosave.schedule(() => {
-      void Promise.resolve(onSaveContent({ hospitalityNotes, logisticsNotes }))
+      void Promise.resolve(onSaveContent(Object.fromEntries(changed.map((field) => [field, content[field]]))))
         .then(() => {
           if (requestId !== saveRequestIdRef.current) return;
           setSaveState('saved');
@@ -113,7 +113,7 @@ export default function InputListEditor({
         });
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hospitalityNotes, logisticsNotes]);
+  }, [content]);
 
   // Warn before leaving the page while an edit hasn't been autosaved yet.
   useEffect(() => {
@@ -150,6 +150,17 @@ export default function InputListEditor({
     if (!confirmed) return;
     await onDelete();
   };
+
+  const edit = (field: (typeof FIELDS)[number], value: string) => setContent((current) => ({ ...current, [field]: value }));
+  const contactFields = [
+    { field: 'contactName' as const, label: t('rider.contactName'), type: 'text' },
+    { field: 'contactPhone' as const, label: t('rider.contactPhone'), type: 'tel' },
+    { field: 'contactEmail' as const, label: t('rider.contactEmail'), type: 'email' },
+  ];
+  const noteFields = [
+    { field: 'logisticsNotes' as const, title: t('rider.logistics'), placeholder: t('rider.logisticsPlaceholder'), none: t('rider.noLogistics') },
+    { field: 'hospitalityNotes' as const, title: t('rider.hospitality'), placeholder: t('rider.hospitalityPlaceholder'), none: t('rider.noHospitality') },
+  ];
 
   return (
     <>
@@ -224,37 +235,46 @@ export default function InputListEditor({
 
       <section className="technical-rider-section">
         <div className="technical-rider-section-header">
-          <h2>{t('rider.logistics')}</h2>
+          <h2>{t('rider.contact')}</h2>
         </div>
         {canEdit ? (
-          <textarea
-            className="technical-rider-notes-input"
-            value={logisticsNotes}
-            onChange={(event) => setLogisticsNotes(event.target.value)}
-            placeholder={t('rider.logisticsPlaceholder')}
-            rows={5}
-          />
+          <>
+            <div className="technical-rider-contact">
+              {contactFields.map(({ field, label, type }) => (
+                <label key={field}>
+                  <span>{label}</span>
+                  <input type={type} value={content[field]} onChange={(event) => edit(field, event.target.value)} />
+                </label>
+              ))}
+            </div>
+            <p className="technical-rider-hint">{t('rider.contactHint')}</p>
+          </>
         ) : (
-          <p className="technical-rider-notes-view">{logisticsNotes || t('rider.noLogistics')}</p>
+          <p className="technical-rider-notes-view">
+            {[rider.contactName, rider.contactPhone, rider.contactEmail].filter(Boolean).join(' · ') || t('rider.noContact')}
+          </p>
         )}
       </section>
 
-      <section className="technical-rider-section">
-        <div className="technical-rider-section-header">
-          <h2>{t('rider.hospitality')}</h2>
-        </div>
-        {canEdit ? (
-          <textarea
-            className="technical-rider-notes-input"
-            value={hospitalityNotes}
-            onChange={(event) => setHospitalityNotes(event.target.value)}
-            placeholder={t('rider.hospitalityPlaceholder')}
-            rows={5}
-          />
-        ) : (
-          <p className="technical-rider-notes-view">{hospitalityNotes || t('rider.noHospitality')}</p>
-        )}
-      </section>
+      {noteFields.map(({ field, title, placeholder, none }) => (
+        <section key={field} className="technical-rider-section">
+          <div className="technical-rider-section-header">
+            <h2>{title}</h2>
+          </div>
+          {canEdit ? (
+            <textarea
+              className="technical-rider-notes-input"
+              aria-label={title}
+              value={content[field]}
+              onChange={(event) => edit(field, event.target.value)}
+              placeholder={placeholder}
+              rows={5}
+            />
+          ) : (
+            <p className="technical-rider-notes-view">{content[field] || none}</p>
+          )}
+        </section>
+      ))}
     </>
   );
 }

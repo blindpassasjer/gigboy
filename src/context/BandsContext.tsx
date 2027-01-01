@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import { generateId } from '../lib/uuid';
 import type {
+  RiderContent,
   Band,
   SongHandNoteDocument,
   Setlist,
@@ -200,9 +201,7 @@ interface BandsContextValue {
   updateBandInputListContent: (params: {
     bandId: string;
     riderId: string;
-    hospitalityNotes: string;
-    logisticsNotes: string;
-  }) => Promise<string | null>;
+  } & RiderContent) => Promise<string | null>;
   updateBandInputListStageplotContent: (params: {
     bandId: string;
     riderId: string;
@@ -1447,15 +1446,13 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     });
   }, [editRider, whyNot]);
 
-  const updateBandInputListContent = useCallback(async ({ bandId, riderId, hospitalityNotes, logisticsNotes }: {
+  const updateBandInputListContent = useCallback(async ({ bandId, riderId, ...content }: {
     bandId: string;
     riderId: string;
-    hospitalityNotes: string;
-    logisticsNotes: string;
-  }) => {
+  } & RiderContent) => {
     const refused = whyNot(bandId, 'editor', 'bandErrors.bandRidersRequireCloudSync');
     if (refused) return refused;
-    return editRider(bandId, riderId, { hospitalityNotes, logisticsNotes }, {
+    return editRider(bandId, riderId, content, {
       missing: i18n.t('bandErrors.inputListNotFound'),
       failed: i18n.t('bandErrors.failedToUpdateInputList'),
     });

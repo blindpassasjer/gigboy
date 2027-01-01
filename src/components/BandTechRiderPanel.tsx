@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClipboardList, Download, Link2, Link2Off, PenLine, Trash2, Upload, Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ClipboardList, Download, Link2, Link2Off, PenLine, Printer, Trash2, Upload, Plus } from 'lucide-react';
 import { parseImportedRiderFile, RIDER_JSON_IMPORT_ACCEPT } from '../utils/riderImport';
 import toast from '../utils/anchoredToast';
 import type { InputList, Stageplot } from '../types';
@@ -10,6 +11,7 @@ import { buildBandPublicShareUrl } from '../utils/publicShare';
 import { appOrigin } from '../lib/appOrigin';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { saveBlob } from '../lib/download';
+import { stageplotPng } from '../lib/stageplotPng';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from './ui/MoreMenu';
@@ -44,13 +46,12 @@ export default function BandTechRiderPanel({
   const [activeRiderId, setActiveRiderId] = useState<string | null>(null);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
-  const [toolbarPortalTarget, setToolbarPortalTarget] = useState<HTMLElement | null>(null);
+  const navigate = useNavigate();
+  /** On a phone the stage, the lists and the notes take turns; a wider screen shows them all. */
+  const [phoneTab, setPhoneTab] = useState<'stage' | 'list' | 'notes'>('stage');
   const renameInputRef = useRef<HTMLInputElement | null>(null);
   const riderImportInputRef = useRef<HTMLInputElement | null>(null);
   const [isImportingRider, setIsImportingRider] = useState(false);
-  const toolbarPortalRef = useCallback((el: HTMLDivElement | null) => {
-    setToolbarPortalTarget(el);
-  }, []);
 
   const activeRider = useMemo(
     () => riders.find((entry) => entry.id === activeRiderId) ?? null,
@@ -166,6 +167,7 @@ export default function BandTechRiderPanel({
       const blob = await generatePressKitZip({
         bandName,
         stageplots: [{
+          picture: await stageplotPng(activeRider.items ?? []),
           id: activeRider.id,
           name: activeRider.name,
           icon: activeRider.icon,
@@ -180,6 +182,9 @@ export default function BandTechRiderPanel({
           items: activeRider.items ?? [],
           hospitalityNotes: activeRider.hospitalityNotes,
           logisticsNotes: activeRider.logisticsNotes,
+          contactName: activeRider.contactName,
+          contactPhone: activeRider.contactPhone,
+          contactEmail: activeRider.contactEmail,
           updatedAt: activeRider.updatedAt,
         }],
         texts: [],
@@ -213,6 +218,10 @@ export default function BandTechRiderPanel({
         riderId: activeRider.id,
         hospitalityNotes: draft.hospitalityNotes ?? '',
         logisticsNotes: draft.logisticsNotes ?? '',
+        // Riders exported before there was a contact leave the one that is here alone.
+        ...(draft.contactName != null ? { contactName: draft.contactName } : {}),
+        ...(draft.contactPhone != null ? { contactPhone: draft.contactPhone } : {}),
+        ...(draft.contactEmail != null ? { contactEmail: draft.contactEmail } : {}),
       });
       if (contentError) { toast.error(contentError); return; }
 
@@ -347,6 +356,11 @@ export default function BandTechRiderPanel({
                 label={t('pageHeader.moreActions')}
                 items={[
                   activeRider && {
+                    label: t('setlistPages.printPdf'),
+                    icon: <Printer size={15} aria-hidden="true" />,
+                    onSelect: () => navigate(`/bands/${bandId}/riders/${activeRider.id}/print`),
+                  },
+                  activeRider && {
                     label: t('rider.downloadZip'),
                     icon: <Download size={15} aria-hidden="true" />,
                     onSelect: () => void handleDownloadRider(),
@@ -370,27 +384,20 @@ export default function BandTechRiderPanel({
           </header>
         </div>
 
-        <div className="tech-rider-panels">
-          <section className="tech-rider-panel" aria-label={t('rider.stageplotView')}>
-            <section className="technical-rider-section">
-              <div className="technical-rider-section-header">
-                <h2>{t('rider.stagePlot')}</h2>
-              </div>
-            <div ref={toolbarPortalRef} />
+        <div className="tech-rider-panels" data-phone-tab={phoneTab}>
+          {activeRider ? (
+            <div className="tech-rider-tabs" role="group" aria-label={t('rider.technicalRider')}>
+              {(['stage', 'list', 'notes'] as const).map((tab) => (
+                <button key={tab} type="button" aria-pressed={phoneTab === tab} onClick={() => setPhoneTab(tab)}>{t(`rider.tabs.${tab}`)}</button>
+              ))}
+            </div>
+          ) : null}
+          <section className="tech-rider-panel tech-rider-panel--stageplot" aria-label={t('rider.stageplotView')}>
             {activeRiderAsStageplot ? (
               <StageplotEditor
                 stageplot={activeRiderAsStageplot}
                 canEdit={canEdit}
-                toolbarPortalTarget={toolbarPortalTarget}
-                onRename={async (name) => {
-                  const error = await renameBandInputList(bandId, activeRiderAsStageplot.id, name);
-                  if (error) toast.error(error);
-                }}
-                onDelete={async () => {
-                  const error = await deleteBandInputList(bandId, activeRiderAsStageplot.id);
-                  if (error) { toast.error(error); return; }
-                  setActiveRiderId(null);
-                }}
+                phoneTab={phoneTab === 'list' ? 'list' : 'stage'}
                 onSaveContent={async (items, drawingLayers) => {
                   const error = await updateBandInputListStageplotContent({
                     bandId,
@@ -400,16 +407,11 @@ export default function BandTechRiderPanel({
                   });
                   if (error) { toast.error(error); throw new Error(error); }
                 }}
-                onCopyPublicLink={async () => {
-                  await handleCopyRiderPublicLink(activeRiderAsStageplot.id, activeRiderAsStageplot.publicShareEnabled);
-                }}
-                showHeader={false}
               />
             ) : null}
-            </section>
           </section>
 
-          <section className="tech-rider-panel" aria-label={t('rider.riderView')}>
+          <section className="tech-rider-panel tech-rider-panel--notes" aria-label={t('rider.riderView')}>
             {activeRider ? (
               <InputListEditor
                 rider={activeRider}
@@ -427,8 +429,7 @@ export default function BandTechRiderPanel({
                   const error = await updateBandInputListContent({
                     bandId,
                     riderId: activeRider.id,
-                    hospitalityNotes: content.hospitalityNotes,
-                    logisticsNotes: content.logisticsNotes,
+                    ...content,
                   });
                   if (error) { toast.error(error); throw new Error(error); }
                 }}

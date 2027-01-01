@@ -29,10 +29,20 @@ Os riders técnicos ficam na barra lateral, em **Riders técnicos**. Um rider re
 
 ![O editor do mapa de palco.](stage-plot)
 
-Aperte um instrumento, uma peça da bateria ou um amplificador para colocá-lo no palco, e depois arraste-o até o lugar certo. Os marcadores numerados correspondem à sua lista de canais. Use **+ Personalizado** para qualquer coisa que não esteja na lista.
+Aperte um instrumento, uma peça da bateria ou um amplificador para colocá-lo no palco, e depois arraste-o até o lugar certo. Os marcadores numerados correspondem à sua lista de canais. Energia, caixas DI, praticáveis, notebooks e estantes de partitura ficam em **Equipamento de palco**. Use **+ Personalizado** para qualquer coisa que não esteja na lista.
+
+Esquerda e direita do palco são as da banda, de frente para o público.
+
+No celular, **Palco**, **Lista** e **Observações** são abas separadas. Toque em um item para editá-lo e aperte **Ampliar** para ver os nomes.
+
+### Lista de canais
+
+Abaixo do palco, preencha quem toca, o microfone ou a DI, 48 V, o pedestal e se quem leva é a casa ou a banda. Um canal usado duas vezes fica vermelho. Os monitores têm uma lista própria, onde você escreve o que cada músico quer ouvir.
+
+Mais abaixo, adicione um **contato** para o técnico de som saber para quem ligar. Qualquer pessoa com o link pode vê-lo.
 
 ### Compartilhando um rider
 
-Assim como no kit de imprensa, aperte **Compartilhar** para obter um link público que você pode mandar para a casa de show, ou use **Baixar ZIP** no menu **⋯**.
+Assim como no kit de imprensa, aperte **Compartilhar** para obter um link público que você pode mandar para a casa de show, ou use **Baixar ZIP** no menu **⋯**. **Imprimir / Salvar como PDF**, no mesmo menu, cria uma página A4 para o técnico de som.
 
 > **Dica:** Vincule o rider e o kit de imprensa certos a cada show na [página de Shows](/help/bands-and-gigs) para ter tudo do show em um só lugar.

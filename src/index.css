@@ -2517,15 +2517,6 @@ input, select, textarea { font: inherit; color: var(--text); }
   color: var(--text);
   margin: 0;
 }
-.technical-rider-public-section {
-  margin-top: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-.technical-rider-public-section h2 {
-  margin: 0;
-}
 .song-media-player--spotify {
   display: flex;
   flex-direction: column;
@@ -10996,88 +10987,59 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   gap: var(--space-lg);
 }
 
-/* The canvas now holds a fixed aspect ratio (see .stageplot-stage), so at
-   typical page widths it alone fills the row — leaving no real room for the
-   channel-list column beside it. Stack the legend below the canvas instead
-   of letting it fight for space on the same row. */
-.stageplot-content-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xl);
-  width: 100%;
-  min-width: 0;
-}
-
-.stageplot-legend-section {
-  display: flex;
-  gap: var(--space-xl);
-  width: 100%;
-  min-width: 0;
-  padding: var(--space-lg);
-  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface-alt) 72%, var(--surface) 28%);
-}
-
-.stageplot-legend-section .stageplot-legend-group {
-  flex: 1 1 0;
-  min-width: 0;
-  margin-top: 0;
-}
-
-.stageplot-legend-divider {
-  align-self: stretch;
-  width: 1px;
-  flex-shrink: 0;
-  background: color-mix(in srgb, var(--border) 90%, transparent);
-}
-
-@media (max-width: 720px) {
-  .stageplot-legend-section {
-    flex-direction: column;
-  }
-
-  .stageplot-legend-divider {
-    width: auto;
-    height: 1px;
-  }
-}
-
-.stageplot-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  align-items: stretch;
-}
-
 .stageplot-palette {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  min-width: 0;
-  width: 100%;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.stageplot-categories,
+.tech-rider-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.stageplot-category,
+.tech-rider-tabs button {
+  min-height: 36px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.stageplot-category[aria-pressed='true'],
+.tech-rider-tabs [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.tech-rider-tabs {
+  display: none;
 }
 
 .stageplot-palette-category {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  width: 100%;
 }
 
 .stageplot-palette-category-name {
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: var(--fw-label);
   color: var(--muted);
-  letter-spacing: .01em;
-  padding: 0 var(--space-3xs);
 }
 
-.stageplot-palette-category-items {
+.stageplot-palette-items {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
-  width: 100%;
 }
 
 .stageplot-palette-btn {
@@ -11103,7 +11065,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 }
 
 .stageplot-palette-btn--custom {
-  align-self: flex-start;
   border-style: dashed;
   color: var(--muted);
 }
@@ -11125,8 +11086,8 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 }
 
 .stageplot-instrument-icon--item {
-  width: calc(clamp(22px, 5.6cqw, 48px) * var(--item-scale, 1));
-  height: calc(clamp(22px, 5.6cqw, 48px) * var(--item-scale, 1));
+  width: 100%;
+  height: 100%;
 }
 
 .stageplot-instrument-icon--legend {
@@ -11135,86 +11096,70 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   flex-shrink: 0;
 }
 
+[data-theme="dark"] .stageplot-instrument-icon,
+[data-theme="stage"] .stageplot-instrument-icon {
+  filter: invert(1);
+}
+
+.stageplot-stage-scroll {
+  overflow-x: auto;
+}
+
+/* Items are placed by percentage of this box and sized by its width (cqw), so the plot keeps the
+   same proportions on every screen. The cap stops it growing taller than the window. */
 .stageplot-stage {
   container-type: inline-size;
   position: relative;
   width: 100%;
-  /* Cap the width so the fixed 16:9 aspect ratio can't scale the box taller
-     than the viewport on very wide screens (e.g. 4K), where the content
-     column would otherwise stretch to fill all available width. */
   max-width: 900px;
-  /* Fixed aspect ratio (rather than a viewport-height-based min-height) so the
-     box's width:height proportions never change across screen sizes — only its
-     overall scale does. Items are positioned by x/y percentage of this box, so
-     a shifting aspect ratio was moving them relative to each other and to the
-     stage edges whenever the viewport changed. */
   aspect-ratio: 16 / 9;
-  min-width: 0;
-  flex: none;
   margin-inline: auto;
-  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  background:
-    radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 48%),
-    radial-gradient(circle at 80% 82%, color-mix(in srgb, var(--text) 7%, transparent) 0%, transparent 46%),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 74%, #000 26%) 0%, var(--surface) 100%);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--text) 6%, var(--surface));
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+  scroll-margin: calc(var(--topbar-height) + var(--safe-top) + var(--space-sm)) 0;
 }
 
 .stageplot-stage-grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-  opacity: .55;
+    linear-gradient(to right, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
+  background-size: 5cqw 5cqw;
   pointer-events: none;
 }
 
 .stageplot-front-edge {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22px;
-  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent) 16%, transparent) 100%);
-  border-top: 1px dashed color-mix(in srgb, var(--accent) 46%, var(--border));
+  inset: auto 0 0;
+  height: 9.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5cqw;
+  border-top: 1px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--muted);
+  font-size: max(9px, 1.45cqw);
+  font-weight: 600;
   pointer-events: none;
-  z-index: 5;
 }
 
-.stageplot-audience-marker {
-  position: absolute;
-  left: 50%;
-  bottom: .35rem;
-  transform: translateX(-50%);
-  padding: var(--space-3xs) var(--space-sm);
-  border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
-  background: color-mix(in srgb, var(--surface) 82%, #fff 18%);
-  color: var(--muted);
-  font-size: var(--text-2xs);
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  pointer-events: none;
-  z-index: 6;
+.stageplot-front-edge strong {
+  color: var(--text);
 }
 
 .stageplot-item {
   position: absolute;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   transform: translate(-50%, -50%);
-  width: calc(clamp(28px, 7cqw, 60px) * var(--item-scale, 1));
-  height: calc(clamp(28px, 7cqw, 60px) * var(--item-scale, 1));
+  width: calc(5.6cqw * var(--item-scale, 1));
+  aspect-ratio: 1;
   padding: 0;
   border: none;
   background: none;
-  box-shadow: none;
+  color: var(--text);
   cursor: grab;
   z-index: 10;
   user-select: none;
@@ -11222,16 +11167,106 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   touch-action: none;
 }
 
+/* A finger needs more room than a small icon gives it. */
+.stageplot-item::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
 .stageplot-item > * {
   pointer-events: none;
+}
+
+.stageplot-item:active {
+  cursor: grabbing;
+}
+
+.stageplot-item--selected {
+  z-index: 12;
 }
 
 .stageplot-item-icon-wrap {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+}
+
+.stageplot-item--selected:not(.stageplot-item--riser) .stageplot-item-icon-wrap {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* A platform: lies under everything else. */
+.stageplot-item--riser {
+  width: calc(var(--riser-width) * var(--item-scale, 1));
+  z-index: 8;
+}
+
+.stageplot-item--riser.stageplot-item--selected {
+  z-index: 9;
+}
+
+.stageplot-item--riser::after {
+  content: none;
+}
+
+.stageplot-item--riser .stageplot-item-icon-wrap {
+  border: 1.5px solid var(--muted);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+
+.stageplot-item--riser.stageplot-item--selected .stageplot-item-icon-wrap {
+  border-color: var(--accent);
+}
+
+.stageplot-riser-label {
+  position: absolute;
+  left: .7cqw;
+  bottom: .3cqw;
+  color: var(--muted);
+  font-size: max(8px, 1.4cqw);
+}
+
+.stageplot-item-caption {
+  position: absolute;
+  top: calc(100% + .2cqw);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+  font-size: max(9px, 1.5cqw);
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.stageplot-item-caption small {
+  display: block;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* On a phone's narrow stage the names would lie on top of each other: only the chosen item has
+   its name there, until the stage is zoomed in. */
+@container (max-width: 520px) {
+  .stageplot-item:not(.stageplot-item--riser) {
+    width: calc(6.8cqw * var(--item-scale, 1));
+  }
+
+  .stageplot-item-caption {
+    display: none;
+  }
+
+  .stageplot-item--selected .stageplot-item-caption {
+    display: block;
+    padding: 1px 4px;
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    font-size: 11px;
+  }
 }
 
 /* Both handles are sized to a comfortable touch target (~28px) even though
@@ -11286,401 +11321,632 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   z-index: 2;
 }
 
-/* Small badge pinned to the icon's corner; cross-references the legend list.
-   Solid fill = mixer channel number. Outlined "#n" = no channel assigned yet,
-   just the item's position — kept visually distinct so the two are never
-   mistaken for each other. */
+@container (max-width: 520px) {
+  .stageplot-item:not(.stageplot-item--riser) .stageplot-resize-handle {
+    left: -32px;
+    bottom: -24px;
+  }
+}
+
+/* The mixer channel, pinned to a top corner of the icon. Inputs are filled and round, monitor
+   mixes outlined and square. A dashed "#n" means no channel yet, just the item's position. */
 .stageplot-item-number {
   position: absolute;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 3px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  top: -.9cqw;
+  min-width: max(13px, 2.5cqw);
+  height: max(13px, 2.5cqw);
+  padding: 0 .45cqw;
+  display: grid;
+  place-items: center;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--surface);
-  background: var(--muted);
-  color: #fff;
-  font-size: var(--text-2xs);
-  font-weight: 800;
-  line-height: 1;
-  z-index: 1;
-}
-
-/* Corner the badge is pinned to — steered away from the nearest other item
-   so two close-together items don't have their badges overlap each other
-   or sit on top of the neighboring icon. */
-.stageplot-item-number--br {
-  right: -4px;
-  bottom: -4px;
-}
-
-.stageplot-item-number--bl {
-  left: -4px;
-  bottom: -4px;
-}
-
-.stageplot-item-number--tr {
-  right: -4px;
-  top: -4px;
-}
-
-.stageplot-item-number--tl {
-  left: -4px;
-  top: -4px;
-}
-
-.stageplot-item-number--index {
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 70%, var(--border));
-  background: var(--surface);
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.stageplot-item-number--input {
-  border-color: var(--surface);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-contrast);
+  font-size: max(9px, 1.5cqw);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.stageplot-item-number--right {
+  left: calc(100% - 1.2cqw);
+}
+
+.stageplot-item-number--left {
+  right: calc(100% - 1.2cqw);
 }
 
 .stageplot-item-number--output {
-  border-color: var(--surface);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--danger);
+}
+
+.stageplot-item-number--index {
+  border: 1.5px dashed var(--muted);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.stageplot-channel {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 1.75rem;
+  padding: 0 var(--space-xs);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
+.stageplot-channel--output {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.stageplot-channel--unset,
+.stageplot-channel--none {
+  border: 1.5px dashed var(--muted);
+  background: transparent;
+  color: var(--muted);
+}
+
+.stageplot-channel--none {
+  border-color: transparent;
+}
+
+.stageplot-channel--clash {
+  border: 1.5px solid var(--danger);
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-contrast);
 }
 
-.stageplot-item:active {
-  cursor: grabbing;
+.stageplot-table-scroll {
+  overflow-x: auto;
 }
 
-.stageplot-item--selected .stageplot-instrument-icon--item {
-  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
-  outline-offset: 4px;
-  border-radius: var(--radius-pill);
+.stageplot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
 }
 
-.stageplot-item--public {
-  pointer-events: none;
-  cursor: default;
+.stageplot-table--inputs {
+  min-width: 860px;
 }
 
-.stageplot-legend-group {
-  margin-top: var(--space-lg);
+.stageplot-table--monitors,
+.stageplot-table--others {
+  min-width: 620px;
 }
 
-.stageplot-reference-group {
-  margin-top: var(--space-lg);
-}
-
-.stageplot-reference-list {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin: 0;
-  padding: 0;
-}
-
-.stageplot-reference-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-sm);
-  border-radius: var(--radius-pill);
-  border: 1px dashed color-mix(in srgb, var(--border) 85%, transparent);
+.stageplot-table th {
+  padding: 0 var(--space-xs) var(--space-xs);
+  color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 600;
-}
-
-.stageplot-legend-heading {
-  font-size: var(--text-2xs);
-  font-weight: 800;
-  letter-spacing: .01em;
-  color: var(--muted);
-  margin: 0 0 var(--space-xs);
-}
-
-.stageplot-legend {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.stageplot-legend-row {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-xs);
-  width: 100%;
-  padding: var(--space-sm) var(--space-sm);
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
   text-align: left;
-  transition: border-color .15s ease, background .15s ease;
-}
-
-.stageplot-legend-row-main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  width: 100%;
-}
-
-.stageplot-legend-meta {
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.stageplot-legend-row--static {
-  cursor: default;
+.stageplot-table td {
+  padding: 2px;
+  border-top: 1px solid var(--border);
 }
 
-.stageplot-legend-row--selected {
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface) 90%);
+.stageplot-table td:first-child {
+  width: 3.5rem;
 }
 
-.stageplot-legend-select {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-2xs);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: none;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color .15s, background .15s;
-}
-
-.stageplot-legend-select:hover {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+.stageplot-table .is-selected td {
   background: var(--chord-bg);
 }
 
-.stageplot-legend-input {
-  min-width: 0;
+.stageplot-table :is(input[type='text'], select) {
   width: 100%;
-  padding: var(--space-2xs) var(--space-sm);
-  font-size: var(--text-xs);
-  border: 1px solid var(--border);
+  min-width: 4.5rem;
+  height: 36px;
+  padding: 0 var(--space-xs);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background-color: transparent;
   color: var(--text);
-  transition: border-color .15s, background .15s;
+  font: inherit;
 }
 
-.stageplot-legend-input:focus {
+.stageplot-table :is(input[type='text'], select):not(.stageplot-channel):hover {
+  border-color: var(--border);
+}
+
+.stageplot-table :is(input[type='text'], select):focus {
   outline: none;
   border-color: var(--accent);
-  background: var(--surface);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
-.stageplot-legend-input::placeholder {
-  color: var(--muted);
+.stageplot-table option {
+  background: var(--surface);
+  color: var(--text);
 }
 
-.stageplot-legend-input--label {
-  flex: 1 1 auto;
-  width: auto;
-  font-weight: var(--fw-label);
+.stageplot-table input.stageplot-channel {
+  min-width: 3rem;
+  height: 32px;
+  border: 1.5px solid var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-xs);
+  font-weight: 700;
 }
 
-.stageplot-legend-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  flex-shrink: 0;
-  border: 1px solid transparent;
+.stageplot-table input.stageplot-channel--output {
+  border-color: var(--danger);
+  background-color: transparent;
+  color: var(--danger);
+}
+
+.stageplot-table input.stageplot-channel--unset {
+  border: 1.5px dashed var(--muted);
+  background-color: transparent;
+  color: var(--text);
+}
+
+.stageplot-table input.stageplot-channel--clash {
+  border-color: var(--danger);
+  background-color: var(--danger);
+  color: var(--danger-contrast);
+}
+
+.stageplot-table input[type='checkbox'],
+.stageplot-panel input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.stageplot-cell--phantom {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.stageplot-table:not(.stageplot-table--others) .stageplot-cell--label {
+  width: 19%;
+}
+
+.stageplot-cell--stand input {
+  min-width: 5.75rem !important;
+}
+
+.stageplot-cell--broughtBy {
+  width: 7rem;
+}
+
+.stageplot-cell-text {
+  display: block;
+  padding: var(--space-xs);
+}
+
+.stageplot-row-actions {
+  width: 72px;
+  white-space: nowrap;
+}
+
+.stageplot-row-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--muted);
-  cursor: pointer;
-  transition: color .15s, background .15s, border-color .15s;
 }
 
-.stageplot-legend-remove:hover {
-  color: var(--danger);
+.stageplot-row-btn:hover {
+  background: var(--chord-bg);
+  color: var(--accent);
+}
+
+.stageplot-row-btn--remove:hover {
   background: color-mix(in srgb, var(--danger) 10%, transparent);
-  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  color: var(--danger);
 }
 
-.stageplot-legend-add-details {
-  align-self: flex-start;
+.technical-rider-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-lg);
+}
+
+.technical-rider-contact label span,
+.stageplot-panel-fields label > span {
+  display: block;
+  margin-bottom: var(--space-3xs);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.technical-rider-contact input,
+.stageplot-panel-fields :is(input[type='text'], select) {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.technical-rider-hint,
+.stageplot-phone-hint {
+  margin: var(--space-sm) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.stageplot-phone-actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.stageplot-phone-actions .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.stageplot-stage-scroll--zoomed .stageplot-stage {
+  width: 720px;
+}
+
+.stageplot-phone-list {
+  list-style: none;
+  margin: 0;
   padding: 0;
+}
+
+.stageplot-phone-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.stageplot-phone-list li > * {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-xs) 0;
   border: none;
   background: none;
-  font-size: var(--text-2xs);
-  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+
+.stageplot-phone-line {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stageplot-phone-line small {
+  display: block;
   color: var(--muted);
-  cursor: pointer;
+  font-size: var(--text-xs);
 }
 
-.stageplot-legend-add-details:hover {
-  color: var(--accent);
-  text-decoration: underline;
+.stageplot-panel {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 480;
+  display: flex;
+  flex-direction: column;
+  max-height: 54dvh;
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-xl);
 }
 
-.stageplot-legend-number {
-  display: inline-flex;
+.stageplot-panel-room {
+  height: 54dvh;
+}
+
+.stageplot-panel-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 1.5rem;
-  padding: 0 3px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid transparent;
-  background: var(--muted);
-  color: #fff;
-  font-size: var(--text-2xs);
-  font-weight: 800;
-  flex-shrink: 0;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xl) var(--space-sm);
 }
 
-input.stageplot-legend-number {
-  width: 3.2rem;
-  text-align: center;
-  font-family: inherit;
-  cursor: text;
-  transition: border-color .15s, background .15s;
-}
-
-input.stageplot-legend-number::placeholder {
-  color: inherit;
-  opacity: .75;
-}
-
-input.stageplot-legend-number:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-.stageplot-legend-number--index {
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 70%, var(--border));
-  background: transparent;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.stageplot-legend-number--input {
-  border-color: transparent;
-  background: var(--accent);
-  color: #fff;
-}
-
-.stageplot-legend-number--output {
-  border-color: transparent;
-  background: var(--danger);
-  color: #fff;
-}
-
-.stageplot-legend-number--none {
-  border: 1.5px solid color-mix(in srgb, var(--muted) 50%, var(--border));
-  background: transparent;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.stageplot-channel-switch {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1.5px solid color-mix(in srgb, var(--muted) 50%, var(--border));
-  border-radius: var(--radius-pill);
-  background: transparent;
-  cursor: pointer;
-  transition: background .15s ease, border-color .15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.stageplot-channel-switch-track {
-  padding: var(--space-3xs) var(--space-sm);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  letter-spacing: .01em;
-  white-space: nowrap;
-  color: var(--muted);
-  transition: color .15s ease;
-}
-
-.stageplot-channel-switch--active {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.stageplot-channel-switch--active .stageplot-channel-switch-track {
-  color: var(--accent-contrast);
-}
-
-.stageplot-channel-switch:hover {
-  border-color: var(--accent);
-}
-
-.stageplot-legend-label {
-  flex: 1 1 auto;
+.stageplot-panel-header strong {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
-  font-weight: var(--fw-label);
+  font-size: var(--text-md);
+}
+
+.stageplot-panel-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--bg);
   color: var(--text);
 }
 
-/* Beside the channel and the buttons a phone has room for four letters of the name. */
-@media (max-width: 600px) {
-  .stageplot-legend-row-main {
-    flex-wrap: wrap;
+.stageplot-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-xs) var(--space-xl) calc(var(--space-xl) + var(--safe-bottom));
+}
+
+.stageplot-panel-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.stageplot-panel-wide {
+  grid-column: 1 / -1;
+}
+
+.stageplot-panel-fields .stageplot-panel-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 36px;
+}
+
+.stageplot-panel-warning {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.stageplot-panel-remove {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Same width as useIsPhone. */
+@media (max-width: 720px) {
+  .tech-rider-tabs {
+    display: flex;
+    flex-wrap: nowrap;
   }
 
-  .stageplot-legend-input--label {
-    order: 1;
-    flex-basis: 100%;
+  .tech-rider-tabs button {
+    flex: 1;
+    min-height: 44px;
   }
 
-  .stageplot-legend-remove {
-    margin-left: auto;
+  .tech-rider-panels[data-phone-tab='notes'] .tech-rider-panel--stageplot,
+  .tech-rider-panels:not([data-phone-tab='notes']) .tech-rider-panel--notes {
+    display: none;
   }
 }
 
-@media (max-width: 600px) {
-  .stageplot-stage {
-    --stage-max-width: 100%;
+/* ── The engineer's sheet ─────────────────────────────────── */
+
+/* Always black on white, whatever the theme: it is what gets printed. Sizes are in em, so that
+   the whole sheet shrinks together on paper. */
+.rider-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid #ddd;
+  border-radius: var(--radius);
+  background: #fff;
+  color: #111;
+  color-scheme: light;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+}
+
+.rider-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5em 1.2em;
+  padding-bottom: .9em;
+  border-bottom: 2px solid #111;
+}
+
+.rider-sheet-logo {
+  width: auto;
+  height: 4em;
+  max-width: 9em;
+  object-fit: contain;
+}
+
+.rider-sheet-header > div {
+  flex: 1 1 14em;
+}
+
+.rider-sheet h1 {
+  font-size: 1.9em;
+  line-height: 1.15;
+}
+
+.rider-sheet h2 {
+  margin-bottom: .3em;
+  font-size: 1.1em;
+}
+
+.rider-sheet address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.rider-sheet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rider-sheet-stage-scroll {
+  overflow-x: auto;
+}
+
+.rider-sheet-stage {
+  position: relative;
+  min-width: 600px;
+}
+
+.rider-sheet-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rider-sheet-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5em 2em;
+}
+
+.rider-sheet-lists > :only-child {
+  grid-column: 1 / -1;
+}
+
+.rider-sheet-lists > div,
+.rider-sheet-notes {
+  display: grid;
+  gap: 1.3em 2em;
+}
+
+.rider-sheet-notes {
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+}
+
+.rider-sheet-notes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rider-sheet-table {
+  overflow-x: auto;
+}
+
+.rider-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .93em;
+}
+
+.rider-sheet th {
+  padding: .2em .4em;
+  border-bottom: 1px solid #111;
+  color: #555;
+  font-weight: 600;
+  text-align: left;
+}
+
+.rider-sheet td {
+  padding: .25em .4em;
+  border-bottom: 1px solid #ccc;
+  vertical-align: top;
+}
+
+.rider-sheet td:first-child {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rider-sheet tbody tr:nth-child(even) {
+  background: #f0f0f0;
+}
+
+.rider-sheet ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: .93em;
+}
+
+.rider-sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  color: #555;
+  font-size: .86em;
+}
+
+.rider-print {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-xl);
+}
+
+.rider-print-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+@media screen and (max-width: 720px) {
+  .rider-sheet-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .rider-print-toolbar,
+  body:has(.rider-sheet) :is(.demo-banner, .footer) { display: none !important; }
+
+  .rider-print,
+  .technical-rider-public-page {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
   }
 
-  .stageplot-palette-category {
-    width: 100%;
+  .rider-sheet {
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    gap: 1.1em;
+    font-size: 8.4pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
-  .stageplot-palette {
-    width: 100%;
-  }
-
-  .stageplot-item {
-    width: calc(50px * var(--item-scale, 1));
-    height: calc(50px * var(--item-scale, 1));
-  }
-
-  .stageplot-instrument-icon--item {
-    width: calc(40px * var(--item-scale, 1));
-    height: calc(40px * var(--item-scale, 1));
-  }
+  .rider-sheet td { padding-block: .16em; }
+  .rider-sheet-stage { min-width: 0; }
+  .rider-sheet-stage-scroll,
+  .rider-sheet-table { overflow: visible; }
+  /* Drawings on a stage plot belong to the rider, unlike the notes on a song. */
+  .rider-sheet-stage .song-hand-notes-overlay { display: block !important; }
+  .rider-sheet :is(tr, .rider-sheet-stage, .rider-sheet-notes section) { break-inside: avoid; }
+  .rider-sheet h2 { break-after: avoid; }
 }
 
 /* ── PlanGate / UpgradePrompt ─────────────────────────────── */
