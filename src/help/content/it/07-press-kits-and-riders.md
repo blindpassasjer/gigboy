@@ -35,7 +35,7 @@ Sinistra e destra del palco sono quelle della band, rivolta verso il pubblico.
 
 Sul telefono, **Palco**, **Lista** e **Note** sono schede separate. Tocca un elemento per modificarlo e premi **Ingrandisci** per vedere i nomi.
 
-### Lista degli ingressi
+### Lista canali
 
 Sotto il palco, indica chi suona, il microfono o la DI, 48 V, l'asta e se lo porta il locale o la band. Un canale usato due volte diventa rosso. I monitor hanno una lista a parte, dove scrivi cosa vuole sentire ogni musicista.
 

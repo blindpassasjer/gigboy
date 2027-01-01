@@ -1445,7 +1445,7 @@
     "item": "elemento",
     "stageLeft": "Izquierda del escenario",
     "stageRight": "Derecha del escenario",
-    "inputList": "Lista de entradas",
+    "inputList": "Lista de canales",
     "monitorMixes": "Mezclas de monitores",
     "source": "Fuente",
     "type": "Tipo",
@@ -1620,7 +1620,7 @@
     "item": "Elemento"
   },
   "riderSheet": {
-    "inputCount": "Entradas: {{number}}",
+    "inputCount": "Canales: {{number}}",
     "mixCount": "Mezclas de monitores: {{number}}",
     "powerCount": "Tomas de corriente: {{number}}",
     "lastChanged": "Última modificación: {{date}}",

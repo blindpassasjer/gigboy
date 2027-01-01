@@ -1446,7 +1446,7 @@
     "item": "elemento",
     "stageLeft": "Sinistra palco",
     "stageRight": "Destra palco",
-    "inputList": "Lista degli ingressi",
+    "inputList": "Lista canali",
     "monitorMixes": "Mix delle spie",
     "source": "Sorgente",
     "type": "Tipo",
@@ -1621,7 +1621,7 @@
     "item": "Elemento"
   },
   "riderSheet": {
-    "inputCount": "Ingressi: {{number}}",
+    "inputCount": "Canali: {{number}}",
     "mixCount": "Mix delle spie: {{number}}",
     "powerCount": "Prese di corrente: {{number}}",
     "lastChanged": "Ultima modifica: {{date}}",

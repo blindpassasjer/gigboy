@@ -1445,7 +1445,7 @@
     "item": "item",
     "stageLeft": "Esquerda do palco",
     "stageRight": "Direita do palco",
-    "inputList": "Lista de entradas",
+    "inputList": "Lista de canais",
     "monitorMixes": "Mixagens de retorno",
     "source": "Fonte",
     "type": "Tipo",
@@ -1620,7 +1620,7 @@
     "item": "Item"
   },
   "riderSheet": {
-    "inputCount": "Entradas: {{number}}",
+    "inputCount": "Canais: {{number}}",
     "mixCount": "Mixagens de retorno: {{number}}",
     "powerCount": "Tomadas: {{number}}",
     "lastChanged": "Última alteração: {{date}}",

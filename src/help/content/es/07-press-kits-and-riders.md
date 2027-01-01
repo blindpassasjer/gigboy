@@ -35,7 +35,7 @@ La izquierda y la derecha del escenario se indican desde el punto de vista de la
 
 En el móvil, **Escenario**, **Lista** y **Notas** son pestañas separadas. Toca un elemento para editarlo y pulsa **Ampliar** para ver los nombres.
 
-### Lista de entradas
+### Lista de canales
 
 Debajo del escenario, indica quién toca, el micro o la DI, 48 V, el soporte y si lo trae la sala o la banda. Un canal usado dos veces se pone en rojo. Los monitores tienen su propia lista, donde escribes lo que quiere oír cada músico.
 

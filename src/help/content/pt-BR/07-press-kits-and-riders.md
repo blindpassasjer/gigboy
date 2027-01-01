@@ -35,7 +35,7 @@ Esquerda e direita do palco são as da banda, de frente para o público.
 
 No celular, **Palco**, **Lista** e **Observações** são abas separadas. Toque em um item para editá-lo e aperte **Ampliar** para ver os nomes.
 
-### Lista de entradas
+### Lista de canais
 
 Abaixo do palco, preencha quem toca, o microfone ou a DI, 48 V, o pedestal e se quem leva é a casa ou a banda. Um canal usado duas vezes fica vermelho. Os monitores têm uma lista própria, onde você escreve o que cada músico quer ouvir.
 
