@@ -10530,8 +10530,11 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 }
 
 .public-setlist-band-logo--large {
-  width: 26.4rem;
-  height: 26.4rem;
+  width: 100%;
+  max-width: 26.4rem;
+  height: auto;
+  max-height: 9rem;
+  object-fit: contain;
   border-radius: 0;
   border: none;
   background: transparent;
@@ -10711,12 +10714,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   .public-share-branding-row {
     gap: var(--space-lg);
   }
-
-  .public-setlist-band-logo--large {
-    width: 26.4rem;
-    height: 26.4rem;
-    max-width: 100%;
-  }
 }
 
 .public-presskit-download-wrap {
@@ -10758,13 +10755,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-}
-
-.public-presskit-text-standalone-title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--text);
 }
 
 .public-presskit-rich-text {
@@ -10849,6 +10839,7 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 
 .public-presskit-videos-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
 }
 

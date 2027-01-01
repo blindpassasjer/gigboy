@@ -8,6 +8,20 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- Press kits: reloading a press kit, or opening it from a bookmark, could end in "Something went wrong".
+- Press kits: two bandmates can write in the same text. Changes to different paragraphs are both kept, and if both
+  changed the same paragraph, both versions stay.
+- Press kits: **Download ZIP** leaves out the videos and release links you have unticked, and the bio is plain text
+  instead of HTML code.
+- Press kits: a kit restored from the trash works again at the link you already sent out.
+- Press kits: **Select all** keeps the order you dragged the images into, and a release date is no longer lost when you
+  pick it right after typing the release name.
+- Press kits: members who can only read no longer see a **Share** button that doesn't work for them.
+- Shared press kits: the logo is smaller and never cropped, videos fit on phones, the release date is written out,
+  underlined text stays underlined, and your own name for the kit is no longer shown.
+- Shared press kits: "&" looks right in link previews.
+
 ## [0.7.9] - 2027-01-01
 
 ### Added

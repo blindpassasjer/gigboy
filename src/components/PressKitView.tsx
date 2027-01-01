@@ -3,6 +3,7 @@ import i18n from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
+import type { Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Bold, Italic, List, ListOrdered, Heading2, Heading3, Minus, Undo, Redo, Link2, Link2Off, Download, Upload, Trash2, PenLine, Newspaper, X, ArrowDownToLine, GripVertical, Copy, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { parseImportedPressKitFile, findPressKitJsonFile } from '../utils/pressKitImport';
@@ -16,6 +17,8 @@ import { createWebpThumbnail, toUploadableImage } from '../utils/imageThumbnail'
 import { copyText } from '../utils/copyText';
 import type { Gig, PressKit } from '../types';
 import { useDelayedSave } from '../hooks/useDelayedSave';
+import { createSharedText } from '../lib/sharedText';
+import { showRichText } from '../lib/showRichText';
 import { useBands } from '../context/BandsContext';
 import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } from '../utils/pressKitMedia';
 import { useTranslation } from 'react-i18next';
@@ -62,7 +65,7 @@ interface Props {
 
 export default function PressKitView({ bandId, bandName, kit, canEdit, userId, userEmail, onDelete, onRename, onUpdateIcon, onCreateNew }: Props) {
   const { t } = useTranslation();
-  const { deleteBandPressKit, updateBandPressKit, refreshBandPressKits, refreshBandTrash, updateBandLogo, bandToursByBandId, refreshBandTours } = useBands();
+  const { deleteBandPressKit, updateBandPressKit, saveBandPressKitText, refreshBandPressKits, refreshBandTrash, updateBandLogo, bandToursByBandId, refreshBandTours } = useBands();
 
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(kit.name);
@@ -85,14 +88,32 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
   // ── Rich text ────────────────────────────────────────────────────────────
   const textAutosave = useDelayedSave(1200);
 
+  /** The text of the kit that is open, kept in step with what bandmates save. */
+  const openText = () => {
+    const text: ReturnType<typeof createSharedText> = createSharedText({
+      base: kit.richText ?? '',
+      save: async (html, base) => {
+        const stored = await saveBandPressKitText(bandId, kit.id, html, base);
+        if (stored === null) toast.error(t('pressKit.saveTextFailed'));
+        return stored;
+      },
+      show: (html) => { if (sharedText.current === text && editorRef.current && !editorRef.current.isDestroyed) showRichText(editorRef.current, html); },
+    });
+    return text;
+  };
+  const editorRef = useRef<Editor | null>(null);
+  const [firstText] = useState(openText);
+  const sharedText = useRef(firstText);
+  const shownKitId = useRef(kit.id);
+
   const editor = useEditor({
     extensions: [StarterKit],
     content: kit.richText || '',
     editable: canEdit,
     onUpdate: ({ editor: ed }) => {
       if (!canEdit) return;
-      const html = ed.getHTML();
-      textAutosave.schedule(() => void saveRichText(html));
+      sharedText.current.typed(ed.getHTML());
+      textAutosave.schedule(sharedText.current.save);
     },
   });
 
@@ -117,27 +138,30 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   // Sync content when kit changes (e.g. navigating between kits)
   useEffect(() => {
-    textAutosave.flush();
-    if (!editor) return;
+    editorRef.current = editor;
+    if (shownKitId.current !== kit.id) {
+      textAutosave.flush();
+      shownKitId.current = kit.id;
+      sharedText.current = openText();
+    }
+    // On a slow first render the editor has already been thrown away here; a new one follows at once.
+    if (!editor || editor.isDestroyed) return;
     const current = editor.getHTML();
     if (current !== kit.richText) {
       editor.commands.setContent(kit.richText || '', { emitUpdate: false });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kit.id]);
+  }, [kit.id, editor]);
+
+  // A bandmate's changes, when the kit is loaded again.
+  useEffect(() => {
+    sharedText.current.received(kit.richText ?? '');
+  }, [kit.id, kit.richText]);
 
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || editor.isDestroyed) return;
     editor.setEditable(canEdit);
   }, [canEdit, editor]);
-
-  const saveRichText = async (html: string) => {
-    try {
-      await saveKit({ richText: html });
-    } catch {
-      toast.error(t('pressKit.saveTextFailed'));
-    }
-  };
 
   // ── Images ───────────────────────────────────────────────────────────────
   const [imageAssets, setImageAssets] = useState<PressKitImageAsset[]>([]);
@@ -290,7 +314,10 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     attached ? [...kitImageIds, imageId] : kitImageIds.filter((id) => id !== imageId),
   );
 
-  const toggleAllImages = (attachAll: boolean) => saveAttachedImages(attachAll ? imageAssets.map((a) => a.id) : []);
+  const toggleAllImages = (attachAll: boolean) => saveAttachedImages(
+    // The ones already in the kit keep the order they were dragged into.
+    attachAll ? [...new Set([...kitImageIds, ...imageAssets.map((a) => a.id)])] : [],
+  );
 
   const removeImageAsset = async (asset: PressKitImageAsset) => {
     if (!canEdit) return;
@@ -540,8 +567,12 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   useEffect(() => {
     setPresaveReleaseName(kit.presaveReleaseName ?? '');
+  }, [kit.id, kit.presaveReleaseName]);
+
+  // Apart from the name: saving the name must not reset a date that was just picked.
+  useEffect(() => {
     setPresaveReleaseDate(kit.presaveReleaseDate ?? '');
-  }, [kit.id, kit.presaveReleaseName, kit.presaveReleaseDate]);
+  }, [kit.id, kit.presaveReleaseDate]);
 
   useEffect(() => {
     const nextPresaveUrls = kit.presaveUrls ?? [];
@@ -550,13 +581,10 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
     setSelectedPresaveUrls(nextSelected.filter((url) => nextPresaveUrls.includes(url)));
   }, [kit.id, kit.presaveUrls, kit.selectedPresaveUrls]);
 
-  const savePresaveMeta = async (nextName: string, nextDate: string) => {
+  const savePresaveMeta = async (changes: Pick<PressKit, 'presaveReleaseName' | 'presaveReleaseDate'>) => {
     if (!canEdit) return;
     try {
-      await saveKit({
-        presaveReleaseName: nextName.trim() || undefined,
-        presaveReleaseDate: nextDate || undefined,
-      });
+      await saveKit(changes);
     } catch {
       toast.error(t('pressKit.saveReleaseFailed'));
     }
@@ -650,7 +678,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
       if (draft.richText) {
         editor?.commands.setContent(draft.richText, { emitUpdate: false });
-        await saveRichText(draft.richText);
+        sharedText.current.typed(draft.richText);
+        await sharedText.current.save();
       }
 
       if (uploadedAssets.length > 0) {
@@ -676,7 +705,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       if (draft.presaveReleaseName || draft.presaveReleaseDate) {
         const nextName = draft.presaveReleaseName ?? presaveReleaseName;
         const nextDate = draft.presaveReleaseDate ?? presaveReleaseDate;
-        await savePresaveMeta(nextName, nextDate);
+        await savePresaveMeta({ presaveReleaseName: nextName.trim() || undefined, presaveReleaseDate: nextDate || undefined });
         setPresaveReleaseName(nextName);
         setPresaveReleaseDate(nextDate);
       }
@@ -763,10 +792,11 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         riders: [],
         texts: richText ? [{ title: kit.name, body: richText }] : [],
         images: attachedImages,
-        videoUrls,
+        // Like the shared page: only what is ticked.
+        videoUrls: selectedVideoUrls,
         presaveReleaseName,
         presaveReleaseDate,
-        presaveUrls,
+        presaveUrls: selectedPresaveUrls,
         tourDates: publicDates,
         generatedAt: new Date().toISOString(),
       });
@@ -859,18 +889,20 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                     <Link2 size={15} aria-hidden="true" />
                     <span className="btn-label">{t('gigs.copyLink')}</span>
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn--secondary"
-                    onClick={() => void handleDisable()}
-                    disabled={busyDisable}
-                    title={t('rider.disablePublicLink')}
-                  >
-                    <Link2Off size={15} aria-hidden="true" />
-                    <span className="btn-label">{busyDisable ? t('pressKit.disabling') : t('rider.disableLink')}</span>
-                  </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => void handleDisable()}
+                      disabled={busyDisable}
+                      title={t('rider.disablePublicLink')}
+                    >
+                      <Link2Off size={15} aria-hidden="true" />
+                      <span className="btn-label">{busyDisable ? t('pressKit.disabling') : t('rider.disableLink')}</span>
+                    </button>
+                  )}
                 </>
-              ) : (
+              ) : canEdit && (
                 <button
                   type="button"
                   className="btn btn--secondary"
@@ -993,7 +1025,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                               />
                               <span>{group.name}</span>
                             </label>
-                            <span className="press-kit-section-hint">{picked.length} of {group.gigs.length} listed</span>
+                            <span className="press-kit-section-hint">{t('pressKit.datesListed', { listed: picked.length, total: group.gigs.length })}</span>
                           </div>
                           {isOpen && (
                             <ul className="press-kit-tour-list press-kit-tour-gigs">
@@ -1045,7 +1077,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       type="text"
                       value={presaveReleaseName}
                       onChange={(e) => setPresaveReleaseName(e.target.value)}
-                      onBlur={() => void savePresaveMeta(presaveReleaseName, presaveReleaseDate)}
+                      onBlur={() => void savePresaveMeta({ presaveReleaseName: presaveReleaseName.trim() || undefined })}
                       placeholder={t('pressKit.releaseNamePlaceholder')}
                       className="press-kit-video-url-input"
                       style={{ flex: '2 1 220px' }}
@@ -1054,7 +1086,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                       type="date"
                       value={presaveReleaseDate}
                       onChange={(e) => setPresaveReleaseDate(e.target.value)}
-                      onBlur={() => void savePresaveMeta(presaveReleaseName, presaveReleaseDate)}
+                      onBlur={() => void savePresaveMeta({ presaveReleaseDate: presaveReleaseDate || undefined })}
                       className="press-kit-video-url-input"
                       style={{ flex: '1 1 160px' }}
                     />
@@ -1317,7 +1349,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
                   >
                     {t('concert.previous')}
                   </button>
-                  <p className="bands-inline-note">Page {imagePage} of {imageTotalPages}</p>
+                  <p className="bands-inline-note">{t('concert.pageOf', { page: imagePage, total: imageTotalPages })}</p>
                   <button
                     type="button"
                     className="btn btn--secondary"

@@ -3,9 +3,11 @@ import { withoutReload } from './reloadGuard';
 import type { StageplotItem } from '../types';
 import { stageplotItemBadge, stageplotLists, type StageplotListEntry } from './stageplotIcons';
 import { detectPresavePlatformLabel } from '../utils/pressKitMedia';
+import { richTextToPlain } from '../utils/richTextToPlain';
 
 export interface PressKitTextItem {
   title: string;
+  /** The editor's HTML. */
   body: string;
 }
 
@@ -169,19 +171,21 @@ async function buildPressKitZip(payload: PressKitPayload): Promise<Blob> {
   const presaveUrls = payload.presaveUrls ?? [];
   const tourDates = payload.tourDates ?? [];
 
+  const count = (label: string, items: unknown[]) => (items.length > 0 ? [`${label}: ${items.length}`] : []);
+
   root.file(
     'README.txt',
     [
       `${payload.bandName} Press Kit`,
       `Generated: ${generatedAt}`,
       '',
-      `Stageplots: ${payload.stageplots.length}`,
-      `Input Lists: ${payload.riders.length}`,
-      `Texts: ${payload.texts.length}`,
-      `Images: ${payload.images.length}`,
-      `Music & Videos: ${videoUrls.length}`,
-      `Presave links: ${presaveUrls.length}`,
-      `Upcoming dates: ${tourDates.length}`,
+      ...count('Stageplots', payload.stageplots),
+      ...count('Input Lists', payload.riders),
+      ...count('Texts', payload.texts),
+      ...count('Images', payload.images),
+      ...count('Music & Videos', videoUrls),
+      ...count('Presave links', presaveUrls),
+      ...count('Upcoming dates', tourDates),
     ].join('\n')
   );
 
@@ -240,7 +244,7 @@ async function buildPressKitZip(payload: PressKitPayload): Promise<Blob> {
     const textsFolder = root.folder('texts');
     payload.texts.forEach((text) => {
       const fileName = `${sanitizeFileName(text.title)}.txt`;
-      textsFolder?.file(fileName, text.body);
+      textsFolder?.file(fileName, richTextToPlain(text.body));
     });
   }
 

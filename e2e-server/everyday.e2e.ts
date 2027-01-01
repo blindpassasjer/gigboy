@@ -117,3 +117,38 @@ test('a deleted song comes back with its recording', async ({ band }) => {
   const audio = await page.request.get(`/api/bands/${band.id}/songs/${opener.id}/recordings/${recording.id}/download`);
   expect((await audio.body()).subarray(0, 4).toString()).toBe('RIFF');
 });
+
+test('two bandmates write in the same press kit, and the shared page shows both', async ({ band }) => {
+  const { page: one } = band.owner;
+  const { page: two } = await band.join();
+  const kits = `/api/bands/${band.id}/press-kits`;
+  const { pressKit } = await (await one.request.post(kits, { data: { name: 'My internal name' } })).json();
+  await one.request.put(`${kits}/${pressKit.id}`, { data: { richText: '<h2>About us</h2><p>Bio</p><p>Facts</p>' } });
+  const { share } = await (await one.request.post(`${kits}/${pressKit.id}/share`)).json();
+  const text = (page: Page) => page.locator('.press-kit-editor [contenteditable]');
+  const saved = (page: Page) => page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith(pressKit.id) && r.ok());
+  for (const page of [one, two]) {
+    await page.goto(`/bands/${band.id}/press-kit/${pressKit.id}`);
+    await expect(text(page)).toContainText('Facts');
+  }
+
+  await text(one).getByText('Bio').click();
+  await one.keyboard.press('End');
+  const first = saved(one);
+  await one.keyboard.type(' by one');
+  await first;
+  await text(two).getByText('Facts').click();
+  await two.keyboard.press('End');
+  const second = saved(two);
+  await two.keyboard.type(' by two');
+  await second;
+  await expect(text(two)).toHaveText('About usBio by oneFacts by two');
+  // The cursor is still where the second person was writing.
+  const third = saved(two);
+  await two.keyboard.type('!');
+  await third;
+
+  await two.goto(new URL(share.publicUrl).pathname);
+  await expect(two.locator('.public-presskit-rich-text')).toHaveText('About usBio by oneFacts by two!');
+  await expect(two.getByText('My internal name')).toHaveCount(0);
+});

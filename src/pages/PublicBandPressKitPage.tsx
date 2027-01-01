@@ -1,4 +1,4 @@
-import { dateLocale } from '../i18n/format';
+import { dateLocale, formatDate } from '../i18n/format';
 import i18n from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -70,6 +70,12 @@ function formatTourDate(date: PublicTourDate): string {
   }
 }
 
+/** "2027-02-01" as "1 February 2027" in the reader's language. */
+function formatReleaseDate(date: string): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  return Number.isNaN(day.getTime()) ? date : formatDate(day, { dateStyle: 'long', timeZone: 'UTC' });
+}
+
 function slugifyFileName(value: string): string {
   return value
     .trim()
@@ -89,7 +95,7 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
 function sanitizePressKitHtml(raw: string): string {
   if (!raw.trim()) return '';
   return DOMPurify.sanitize(raw, {
-    ALLOWED_TAGS: ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'em', 'br', 'hr', 'a'],
+    ALLOWED_TAGS: ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'em', 'u', 's', 'code', 'pre', 'blockquote', 'br', 'hr', 'a'],
     ALLOWED_ATTR: ['href', 'target', 'rel'],
     FORCE_BODY: true,
     ALLOW_DATA_ATTR: false,
@@ -293,7 +299,7 @@ export default function PublicBandPressKitPage() {
             </div>
           ) : null}
         </div>
-        <h1 className="public-setlist-title">Press Kit</h1>
+        <h1 className="public-setlist-title">{t('publicPressKit.title')}</h1>
         <p className="public-setlist-count">{t('publicPressKit.promoPackage')}</p>
         <div className="public-presskit-download-wrap">
           <button
@@ -316,7 +322,7 @@ export default function PublicBandPressKitPage() {
               {payload.presaveReleaseName || t('publicPressKit.presaveDefault')}
             </h2>
             {payload.presaveReleaseDate ? (
-              <p className="public-setlist-count">{t('publicPressKit.outOn', { date: payload.presaveReleaseDate })}</p>
+              <p className="public-setlist-count">{t('publicPressKit.outOn', { date: formatReleaseDate(payload.presaveReleaseDate) })}</p>
             ) : null}
             <ul className="public-presskit-presave-list">
               {payload.presaveUrls.map((url) => (
@@ -364,7 +370,6 @@ export default function PublicBandPressKitPage() {
             <div className="public-presskit-text-grid">
               {payload.texts.map((entry) => (
                 <div key={`${entry.title}-${entry.body.slice(0, 16)}`} className="public-presskit-text-block">
-                  <h2 className="public-presskit-text-standalone-title">{entry.title}</h2>
                   <article className="public-presskit-text-item">
                     <div
                       className="public-presskit-rich-text"
