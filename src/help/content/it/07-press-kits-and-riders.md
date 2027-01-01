@@ -29,10 +29,20 @@ I rider tecnici sono nella barra laterale, in **Rider tecnici**. Un rider contie
 
 ![L'editor della pianta del palco.](stage-plot)
 
-Premi uno strumento, un pezzo della batteria o un amplificatore per metterlo sul palco, poi trascinalo al suo posto. I marcatori numerati corrispondono alla tua lista canali. Usa **+ Personalizzato** per tutto ciò che non è in elenco.
+Premi uno strumento, un pezzo della batteria o un amplificatore per metterlo sul palco, poi trascinalo al suo posto. I marcatori numerati corrispondono alla tua lista canali. Corrente, DI box, pedane, portatili e leggii sono in **Attrezzatura di palco**. Usa **+ Personalizzato** per tutto ciò che non è in elenco.
+
+Sinistra e destra del palco sono quelle della band, rivolta verso il pubblico.
+
+Sul telefono, **Palco**, **Lista** e **Note** sono schede separate. Tocca un elemento per modificarlo e premi **Ingrandisci** per vedere i nomi.
+
+### Lista degli ingressi
+
+Sotto il palco, indica chi suona, il microfono o la DI, 48 V, l'asta e se lo porta il locale o la band. Un canale usato due volte diventa rosso. I monitor hanno una lista a parte, dove scrivi cosa vuole sentire ogni musicista.
+
+Più in basso, aggiungi un **contatto**, così il fonico sa chi chiamare. Lo vede chiunque abbia il link.
 
 ### Condividere un rider
 
-Come per la cartella stampa, premi **Condividi** per ottenere un link pubblico da mandare al locale, oppure usa **Scarica ZIP** nel menu **⋯**.
+Come per la cartella stampa, premi **Condividi** per ottenere un link pubblico da mandare al locale, oppure usa **Scarica ZIP** nel menu **⋯**. **Stampa / Salva come PDF**, nello stesso menu, crea una pagina A4 per il fonico.
 
 > **Suggerimento:** Collega il rider e la cartella stampa giusti a ogni concerto nella [pagina Concerti](/help/bands-and-gigs), così tutto quello che serve per lo spettacolo sta in un unico posto.

@@ -6,6 +6,9 @@ export type ImportedRiderDraft = {
   icon?: string;
   hospitalityNotes?: string;
   logisticsNotes?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
   items?: StageplotItem[];
   drawingLayers?: unknown[];
 };
@@ -61,6 +64,9 @@ export function parseImportedRiderJson(raw: string, fileName: string): ImportedR
     icon: typeof record.icon === 'string' ? record.icon : undefined,
     hospitalityNotes: typeof record.hospitalityNotes === 'string' ? record.hospitalityNotes : undefined,
     logisticsNotes: typeof record.logisticsNotes === 'string' ? record.logisticsNotes : undefined,
+    contactName: typeof record.contactName === 'string' ? record.contactName : undefined,
+    contactPhone: typeof record.contactPhone === 'string' ? record.contactPhone : undefined,
+    contactEmail: typeof record.contactEmail === 'string' ? record.contactEmail : undefined,
     items: Array.isArray(record.items) ? (record.items as StageplotItem[]) : undefined,
     drawingLayers: Array.isArray(record.drawingLayers) ? record.drawingLayers : undefined,
   };

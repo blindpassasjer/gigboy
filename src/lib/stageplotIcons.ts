@@ -24,6 +24,11 @@ import subs from '../assets/stageplot-icons/subs.svg';
 import violin from '../assets/stageplot-icons/violin.svg';
 import trumpet from '../assets/stageplot-icons/trumpet.svg';
 import saxophone from '../assets/stageplot-icons/saxophone.svg';
+import power from '../assets/stageplot-icons/power.svg';
+import di from '../assets/stageplot-icons/di.svg';
+import laptop from '../assets/stageplot-icons/laptop.svg';
+import musicStand from '../assets/stageplot-icons/music-stand.svg';
+import riser from '../assets/stageplot-icons/riser.svg';
 
 const ICON_BY_KIND: Record<string, string> = {
   amp,
@@ -51,6 +56,11 @@ const ICON_BY_KIND: Record<string, string> = {
   violin,
   trumpet,
   saxophone,
+  power,
+  di,
+  laptop,
+  'music-stand': musicStand,
+  riser,
 };
 
 export function stageplotIconForKind(kind: string) {
@@ -77,6 +87,9 @@ const ICON_SCALE_BY_KIND: Record<string, number> = {
   'keyboard-amp': 1.1,
   monitor: 0.95,
   iem: 0.75,
+  power: 0.65,
+  di: 0.65,
+  'music-stand': 0.75,
 };
 
 export function stageplotIconScaleForKind(kind: string) {
@@ -139,38 +152,68 @@ export function stageplotItemBadge(
   return channel ? { value: channel, isChannel: true } : { value: `#${index + 1}`, isChannel: false };
 }
 
-// Items dragged close together (e.g. a bassist standing right at their amp)
-// would otherwise always pin their channel badge to the same bottom-right
-// corner, overlapping the neighboring item or its own badge. Steer the badge
-// to whichever corner points away from the nearest other item instead, only
-// kicking in once items are close enough to actually collide.
+// The badge sits on a top corner, because the item's name is written below it. Items close
+// together (e.g. a bassist standing right at their amp) get it on the side away from the other.
 const BADGE_COLLISION_DISTANCE = 0.1;
 
-export type StageplotBadgeCorner = 'tl' | 'tr' | 'bl' | 'br';
-
-export function stageplotItemBadgeCorner(
-  item: StageplotItem,
-  items: StageplotItem[]
-): StageplotBadgeCorner {
+export function stageplotItemBadgeSide(item: StageplotItem, items: StageplotItem[]): 'left' | 'right' {
   let nearest: StageplotItem | null = null;
-  let nearestDistance = Infinity;
+  let nearestDistance = BADGE_COLLISION_DISTANCE;
   for (const other of items) {
-    if (other.id === item.id) continue;
+    if (other.id === item.id || other.kind === 'riser') continue;
     const distance = Math.hypot(other.x - item.x, other.y - item.y);
     if (distance < nearestDistance) {
       nearestDistance = distance;
       nearest = other;
     }
   }
+  return nearest && nearest.x > item.x ? 'left' : 'right';
+}
 
-  if (!nearest || nearestDistance > BADGE_COLLISION_DISTANCE) return 'br';
+/** A riser is a platform drawn to lie under the others, this wide (of the stage) at scale 1. */
+export const STAGEPLOT_RISER_WIDTH = 0.18;
+export const STAGEPLOT_RISER_ASPECT = 2;
 
-  const neighborIsRight = nearest.x >= item.x;
-  const neighborIsBelow = nearest.y >= item.y;
-  if (neighborIsRight && neighborIsBelow) return 'tl';
-  if (!neighborIsRight && neighborIsBelow) return 'tr';
-  if (neighborIsRight && !neighborIsBelow) return 'bl';
-  return 'br';
+// Things on stage that nothing is plugged into the desk from. They start without a channel.
+const NO_CHANNEL_KINDS = new Set(['power', 'di', 'riser', 'music-stand']);
+
+export function stageplotStartsWithoutChannel(kind: string): boolean {
+  return NO_CHANNEL_KINDS.has(kind);
+}
+
+/**
+ * What is written under an item on the stage. The pieces of a drum kit stand too close for names:
+ * their numbers lead to the input list, and the kick carries the drummer's name for the whole kit.
+ */
+export function stageplotItemCaption(item: StageplotItem): { name: string; player: string } {
+  const player = item.player?.trim() ?? '';
+  if (!item.kind.startsWith('drum-')) return { name: item.label.trim(), player };
+  return { name: item.kind === 'drum-kick' ? player : '', player: '' };
+}
+
+export interface StageplotListEntry {
+  item: StageplotItem;
+  /** The item's place among all items, for its badge when it has no channel. */
+  index: number;
+}
+
+/** A plot's items as the lists an engineer reads: inputs, monitor mixes, and what needs no channel. */
+export function stageplotLists(items: StageplotItem[]): { inputs: StageplotListEntry[]; monitors: StageplotListEntry[]; others: StageplotListEntry[] } {
+  const entries = items.map((item, index) => ({ item, index }));
+  const numbered = entries.filter(({ item }) => !item.noChannel).sort(compareStageplotItemsByChannel);
+  return {
+    inputs: numbered.filter(({ item }) => !stageplotIsOutputKind(item.kind)),
+    monitors: numbered.filter(({ item }) => stageplotIsOutputKind(item.kind)),
+    others: entries.filter(({ item }) => item.noChannel),
+  };
+}
+
+/** The other item on the same list that already uses this item's channel, if any. */
+export function stageplotChannelClash(item: StageplotItem, items: StageplotItem[]): StageplotItem | undefined {
+  if (item.noChannel || !item.channel?.trim()) return undefined;
+  return items.find((other) => other.id !== item.id && !other.noChannel
+    && stageplotIsOutputKind(other.kind) === stageplotIsOutputKind(item.kind)
+    && stageplotChannelsOverlap(other.channel, item.channel));
 }
 
 // Orders legend rows the way a sound engineer reads an input list: numbered

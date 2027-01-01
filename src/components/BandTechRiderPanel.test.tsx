@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InputList } from '../types';
@@ -33,6 +34,7 @@ describe('BandTechRiderPanel', () => {
     const riders = [rider('r1', 'Rider one'), rider('r2', 'Rider two')];
     const { rerender } = render(
       <BandTechRiderPanel bandId="b1" bandName="Band" riders={riders} canEdit initialRiderId="r1" />,
+      { wrapper: MemoryRouter },
     );
     expect(screen.getByTestId('input-list').textContent).toBe('r1');
     expect(screen.getByTestId('stageplot').textContent).toBe('r1');
@@ -44,7 +46,7 @@ describe('BandTechRiderPanel', () => {
 
   it('falls back to the first rider when the URL rider does not exist', () => {
     const riders = [rider('r1', 'Rider one'), rider('r2', 'Rider two')];
-    render(<BandTechRiderPanel bandId="b1" bandName="Band" riders={riders} canEdit initialRiderId="missing" />);
+    render(<BandTechRiderPanel bandId="b1" bandName="Band" riders={riders} canEdit initialRiderId="missing" />, { wrapper: MemoryRouter });
     expect(screen.getByTestId('input-list').textContent).toBe('r1');
   });
 });

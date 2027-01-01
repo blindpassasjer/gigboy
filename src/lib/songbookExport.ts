@@ -139,6 +139,9 @@ function riderToJson(rider: InputList, generatedAt: string): string {
     icon: rider.icon ?? null,
     hospitalityNotes: rider.hospitalityNotes ?? null,
     logisticsNotes: rider.logisticsNotes ?? null,
+    contactName: rider.contactName ?? null,
+    contactPhone: rider.contactPhone ?? null,
+    contactEmail: rider.contactEmail ?? null,
     items: rider.items ?? [],
     drawingLayers: rider.drawingLayers ?? [],
   }, null, 2);

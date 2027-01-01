@@ -16,6 +16,9 @@ export function toApi(row: RiderRow) {
     icon: row.icon,
     hospitalityNotes: row.hospitalityNotes,
     logisticsNotes: row.logisticsNotes,
+    contactName: row.contactName,
+    contactPhone: row.contactPhone,
+    contactEmail: row.contactEmail,
     items: row.items,
     drawingLayers: row.drawingLayers,
     publicShareEnabled: row.publicShareEnabled,
@@ -23,6 +26,19 @@ export function toApi(row: RiderRow) {
     createdAt: row.createdAt?.toISOString(),
     updatedAt: row.updatedAt?.toISOString(),
   });
+}
+
+const TEXT_FIELDS = ['icon', 'hospitalityNotes', 'logisticsNotes', 'contactName', 'contactPhone', 'contactEmail'] as const;
+
+/** The parts of a rider that a request sends; the ones it leaves out stay as they are. */
+function riderContent(body: Record<string, unknown>): Partial<typeof bandRiders.$inferInsert> {
+  const content: Partial<typeof bandRiders.$inferInsert> = {};
+  for (const field of TEXT_FIELDS) {
+    if (field in body) content[field] = typeof body[field] === 'string' ? body[field] : null;
+  }
+  if (Array.isArray(body.items)) content.items = body.items as unknown[];
+  if (Array.isArray(body.drawingLayers)) content.drawingLayers = body.drawingLayers as unknown[];
+  return content;
 }
 
 export const bandRidersRouter = Router({ mergeParams: true });
@@ -59,9 +75,9 @@ bandRidersRouter.post('/', requireBandEditor, async (req, res) => {
       .values({
         id,
         bandId,
+        // A rider from a file (Import data) arrives with its content.
+        ...riderContent(body),
         name,
-        items: [],
-        drawingLayers: [],
         publicShareEnabled: false,
         sortOrder: (lastSortOrder ?? -1) + 1,
       })
@@ -89,13 +105,8 @@ bandRidersRouter.put('/:id', requireBandEditor, async (req, res) => {
     }
 
     const body = (req.body ?? {}) as Record<string, unknown>;
-    const updates: Partial<typeof bandRiders.$inferInsert> = {};
+    const updates = riderContent(body);
     if (typeof body.name === 'string') updates.name = body.name;
-    if ('icon' in body) updates.icon = (body.icon as string | null) ?? null;
-    if ('hospitalityNotes' in body) updates.hospitalityNotes = (body.hospitalityNotes as string | null) ?? null;
-    if ('logisticsNotes' in body) updates.logisticsNotes = (body.logisticsNotes as string | null) ?? null;
-    if (Array.isArray(body.items)) updates.items = body.items as unknown[];
-    if (Array.isArray(body.drawingLayers)) updates.drawingLayers = body.drawingLayers as unknown[];
     if (typeof body.publicShareEnabled === 'boolean') updates.publicShareEnabled = body.publicShareEnabled;
     if (typeof body.sortOrder === 'number') updates.sortOrder = body.sortOrder;
     updates.updatedAt = new Date();

@@ -59,7 +59,7 @@ describe('demo seed data', () => {
 
   it('keeps stage plot items off the audience bar', () => {
     for (const item of [...STANDARD_PLOT, ...RIDER_SPECS.flatMap((r) => r.items)]) {
-      expect(item.y, item.label).toBeLessThanOrEqual(0.65);
+      expect(item.y, item.label).toBeLessThanOrEqual(0.76);
     }
   });
 

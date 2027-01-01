@@ -40,8 +40,8 @@ vi.mock('../db/client.js', async () => {
       INSERT INTO bands (id, name, owner_id) VALUES ('b1', 'Band; One', 'editor'), ('b2', 'Other', 'other');
       INSERT INTO band_members (band_id, user_id, role) VALUES
         ('b1', 'editor', 'editor'), ('b1', 'viewer', 'viewer'), ('b2', 'other', 'editor');
-      INSERT INTO band_riders (id, band_id, name, hospitality_notes, public_share_enabled) VALUES
-        ('r-public', 'b1', 'Public rider', 'two beers', true), ('r-private', 'b1', 'Private rider', 'secret', false);
+      INSERT INTO band_riders (id, band_id, name, hospitality_notes, contact_phone, public_share_enabled) VALUES
+        ('r-public', 'b1', 'Public rider', 'two beers', '555 01', true), ('r-private', 'b1', 'Private rider', 'secret', null, false);
       INSERT INTO press_kit_images (id, band_id, title, storage_key, thumb_storage_key, mime_type, size_bytes, thumb_size_bytes)
         VALUES ('img1', 'b1', 'Photo', 'k/none.jpg', 'k/none-t.jpg', 'image/jpeg', 1000, 100);
       INSERT INTO setlists (id, band_id, name) VALUES ('s1', 'b1', 'Set One'), ('s2', 'b2', 'Foreign Set');
@@ -87,7 +87,7 @@ describe('public riders', () => {
   it('serves a shared rider without login', async () => {
     const res = await call('/api/public/bands/b1/riders/r-public');
     expect(res.status).toBe(200);
-    expect(res.json.rider).toMatchObject({ id: 'r-public', hospitalityNotes: 'two beers' });
+    expect(res.json.rider).toMatchObject({ id: 'r-public', hospitalityNotes: 'two beers', contactPhone: '555 01' });
     expect(res.json.bandName).toBeTruthy();
   });
 

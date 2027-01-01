@@ -8,6 +8,24 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- Technical riders: the input list is now a table with player, mic or DI, 48 V, stand and who brings it. A channel
+  used twice turns red. What you wrote before is kept under **Notes**.
+- Technical riders: **Print / Save as PDF** in the **⋯** menu makes one A4 page for the sound engineer, with names on
+  the stage, input list, monitor mixes, contact and date. The shared link shows the same page.
+- Technical riders: a contact (name, phone, email), shown to everyone who has the link.
+- Stage plot: **Stage gear**, with power, DI box, riser, laptop and music stand.
+- **Download ZIP** of a rider now has a picture of the stage.
+
+### Changed
+- Stage plot on phones: **Stage**, **List** and **Notes** are separate tabs, tapping an item opens its details at the
+  bottom, and you can zoom in on the stage.
+- Stage plot: the stage shows **Stage left** and **Stage right**, and names and players under the items.
+
+### Fixed
+- Technical riders brought in with **Import data** arrived empty. They now keep their stage plot, notes and drawings.
+- Notes on items under **Also on stage** were missing on the shared link.
+
 ## [0.7.8] - 2026-12-31
 
 ### Added

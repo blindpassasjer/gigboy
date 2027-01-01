@@ -141,6 +141,17 @@ describe('technical riders', () => {
     expect(await status('viewer', 'PUT', `${B}/riders/${rider.id}`, { name: 'x' })).toBe(403);
     expect(await status('stranger', 'PUT', `/api/bands/b2/riders/${rider.id}`, { name: 'x' })).toBe(404);
   });
+
+  it('arrive whole when they are imported, and show their contact on the shared page', async () => {
+    const content = {
+      items: [{ id: 'i', player: 'Kari', mic: 'SM58', phantom: true, broughtBy: 'venue' }], drawingLayers: [{ id: 'd' }],
+      hospitalityNotes: 'Water', logisticsNotes: 'Van', contactName: 'Kari', contactPhone: '555 01', contactEmail: 'kari@example.com',
+    };
+    const { rider } = (await app.call('editor', 'POST', `${B}/riders`, { name: 'Imported', ...content })).json;
+    expect(rider).toMatchObject({ name: 'Imported', ...content, publicShareEnabled: false });
+    await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, { contactPhone: '555 02', publicShareEnabled: true });
+    expect((await app.call(null, 'GET', `/api/public/bands/b1/riders/${rider.id}`)).json.rider).toMatchObject({ ...content, contactPhone: '555 02' });
+  });
 });
 
 describe('press kit links', () => {

@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { withoutReload } from './reloadGuard';
 import type { StageplotItem } from '../types';
-import { stageplotIsOutputKind, stageplotItemBadge, compareStageplotItemsByChannel } from './stageplotIcons';
+import { stageplotItemBadge, stageplotLists, type StageplotListEntry } from './stageplotIcons';
 import { detectPresavePlatformLabel } from '../utils/pressKitMedia';
 
 export interface PressKitTextItem {
@@ -20,6 +20,8 @@ export interface PressKitStageplotItem {
   name: string;
   icon?: string;
   items: unknown[];
+  /** The stage as a PNG, for people without Gigboy. */
+  picture?: Blob;
   drawingLayers?: unknown[];
   updatedAt?: string;
 }
@@ -33,6 +35,9 @@ export interface PressKitRiderItem {
   items?: StageplotItem[];
   hospitalityNotes?: string;
   logisticsNotes?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
   updatedAt?: string;
 }
 
@@ -101,17 +106,17 @@ export function extensionFromImageMimeType(mimeType: string): string {
   return normalized.includes('/') ? normalized.split('/')[1] : 'bin';
 }
 
-function formatChannelLine({ item, index }: { item: StageplotItem; index: number }): string {
-  const badge = stageplotItemBadge(item, index);
-  const name = item.label.trim() || 'Untitled item';
-  const details = [item.description?.trim(), item.stand?.trim() ? `stand: ${item.stand.trim()}` : null]
-    .filter(Boolean)
-    .join(', ');
-  return `- [${badge.value}] ${name}${details ? `: ${details}` : ''}`;
-}
-
-function formatReferenceLine(item: StageplotItem): string {
-  return `- ${item.label.trim() || 'Untitled item'}`;
+function itemDetails(item: StageplotItem): string {
+  const stand = item.stand?.trim();
+  const details = [
+    item.player?.trim(),
+    item.mic?.trim(),
+    item.phantom ? '48 V' : null,
+    stand ? `stand: ${stand}` : null,
+    item.broughtBy ? `brought by ${item.broughtBy}` : null,
+    item.description?.trim(),
+  ].filter(Boolean).join(', ');
+  return `${item.label.trim() || 'Untitled item'}${details ? `: ${details}` : ''}`;
 }
 
 // The stage plot's per-item channel/description/stand fields ARE the input
@@ -119,26 +124,19 @@ function formatReferenceLine(item: StageplotItem): string {
 // mirrors the same Technical Inputs / Monitors / Also on Stage grouping the
 // app shows in the Stage Plot legend.
 export function riderAsText(rider: PressKitRiderItem): string {
-  const items = rider.items ?? [];
-  const inputItems = items
-    .map((item, index) => ({ item, index }))
-    .filter(({ item }) => !stageplotIsOutputKind(item.kind) && !item.noChannel)
-    .sort(compareStageplotItemsByChannel);
-  const outputItems = items
-    .map((item, index) => ({ item, index }))
-    .filter(({ item }) => stageplotIsOutputKind(item.kind) && !item.noChannel)
-    .sort(compareStageplotItemsByChannel);
-  const referenceItems = items.filter((item) => item.noChannel === true);
-
-  const inputs = inputItems.map(formatChannelLine);
-  const outputs = outputItems.map(formatChannelLine);
-  const reference = referenceItems.map(formatReferenceLine);
+  const lists = stageplotLists(rider.items ?? []);
+  const numbered = ({ item, index }: StageplotListEntry) => `- [${stageplotItemBadge(item, index).value}] ${itemDetails(item)}`;
+  const inputs = lists.inputs.map(numbered);
+  const outputs = lists.monitors.map(numbered);
+  const reference = lists.others.map(({ item }) => `- ${itemDetails(item)}`);
+  const contact = [rider.contactName, rider.contactPhone, rider.contactEmail].map((value) => value?.trim()).filter(Boolean).join(', ');
 
   const hospitalityNotes = (rider.hospitalityNotes ?? '').trim();
   const logisticsNotes = (rider.logisticsNotes ?? '').trim();
 
   return [
     `Technical Rider: ${rider.name}`,
+    ...(contact ? [`Contact: ${contact}`] : []),
     '',
     'Technical Inputs',
     inputs.length > 0 ? inputs.join('\n') : '- None',
@@ -223,9 +221,10 @@ async function buildPressKitZip(payload: PressKitPayload): Promise<Blob> {
 
   if (payload.stageplots.length > 0) {
     const stageplotFolder = root.folder('stageplots');
-    payload.stageplots.forEach((stageplot) => {
-      const fileName = `${sanitizeFileName(stageplot.name)}.json`;
-      stageplotFolder?.file(fileName, JSON.stringify(stageplot, null, 2));
+    payload.stageplots.forEach(({ picture, ...stageplot }) => {
+      const fileName = sanitizeFileName(stageplot.name);
+      stageplotFolder?.file(`${fileName}.json`, JSON.stringify(stageplot, null, 2));
+      if (picture) stageplotFolder?.file(`${fileName}.png`, picture);
     });
   }
 

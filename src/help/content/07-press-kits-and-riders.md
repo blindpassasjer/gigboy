@@ -29,10 +29,20 @@ Technical riders are in the sidebar under **Technical Riders**. A rider holds yo
 
 ![The stage plot editor.](stage-plot)
 
-Press an instrument, a drum-kit piece or an amp to put it on the stage, then drag it into place. The numbered markers match your input list. Use **+ Custom** for anything that isn't listed.
+Press an instrument, a drum-kit piece or an amp to put it on the stage, then drag it into place. The numbered markers match your input list. Power, DI boxes, risers, laptops and music stands are under **Stage gear**. Use **+ Custom** for anything that isn't listed.
+
+Stage left and right are as seen by the band, facing the audience.
+
+On a phone, **Stage**, **List** and **Notes** are separate tabs. Tap an item to edit it, and press **Zoom in** to see the names.
+
+### Input list
+
+Under the stage, fill in who plays, the mic or DI, 48 V, the stand, and whether the venue or the band brings it. A channel used twice turns red. Monitors have their own list, where you write what each player wants to hear.
+
+Add a **contact** further down, so the sound engineer knows who to call. Everyone with the link can see it.
 
 ### Sharing a rider
 
-Like a press kit, press **Share** for a public link you can send to the venue, or use **Download ZIP** in the **⋯** menu.
+Like a press kit, press **Share** for a public link you can send to the venue, or use **Download ZIP** in the **⋯** menu. **Print / Save as PDF**, in the same menu, makes one A4 page for the sound engineer.
 
 > **Tip:** Attach the right rider and press kit to each gig on the [Gigs page](/help/bands-and-gigs) so everything for the show is in one place.

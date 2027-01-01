@@ -1,16 +1,16 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import InputListEditor from './InputListEditor';
-import type { InputList } from '../types';
+import type { InputList, RiderContent } from '../types';
 
 const rider = (id: string, hospitalityNotes: string) => ({ id, name: id, hospitalityNotes }) as InputList;
-const hospitality = () => screen.getAllByRole('textbox')[1];
+const hospitality = () => screen.getByRole('textbox', { name: 'Hospitality' });
 
 describe('InputListEditor autosave', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-  function editor(shown: InputList, onSaveContent: (content: { hospitalityNotes: string }) => void) {
+  function editor(shown: InputList, onSaveContent: (content: RiderContent) => void) {
     return (
       <InputListEditor rider={shown} canEdit onRename={vi.fn()} onSaveContent={onSaveContent} onCopyPublicLink={vi.fn()} />
     );
