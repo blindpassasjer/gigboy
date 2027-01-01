@@ -33,7 +33,6 @@ vi.mock('../lib/dataClient', () => {
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'anna' } }) }));
 vi.mock('../utils/toastDialogs', () => ({ showConfirmToast: mocks.confirm }));
 vi.mock('../utils/anchoredToast', () => ({ default: { error: mocks.toastError, success: vi.fn() } }));
-vi.mock('../components/OfflineButton', () => ({ default: () => null }));
 
 const bands = [{
   id: 'band-1', name: 'Crew Band', ownerId: 'anna', memberIds: ['anna'], memberRoles: {}, memberEmails: {},

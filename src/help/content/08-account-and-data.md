@@ -30,11 +30,11 @@ The bar under the band name in the sidebar shows how much storage the band has u
 
 ## Working offline
 
-Press **Offline** on a setlist, a songlist or a gig to save it on the device you are using. The button turns green and says **Saved offline** when everything is there: the charts, your keys, notes, PDFs and recordings of every song in it. From then on it opens without a connection, in concert mode too, and quickly when the signal is weak.
+Press **Offline** on a setlist or a songlist to save it on the device you are using. The button turns green and says **Saved offline** when everything is there: the charts, your keys, notes, PDFs and recordings of every song in it. From then on it opens without a connection, in concert mode too, and quickly when the signal is weak.
 
 ![The Offline card on the profile page, listing what is saved on this device.](offline)
 
-- A tech rider or a press kit has the same button. A press kit comes with its text and pictures; its videos still need a connection. A gig brings its rider and press kit along.
+- A tech rider or a press kit has the same button. A press kit comes with its text and pictures; its videos still need a connection. Whatever you save, the band's gigs come along with their times, address and contact.
 - Press the green button to remove it from the device again. Nothing is deleted from Gigboy.
 - When you are online, Gigboy updates what you have saved by itself, so a late change to the setlist comes along. Open the app once before you leave home.
 - Under **Offline** on your profile you see everything saved on this device and how much space it takes. Turn off **Include recordings** there to save space and mobile data.

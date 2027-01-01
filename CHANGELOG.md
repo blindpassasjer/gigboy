@@ -19,6 +19,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   answer list that only some of the band fills in doesn't tell you who is coming, so we took it out.
   Gigs, rehearsals and the calendar link work as before. Answers already given stay in the database for now, but
   aren't shown anywhere.
+- The **Offline** button on gig and rehearsal cards. Save the setlist instead: the band's gigs come along with their
+  times, address and contact. Gigs you have already saved stay saved, and you can remove them on your profile page.
 
 ### Fixed
 - New gig on phones: the form no longer runs off the right edge of the screen.

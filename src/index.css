@@ -13415,8 +13415,7 @@ input.stageplot-legend-number:focus {
 
 /* The Offline button: plain, a ring while saving, filled green once it is on the device. */
 .offline-btn svg { flex: none; }
-.btn.offline-btn--saved svg,
-.gigs-row-offline svg { fill: var(--offline-saved); color: var(--surface); }
+.btn.offline-btn--saved svg { fill: var(--offline-saved); color: var(--surface); }
 .btn.offline-btn--saved svg { width: 18px; height: 18px; }
 .btn.offline-btn--incomplete svg { color: var(--danger); }
 .offline-btn--saving { font-variant-numeric: tabular-nums; }
@@ -13424,9 +13423,6 @@ input.stageplot-legend-number:focus {
 .offline-ring-track { stroke: color-mix(in srgb, var(--text) 18%, transparent); }
 .offline-ring-fill { stroke: var(--accent); transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray .2s; }
 .offline-ring-stop { fill: currentColor; }
-.gigs-item-offline { margin-top: var(--space-sm); }
-.gigs-item-offline:empty { display: none; }
-.gigs-row-offline { display: inline-flex; }
 
 .offline-recordings-row { padding: 0; }
 .offline-items {
