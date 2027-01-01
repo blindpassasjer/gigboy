@@ -4,11 +4,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InputList } from '../types';
 import BandTechRiderPanel from './BandTechRiderPanel';
 
+const { share, list, copyText } = vi.hoisted(() => ({
+  share: vi.fn(async () => null),
+  list: vi.fn(async () => [{ id: 'r1', publicShareId: 'new-link' }]),
+  copyText: vi.fn(async () => true),
+}));
+vi.mock('../lib/dataClient', () => ({ dataClient: { bandRiders: { list } } }));
+vi.mock('../utils/copyText', () => ({ copyText }));
+
 vi.mock('../context/BandsContext', () => ({
   useBands: () => ({
     renameBandInputList: vi.fn(async () => null),
     updateBandInputListIcon: vi.fn(),
-    setBandInputListPublicShare: vi.fn(),
+    setBandInputListPublicShare: share,
     updateBandInputListContent: vi.fn(),
     updateBandInputListStageplotContent: vi.fn(),
     deleteBandInputList: vi.fn(),
@@ -64,6 +72,19 @@ describe('BandTechRiderPanel', () => {
     expect(screen.queryByText('Share')).toBeInTheDocument();
     rerender(panel(false));
     expect(screen.queryByText('Share')).not.toBeInTheDocument();
+  });
+
+  it('copies the link the server made, and the same one after that', async () => {
+    const panel = (shared: Partial<InputList>) => <BandTechRiderPanel bandId="b1" bandName="Band" riders={[{ ...rider('r1', 'One'), ...shared }]} canEdit initialRiderId="r1" />;
+    const { rerender } = render(panel({}), { wrapper: MemoryRouter });
+    fireEvent.click(screen.getByText('Share'));
+    await waitFor(() => expect(copyText).toHaveBeenLastCalledWith(expect.stringMatching(/\/public\/bands\/b1\/band\/riders\/new-link$/)));
+    expect(share).toHaveBeenCalledWith('b1', 'r1', true);
+
+    rerender(panel({ publicShareEnabled: true, publicShareId: 'shown' }));
+    fireEvent.click(screen.getByText('Copy link'));
+    await waitFor(() => expect(copyText).toHaveBeenLastCalledWith(expect.stringMatching(/\/riders\/shown$/)));
+    expect(list).toHaveBeenCalledTimes(1);
   });
 
   it('falls back to the first rider when the URL rider does not exist', () => {

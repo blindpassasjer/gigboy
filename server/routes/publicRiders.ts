@@ -7,14 +7,14 @@ import { publicBandLogoUrl } from './publicAssets.js';
 
 export const publicRidersRouter = Router({ mergeParams: true });
 
-publicRidersRouter.get('/bands/:bandId/riders/:id', async (req, res) => {
+publicRidersRouter.get('/bands/:bandId/riders/:shareId', async (req, res) => {
   try {
-    const { bandId, id } = req.params;
+    const { bandId, shareId } = req.params;
     const rows = await db
       .select({ rider: bandRiders, bandName: bands.name, bandLogo: bands.logo })
       .from(bandRiders)
       .innerJoin(bands, eq(bandRiders.bandId, bands.id))
-      .where(and(eq(bandRiders.id, id), eq(bandRiders.bandId, bandId)))
+      .where(and(eq(bandRiders.publicShareId, shareId), eq(bandRiders.bandId, bandId)))
       .limit(1);
 
     const row = rows[0];
@@ -24,7 +24,7 @@ publicRidersRouter.get('/bands/:bandId/riders/:id', async (req, res) => {
     }
 
     const rider = removeNullish({
-      id: row.rider.id,
+      id: shareId,
       name: row.rider.name,
       icon: row.rider.icon,
       hospitalityNotes: row.rider.hospitalityNotes,

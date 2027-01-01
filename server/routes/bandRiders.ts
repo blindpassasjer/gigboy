@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { and, eq, max } from 'drizzle-orm';
+import { and, eq, max, sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { bandRiders } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
@@ -22,6 +22,7 @@ export function toApi(row: RiderRow) {
     items: row.items,
     drawingLayers: row.drawingLayers,
     publicShareEnabled: row.publicShareEnabled,
+    publicShareId: row.publicShareId,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt?.toISOString(),
     updatedAt: row.updatedAt?.toISOString(),
@@ -107,13 +108,19 @@ bandRidersRouter.put('/:id', requireBandEditor, async (req, res) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const updates = riderContent(body);
     if (typeof body.name === 'string') updates.name = body.name;
-    if (typeof body.publicShareEnabled === 'boolean') updates.publicShareEnabled = body.publicShareEnabled;
     if (typeof body.sortOrder === 'number') updates.sortOrder = body.sortOrder;
     updates.updatedAt = new Date();
 
     const [row] = await db
       .update(bandRiders)
-      .set(updates)
+      .set({
+        ...updates,
+        ...(typeof body.publicShareEnabled === 'boolean' && {
+          publicShareEnabled: body.publicShareEnabled,
+          // Already shared: the link that was sent out stays.
+          publicShareId: body.publicShareEnabled ? sql`coalesce(${bandRiders.publicShareId}, ${crypto.randomUUID()})` : null,
+        }),
+      })
       .where(eq(bandRiders.id, id))
       .returning();
 

@@ -173,6 +173,8 @@ export interface InputList {
   contactPhone?: string;
   contactEmail?: string;
   publicShareEnabled?: boolean;
+  /** The last part of the public link's address, given by the server when sharing is turned on. */
+  publicShareId?: string;
   /** Band name denormalized for unauthenticated public reads. */
   bandName?: string;
   createdAt?: string;

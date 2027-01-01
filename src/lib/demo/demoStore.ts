@@ -914,7 +914,19 @@ export const songsCrud = {
 
 export const songListsCrud = makeCrud<SongList>('songLists', 'songlist', (s) => s.name);
 export const setlistsCrud = makeCrud<Setlist>('setlists', 'setlist', (s) => s.name);
-export const ridersCrud = makeCrud<InputList>('riders', 'technicalRider', (r) => r.name);
+const rawRidersCrud = makeCrud<InputList>('riders', 'technicalRider', (r) => r.name);
+
+/** Rider CRUD that also gives a rider a new public link each time sharing is turned on, as the server does. */
+export const ridersCrud = {
+  ...rawRidersCrud,
+  patch(bandId: string, id: string, changes: Partial<InputList>): InputList {
+    const shared = state.riders.find((r) => r.id === id)?.publicShareEnabled;
+    const link = changes.publicShareEnabled === undefined || changes.publicShareEnabled === shared
+      ? {}
+      : { publicShareId: changes.publicShareEnabled ? genId('share') : undefined };
+    return rawRidersCrud.patch(bandId, id, { ...changes, ...link });
+  },
+};
 const rawToursCrud = makeCrud<Tour>('tours', 'tour', (t) => t.name);
 
 /** Tour CRUD that also ungroups the tour's gigs on delete (mirrors the server's ON DELETE SET NULL). */
@@ -1183,9 +1195,9 @@ export function getPublicPressKit(token: string): { kit: PressKit; bandName: str
   return { kit, bandName: state.band.name, bandLogo: state.band.logo ?? null, images, tourDates };
 }
 
-export function getPublicRider(bandId: string, riderId: string): { rider: InputList; bandName: string; bandLogo: string | null } | null {
+export function getPublicRider(bandId: string, shareId: string): { rider: InputList; bandName: string; bandLogo: string | null } | null {
   if (bandId !== state.band.id) return null;
-  const rider = state.riders.find((r) => r.id === riderId);
+  const rider = state.riders.find((r) => (r.publicShareId ?? r.id) === shareId);
   if (!rider || !rider.publicShareEnabled) return null;
   return { rider, bandName: state.band.name, bandLogo: state.band.logo ?? null };
 }
