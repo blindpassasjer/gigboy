@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.9] - 2027-01-01
+
 ### Added
 - Technical riders: the input list is now a table with player, mic or DI, 48 V, stand and who brings it. A channel
   used twice turns red. What you wrote before is kept under **Notes**.
