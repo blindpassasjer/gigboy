@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- The installed app now turns with the device. On Android tablets it stayed upright in landscape, in a narrow strip in
+  the middle of the screen. An app that is already installed picks this up by itself after a while, or at once if you
+  remove it and install it again.
+
 ## [0.7.11] - 2027-01-01
 
 ### Security
