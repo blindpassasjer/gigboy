@@ -94,8 +94,6 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
   venue, a contact person, and the setlist, songs, technical rider and press kit for that gig.
   Rehearsals sit on the same calendar. See them as a calendar, cards or a list, group them into
   tours, and let old gigs fall into an archive
-- **Who can make it** — every member answers Yes, Maybe or No for each gig and rehearsal, with
-  a count everyone can see
 - **Calendar subscription** — each member gets a private link that keeps Google, Apple or Outlook
   calendar up to date with the band's gigs, including the schedule and contact
 - **Now-playing sync** — one device leads Concert Mode and the whole band's screens follow

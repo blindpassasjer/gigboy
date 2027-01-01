@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BandGigsPage from './BandGigsPage';
-import type { Gig, GigAvailability } from '../types';
+import type { Gig } from '../types';
 
 const day = 86_400_000;
 const at = (days: number) => new Date(Date.now() + days * day).toISOString();
@@ -14,10 +14,8 @@ const gig = (id: string, extra: Partial<Gig> = {}): Gig => ({
 const mocks = vi.hoisted(() => ({
   listGigs: vi.fn(),
   update: vi.fn(),
-  setAnswer: vi.fn(),
   confirm: vi.fn(),
   toastError: vi.fn(),
-  answers: [] as unknown[],
   cached: [] as unknown[],
 }));
 
@@ -28,7 +26,6 @@ vi.mock('../lib/dataClient', () => {
       bandGigs: { list: mocks.listGigs, update: mocks.update },
       bandSetlists: none, bandSongLists: none, bandPressKits: none, bandRiders: none,
       calendarFeed: { get: async () => null },
-      gigAvailability: { list: async () => mocks.answers, set: mocks.setAnswer },
     },
   };
 });
@@ -68,10 +65,8 @@ const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 beforeEach(() => {
   localStorage.setItem('gigboy-gigs-view', 'cards');
   mocks.cached = [gig('1', { venue: 'Old hall' }), gig('2')];
-  mocks.answers = [];
   mocks.listGigs.mockImplementation(async () => mocks.cached);
   mocks.update.mockImplementation(async (_: string, item: Gig) => item);
-  mocks.setAnswer.mockResolvedValue(undefined);
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
@@ -115,24 +110,5 @@ describe('BandGigsPage', () => {
     edit('Gig 2');
     await waitFor(() => expect(document.activeElement).toBe(field('Title')));
     expect(field('Title').value).toBe('Gig 2');
-  });
-
-  it('takes back only the answer that failed to save', async () => {
-    let fail: (error: Error) => void = () => {};
-    mocks.setAnswer.mockImplementationOnce(() => new Promise((_, reject) => { fail = reject; }));
-    await openPage();
-    const yes = () => screen.getAllByRole('button', { name: 'Yes' });
-    fireEvent.click(yes()[0]);
-    fireEvent.click(yes()[1]);
-    fail(new Error('offline'));
-    await waitFor(() => expect(yes()[0].getAttribute('aria-pressed')).toBe('false'));
-    expect(yes()[1].getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('shows what bandmates answered when the app is opened again', async () => {
-    await openPage();
-    mocks.answers = [{ gigId: '1', userId: 'anna', status: 'maybe', updatedAt: at(0) } satisfies GigAvailability];
-    window.dispatchEvent(new Event('online'));
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Maybe' })[0].getAttribute('aria-pressed')).toBe('true'));
   });
 });

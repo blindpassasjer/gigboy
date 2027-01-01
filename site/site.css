@@ -97,19 +97,8 @@ figure>figcaption{margin-top:16px;color:var(--soft);font-size:16px}
 
 .gig{padding:20px 22px 22px;border-left:5px solid #1a6fc4}
 .gig h4{margin:4px 0 8px;font-size:21px;line-height:1.25}
-.gig h5{margin:0 0 10px;font-size:16px}
 .gig p+p{margin-top:4px}
 .gig .when{color:#1a6fc4;font-weight:600}
-.ask-band{border-top:1px solid #dfe5ec;margin-top:16px;padding-top:16px}
-.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.answers button{min-height:46px;border-radius:99px;border:1px solid #cfd8e3;background:#fff}
-.answers button:hover{border-color:#1a6fc4}
-.answers [aria-pressed=true]{background:#1a6fc4;border-color:#1a6fc4;color:#fff}
-#people{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#people li{border:1px solid #cfd8e3;border-radius:99px;padding:2px 12px;font-size:14px}
-#people .Yes{border-color:#1f8a55;color:#17693f}
-#people .Maybe{border-color:#b8790b;color:#855500}
-#people .No{border-color:#c0392b;color:#a32d20}
 
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #dfe5ec}
 .tools span{color:#566375;font-size:15px}

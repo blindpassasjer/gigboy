@@ -8,6 +8,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Removed
+- **Can you make it?** The Yes, Maybe and No answers on gigs and rehearsals are gone, along with the counts in the list
+  view. You could only answer inside Gigboy. The calendar link only goes one way, so Google, Apple and Outlook calendar
+  can't send an answer back, and making that work would mean every Gigboy server has to send and receive email. An
+  answer list that only some of the band fills in doesn't tell you who is coming, so we took it out.
+  Gigs, rehearsals and the calendar link work as before. Answers already given stay in the database for now, but
+  aren't shown anywhere.
+
 ## [0.7.8] - 2026-12-31
 
 ### Added

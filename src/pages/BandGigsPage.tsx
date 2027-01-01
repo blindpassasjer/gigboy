@@ -36,9 +36,8 @@ import { showConfirmToast } from '../utils/toastDialogs';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import GigsCalendar from '../components/GigsCalendar';
-import GigAvailabilityPanel, { AvailabilitySummary } from '../components/GigAvailabilityPanel';
 import SearchClearButton from '../components/SearchClearButton';
-import type { AvailabilityStatus, Gig, GigAvailability, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
+import type { Gig, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from '../components/ui/MoreMenu';
 import OfflineButton from '../components/OfflineButton';
@@ -204,9 +203,6 @@ export default function BandGigsPage() {
   const [songLists, setSongLists] = useState<SongList[]>([]);
   const [pressKits, setPressKits] = useState<PressKit[]>([]);
   const [riders, setRiders] = useState<InputList[]>([]);
-  const [availability, setAvailability] = useState<GigAvailability[]>([]);
-  // Gigs the signed-in member answered while the band's answers were still loading, so the load can't undo them.
-  const answeredWhileLoading = useRef(new Set<string>());
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   // The draft as it was opened: tells whether anything was typed, and what to save.
@@ -272,17 +268,7 @@ export default function BandGigsPage() {
     } finally {
       setLoaded(true);
     }
-    // Loaded on its own so a failure here never hides the gigs themselves.
-    try {
-      answeredWhileLoading.current.clear();
-      const answers = await dataClient.gigAvailability.list(bandId);
-      const touched = answeredWhileLoading.current;
-      const mineTouched = (a: GigAvailability) => a.userId === user?.id && touched.has(a.gigId);
-      setAvailability((prev) => [...answers.filter((a) => !mineTouched(a)), ...prev.filter(mineTouched)]);
-    } catch (error) {
-      console.error('Failed to load availability.', error);
-    }
-  }, [refreshBandGigs, user?.id]);
+  }, [refreshBandGigs]);
 
   useEffect(() => {
     if (id && band) void load(id);
@@ -373,12 +359,6 @@ export default function BandGigsPage() {
   }, [visibleGigs]);
 
   const selectedGig = visibleGigs.find((g) => g.id === selectedId) ?? null;
-
-  const availabilityByGig = useMemo(() => {
-    const map = new Map<string, GigAvailability[]>();
-    for (const answer of availability) map.set(answer.gigId, [...(map.get(answer.gigId) ?? []), answer]);
-    return map;
-  }, [availability]);
 
   if (loading && !band) return <p className="bands-status">{t('bandDetail.loading')}</p>;
 
@@ -490,38 +470,6 @@ export default function BandGigsPage() {
     navigate(`/bands/${id}/gigs`);
   };
 
-  /** Saves the signed-in member's answer, showing it at once and rolling back if the save fails. */
-  const handleAnswer = async (gig: Gig, status: AvailabilityStatus | null) => {
-    const userId = user?.id;
-    if (!userId) return;
-    const isMine = (a: GigAvailability) => a.gigId === gig.id && a.userId === userId;
-    const previous = availability.find(isMine);
-    const answer = status ? { gigId: gig.id, userId, status, updatedAt: new Date().toISOString() } : undefined;
-    const replaceMine = (all: GigAvailability[], mine: GigAvailability | undefined) =>
-      [...all.filter((a) => !isMine(a)), ...(mine ? [mine] : [])];
-    answeredWhileLoading.current.add(gig.id);
-    setAvailability((all) => replaceMine(all, answer));
-    try {
-      await dataClient.gigAvailability.set(id, gig.id, status);
-    } catch (error) {
-      // A newer answer to the same gig stays.
-      setAvailability((all) => (all.find(isMine) === answer ? replaceMine(all, previous) : all));
-      toast.error(error instanceof Error ? error.message : t('gigs.availability.saveFailed'));
-    }
-  };
-
-  /** Who's in: hidden for cancelled entries, read-only once the gig or rehearsal has started. */
-  const renderAvailability = (gig: Gig) =>
-    gig.status !== 'cancelled' && (
-      <GigAvailabilityPanel
-        band={band}
-        currentUserId={user?.id}
-        answers={availabilityByGig.get(gig.id) ?? []}
-        canAnswer={new Date(gig.startsAt).getTime() > Date.now()}
-        onAnswer={(status) => void handleAnswer(gig, status)}
-      />
-    );
-
   const runFeed = async (action: () => Promise<CalendarFeed | null>, success?: string) => {
     setFeedBusy(true);
     try {
@@ -610,7 +558,6 @@ export default function BandGigsPage() {
           )}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
-          {renderAvailability(gig)}
           {gig.status !== 'cancelled' && (
             <div className="gigs-item-offline">
               <OfflineButton kind="gig" bandId={id} id={gig.id} name={gig.title} version={JSON.stringify(gig)} />
@@ -693,7 +640,6 @@ export default function BandGigsPage() {
           {setlistName && <p className="gigs-item-line">{t('gigs.setlist')}: {setlistName}</p>}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
-          {renderAvailability(gig)}
           {gig.status !== 'cancelled' && (
             <div className="gigs-item-offline">
               <OfflineButton kind="gig" bandId={id} id={gig.id} name={gig.title} version={JSON.stringify(gig)} />
@@ -730,7 +676,6 @@ export default function BandGigsPage() {
                 <CircleArrowDown size={16} role="img" aria-label={t('offline.saved')} />
               </span>
             )}
-            {gig.status !== 'cancelled' && <AvailabilitySummary band={band} answers={availabilityByGig.get(gig.id) ?? []} />}
           </span>
         </button>
         {expanded && <div className="gigs-row-detail">{renderGigCard(gig)}</div>}
