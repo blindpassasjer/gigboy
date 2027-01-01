@@ -682,7 +682,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                 )}
 
                 <ToolButton
-                  icon={<ChordIcon size={21} className="song-tool-chord-icon" />}
+                  icon={<ChordIcon size={20} />}
                   label={t('songView.chordFinder')}
                   active={showChordFinder}
                   onClick={() => setShowChordFinder((prev) => !prev)}

@@ -13923,13 +13923,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
   .toast { animation: none; }
 }
 
-/* The chord icon is narrow and left-heavy (noteheads left of the stem), so it reads small
-   and off-centre beside the square Lucide icons: draw it a little larger, nudged right. */
-.song-tool-chord-icon {
-  position: relative;
-  left: 2px;
-}
-
 /* On a phone the chart and the song form drop their card frame too: the page's own
    padding is margin enough, and a second inset on top of it squeezes the chart. */
 @media (max-width: 600px) {
