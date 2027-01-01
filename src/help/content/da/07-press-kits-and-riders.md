@@ -12,7 +12,8 @@ Pressekits ligger i sidepanelet under **Pressekits**. Tryk på **+** for at opre
 ![Et pressekit.](press-kit)
 
 - **Tekst**: skriv bandets bio og beskrivelse med enkel formatering: fed, kursiv, overskrifter og lister.
-- **Billeder**: træk billeder ind, markér dem, der skal med, og træk dem i den rækkefølge, du vil have. Dit **bandlogo** bruges også.
+- **Billeder**: træk billeder ind, markér dem, der skal med, og træk dem i den rækkefølge, du vil have. Dit **bandlogo** bruges også. Det første er det store billede øverst på siden, du deler.
+- **Kontakt og links**: én linje om bandet, hvem man kontakter om booking, og links til jeres hjemmeside og profiler. Alle med linket kan se dem; det, du lader stå tomt, udelades.
 - **Turnédatoer**: markér de kommende koncerter, der skal vises. Markerer du en turné, vises alle dens koncerter; åbn den for at vælge enkelte. Kun bekræftede, kommende koncerter vises, med kun titel, dato og spillested.
 
 Lav så mange kits, du har brug for, for eksempel et kort ark til spillesteder og et længere kit til festivaler.

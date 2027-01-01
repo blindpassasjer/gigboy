@@ -12,7 +12,8 @@ Press kits are in the sidebar under **Press Kits**. Press **+** to make one, or 
 ![A press kit.](press-kit)
 
 - **Text** — write your band bio and description, with simple formatting: bold, italic, headings and lists.
-- **Images** — drag photos in, tick the ones to include and drag them into the order you want. Your **band logo** is used too.
+- **Images** — drag photos in, tick the ones to include and drag them into the order you want. Your **band logo** is used too. The first one is the big photo at the top of the page you share.
+- **Contact and links** — one line about the band, who to contact for booking, and links to your website and profiles. Everyone with the link can see them; what you leave empty is left out.
 - **Tour dates** — tick the upcoming gigs to list. Ticking a tour lists all its gigs; open it to pick individual ones. Only confirmed, upcoming gigs show, with just the title, date and venue.
 
 Make as many kits as you need — a short venue one-sheet and a longer festival kit, say.

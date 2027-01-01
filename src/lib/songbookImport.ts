@@ -585,6 +585,11 @@ export async function importBandIntoBand(
         presaveReleaseDate: kit.presaveReleaseDate,
         presaveUrls: kit.presaveUrls,
         selectedPresaveUrls: kit.selectedPresaveUrls,
+        tagline: kit.tagline,
+        contactName: kit.contactName,
+        contactPhone: kit.contactPhone,
+        contactEmail: kit.contactEmail,
+        links: kit.links,
         createdAt: new Date().toISOString(),
       });
       remember(kitIdByName, nameKey(kit.name), created.id);

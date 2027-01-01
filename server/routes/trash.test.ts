@@ -136,11 +136,21 @@ describe('deleting and restoring', () => {
         await ok('PUT', `press-kits/${pressKit.id}`, {
           icon: '📰', richText: '<p>Hi</p>', imageIds: ['x'], videoUrls: ['https://example.com/v'], selectedVideoUrls: ['https://example.com/v'],
           presaveReleaseName: 'EP', presaveReleaseDate: '2027-02-01', presaveUrls: ['https://example.com/p'], selectedPresaveUrls: ['https://example.com/p'],
+          tagline: 'Loud', contactName: 'Kari', contactPhone: '123', contactEmail: 'k@example.com', links: ['https://example.com'],
         });
         return pressKit.id;
       },
     },
   ];
+
+  it('creates an imported press kit with everything it came with', async () => {
+    const sent = {
+      name: 'Festival', icon: '📰', richText: '<p>Hi</p>', imageIds: ['x'], videoUrls: ['https://example.com/v'], tagline: 'Loud',
+      contactEmail: 'k@example.com', links: ['https://example.com'], presaveReleaseName: 'EP',
+    };
+    const { pressKit } = await ok('POST', 'press-kits', { ...sent, id: '', links: [...sent.links, 'javascript:alert(1)'] });
+    expect(pressKit).toMatchObject(sent);
+  });
 
   it('keeps both bandmates’ changes to a press kit text', async () => {
     const id = (await ok('POST', 'press-kits', { name: 'Festival' })).pressKit.id;

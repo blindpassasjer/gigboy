@@ -363,6 +363,11 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
           : [],
         // Gigs may have been deleted since; the ids are just a filter, not an FK.
         gigIds: Array.isArray(payload.gigIds) ? (payload.gigIds as string[]) : [],
+        tagline: (payload.tagline as string | undefined) ?? null,
+        contactName: (payload.contactName as string | undefined) ?? null,
+        contactPhone: (payload.contactPhone as string | undefined) ?? null,
+        contactEmail: (payload.contactEmail as string | undefined) ?? null,
+        links: Array.isArray(payload.links) ? (payload.links as string[]) : [],
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         createdBy: await stillAUser(payload.createdBy),
       });

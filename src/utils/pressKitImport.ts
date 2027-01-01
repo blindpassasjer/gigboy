@@ -12,6 +12,11 @@ export type ImportedPressKitDraft = {
   presaveReleaseDate?: string;
   presaveUrls: string[];
   selectedPresaveUrls: string[];
+  tagline?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  links: string[];
   /** Gigs the kit lists as dates, by title and start (gig ids don't carry across installs). */
   listedGigs: { title: string; startsAt: string }[];
 };
@@ -20,6 +25,10 @@ function fileNameToName(fileName: string): string {
   const nameWithoutExtension = fileName.replace(/\.[^/.]+$/, '');
   const normalized = nameWithoutExtension.replace(/[\s_-]+/g, ' ').trim();
   return normalized || 'Imported press kit';
+}
+
+function text(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value : undefined;
 }
 
 function stringArray(value: unknown): string[] {
@@ -80,6 +89,11 @@ export function parseImportedPressKitJson(raw: string, fileName: string): Import
     presaveReleaseDate: typeof record.presaveReleaseDate === 'string' ? record.presaveReleaseDate : undefined,
     presaveUrls: stringArray(record.presaveUrls),
     selectedPresaveUrls: stringArray(record.selectedPresaveUrls),
+    tagline: text(record.tagline),
+    contactName: text(record.contactName),
+    contactPhone: text(record.contactPhone),
+    contactEmail: text(record.contactEmail),
+    links: stringArray(record.links),
     listedGigs: (Array.isArray(record.listedGigs) ? record.listedGigs : [])
       .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
       .filter((entry) => typeof entry.title === 'string' && typeof entry.startsAt === 'string')

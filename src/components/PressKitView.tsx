@@ -24,6 +24,7 @@ import { parsePressKitMedia, detectPresavePlatformLabel, normalizePresaveUrl } f
 import { useTranslation } from 'react-i18next';
 import MoreMenu from './ui/MoreMenu';
 import OfflineButton from './OfflineButton';
+import PressKitContactCard from './PressKitContactCard';
 
 type PressKitImageAsset = PressKitImage;
 
@@ -710,6 +711,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         setPresaveReleaseDate(nextDate);
       }
 
+      const contact = Object.fromEntries(
+        (['tagline', 'contactName', 'contactPhone', 'contactEmail'] as const).flatMap((field) => (draft[field] ? [[field, draft[field]]] : [])),
+      );
+      if (Object.keys(contact).length > 0 || draft.links.length > 0) {
+        await saveKit({ ...contact, links: [...new Set([...(kit.links ?? []), ...draft.links])] });
+      }
+
       if (draft.icon && onUpdateIcon) {
         await onUpdateIcon(draft.icon);
       }
@@ -797,6 +805,11 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         presaveReleaseName,
         presaveReleaseDate,
         presaveUrls: selectedPresaveUrls,
+        tagline: kit.tagline,
+        contactName: kit.contactName,
+        contactPhone: kit.contactPhone,
+        contactEmail: kit.contactEmail,
+        links: kit.links,
         tourDates: publicDates,
         generatedAt: new Date().toISOString(),
       });
@@ -982,6 +995,8 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
               </div>
             </section>
           </div>
+
+          <PressKitContactCard key={kit.id} bandId={bandId} kit={kit} canEdit={canEdit} />
 
           <div className="press-kit-section-card">
             <section className="press-kit-videos-section">

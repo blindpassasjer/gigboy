@@ -179,6 +179,11 @@ function pressKitToJson(
     presaveReleaseDate: kit.presaveReleaseDate ?? null,
     presaveUrls: kit.presaveUrls ?? [],
     selectedPresaveUrls: kit.selectedPresaveUrls ?? [],
+    tagline: kit.tagline ?? null,
+    contactName: kit.contactName ?? null,
+    contactPhone: kit.contactPhone ?? null,
+    contactEmail: kit.contactEmail ?? null,
+    links: kit.links ?? [],
     listedGigs,
   }, null, 2);
 }

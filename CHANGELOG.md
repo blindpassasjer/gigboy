@@ -8,7 +8,17 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- Press kits: **Contact and links**, with one line about the band, who to contact for booking, and links to your
+  website and profiles.
+
+### Changed
+- Shared press kits have a new page: your first picture fills the top with the band's name, and **Contact** and
+  **Download** are right there. Photos open large when you press them, and the page loads much smaller copies. The
+  originals are what people download.
+
 ### Fixed
+- Press kits from **Import data** arrived with only their name on a real server.
 - Press kits: reloading a press kit, or opening it from a bookmark, could end in "Something went wrong".
 - Press kits: two bandmates can write in the same text. Changes to different paragraphs are both kept, and if both
   changed the same paragraph, both versions stay.

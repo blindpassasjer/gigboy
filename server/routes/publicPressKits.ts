@@ -18,11 +18,14 @@ export interface PublicTourDate {
   tourName: string | null;
 }
 
+/** `smallUrl` is for the photo grid, `largeUrl` for the top of the page and for looking closer. */
+type PublicPressKitImage = ReturnType<typeof pressKitImageToApi> & { smallUrl: string; largeUrl: string };
+
 export interface PublicPressKitData {
   kit: ReturnType<typeof pressKitToApi>;
   bandName: string;
   bandLogo: string | null;
-  images: ReturnType<typeof pressKitImageToApi>[];
+  images: PublicPressKitImage[];
   tourDates: PublicTourDate[];
 }
 
@@ -52,7 +55,7 @@ export async function getPublicPressKitData(token: string): Promise<PublicPressK
   const imageIds = Array.isArray(row.kit.imageIds) ? row.kit.imageIds : [];
   // Token-scoped public route (publicAssets.ts) — the /api/bands/... image router is auth-gated.
   const downloadUrlBase = `/api/public/press-kits/${token}/images`;
-  let images: ReturnType<typeof pressKitImageToApi>[] = [];
+  let images: PublicPressKitImage[] = [];
   if (imageIds.length > 0) {
     const imageRows = await db
       .select()
@@ -62,7 +65,11 @@ export async function getPublicPressKitData(token: string): Promise<PublicPressK
     images = imageIds
       .map((id) => byId.get(id))
       .filter((imgRow): imgRow is (typeof imageRows)[number] => Boolean(imgRow))
-      .map((imgRow) => pressKitImageToApi({ ...imgRow, createdBy: null }, downloadUrlBase));
+      .map((imgRow) => ({
+        ...pressKitImageToApi({ ...imgRow, createdBy: null }, downloadUrlBase),
+        smallUrl: `${downloadUrlBase}/${imgRow.id}/small`,
+        largeUrl: `${downloadUrlBase}/${imgRow.id}/large`,
+      }));
   }
 
   const gigIds = Array.isArray(row.kit.gigIds) ? row.kit.gigIds : [];

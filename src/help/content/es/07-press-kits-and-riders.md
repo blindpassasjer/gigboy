@@ -12,7 +12,8 @@ Los dossieres de prensa están en la barra lateral, en **Dossieres de prensa**. 
 ![Un dossier de prensa.](press-kit)
 
 - **Texto**: escribe la biografía y la descripción de la banda, con formato sencillo: negrita, cursiva, encabezados y listas.
-- **Imágenes**: arrastra fotos, marca las que quieres incluir y arrástralas en el orden que prefieras. También se usa el **logo de la banda**.
+- **Imágenes**: arrastra fotos, marca las que quieres incluir y arrástralas en el orden que prefieras. También se usa el **logo de la banda**. La primera es la foto grande de la parte superior de la página que compartes.
+- **Contacto y enlaces**: una línea sobre la banda, a quién contactar para contrataciones y enlaces a vuestra web y perfiles. Los ve cualquiera que tenga el enlace; lo que dejes vacío no aparece.
 - **Fechas de la gira**: marca los próximos conciertos que quieres mostrar. Marcar una gira muestra todos sus conciertos; ábrela para elegir uno a uno. Solo aparecen conciertos confirmados y próximos, con título, fecha y sala.
 
 Crea tantos dossieres como necesites: una hoja breve para salas y un dossier más largo para festivales, por ejemplo.

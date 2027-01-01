@@ -463,6 +463,14 @@ export const pressKits = pgTable('press_kits', {
   selectedPresaveUrls: jsonb('selected_presave_urls').$type<string[]>().notNull().default([]),
   /** Gigs listed as dates on the shared press kit. Picking a gig here is the opt-in to publish it. */
   gigIds: jsonb('gig_ids').$type<string[]>().notNull().default([]),
+  /** One line about the band, under its name on the shared page. */
+  tagline: text('tagline'),
+  /** Who to write or call about booking and press. Public, like the rest of a shared kit. */
+  contactName: text('contact_name'),
+  contactPhone: text('contact_phone'),
+  contactEmail: text('contact_email'),
+  /** Website and social links. */
+  links: jsonb('links').$type<string[]>().notNull().default([]),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
 });

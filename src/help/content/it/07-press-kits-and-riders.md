@@ -12,7 +12,8 @@ Le cartelle stampa sono nella barra laterale, in **Cartelle stampa**. Premi **+*
 ![Una cartella stampa.](press-kit)
 
 - **Testo**: scrivi la bio e la descrizione della band, con una formattazione semplice: grassetto, corsivo, titoli ed elenchi.
-- **Immagini**: trascina dentro le foto, spunta quelle da includere e trascinale nell'ordine che preferisci. Viene usato anche il **logo della band**.
+- **Immagini**: trascina dentro le foto, spunta quelle da includere e trascinale nell'ordine che preferisci. Viene usato anche il **logo della band**. La prima è la foto grande in cima alla pagina che condividi.
+- **Contatto e link**: una riga sulla band, chi contattare per il booking e i link al sito e ai profili. Li vede chiunque abbia il link; ciò che lasci vuoto non compare.
 - **Date del tour**: spunta i prossimi concerti da elencare. Spuntare un tour elenca tutti i suoi concerti; aprilo per scegliere i singoli. Compaiono solo i concerti confermati e in arrivo, con titolo, data e locale.
 
 Crea tutte le cartelle che ti servono: un foglio breve per i locali e una cartella più lunga per i festival, ad esempio.

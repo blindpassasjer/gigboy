@@ -283,6 +283,9 @@ export interface PressKitImage {
   title: string;
   url: string;
   thumbUrl: string;
+  /** Smaller copies, only on the public page. */
+  smallUrl?: string;
+  largeUrl?: string;
   mimeType: string;
   sizeBytes: number;
   thumbSizeBytes: number;

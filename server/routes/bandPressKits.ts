@@ -25,6 +25,11 @@ export function pressKitToApi(row: PressKitRow) {
     presaveUrls: row.presaveUrls,
     selectedPresaveUrls: row.selectedPresaveUrls,
     gigIds: row.gigIds,
+    tagline: row.tagline,
+    contactName: row.contactName,
+    contactPhone: row.contactPhone,
+    contactEmail: row.contactEmail,
+    links: row.links,
     createdAt: row.createdAt?.toISOString(),
   });
 }
@@ -37,6 +42,41 @@ export async function loadBandPressKit(bandId: string, id: string): Promise<Pres
     .where(and(eq(pressKits.id, id), eq(pressKits.bandId, bandId)))
     .limit(1);
   return rows[0] ?? null;
+}
+
+/** The parts of a press kit that a request sends; the ones it leaves out stay as they are. */
+async function pressKitContent(body: Record<string, unknown>, bandId: string): Promise<Partial<typeof pressKits.$inferInsert>> {
+  const updates: Partial<typeof pressKits.$inferInsert> = {};
+  if (typeof body.name === 'string') updates.name = body.name;
+  if ('icon' in body) updates.icon = (body.icon as string | null) ?? null;
+  if (typeof body.richText === 'string') updates.richText = body.richText;
+  if (Array.isArray(body.imageIds)) updates.imageIds = body.imageIds as string[];
+  if (Array.isArray(body.videoUrls)) updates.videoUrls = httpUrlList(body.videoUrls);
+  if (Array.isArray(body.selectedVideoUrls)) updates.selectedVideoUrls = httpUrlList(body.selectedVideoUrls);
+  if ('presaveReleaseName' in body) updates.presaveReleaseName = (body.presaveReleaseName as string | null) ?? null;
+  if ('presaveReleaseDate' in body) updates.presaveReleaseDate = (body.presaveReleaseDate as string | null) ?? null;
+  if (Array.isArray(body.presaveUrls)) updates.presaveUrls = httpUrlList(body.presaveUrls);
+  if (Array.isArray(body.selectedPresaveUrls)) updates.selectedPresaveUrls = httpUrlList(body.selectedPresaveUrls);
+
+  for (const field of ['tagline', 'contactName', 'contactPhone', 'contactEmail'] as const) {
+    if (field in body) updates[field] = typeof body[field] === 'string' ? body[field] : null;
+  }
+  if (Array.isArray(body.links)) updates.links = httpUrlList(body.links);
+
+  if (Array.isArray(body.gigIds)) {
+    // Only this band's gigs may be listed on this band's kit (the ids are stored loosely, not as FKs).
+    const requested = body.gigIds.filter((g): g is string => typeof g === 'string');
+    const owned = requested.length
+      ? await db
+          .select({ id: gigs.id })
+          .from(gigs)
+          // Shows only: a rehearsal is never a public date.
+          .where(and(eq(gigs.bandId, bandId), eq(gigs.kind, 'gig'), inArray(gigs.id, requested)))
+      : [];
+    const ownedIds = new Set(owned.map((g) => g.id));
+    updates.gigIds = requested.filter((g) => ownedIds.has(g));
+  }
+  return updates;
 }
 
 export const bandPressKitsRouter = Router({ mergeParams: true });
@@ -55,24 +95,12 @@ bandPressKitsRouter.get('/', requireBandMember, async (req, res) => {
 bandPressKitsRouter.post('/', requireBandEditor, async (req, res) => {
   try {
     const body = (req.body ?? {}) as Record<string, unknown>;
-    const name = typeof body.name === 'string' ? body.name : '';
     const bandId = req.params.bandId;
 
     const [row] = await db
       .insert(pressKits)
-      .values({
-        id: crypto.randomUUID(),
-        bandId,
-        name,
-        richText: '',
-        imageIds: [],
-        videoUrls: [],
-        selectedVideoUrls: [],
-        presaveUrls: [],
-        selectedPresaveUrls: [],
-        gigIds: [],
-        createdBy: req.userId!,
-      })
+      // A new kit is only a name; an imported one comes with everything.
+      .values({ name: '', ...(await pressKitContent(body, bandId)), id: crypto.randomUUID(), bandId, createdBy: req.userId! })
       .returning();
 
     res.json({ pressKit: pressKitToApi(row) });
@@ -91,31 +119,7 @@ bandPressKitsRouter.put('/:id', requireBandEditor, async (req, res) => {
     }
 
     const body = (req.body ?? {}) as Record<string, unknown>;
-    const updates: Partial<typeof pressKits.$inferInsert> = {};
-    if (typeof body.name === 'string') updates.name = body.name;
-    if ('icon' in body) updates.icon = (body.icon as string | null) ?? null;
-    if (typeof body.richText === 'string') updates.richText = body.richText;
-    if (Array.isArray(body.imageIds)) updates.imageIds = body.imageIds as string[];
-    if (Array.isArray(body.videoUrls)) updates.videoUrls = httpUrlList(body.videoUrls);
-    if (Array.isArray(body.selectedVideoUrls)) updates.selectedVideoUrls = httpUrlList(body.selectedVideoUrls);
-    if ('presaveReleaseName' in body) updates.presaveReleaseName = (body.presaveReleaseName as string | null) ?? null;
-    if ('presaveReleaseDate' in body) updates.presaveReleaseDate = (body.presaveReleaseDate as string | null) ?? null;
-    if (Array.isArray(body.presaveUrls)) updates.presaveUrls = httpUrlList(body.presaveUrls);
-    if (Array.isArray(body.selectedPresaveUrls)) updates.selectedPresaveUrls = httpUrlList(body.selectedPresaveUrls);
-
-    if (Array.isArray(body.gigIds)) {
-      // Only this band's gigs may be listed on this band's kit (the ids are stored loosely, not as FKs).
-      const requested = body.gigIds.filter((g): g is string => typeof g === 'string');
-      const owned = requested.length
-        ? await db
-            .select({ id: gigs.id })
-            .from(gigs)
-            // Shows only: a rehearsal is never a public date.
-            .where(and(eq(gigs.bandId, req.params.bandId), eq(gigs.kind, 'gig'), inArray(gigs.id, requested)))
-        : [];
-      const ownedIds = new Set(owned.map((g) => g.id));
-      updates.gigIds = requested.filter((g) => ownedIds.has(g));
-    }
+    const updates = await pressKitContent(body, req.params.bandId);
 
     // The editor says which version its text was written on, so a bandmate's newer text isn't lost.
     const textBase = typeof body.richTextBase === 'string' ? body.richTextBase : null;

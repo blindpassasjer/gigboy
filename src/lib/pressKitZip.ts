@@ -79,6 +79,11 @@ export interface PressKitPayload {
   presaveReleaseName?: string;
   presaveReleaseDate?: string;
   presaveUrls?: string[];
+  tagline?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  links?: string[];
   /** Upcoming dates listed on the kit, soonest first. */
   tourDates?: PressKitDate[];
   generatedAt?: string;
@@ -188,6 +193,12 @@ async function buildPressKitZip(payload: PressKitPayload): Promise<Blob> {
       ...count('Upcoming dates', tourDates),
     ].join('\n')
   );
+
+  const contact = [payload.contactName, payload.contactEmail, payload.contactPhone].map((value) => value?.trim()).filter(Boolean);
+  const links = payload.links ?? [];
+  if (contact.length > 0 || links.length > 0) {
+    root.file('contact.txt', [payload.bandName, payload.tagline?.trim(), contact.join('\n'), links.join('\n')].filter(Boolean).join('\n\n'));
+  }
 
   if (tourDates.length > 0) {
     // Grouped by tour (dates arrive soonest-first), like the public page.

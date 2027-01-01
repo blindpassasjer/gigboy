@@ -4,6 +4,7 @@ import { db } from '../db/client.js';
 import { bandLogos, bandRiders, bands, pressKitImages, pressKitShares, pressKits } from '../db/schema.js';
 import { localStorageAdapter } from '../storage/localStorageAdapter.js';
 import { streamPressKitImageFile, thumbMimeTypeForStorageKey } from '../lib/pressKitImages.js';
+import { resizedImage, RESIZED_WIDTHS, type ResizedName } from '../lib/resizedImage.js';
 import { streamBandLogoFile } from '../lib/bandLogos.js';
 
 /**
@@ -69,6 +70,28 @@ publicAssetsRouter.get('/press-kits/:token/images/:id/thumb', async (req, res) =
     await streamPressKitImageFile(res, localStorageAdapter, image.thumbStorageKey, thumbMimeTypeForStorageKey(image.thumbStorageKey));
   } catch (err) {
     console.error('Failed to serve public press kit image thumbnail:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+/** A smaller copy for showing on the page; the original (up to 10 MB) is only for downloading. */
+publicAssetsRouter.get('/press-kits/:token/images/:id/:size(small|large)', async (req, res) => {
+  try {
+    const image = await resolveSharedImage(req.params.token, req.params.id);
+    if (!image) {
+      res.status(404).json({ error: 'Not found.' });
+      return;
+    }
+    const resized = await resizedImage(image.storageKey, RESIZED_WIDTHS[req.params.size as ResizedName]);
+    if (!resized) {
+      await streamPressKitImageFile(res, localStorageAdapter, image.storageKey, image.mimeType);
+      return;
+    }
+    // An image's file never changes. The hour is for a link that is turned off.
+    res.set({ 'Content-Type': 'image/webp', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' });
+    res.send(resized);
+  } catch (err) {
+    console.error('Failed to serve public press kit image:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 });
