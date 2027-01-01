@@ -130,14 +130,20 @@ describe('badges on song cards', () => {
 describe('technical riders', () => {
   it('are public only while shared, and change only what is sent', async () => {
     const { rider } = (await app.call('editor', 'POST', `${B}/riders`, { name: 'Club' })).json;
-    const open = () => status(null, 'GET', `/api/public/bands/b1/riders/${rider.id}`);
-    expect(await open()).toBe(404);
-    await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, { items: [{ id: 'i' }], publicShareEnabled: true });
-    expect(await open()).toBe(200);
-    const { rider: renamed } = (await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, { name: 'Festival' })).json;
-    expect(renamed).toMatchObject({ name: 'Festival', items: [{ id: 'i' }], publicShareEnabled: true });
-    await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, { publicShareEnabled: false });
-    expect(await open()).toBe(404);
+    const save = async (body: object) => (await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, body)).json.rider;
+    const open = (link: string) => status(null, 'GET', `/api/public/bands/b1/riders/${link}`);
+    expect(await open(rider.id)).toBe(404);
+    const first = (await save({ items: [{ id: 'i' }], publicShareEnabled: true })).publicShareId;
+    expect(first).not.toBe(rider.id);
+    expect(await open(first)).toBe(200);
+    expect(await open(rider.id)).toBe(404);
+    expect(await save({ name: 'Festival' })).toMatchObject({ name: 'Festival', items: [{ id: 'i' }], publicShareEnabled: true });
+    expect((await save({ publicShareEnabled: true })).publicShareId).toBe(first);
+
+    expect(await save({ publicShareEnabled: false })).not.toHaveProperty('publicShareId');
+    expect(await open(first)).toBe(404);
+    const second = (await save({ publicShareEnabled: true })).publicShareId;
+    expect([await open(first), await open(second)]).toEqual([404, 200]);
     expect(await status('viewer', 'PUT', `${B}/riders/${rider.id}`, { name: 'x' })).toBe(403);
     expect(await status('stranger', 'PUT', `/api/bands/b2/riders/${rider.id}`, { name: 'x' })).toBe(404);
   });
@@ -149,8 +155,8 @@ describe('technical riders', () => {
     };
     const { rider } = (await app.call('editor', 'POST', `${B}/riders`, { name: 'Imported', ...content })).json;
     expect(rider).toMatchObject({ name: 'Imported', ...content, publicShareEnabled: false });
-    await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, { contactPhone: '555 02', publicShareEnabled: true });
-    expect((await app.call(null, 'GET', `/api/public/bands/b1/riders/${rider.id}`)).json.rider).toMatchObject({ ...content, contactPhone: '555 02' });
+    const { publicShareId } = (await app.call('editor', 'PUT', `${B}/riders/${rider.id}`, { contactPhone: '555 02', publicShareEnabled: true })).json.rider;
+    expect((await app.call(null, 'GET', `/api/public/bands/b1/riders/${publicShareId}`)).json.rider).toMatchObject({ ...content, contactPhone: '555 02' });
   });
 });
 

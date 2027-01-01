@@ -8,6 +8,7 @@ import StageplotEditor from './StageplotEditor';
 import InputListEditor from './InputListEditor';
 import { useBands } from '../context/BandsContext';
 import { buildBandPublicShareUrl } from '../utils/publicShare';
+import { dataClient } from '../lib/dataClient';
 import { appOrigin } from '../lib/appOrigin';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { copyText } from '../utils/copyText';
@@ -138,12 +139,23 @@ export default function BandTechRiderPanel({
       const error = await setBandInputListPublicShare(bandId, riderId, true);
       if (error) { toast.error(error); return; }
     }
+    // The server picks the address when sharing is turned on, so what is on screen may not have it yet.
+    let shareId = alreadyEnabled ? riders.find((entry) => entry.id === riderId)?.publicShareId : undefined;
+    if (!shareId) {
+      try {
+        const fresh = (await dataClient.bandRiders.list(bandId, { fresh: true })).find((entry) => entry.id === riderId);
+        shareId = fresh?.publicShareId ?? riderId;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t('bandErrors.failedToUpdateInputListSharing'));
+        return;
+      }
+    }
     const publicUrl = buildBandPublicShareUrl(
       appOrigin(),
       bandId,
       bandName,
       'riders',
-      riderId,
+      shareId,
     );
     if (await copyText(publicUrl)) toast.success(t('rider.linkCopied'));
     else toast.error(t('rider.copyFailedShare', { url: publicUrl }));
@@ -191,6 +203,9 @@ export default function BandTechRiderPanel({
   };
 
   const handleDisableRiderPublicLink = async (riderId: string) => {
+    // Sharing again makes a new link, so this one can't be brought back.
+    const confirmed = await showConfirmToast(t('pressKit.disableConfirm'), { confirmLabel: t('rider.disableLink') });
+    if (!confirmed) return;
     const error = await setBandInputListPublicShare(bandId, riderId, false);
     if (error) { toast.error(error); return; }
     toast.success(t('rider.linkDisabled'));

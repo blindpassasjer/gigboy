@@ -443,6 +443,8 @@ export const bandRiders = pgTable('band_riders', {
   items: jsonb('items').$type<unknown[]>().notNull().default([]),
   drawingLayers: jsonb('drawing_layers').$type<unknown[]>().notNull().default([]),
   publicShareEnabled: boolean('public_share_enabled').notNull().default(false),
+  /** The last part of the public link's address. A new one each time sharing is turned on, so a link that was turned off stays off. */
+  publicShareId: text('public_share_id').unique(),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

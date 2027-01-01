@@ -124,7 +124,7 @@ describe('deleting and restoring', () => {
       make: async () => {
         const { rider } = await ok('POST', 'riders', { name: 'Club' });
         await ok('PUT', `riders/${rider.id}`, {
-          icon: '🎛️', hospitalityNotes: 'Water', logisticsNotes: 'Van', contactName: 'Kari', contactPhone: '123', contactEmail: 'k@example.com', items: [{ id: 'i', name: 'Vocal' }], drawingLayers: [{ id: 'd' }],
+          icon: '🎛️', hospitalityNotes: 'Water', logisticsNotes: 'Van', contactName: 'Kari', contactPhone: '123', contactEmail: 'k@example.com', items: [{ id: 'i', name: 'Vocal' }], drawingLayers: [{ id: 'd' }], publicShareEnabled: true,
         });
         return rider.id;
       },

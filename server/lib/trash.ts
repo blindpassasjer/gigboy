@@ -312,6 +312,8 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         items: Array.isArray(payload.items) ? (payload.items as unknown[]) : [],
         drawingLayers: Array.isArray(payload.drawingLayers) ? (payload.drawingLayers as unknown[]) : [],
         publicShareEnabled: Boolean(payload.publicShareEnabled),
+        // Deleted before links had an id of their own: the link was the rider's id.
+        publicShareId: payload.publicShareEnabled ? ((payload.publicShareId ?? payload.id) as string) : null,
         sortOrder,
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         updatedAt: new Date(),
