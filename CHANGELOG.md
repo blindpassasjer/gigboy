@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.10] - 2027-01-01
+
 ### Added
 - Press kits: **Contact and links**, with one line about the band, who to contact for booking, and links to your
   website and profiles.
