@@ -1274,6 +1274,8 @@
     "allGigs": "All gigs",
     "titleRequired": "Give the gig a title.",
     "endAfterStart": "The end time must be after the start.",
+    "getInBeforeStart": "The get-in must be before the show starts.",
+    "soundCheckBeforeStart": "The sound check must be before the show starts.",
     "updated": "Gig updated.",
     "added": "Gig added.",
     "saveFailed": "Failed to save gig.",

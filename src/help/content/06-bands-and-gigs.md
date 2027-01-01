@@ -50,6 +50,8 @@ For each gig you can keep:
 - the **setlist**, **technical rider** and **press kit** for that gig;
 - any **songs** and **song lists** you'll play, on top of the setlist.
 
+On the gig's card, tap the setlist, technical rider or press kit to open it, the phone number to call, the email to write, and the address to see it on a map.
+
 Press **New gig** at the top of the Gigs page to add a gig, and group gigs into a **tour** with the **+** next to **Tours** in the sidebar. Old gigs move into an archive on their own.
 
 ### Rehearsals

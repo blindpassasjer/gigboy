@@ -222,6 +222,21 @@ test('user guide opens an article with its pictures', async ({ page }) => {
   expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 });
 
+test('gigs: a new gig fits the screen, is listed once, and its card opens the setlist', async ({ page }) => {
+  await page.goto('/bands/demo-band/gigs');
+  await page.getByRole('button', { name: 'Cards view' }).click();
+  await page.getByRole('button', { name: /^New gig/ }).click();
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(await overflow()).toBe(0);
+  await page.getByLabel('Title').fill('Brand new gig');
+  await page.locator('.gigs-form select', { hasText: 'Saturday Night Gig' }).selectOption({ label: 'Saturday Night Gig' });
+  await page.getByRole('button', { name: 'Save gig' }).click();
+  const card = page.locator('.gigs-item', { hasText: 'Brand new gig' });
+  await expect(card).toHaveCount(1);
+  await card.getByRole('link', { name: 'Saturday Night Gig' }).click();
+  await expect(page).toHaveURL(/\/setlists\//);
+});
+
 test('offline: a setlist is saved, listed on the profile page and removed', async ({ page }) => {
   await openSidebarLink(page, 'Saturday Night Gig');
   await page.getByRole('button', { name: /^Save "Saturday Night Gig" on this device/ }).click();

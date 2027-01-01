@@ -12209,6 +12209,10 @@ input.stageplot-legend-number:focus {
   vertical-align: -2px;
 }
 
+.gigs-item-line a[href^="tel:"] {
+  white-space: nowrap;
+}
+
 .gigs-item-notes {
   white-space: pre-wrap;
   color: var(--text);
@@ -12328,7 +12332,8 @@ input.stageplot-legend-number:focus {
 
 @media (max-width: 640px) {
   .gigs-form-grid {
-    grid-template-columns: 1fr;
+    /* Not 1fr: a long song title in a select would push the fields past the screen edge. */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .gigs-item {

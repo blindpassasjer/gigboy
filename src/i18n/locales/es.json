@@ -1126,6 +1126,8 @@
     "allGigs": "Todos los conciertos",
     "titleRequired": "Ponle un título al concierto.",
     "endAfterStart": "La hora de fin debe ser posterior al inicio.",
+    "getInBeforeStart": "La llegada debe ser antes de que empiece el concierto.",
+    "soundCheckBeforeStart": "La prueba de sonido debe ser antes de que empiece el concierto.",
     "updated": "Concierto actualizado.",
     "added": "Concierto añadido.",
     "saveFailed": "No se pudo guardar el concierto.",

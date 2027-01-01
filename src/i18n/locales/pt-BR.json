@@ -1126,6 +1126,8 @@
     "allGigs": "Todos os shows",
     "titleRequired": "Dê um título ao show.",
     "endAfterStart": "O horário de término deve ser depois do início.",
+    "getInBeforeStart": "A chegada deve ser antes do início do show.",
+    "soundCheckBeforeStart": "A passagem de som deve ser antes do início do show.",
     "updated": "Show atualizado.",
     "added": "Show adicionado.",
     "saveFailed": "Falha ao salvar o show.",

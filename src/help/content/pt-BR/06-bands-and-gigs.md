@@ -50,6 +50,8 @@ Para cada show você pode guardar:
 - o **setlist**, o **rider técnico** e o **kit de imprensa** daquele show;
 - as **músicas** e **listas de músicas** que vão tocar, além do setlist.
 
+No cartão, toque na setlist, no rider técnico ou no kit de imprensa para abri-los, no telefone para ligar, no e-mail para escrever e no endereço para vê-lo num mapa.
+
 Aperte **Novo show** no topo da página de Shows para adicionar um show, e agrupe shows em uma **turnê** com o **+** ao lado de **Turnês** na barra lateral. Shows antigos vão para o arquivo sozinhos.
 
 ### Ensaios

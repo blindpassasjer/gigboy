@@ -38,6 +38,7 @@ import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
 import GigsCalendar from '../components/GigsCalendar';
 import SearchClearButton from '../components/SearchClearButton';
 import type { Gig, GigKind, GigStatus, InputList, PressKit, Setlist, Song, SongList } from '../types';
+import { emailHref, gigIsOver, mapHref, phoneHref } from '../lib/gigs';
 import { useTranslation } from 'react-i18next';
 import MoreMenu from '../components/ui/MoreMenu';
 import OfflineButton from '../components/OfflineButton';
@@ -98,6 +99,12 @@ function formatDate(iso: string): string {
 
 function formatTime(iso: string): string {
   return dateTimeFormat(TIME_OPTIONS).format(new Date(iso));
+}
+
+/** The time alone on the day of the show, with the date in front on any other day (a get-in the day before). */
+function formatTimeNear(iso: string, showIso: string): string {
+  const sameDay = new Date(iso).toDateString() === new Date(showIso).toDateString();
+  return sameDay ? formatTime(iso) : `${formatDate(iso)} ${formatTime(iso)}`;
 }
 
 type Draft = Omit<Gig, 'createdAt' | 'updatedAt'>;
@@ -353,8 +360,8 @@ export default function BandGigsPage() {
   const { upcoming, past } = useMemo(() => {
     const nowMs = Date.now();
     return {
-      upcoming: visibleGigs.filter((g) => new Date(g.startsAt).getTime() >= nowMs),
-      past: visibleGigs.filter((g) => new Date(g.startsAt).getTime() < nowMs).reverse(),
+      upcoming: visibleGigs.filter((g) => !gigIsOver(g, nowMs)),
+      past: visibleGigs.filter((g) => gigIsOver(g, nowMs)).reverse(),
     };
   }, [visibleGigs]);
 
@@ -406,6 +413,16 @@ export default function BandGigsPage() {
     }
     if (cleaned.endsAt && new Date(cleaned.endsAt).getTime() <= new Date(cleaned.startsAt).getTime()) {
       toast.error(t('gigs.endAfterStart'));
+      return;
+    }
+    const isAfterStart = (iso: string | undefined) =>
+      iso !== undefined && new Date(iso).getTime() > new Date(cleaned.startsAt).getTime();
+    if (isAfterStart(cleaned.getInAt)) {
+      toast.error(t('gigs.getInBeforeStart'));
+      return;
+    }
+    if (isAfterStart(cleaned.soundCheckAt)) {
+      toast.error(t('gigs.soundCheckBeforeStart'));
       return;
     }
     setSaving(true);
@@ -516,19 +533,35 @@ export default function BandGigsPage() {
       </div>
     );
 
+  /** The venue and address, opening a map when there is an address to find. */
+  const renderPlace = (gig: Gig) => {
+    const place = [gig.venue, gig.address].filter(Boolean).join(', ');
+    return (
+      <>
+        <MapPin size={13} />{' '}
+        {gig.address ? <a href={mapHref(place)} target="_blank" rel="noopener noreferrer">{place}</a> : place}
+      </>
+    );
+  };
+
   /** The full-detail card, used by Cards view, the Calendar's selected gig and an expanded List row. */
   const renderGigCard = (gig: Gig) => {
     if (isRehearsal(gig)) return renderRehearsalCard(gig);
     const attachments = [
-      { label: t('gigs.setlist'), name: nameOf(gig.setlistId) },
-      { label: t('gigs.techRider'), name: nameOf(gig.riderId) },
-      { label: t('gigs.pressKit'), name: nameOf(gig.pressKitId) },
+      { label: t('gigs.setlist'), name: nameOf(gig.setlistId), to: `/bands/${id}/setlists/${gig.setlistId}` },
+      { label: t('gigs.techRider'), name: nameOf(gig.riderId), to: `/bands/${id}/riders/${gig.riderId}` },
+      { label: t('gigs.pressKit'), name: nameOf(gig.pressKitId), to: `/bands/${id}/press-kit/${gig.pressKitId}` },
     ].filter((a) => a.name);
     const schedule = [
-      gig.getInAt ? t('gigs.getInAt', { time: formatTime(gig.getInAt) }) : null,
-      gig.soundCheckAt ? t('gigs.soundCheckAt', { time: formatTime(gig.soundCheckAt) }) : null,
+      gig.getInAt ? t('gigs.getInAt', { time: formatTimeNear(gig.getInAt, gig.startsAt) }) : null,
+      gig.soundCheckAt ? t('gigs.soundCheckAt', { time: formatTimeNear(gig.soundCheckAt, gig.startsAt) }) : null,
       t('gigs.onStageAt', { time: formatTime(gig.startsAt) }),
     ].filter(Boolean);
+    const contact = [
+      { text: gig.contactName, href: null },
+      { text: gig.contactPhone, href: gig.contactPhone ? phoneHref(gig.contactPhone) : null },
+      { text: gig.contactEmail, href: gig.contactEmail ? emailHref(gig.contactEmail) : null },
+    ].filter((part) => part.text);
     const tourName = tourId ? null : nameOf(gig.tourId);
     return (
       <div key={gig.id} className={`gigs-item gigs-item--${gig.status}`}>
@@ -543,18 +576,30 @@ export default function BandGigsPage() {
           </h3>
           {(gig.venue || gig.address) && (
             <p className="gigs-item-line">
-              <MapPin size={13} /> {[gig.venue, gig.address].filter(Boolean).join(', ')}
+              {renderPlace(gig)}
             </p>
           )}
           <p className="gigs-item-line">{schedule.join(' · ')}</p>
-          {(gig.contactName || gig.contactPhone || gig.contactEmail) && (
+          {contact.length > 0 && (
             <p className="gigs-item-line">
               <UserIcon size={13} />{' '}
-              {[gig.contactName, gig.contactPhone, gig.contactEmail].filter(Boolean).join(' · ')}
+              {contact.map((part, i) => (
+                <span key={i}>
+                  {i > 0 && ' · '}
+                  {part.href ? <a href={part.href}>{part.text}</a> : part.text}
+                </span>
+              ))}
             </p>
           )}
           {attachments.length > 0 && (
-            <p className="gigs-item-line">{attachments.map((a) => `${a.label}: ${a.name}`).join(' · ')}</p>
+            <p className="gigs-item-line">
+              {attachments.map((a, i) => (
+                <span key={a.label}>
+                  {i > 0 && ' · '}
+                  {a.label}: <Link to={a.to}>{a.name}</Link>
+                </span>
+              ))}
+            </p>
           )}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
@@ -633,11 +678,11 @@ export default function BandGigsPage() {
             {(gig.venue || gig.address) && (
               <>
                 {' · '}
-                <MapPin size={13} /> {[gig.venue, gig.address].filter(Boolean).join(', ')}
+                {renderPlace(gig)}
               </>
             )}
           </p>
-          {setlistName && <p className="gigs-item-line">{t('gigs.setlist')}: {setlistName}</p>}
+          {setlistName && <p className="gigs-item-line">{t('gigs.setlist')}: <Link to={`/bands/${id}/setlists/${gig.setlistId}`}>{setlistName}</Link></p>}
           {renderMusic(gig)}
           {gig.notes && <p className="gigs-item-notes">{gig.notes}</p>}
           {gig.status !== 'cancelled' && (

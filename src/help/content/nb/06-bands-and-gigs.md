@@ -50,6 +50,8 @@ For hver konsert kan du lagre:
 - **settlisten**, den **tekniske rideren** og **pressekitet** for den konserten;
 - **sanger** og **sanglister** dere skal spille, i tillegg til settlisten.
 
+På kortet kan du trykke på settlisten, rideren eller pressekitet for å åpne dem, på telefonnummeret for å ringe, på e-postadressen for å skrive og på adressen for å se den på et kart.
+
 Trykk på **Ny konsert** øverst på Konserter-siden for å legge til en konsert, og samle konserter i en **turné** med **+** ved **Turneer** i sidepanelet. Gamle konserter flyttes til et arkiv av seg selv.
 
 ### Øvinger

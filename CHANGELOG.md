@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- Gig cards: tap the setlist, technical rider or press kit to open it, the phone number to call, the email to write, and
+  the address to see it on a map.
+
 ### Removed
 - **Can you make it?** The Yes, Maybe and No answers on gigs and rehearsals are gone, along with the counts in the list
   view. You could only answer inside Gigboy. The calendar link only goes one way, so Google, Apple and Outlook calendar
@@ -15,6 +19,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   answer list that only some of the band fills in doesn't tell you who is coming, so we took it out.
   Gigs, rehearsals and the calendar link work as before. Answers already given stay in the database for now, but
   aren't shown anywhere.
+
+### Fixed
+- New gig on phones: the form no longer runs off the right edge of the screen.
+- A gig stays under **Upcoming** until it's over, instead of moving to the archive the minute it starts. Without an end
+  time, it stays for three hours.
+- The get-in and sound check can't be set after the show starts. If one is on another day than the show, the card says
+  which day.
+- Demo: a new gig no longer shows up twice.
 
 ## [0.7.8] - 2026-12-31
 

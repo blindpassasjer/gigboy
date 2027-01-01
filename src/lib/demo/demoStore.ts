@@ -837,7 +837,8 @@ function makeCrud<T extends { id: string }>(
   return {
     list(bandId: string): T[] {
       assertBand(bandId);
-      return state[key] as unknown as T[];
+      // A copy, like a server's answer: callers keep the list, and create() adds to the stored one.
+      return [...(state[key] as unknown as T[])];
     },
     create(bandId: string, item: T): T {
       assertBand(bandId);

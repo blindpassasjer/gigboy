@@ -1096,6 +1096,8 @@
     "allGigs": "Alle konserter",
     "titleRequired": "Gi konserten en tittel.",
     "endAfterStart": "Sluttiden må være etter starttiden.",
+    "getInBeforeStart": "Get-in må være før konserten starter.",
+    "soundCheckBeforeStart": "Lydsjekken må være før konserten starter.",
     "updated": "Konserten er oppdatert.",
     "added": "Konserten er lagt til.",
     "saveFailed": "Kunne ikke lagre konserten.",
