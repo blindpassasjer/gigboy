@@ -52,7 +52,7 @@ Premi la matita accanto al titolo, oppure **Modifica** nella pagina del brano.
 
 ![Il modulo del brano.](song-edit)
 
-Compila titolo, artista, chi ha scritto musica e testo (**Musica**, **Testo**), lingua, tonalità, BPM, tempo (metro), durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano.
+Compila titolo, artista, chi ha scritto musica e testo (**Musica**, **Testo**), lingua, tonalità, BPM, tempo (metro), andamento ritmico, durata e tag. Aggiungi un link di YouTube o Spotify per avere un piccolo player nella barra degli strumenti del brano. **Andamento ritmico** dice alla band come contare tra un movimento e l'altro: **Dritto**, **Crome sincopate** (1 & 2 &), **Semicrome sincopate** (1 e & a) o **Swing / shuffle**. Compare accanto al metro nella pagina del brano, e il metronomo, il conteggio e il clic della modalità concerto aggiungono i piccoli battiti.
 
 I pulsanti **− / +** accanto alla tonalità impostano la trasposizione della band per il brano: tutti lo vedono in quella tonalità, proprio come quando cambi **Tonalità** nella pagina del brano. Lo spartito in sé non cambia.
 

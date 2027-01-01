@@ -22,7 +22,7 @@ vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me', u
 
 const songs: Song[] = [
   { id: 'song-1', title: 'Opener', language: 'en', chordpro: '[G]One', tempo: 120, timeSignature: '4/4' },
-  { id: 'song-2', title: 'Waltz', language: 'en', chordpro: '[C]Two', tempo: 90, timeSignature: '3/4' },
+  { id: 'song-2', title: 'Waltz', language: 'en', chordpro: '[C]Two', tempo: 90, timeSignature: '3/4', feel: 'eighths' },
 ];
 vi.mock('../context/BandsContext', () => ({
   useBands: () => ({
@@ -129,6 +129,27 @@ const bandPlayback = (patch: Partial<SessionPlayback> = {}): SessionPlayback => 
 });
 
 describe('counting in', () => {
+  it('counts the small beats of the song’s feel under the number', async () => {
+    await enter();
+    const ticks = () => Array.from(document.querySelectorAll('.concert-count-in-tick'), (el) => el.textContent).join(' ');
+    await key('c');
+    await pass(1000);
+    expect(ticks()).toBe(''); // a straight song keeps its plain dots
+    await pass(3000);
+    await key('ArrowRight');
+    await pass(500);
+    await key('c');
+    await pass(100);
+    expect(ticks()).toBe('1 & 2 & 3 &');
+    const seen: string[] = [];
+    for (let i = 0; i < 60; i += 1) {
+      await pass(50);
+      const now = document.querySelector('.concert-count-in-tick.is-now')?.textContent;
+      if (now && now !== seen[seen.length - 1]) seen.push(now);
+    }
+    expect(seen).toEqual(['1', '&', '2', '&', '3', '&']);
+  });
+
   it('counts a bar and is gone on the downbeat, playing alone', async () => {
     await enter();
     await key('c');

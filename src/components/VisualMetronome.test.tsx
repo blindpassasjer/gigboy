@@ -64,6 +64,39 @@ describe('VisualMetronome', () => {
     expect(screen.getByRole('slider', { name: 'Tempo' }).getAttribute('aria-valuenow')).toBe('142');
   });
 
+  const offBeats = () => screen.queryAllByRole('button', { name: /^Beat \d+ “/ }).map((b) => b.getAttribute('aria-label'));
+
+  it('starts with the small beats of the song’s feel, and lets each be tapped on its own', () => {
+    const { rerender } = render(<VisualMetronome tempo={96} timeSignature="2/4" feel="eighths" />);
+    expect(offBeats()).toEqual(['Beat 1 “&”: soft', 'Beat 2 “&”: soft']);
+    for (let i = 0; i < 2; i += 1) fireEvent.click(screen.getByRole('button', { name: /^Beat 2 “&”/ }));
+    fireEvent.click(pads()[0]);
+    expect(offBeats()).toEqual(['Beat 1 “&”: soft', 'Beat 2 “&”: accent']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Sixteenth notes' }));
+    expect(offBeats()).toHaveLength(6);
+    rerender(<VisualMetronome tempo={96} timeSignature="2/4" />);
+    expect(offBeats()).toEqual([]);
+  });
+
+  it('lights a swung small beat two thirds into the beat', () => {
+    let clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    const step = (to: number) => act(() => { clock = to; frames.splice(0).forEach((cb) => cb(to)); });
+    render(<VisualMetronome tempo={60} timeSignature="4/4" feel="swing" isPlaying />);
+    const lit = () => document.querySelector('.metronome-offbeat.is-active')?.getAttribute('aria-label') ?? null;
+    step(60 + 600);
+    expect(lit()).toBeNull();
+    step(60 + 680);
+    expect(lit()).toBe('Beat 1 “&”: soft');
+    step(60 + 1010);
+    expect(lit()).toBeNull();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
   it('lights the pads in turn while it plays', () => {
     let clock = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => clock);

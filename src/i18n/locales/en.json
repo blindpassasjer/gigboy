@@ -569,6 +569,7 @@
     "date": "Date: {{date}}",
     "duration": "Duration: {{duration}}",
     "tempo": "Tempo: {{tempo}} BPM",
+    "time": "Time: {{time}}",
     "notes_one": "{{count}} note",
     "notes_other": "{{count}} notes",
     "attachments_one": "{{count}} file",
@@ -693,6 +694,8 @@
     "key": "Key",
     "bpm": "BPM",
     "timeSignature": "Time signature",
+    "feel": "Feel",
+    "feelHint": "Counted {{pattern}}",
     "date": "Date",
     "duration": "Duration",
     "playbackLink": "Playback link (YouTube or Spotify)",
@@ -727,6 +730,12 @@
     "bandSeesUp_other": "The band sees it up {{count}} semitones.",
     "bandSeesDown_one": "The band sees it down {{count}} semitone.",
     "bandSeesDown_other": "The band sees it down {{count}} semitones."
+  },
+  "feel": {
+    "straight": "Straight",
+    "eighths": "Syncopated 8ths",
+    "sixteenths": "Syncopated 16ths",
+    "swing": "Swing / shuffle"
   },
   "songPages": {
     "newSong": "New song",
@@ -796,6 +805,7 @@
       "key": "Key",
       "tempo": "Tempo",
       "timeSignature": "Time signature",
+      "feel": "Feel",
       "date": "Date",
       "duration": "Duration"
     }
@@ -850,8 +860,11 @@
     "eighth": "Eighth notes",
     "triplet": "Triplets",
     "sixteenth": "Sixteenth notes",
+    "swing": "Swing (long, short)",
     "padTitle": "Tap to change how loud this beat is",
+    "offBeatTitle": "Tap to change how loud this small beat is",
     "beatLabel": "Beat {{beat}}: {{level}}",
+    "offBeatLabel": "Beat {{beat}} “{{count}}”: {{level}}",
     "accent": "accent",
     "normal": "normal",
     "soft": "soft",

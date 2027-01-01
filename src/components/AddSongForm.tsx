@@ -17,6 +17,7 @@ import { parsePastedSong } from '../utils/chordFormatParser';
 import { transposeChord } from '../utils/chordParser';
 import { normalizeKey } from '../utils/songFilters';
 import { extractTabBlocks, replaceNthTabBlock } from '../utils/tabParser';
+import { countHint, parseFeel, SONG_FEELS, type SongFeel } from '../utils/feel';
 import StrumEditorModal from './StrumEditorModal';
 import StrumDisplay from './StrumDisplay';
 import { extractStrumBlocks, replaceNthStrumBlock, serializeStrumBar, uniqueChords, type StrumBlock } from '../utils/strumParser';
@@ -72,6 +73,8 @@ type SongFormValues = {
   capo: string;
   tempo: string;
   timeSignature: string;
+  /** '' = straight. */
+  feel: SongFeel | '';
   date: string;
   /** Play length as entered by the user, e.g. "3:45". */
   duration: string;
@@ -109,6 +112,7 @@ export default function AddSongForm({
   const hintKey = /^[A-G][#b]?m?$/.test(key.trim()) ? key.trim() : normalizedKey;
 const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(initialSong.tempo) : '');
   const [timeSignature, setTimeSignature] = useState(initialSong?.timeSignature ?? '');
+  const [feel, setFeel] = useState<SongFeel | ''>(initialSong?.feel ?? '');
   const [date, setDate] = useState(initialSong?.date ?? '');
   const [duration, setDuration] = useState(
     initialSong?.durationSeconds !== undefined ? formatDuration(initialSong.durationSeconds) : '',
@@ -165,6 +169,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     capo: initialSong?.capo ? String(initialSong.capo) : '',
     tempo: initialSong?.tempo !== undefined ? String(initialSong.tempo) : '',
     timeSignature: initialSong?.timeSignature ?? '',
+    feel: initialSong?.feel ?? '',
     date: initialSong?.date ?? '',
     duration: initialSong?.durationSeconds !== undefined ? formatDuration(initialSong.durationSeconds) : '',
     chordpro: initialSong?.chordpro ?? '',
@@ -182,6 +187,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     initialSong?.capo,
     initialSong?.tempo,
     initialSong?.timeSignature,
+    initialSong?.feel,
     initialSong?.date,
     initialSong?.durationSeconds,
     initialSong?.chordpro,
@@ -212,6 +218,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     capo,
     tempo,
     timeSignature,
+    feel,
     date,
     duration,
     chordpro,
@@ -229,6 +236,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     capo,
     tempo,
     timeSignature,
+    feel,
     date,
     duration,
     chordpro,
@@ -268,6 +276,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       || formValues.capo !== lastSavedValues.capo
       || formValues.tempo !== lastSavedValues.tempo
       || formValues.timeSignature !== lastSavedValues.timeSignature
+      || formValues.feel !== lastSavedValues.feel
       || formValues.date !== lastSavedValues.date
       || formValues.duration !== lastSavedValues.duration
       || formValues.chordpro !== lastSavedValues.chordpro
@@ -321,6 +330,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       secondaryLanguages: initialSong?.secondaryLanguages,
       tempo: values.tempo && !Number.isNaN(parseInt(values.tempo, 10)) ? parseInt(values.tempo, 10) : undefined,
       timeSignature: values.timeSignature.trim() || undefined,
+      feel: values.feel || undefined,
       date: values.date.trim() || undefined,
       durationSeconds: parseDuration(values.duration),
       chordpro: values.chordpro.trim(),
@@ -441,6 +451,7 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     setCapo(values.capo);
     setTempo(values.tempo);
     setTimeSignature(values.timeSignature);
+    setFeel(values.feel);
     setDate(values.date);
     setDuration(values.duration);
     setChordpro(values.chordpro);
@@ -834,6 +845,16 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
                 <div className="form-field">
                   <label>{t('songForm.timeSignature')}</label>
                   <input value={timeSignature} onChange={(e) => setTimeSignature(e.target.value)} placeholder="4/4" maxLength={7} />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="song-feel">{t('songForm.feel')}</label>
+                  <select id="song-feel" value={feel} onChange={(e) => setFeel(parseFeel(e.target.value) ?? '')}>
+                    <option value="">{t('feel.straight')}</option>
+                    {SONG_FEELS.map((f) => (
+                      <option key={f} value={f}>{t(`feel.${f}`)}</option>
+                    ))}
+                  </select>
+                  {feel && <p className="form-hint">{t('songForm.feelHint', { pattern: countHint(feel, timeSignature) })}</p>}
                 </div>
                 <div className="form-field">
                   <label>{t('songForm.date')}</label>

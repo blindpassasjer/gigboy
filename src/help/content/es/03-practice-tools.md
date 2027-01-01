@@ -9,7 +9,7 @@ Las herramientas de la fila **Ajustes y herramientas** de cada página de canci�
 
 ![El panel Tempo, un metrónomo.](tool-metronome)
 
-Pulsa reproducir para que empiece el pulso. Arranca en el BPM de la canción. Desliza la regla para cambiar el tempo, toca el número para escribir uno, o pulsa **Marcar** al ritmo de la banda. Hay un pad por cada tiempo del compás, y se ilumina cuando suena; toca un pad para que ese tiempo lleve acento, sea normal, suave o quede en silencio. Las notas junto a **Marcar** añaden clics entre los tiempos (corcheas, tresillos o semicorcheas), y el botón del altavoz activa o silencia el clic.
+Pulsa reproducir para que empiece el pulso. Arranca en el BPM de la canción. Desliza la regla para cambiar el tempo, toca el número para escribir uno, o pulsa **Marcar** al ritmo de la banda. Hay un pad por cada tiempo del compás, y se ilumina cuando suena; toca un pad para que ese tiempo lleve acento, sea normal, suave o quede en silencio. Las notas junto a **Marcar** añaden tiempos pequeños en medio (corcheas, tresillos, semicorcheas o swing), y el botón del altavoz activa o silencia el clic. Los tiempos pequeños están debajo de los pads (1 e & a) y empiezan suaves, según el **Ritmo** de la canción. Toca uno para cambiar su fuerza, igual que un pad: silencia los tiempos principales para practicar contra los contratiempos.
 
 ## Afinador
 

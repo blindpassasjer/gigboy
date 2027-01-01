@@ -9,7 +9,7 @@ import JSZip from 'jszip';
 const band = { id: 'b1', name: 'The Lakesiders', description: 'Folk duo', icon: '🎻' } as Band;
 const songA: Song = {
   id: 'sA', title: 'Morning Tide', artist: 'The Lakesiders', composer: 'Ada', lyricist: 'Bo', language: 'nb',
-  tags: ['ballad'], key: 'G', capo: 2, tempo: 84, timeSignature: '3/4', durationSeconds: 215, playbackUrl: 'https://example.com/a',
+  tags: ['ballad'], key: 'G', capo: 2, tempo: 84, timeSignature: '3/4', feel: 'sixteenths', durationSeconds: 215, playbackUrl: 'https://example.com/a',
   chordpro: '[G]Morning [C]tide', sortOrder: 0,
 };
 const songB: Song = { id: 'sB', title: 'Old Pier', language: 'en', chordpro: '[Am]Old pier', sortOrder: 1 };

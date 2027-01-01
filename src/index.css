@@ -2325,22 +2325,41 @@ input, select, textarea { font: inherit; color: var(--text); }
   font-weight: 800;
 }
 
-.metronome-pad-clicks {
-  position: absolute;
-  top: 6px;
-  right: 6px;
+.metronome-beat {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+/* The small beats after a beat, under its pad. */
+.metronome-offbeats {
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
 
-.metronome-pad-clicks > span {
-  width: 4px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--muted) 35%, transparent);
+.metronome-offbeat {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-.metronome-pad-clicks > span.is-on { background: var(--text); }
+.metronome-offbeat[data-level="silent"] { border-style: dashed; color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.metronome-offbeat[data-level="normal"] { border-color: var(--text); color: var(--text); }
+.metronome-offbeat[data-level="accent"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--surface)); color: var(--accent); }
+.metronome-offbeat.is-active { border-color: var(--text); background: var(--text); color: var(--surface); }
+.metronome-offbeat[data-level="accent"].is-active { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
+.metronome-offbeat[data-level="silent"].is-active { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--muted); }
 
 .metronome-controls {
   display: flex;
@@ -7412,7 +7431,7 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
    the hint leave of its height. */
 .concert-count-in-number {
   flex: none;
-  font-size: min((100cqh - 4.5rem) / .82, 135cqw);
+  font-size: min((100cqh - var(--count-in-row, 4.5rem)) / .82, 135cqw);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: .82;
@@ -7445,6 +7464,49 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 .concert-count-in-beats .is-done {
   background: currentColor;
 }
+
+/* With small beats between: each beat and its small ones, counted out under the dots. */
+.concert-count-in.has-offbeats { --count-in-row: 6.5rem; }
+.concert-count-in.has-offbeats.is-long { --count-in-row: 9rem; }
+
+.concert-count-in-row {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem clamp(.3rem, 1.4cqw, 1rem);
+  padding: .6rem .5rem 0;
+}
+
+.concert-count-in-group {
+  display: flex;
+  gap: clamp(.15rem, .9cqw, .7rem);
+}
+
+.concert-count-in-tick {
+  display: grid;
+  grid-template-rows: 1.25rem auto;
+  place-items: center;
+  gap: .15rem;
+  min-width: .75rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.concert-count-in-tick::before {
+  content: '';
+  width: .55rem;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.concert-count-in-tick.is-beat { color: var(--text); font-size: var(--text-base); }
+.concert-count-in-tick.is-beat::before { width: 1.2rem; }
+.concert-count-in-tick.is-done::before { background: currentColor; }
+.concert-count-in-tick.is-now { color: var(--accent); }
 
 @keyframes concert-count-in-beat {
   from { transform: scale(1.08); }
@@ -13921,13 +13983,6 @@ button.chord-finder-match:hover { border-color: var(--accent); color: var(--acce
 }
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
-}
-
-/* The chord icon is narrow and left-heavy (noteheads left of the stem), so it reads small
-   and off-centre beside the square Lucide icons: draw it a little larger, nudged right. */
-.song-tool-chord-icon {
-  position: relative;
-  left: 2px;
 }
 
 /* On a phone the chart and the song form drop their card frame too: the page's own

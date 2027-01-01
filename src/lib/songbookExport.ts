@@ -315,6 +315,7 @@ function bandToJson(band: Band, songs: Song[], fileNameBySongId: Map<string, str
       preferredTranspose: song.preferredTranspose ?? null,
       tempo: song.tempo ?? null,
       timeSignature: song.timeSignature ?? null,
+      feel: song.feel ?? null,
       date: song.date ?? null,
       durationSeconds: song.durationSeconds ?? null,
       scrollSeconds: song.scrollSeconds ?? null,

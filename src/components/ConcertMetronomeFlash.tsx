@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { flashFor, parseBeatsPerBar } from '../utils/metronome';
+import { offBeatsFor, type SongFeel } from '../utils/feel';
 import { resumeAudioContext } from '../lib/webAudio';
 
 interface Props {
   tempo?: number;
   timeSignature?: string;
+  /** The song's feel: adds soft clicks for the small beats in between. They don't flash. */
+  feel?: SongFeel;
   /** Flash the screen edge on each beat. */
   flash: boolean;
   /**
@@ -39,14 +42,14 @@ const WAKE_SLACK_MS = 30;
 const AUDIO_WAIT_MS = 50;
 
 /** Queues a click at audio time `at`; returns its node, so it can be cancelled before it plays. */
-function scheduleClick(ctx: AudioContext, at: number, isDownbeat: boolean): OscillatorNode | null {
+function scheduleClick(ctx: AudioContext, at: number, kind: 'downbeat' | 'beat' | 'offbeat'): OscillatorNode | null {
   try {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
     gain.connect(ctx.destination);
-    osc.frequency.value = isDownbeat ? 1000 : 800;
-    gain.gain.setValueAtTime(0.35, at);
+    osc.frequency.value = { downbeat: 1000, beat: 800, offbeat: 600 }[kind];
+    gain.gain.setValueAtTime(kind === 'offbeat' ? 0.12 : 0.35, at);
     gain.gain.exponentialRampToValueAtTime(0.001, at + 0.06);
     osc.start(at);
     osc.stop(at + 0.06);
@@ -61,7 +64,7 @@ function scheduleClick(ctx: AudioContext, at: number, isDownbeat: boolean): Osci
  * Concert Mode beat: flashes a thin band round the screen edge on every beat of the current
  * song's tempo (wider and in its own colour on beat one of the bar, per the time signature;
  * above MAX_FLASH_EVERY_BEAT_BPM on beat one only, see flashFor) and/or
- * plays a click (higher on beat one). Renders nothing without a tempo.
+ * plays a click (higher on beat one, soft on the small beats of the song's feel). Renders nothing without a tempo.
  *
  * Timing doesn't rest on a JavaScript timer firing on the beat (they fire late whenever the
  * page is busy). Beats sit on a fixed grid of times, and a scheduler that wakes once per
@@ -74,11 +77,12 @@ function scheduleClick(ctx: AudioContext, at: number, isDownbeat: boolean): Osci
  * Given a shared clock (in a setlist session), the grid is laid on it instead, so the band's
  * devices flash and click together without sending the beat around.
  */
-export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, audioContext, downbeatColor, downbeatColorName, sharedClock, barStart = 0 }: Props) {
+export default function ConcertMetronomeFlash({ tempo, timeSignature, feel, flash, audioContext, downbeatColor, downbeatColorName, sharedClock, barStart = 0 }: Props) {
   const bpm = typeof tempo === 'number' && Number.isFinite(tempo) && tempo > 0
     ? Math.round(tempo)
     : null;
   const beatsPerBar = useMemo(() => parseBeatsPerBar(timeSignature), [timeSignature]);
+  const offBeats = offBeatsFor(feel, timeSignature);
   const layerRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef(flash);
   flashRef.current = flash;
@@ -172,11 +176,17 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
       const audioNow = ctx.currentTime;
       while (clickAt(nextClick) < audioNow) nextClick += 1;
       for (; clickAt(nextClick) < audioNow + LOOKAHEAD_S; nextClick += 1) {
-        const osc = scheduleClick(ctx, clickAt(nextClick), nextClick % beatsPerBar === 0);
-        if (osc) {
+        const beatTime = clickAt(nextClick);
+        // The beat, and the small ones after it: those are queued further ahead, which is harmless.
+        const clicks = [
+          scheduleClick(ctx, beatTime, nextClick % beatsPerBar === 0 ? 'downbeat' : 'beat'),
+          ...offBeats.map((off) => scheduleClick(ctx, beatTime + (off.at * beatMs) / 1000, 'offbeat')),
+        ];
+        clicks.forEach((osc) => {
+          if (!osc) return;
           queuedClicks.add(osc);
           osc.onended = () => queuedClicks.delete(osc);
-        }
+        });
       }
       wakeFor(Math.min(beatAt(grid.nextFlash), beatAt(nextClick)));
     };
@@ -187,7 +197,7 @@ export default function ConcertMetronomeFlash({ tempo, timeSignature, flash, aud
         try { osc.disconnect(); } catch { /* already gone */ }
       });
     };
-  }, [bpm, beatsPerBar, running, audioContext, clock, barStart]);
+  }, [bpm, beatsPerBar, running, audioContext, clock, barStart, offBeats]);
 
   if (!bpm) return null;
 

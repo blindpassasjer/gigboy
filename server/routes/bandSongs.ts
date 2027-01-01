@@ -5,6 +5,9 @@ import { recordSongRevision } from '../lib/songRevisions.js';
 import { collectSongBelongings } from '../lib/songBelongings.js';
 import { httpUrlOrNull } from '../lib/safeUrl.js';
 
+/** The feels a song can have (see src/utils/feel.ts); anything else counts as straight. */
+const SONG_FEELS = ['eighths', 'sixteenths', 'swing'];
+
 type SongRow = typeof songs.$inferSelect;
 
 export function toApi(row: SongRow) {
@@ -24,6 +27,7 @@ export function toApi(row: SongRow) {
     preferredTranspose: row.preferredTranspose,
     tempo: row.tempo,
     timeSignature: row.timeSignature,
+    feel: row.feel,
     sortOrder: row.sortOrder,
     date: row.date,
     durationSeconds: row.durationSeconds,
@@ -54,6 +58,7 @@ function fromBody(body: Record<string, unknown>, id: string, bandId: string) {
     preferredTranspose: (body.preferredTranspose as number | undefined) ?? null,
     tempo: (body.tempo as number | undefined) ?? null,
     timeSignature: (body.timeSignature as string | undefined) ?? null,
+    feel: SONG_FEELS.find((feel) => feel === body.feel) ?? null,
     sortOrder: (body.sortOrder as number | undefined) ?? null,
     date: (body.date as string | undefined) ?? null,
     durationSeconds: (body.durationSeconds as number | undefined) ?? null,
