@@ -82,7 +82,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
 
   /** Saves only the given parts, so saving one can't put back an old version of another. */
   const saveKit = async (changes: Partial<PressKit>) => {
-    const error = await updateBandPressKit(bandId, kit.id, changes);
+    const error = await updateBandPressKit(bandId, kit.id, changes, kit);
     if (error) throw new Error(error);
   };
 
@@ -282,15 +282,20 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
           toast.error(t('pressKit.processFailed', { name: file.name }));
           continue;
         }
-        const image = await dataClient.bandPressKitImages.upload(bandId, file, thumbBlob);
-        uploaded.push(image);
+        try {
+          uploaded.push(await dataClient.bandPressKitImages.upload(bandId, file, thumbBlob));
+        } catch (error) {
+          // One that is too big mustn't keep the others out of the kit.
+          toast.error(`${original.name}: ${error instanceof Error ? error.message : t('pressKit.uploadFailed')}`, { duration: 8000 });
+        }
       }
       if (uploaded.length === 0) return;
       setImageAssets((current) => [...uploaded, ...current.filter((a) => !uploaded.some((u) => u.id === a.id))]);
       // Auto-attach uploaded images to this kit
       const newIds = uploaded.map((u) => u.id);
       const nextIds = [...new Set([...kitImageIds, ...newIds])];
-      setKitImageIds(nextIds);
+      // Another kit may have been opened while this was uploading.
+      if (shownKitId.current === kit.id) setKitImageIds(nextIds);
       await saveKit({ imageIds: nextIds });
       toast.success(t('pressKit.uploaded', { count: uploaded.length }));
     } catch {
@@ -415,13 +420,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       toast.error(t('pressKit.videoLinksIgnored'));
     }
 
+    setVideoUrls(validUrls);
+    setSelectedVideoUrls(validSelected);
     try {
       await saveKit({
         videoUrls: validUrls,
         selectedVideoUrls: validSelected,
       });
-      setVideoUrls(validUrls);
-      setSelectedVideoUrls(validSelected);
     } catch {
       toast.error(t('pressKit.saveVideosFailed'));
     }
@@ -603,13 +608,13 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
       toast.error(t('pressKit.presaveLinksIgnored'));
     }
 
+    setPresaveUrls(validUrls);
+    setSelectedPresaveUrls(validSelected);
     try {
       await saveKit({
         presaveUrls: validUrls,
         selectedPresaveUrls: validSelected,
       });
-      setPresaveUrls(validUrls);
-      setSelectedPresaveUrls(validSelected);
     } catch {
       toast.error(t('pressKit.savePresaveFailed'));
     }
@@ -813,12 +818,7 @@ export default function PressKitView({ bandId, bandName, kit, canEdit, userId, u
         tourDates: publicDates,
         generatedAt: new Date().toISOString(),
       });
-      const blobUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = blobUrl;
-      anchor.download = `${slugifyFileName(kit.name)}-press-kit.zip`;
-      anchor.click();
-      URL.revokeObjectURL(blobUrl);
+      await saveBlob(blob, `${slugifyFileName(kit.name)}-press-kit.zip`);
     } catch {
       toast.error(t('rider.zipFailed'));
     } finally {

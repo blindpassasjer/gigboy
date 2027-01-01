@@ -5,7 +5,7 @@ import { gigs, pressKitShares, pressKits } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { removeNullish } from '../lib/serialize.js';
-import { insertTrashItem } from '../lib/trash.js';
+import { gigsWith, insertTrashItem } from '../lib/trash.js';
 import { httpUrlList } from '../lib/safeUrl.js';
 import { mergeRichText } from '../lib/mergeRichText.js';
 
@@ -156,7 +156,7 @@ bandPressKitsRouter.delete('/:id', requireBandEditor, async (req, res) => {
       .select({ token: pressKitShares.token, createdBy: pressKitShares.createdBy })
       .from(pressKitShares)
       .where(and(eq(pressKitShares.kitId, existing.id), eq(pressKitShares.status, 'active')));
-    await insertTrashItem({ bandId }, 'pressKit', { ...pressKitToApi(existing), shares });
+    await insertTrashItem({ bandId }, 'pressKit', { ...pressKitToApi(existing), shares, ...(await gigsWith('pressKitId', existing.id)) });
     await db.delete(pressKits).where(eq(pressKits.id, req.params.id));
     res.json({});
   } catch (err) {

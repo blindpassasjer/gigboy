@@ -17,10 +17,8 @@ interface Props {
 
 
 const FIELDS = ['contactName', 'contactPhone', 'contactEmail', 'logisticsNotes', 'hospitalityNotes'] as const;
-
-function contentOf(rider: InputList): Record<(typeof FIELDS)[number], string> {
-  return Object.fromEntries(FIELDS.map((field) => [field, rider[field] ?? ''])) as Record<(typeof FIELDS)[number], string>;
-}
+type Field = (typeof FIELDS)[number];
+type Draft = Partial<Record<Field, string>>;
 
 export default function InputListEditor({
   rider,
@@ -34,7 +32,9 @@ export default function InputListEditor({
   const { t } = useTranslation();
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(rider.name);
-  const [content, setContent] = useState(() => contentOf(rider));
+  /** What is typed but not saved yet. Everything else shows what the rider has, bandmates' changes included. */
+  const [draft, setDraft] = useState<Draft>({});
+  const valueOf = (field: Field) => draft[field] ?? rider[field] ?? '';
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const saveStateResetTimerRef = useRef<number | null>(null);
   const saveRequestIdRef = useRef(0);
@@ -48,7 +48,7 @@ export default function InputListEditor({
     autosave.flush();
     saveRequestIdRef.current += 1;
     setRenameValue(rider.name);
-    setContent(contentOf(rider));
+    setDraft({});
     setSaveState('idle');
   }, [autosave, rider]);
 
@@ -65,7 +65,7 @@ export default function InputListEditor({
     if (!isRenaming) setRenameValue(rider.name);
   }, [isRenaming, rider.name]);
 
-  const changed = FIELDS.filter((field) => content[field] !== (rider[field] ?? ''));
+  const changed = FIELDS.filter((field) => draft[field] !== undefined && draft[field] !== (rider[field] ?? ''));
   const hasChanges = changed.length > 0;
 
   const handleRenameCommit = async () => {
@@ -87,6 +87,8 @@ export default function InputListEditor({
     if (!canEdit) return;
     if (!hasChanges) {
       autosave.cancel();
+      // Typed back to what the rider has: nothing of ours is left to hide a bandmate's next change.
+      setDraft((current) => (Object.keys(current).length > 0 ? {} : current));
       setSaveState((current) => (current === 'saving' ? 'idle' : current));
       return;
     }
@@ -96,8 +98,15 @@ export default function InputListEditor({
     saveRequestIdRef.current = requestId;
 
     autosave.schedule(() => {
-      void Promise.resolve(onSaveContent(Object.fromEntries(changed.map((field) => [field, content[field]]))))
+      const sent: Draft = Object.fromEntries(changed.map((field) => [field, draft[field]]));
+      void Promise.resolve(onSaveContent(sent))
         .then(() => {
+          if (prevRiderIdRef.current === rider.id) {
+            // Keep what was typed while this was being saved.
+            setDraft((current) => Object.fromEntries(
+              Object.entries(current).filter(([field, value]) => sent[field as Field] !== value),
+            ));
+          }
           if (requestId !== saveRequestIdRef.current) return;
           setSaveState('saved');
           if (saveStateResetTimerRef.current !== null) {
@@ -113,7 +122,7 @@ export default function InputListEditor({
         });
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content]);
+  }, [draft]);
 
   // Warn before leaving the page while an edit hasn't been autosaved yet.
   useEffect(() => {
@@ -151,7 +160,7 @@ export default function InputListEditor({
     await onDelete();
   };
 
-  const edit = (field: (typeof FIELDS)[number], value: string) => setContent((current) => ({ ...current, [field]: value }));
+  const edit = (field: Field, value: string) => setDraft((current) => ({ ...current, [field]: value }));
   const contactFields = [
     { field: 'contactName' as const, label: t('rider.contactName'), type: 'text' },
     { field: 'contactPhone' as const, label: t('rider.contactPhone'), type: 'tel' },
@@ -243,7 +252,7 @@ export default function InputListEditor({
               {contactFields.map(({ field, label, type }) => (
                 <label key={field}>
                   <span>{label}</span>
-                  <input type={type} value={content[field]} onChange={(event) => edit(field, event.target.value)} />
+                  <input type={type} value={valueOf(field)} onChange={(event) => edit(field, event.target.value)} />
                 </label>
               ))}
             </div>
@@ -265,13 +274,13 @@ export default function InputListEditor({
             <textarea
               className="technical-rider-notes-input"
               aria-label={title}
-              value={content[field]}
+              value={valueOf(field)}
               onChange={(event) => edit(field, event.target.value)}
               placeholder={placeholder}
               rows={5}
             />
           ) : (
-            <p className="technical-rider-notes-view">{content[field] || none}</p>
+            <p className="technical-rider-notes-view">{rider[field] || none}</p>
           )}
         </section>
       ))}

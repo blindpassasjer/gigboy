@@ -284,6 +284,8 @@ test('technical rider: the sheet for the sound engineer', async ({ page }) => {
   await openSidebarLink(page, 'Festival Full Band');
   await page.getByRole('button', { name: /More actions/ }).first().click();
   await page.getByRole('menuitem', { name: /Print/ }).click();
+  // The page being left has an input list too.
+  await expect(page.getByRole('button', { name: 'Print / Save as PDF' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Input list' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Overhead stage left' })).toBeVisible();
   await expect(page.getByText('Jonas Berg (bass)')).toBeVisible();

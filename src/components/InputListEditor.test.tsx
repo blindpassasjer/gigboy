@@ -38,6 +38,25 @@ describe('InputListEditor autosave', () => {
     expect(hospitality()).toHaveValue('tea');
   });
 
+  it("shows a bandmate's change and does not put the old text back", async () => {
+    const save = vi.fn(async () => {});
+    const start = { ...rider('one', 'water'), logisticsNotes: 'old' };
+    const { rerender } = render(editor(start, save));
+    rerender(editor({ ...start, logisticsNotes: 'Park at the back' }, save));
+    expect(screen.getByRole('textbox', { name: 'Logistics' })).toHaveValue('Park at the back');
+    fireEvent.change(hospitality(), { target: { value: 'beer' } });
+    await vi.runAllTimersAsync();
+    expect(save.mock.calls).toEqual([[{ hospitalityNotes: 'beer' }]]);
+  });
+
+  it('forgets a change that was undone, so a later one by a bandmate shows', () => {
+    const { rerender } = render(editor(rider('one', 'water'), vi.fn()));
+    fireEvent.change(hospitality(), { target: { value: 'beer' } });
+    fireEvent.change(hospitality(), { target: { value: 'water' } });
+    rerender(editor(rider('one', 'wine'), vi.fn()));
+    expect(hospitality()).toHaveValue('wine');
+  });
+
   it('saves nothing when the change was undone straight away', () => {
     const save = vi.fn();
     render(editor(rider('one', 'water'), save));

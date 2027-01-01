@@ -1,5 +1,6 @@
 import { tours } from '../db/schema.js';
 import { buildBandCrudRouter } from './bandResources.js';
+import { gigsWith } from '../lib/trash.js';
 import { removeNullish } from '../lib/serialize.js';
 
 type TourRow = typeof tours.$inferSelect;
@@ -36,4 +37,5 @@ export const bandToursRouter = buildBandCrudRouter({
   toApi,
   fromBody,
   partialUpdates: true,
+  trashExtras: (row) => gigsWith('tourId', (row as TourRow).id),
 });

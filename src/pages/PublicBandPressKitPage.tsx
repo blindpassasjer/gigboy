@@ -10,6 +10,9 @@ import type { PublicTourDate } from '../lib/dataClient/types';
 import { generatePressKitZip } from '../lib/pressKitZip';
 import { saveBlob } from '../lib/download';
 import { linkLabel, parsePressKitMedia, normalizePresaveUrl } from '../utils/pressKitMedia';
+import { richTextToPlain } from '../utils/richTextToPlain';
+import { emailHref, phoneHref } from '../lib/gigs';
+import toast from '../utils/anchoredToast';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from 'react-i18next';
 
@@ -49,7 +52,8 @@ async function fetchPublicPressKit(token: string): Promise<PublicPressKitPayload
     bandName,
     bandLogo: bandLogo ?? undefined,
     createdAt: kit.createdAt,
-    texts: kit.richText ? [{ title: kit.name, body: kit.richText }] : [],
+    // An emptied text is still a paragraph to the editor.
+    texts: kit.richText && richTextToPlain(kit.richText) ? [{ title: kit.name, body: kit.richText }] : [],
     images: images.map((image) => ({
       id: image.id, title: image.title, url: image.url, mimeType: image.mimeType,
       smallUrl: image.smallUrl ?? image.url, largeUrl: image.largeUrl ?? image.url,
@@ -191,6 +195,8 @@ export default function PublicBandPressKitPage() {
       const blob = await response.blob();
       const ext = inferImageExtension(url, blob.type);
       triggerBlobDownload(blob, `${slugifyFileName(title)}.${ext}`);
+    } catch {
+      toast.error(t('pressKit.downloadFailed'));
     } finally {
       setDownloadingImage(null);
     }
@@ -219,6 +225,8 @@ export default function PublicBandPressKitPage() {
         generatedAt: new Date().toISOString(),
       });
       triggerBlobDownload(blob, `${slugifyFileName(payload.bandName)}-press-kit.zip`);
+    } catch {
+      toast.error(t('rider.zipFailed'));
     } finally {
       setBusyDownload(false);
     }
@@ -250,6 +258,8 @@ export default function PublicBandPressKitPage() {
   const hasDates = payload.tourDates.length > 0;
   const hasContact = Boolean(payload.contactName || payload.contactEmail || payload.contactPhone);
   const hasLinks = payload.links.length > 0;
+  const emailLink = emailHref(payload.contactEmail ?? '');
+  const phoneLink = phoneHref(payload.contactPhone ?? '');
   const heroImage = payload.images[0];
   const photo = openPhoto === null ? undefined : payload.images[openPhoto];
   const media = payload.videoUrls.flatMap((url) => parsePressKitMedia(url) ?? []);
@@ -316,8 +326,8 @@ export default function PublicBandPressKitPage() {
                   <>
                     <h2>{t('publicPressKit.bookingAndPress')}</h2>
                     {payload.contactName && <p>{payload.contactName}</p>}
-                    {payload.contactEmail && <p><a href={`mailto:${payload.contactEmail}`}>{payload.contactEmail}</a></p>}
-                    {payload.contactPhone && <p><a href={`tel:${payload.contactPhone.replace(/[^+\d]/g, '')}`}>{payload.contactPhone}</a></p>}
+                    {payload.contactEmail && <p>{emailLink ? <a href={emailLink}>{payload.contactEmail}</a> : payload.contactEmail}</p>}
+                    {payload.contactPhone && <p>{phoneLink ? <a href={phoneLink}>{payload.contactPhone}</a> : payload.contactPhone}</p>}
                   </>
                 )}
                 {hasLinks && (

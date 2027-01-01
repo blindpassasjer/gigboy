@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Copy, QrCode, UserPlus } from 'lucide-react';
 import toast from '../utils/anchoredToast';
 import { dataClient } from '../lib/dataClient';
+import { copyText } from '../utils/copyText';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import InviteQrModal from '../components/InviteQrModal';
 import type { UserInvite } from '../lib/dataClient/types';
@@ -53,12 +54,8 @@ export default function AdminInvitesPage() {
       setLastInviteLink(result.inviteUrl);
       setEmail('');
       await refreshInvites();
-      try {
-        await navigator.clipboard.writeText(result.inviteUrl);
-        toast.success(t('admin.inviteCreatedCopied'));
-      } catch {
-        toast.success(t('bandMembers.inviteCreated'));
-      }
+      if (await copyText(result.inviteUrl)) toast.success(t('admin.inviteCreatedCopied'));
+      else toast.success(t('bandMembers.inviteCreated'));
     } catch (error) {
       const message = error instanceof Error ? error.message : t('admin.createInviteFailed');
       toast.error(message);
@@ -68,12 +65,8 @@ export default function AdminInvitesPage() {
   };
 
   const handleCopyLink = async (link: string) => {
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success(t('bandMembers.inviteCopied'));
-    } catch {
-      toast.error(t('bandMembers.copyFailed'));
-    }
+    if (await copyText(link)) toast.success(t('bandMembers.inviteCopied'));
+    else toast.error(t('bandMembers.copyFailed'));
   };
 
   const handleRevoke = async (invite: UserInvite) => {

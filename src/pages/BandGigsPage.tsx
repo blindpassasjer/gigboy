@@ -31,6 +31,7 @@ import type { CalendarFeed } from '../lib/dataClient/types';
 import { generateId } from '../lib/uuid';
 import { readStoredString, writeStoredString } from '../lib/safeStorage';
 import { isDemoMode } from '../lib/demo/demoMode';
+import { copyText } from '../utils/copyText';
 import { showConfirmToast } from '../utils/toastDialogs';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn';
@@ -495,12 +496,8 @@ export default function BandGigsPage() {
 
   const copyFeedUrl = async () => {
     if (!feed) return;
-    try {
-      await navigator.clipboard.writeText(feed.feedUrl);
-      toast.success(t('gigs.feedCopied'));
-    } catch {
-      toast.error(t('gigs.copyFailed'));
-    }
+    if (await copyText(feed.feedUrl)) toast.success(t('gigs.feedCopied'));
+    else toast.error(t('gigs.copyFailed'));
   };
 
   const gigActions = (gig: Gig) =>
