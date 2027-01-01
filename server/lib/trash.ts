@@ -6,6 +6,7 @@ import {
   bandRiders,
   gigs,
   pressKitImages,
+  pressKitShares,
   pressKits,
   setlists,
   songLists,
@@ -365,6 +366,15 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
         createdAt: payload.createdAt ? new Date(payload.createdAt as string) : new Date(),
         createdBy: await stillAUser(payload.createdBy),
       });
+      for (const share of Array.isArray(payload.shares) ? (payload.shares as { token?: unknown; createdBy?: unknown }[]) : []) {
+        if (typeof share?.token !== 'string') continue;
+        await db.insert(pressKitShares).values({
+          token: share.token,
+          bandId: row.bandId,
+          kitId: payload.id as string,
+          createdBy: await stillAUser(share.createdBy),
+        });
+      }
       return { ok: true };
     }
     case 'pressKitImage': {

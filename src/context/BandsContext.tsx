@@ -183,6 +183,8 @@ interface BandsContextValue {
   renameBandPressKit: (bandId: string, kitId: string, name: string) => Promise<string | null>;
   /** Saves only the given parts of a press kit, leaving the rest as the server has it. */
   updateBandPressKit: (bandId: string, kitId: string, changes: Partial<PressKit>) => Promise<string | null>;
+  /** Saves the text written on top of `base`. Returns it as stored, which may include a bandmate's changes, or null on failure. */
+  saveBandPressKitText: (bandId: string, kitId: string, text: string, base: string) => Promise<string | null>;
   updateBandPressKitIcon: (bandId: string, kitId: string, icon?: string) => Promise<string | null>;
   addBandInputList: (
     bandId: string,
@@ -549,6 +551,12 @@ export function BandsProvider({ children }: { children: ReactNode }) {
       failed: i18n.t('serverErrors.somethingWentWrongPleaseTryAgain'),
     });
   }, [editPressKit, whyNot]);
+
+  const saveBandPressKitText = useCallback(async (bandId: string, kitId: string, text: string, base: string) => {
+    const error = await updateBandPressKit(bandId, kitId, { richText: text, richTextBase: base });
+    if (error) return null;
+    return getPressKits(bandId).find((kit) => kit.id === kitId)?.richText ?? text;
+  }, [getPressKits, updateBandPressKit]);
 
   const updateBandPressKitIcon = useCallback((bandId: string, kitId: string, icon?: string) => (
     updateBandPressKit(bandId, kitId, { icon })
@@ -1657,6 +1665,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     deleteBandPressKit,
     renameBandPressKit,
     updateBandPressKit,
+    saveBandPressKitText,
     updateBandPressKitIcon,
     addBandInputList,
     renameBandInputList,
@@ -1726,6 +1735,7 @@ export function BandsProvider({ children }: { children: ReactNode }) {
     deleteBandPressKit,
     renameBandPressKit,
     updateBandPressKit,
+    saveBandPressKitText,
     updateBandPressKitIcon,
     refreshBandPressKits,
     bandPressKitsByBandId,

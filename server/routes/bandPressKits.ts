@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { gigs, pressKits } from '../db/schema.js';
+import { gigs, pressKitShares, pressKits } from '../db/schema.js';
 import { requireAuth } from '../middleware/session.js';
 import { requireBandEditor, requireBandMember } from '../middleware/bandAccess.js';
 import { removeNullish } from '../lib/serialize.js';
 import { insertTrashItem } from '../lib/trash.js';
 import { httpUrlList } from '../lib/safeUrl.js';
+import { mergeRichText } from '../lib/mergeRichText.js';
 
 type PressKitRow = typeof pressKits.$inferSelect;
 
@@ -116,11 +117,20 @@ bandPressKitsRouter.put('/:id', requireBandEditor, async (req, res) => {
       updates.gigIds = requested.filter((g) => ownedIds.has(g));
     }
 
-    const [row] = await db
-      .update(pressKits)
-      .set(updates)
-      .where(eq(pressKits.id, req.params.id))
-      .returning();
+    // The editor says which version its text was written on, so a bandmate's newer text isn't lost.
+    const textBase = typeof body.richTextBase === 'string' ? body.richTextBase : null;
+    const row = await db.transaction(async (tx) => {
+      if (updates.richText != null && textBase !== null) {
+        const [current] = await tx
+          .select({ richText: pressKits.richText })
+          .from(pressKits)
+          .where(eq(pressKits.id, req.params.id))
+          .for('update');
+        if (current) updates.richText = mergeRichText(textBase, updates.richText, current.richText ?? '');
+      }
+      const [updated] = await tx.update(pressKits).set(updates).where(eq(pressKits.id, req.params.id)).returning();
+      return updated;
+    });
 
     res.json({ pressKit: pressKitToApi(row) });
   } catch (err) {
@@ -137,7 +147,12 @@ bandPressKitsRouter.delete('/:id', requireBandEditor, async (req, res) => {
       res.status(404).json({ error: 'Press kit not found.' });
       return;
     }
-    await insertTrashItem({ bandId }, 'pressKit', pressKitToApi(existing));
+    // Deleting the kit deletes its links too; keep them, so a restored kit answers at the link already sent out.
+    const shares = await db
+      .select({ token: pressKitShares.token, createdBy: pressKitShares.createdBy })
+      .from(pressKitShares)
+      .where(and(eq(pressKitShares.kitId, existing.id), eq(pressKitShares.status, 'active')));
+    await insertTrashItem({ bandId }, 'pressKit', { ...pressKitToApi(existing), shares });
     await db.delete(pressKits).where(eq(pressKits.id, req.params.id));
     res.json({});
   } catch (err) {

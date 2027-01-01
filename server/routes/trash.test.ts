@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Router } from 'express';
 import type { PGlite } from '@electric-sql/pglite';
 
 const h = vi.hoisted(() => {
@@ -25,6 +26,7 @@ const { bandGigsRouter } = await import('./bandGigs.js');
 const { bandToursRouter } = await import('./bandTours.js');
 const { bandRidersRouter } = await import('./bandRiders.js');
 const { bandPressKitsRouter } = await import('./bandPressKits.js');
+const { bandPressKitSharesRouter } = await import('./bandPressKitShares.js');
 const { bandPressKitImagesRouter } = await import('./bandPressKitImages.js');
 const { bandAttachmentsRouter } = await import('./bandAttachments.js');
 
@@ -43,7 +45,7 @@ beforeAll(async () => {
     '/api/bands/:bandId/gigs': bandGigsRouter,
     '/api/bands/:bandId/tours': bandToursRouter,
     '/api/bands/:bandId/riders': bandRidersRouter,
-    '/api/bands/:bandId/press-kits': bandPressKitsRouter,
+    '/api/bands/:bandId/press-kits': Router({ mergeParams: true }).use(bandPressKitSharesRouter, bandPressKitsRouter),
     '/api/bands/:bandId/press-kit-images': bandPressKitImagesRouter,
   });
 });
@@ -139,6 +141,27 @@ describe('deleting and restoring', () => {
       },
     },
   ];
+
+  it('keeps both bandmates’ changes to a press kit text', async () => {
+    const id = (await ok('POST', 'press-kits', { name: 'Festival' })).pressKit.id;
+    const was = '<p>One</p><p>Two</p>';
+    await ok('PUT', `press-kits/${id}`, { richText: was });
+    await ok('PUT', `press-kits/${id}`, { richText: '<p>One!</p><p>Two</p>', richTextBase: was });
+    const { pressKit } = await ok('PUT', `press-kits/${id}`, { richText: '<p>One</p><p>Two!</p>', richTextBase: was });
+    expect(pressKit.richText).toBe('<p>One!</p><p>Two!</p>');
+  });
+
+  it('brings a press kit back at the link already sent out, but not one that was turned off', async () => {
+    const id = (await ok('POST', 'press-kits', { name: 'Festival' })).pressKit.id;
+    const off = (await ok('POST', `press-kits/${id}/share`)).share.token;
+    await ok('POST', `press-kits/${id}/share/disable`);
+    const { token } = (await ok('POST', `press-kits/${id}/share`)).share;
+    expect(token).not.toBe(off);
+    await ok('DELETE', `press-kits/${id}`);
+    await ok('POST', `trash/${(await trash())[0].trashId}/restore`);
+    const { rows } = await h.client.query('SELECT token, status FROM press_kit_shares');
+    expect(rows).toEqual([{ token, status: 'active' }]);
+  });
 
   it.each(things)('brings a $type back with everything it had', async ({ path, plural, type, name, make }) => {
     const id = await make();

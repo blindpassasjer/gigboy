@@ -42,6 +42,12 @@ describe('press kit link previews', () => {
     expect(html).toContain('<meta property="og:title" content="A$&#39;B$`C$&amp;D — Press Kit" />');
     expect(html.match(/<head>/g)).toHaveLength(1);
   });
+
+  it('shows & in the text as &, and still escapes it once', () => {
+    const shown = data('Band');
+    shown.kit.richText = '<h2>Soul &amp; R&amp;B</h2><p>&lt;3 &amp;lt;</p>';
+    expect(renderPressKitOgHtml(page, shown, 'https://x/p', 'https://x')).toContain('content="Soul &amp; R&amp;B &lt;3 &amp;lt;"');
+  });
 });
 
 describe('CSP inline script hashes', () => {

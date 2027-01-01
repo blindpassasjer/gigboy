@@ -203,6 +203,8 @@ export interface PressKit {
   presaveUrls?: string[];
   /** Selected presave URLs to include in shared public press-kit links. */
   selectedPresaveUrls?: string[];
+  /** Only sent when saving the text: the version it was written on (see src/lib/sharedText.ts). */
+  richTextBase?: string;
   /** Gigs listed as dates on the shared press kit. Picking a gig here is the opt-in to publish it. */
   gigIds?: string[];
   createdAt?: string;
