@@ -4051,6 +4051,12 @@ input, select, textarea { font: inherit; color: var(--text); }
   max-width: 100%;
 }
 
+.tab-octave {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
 .tab-content {
   font-family: var(--font-mono);
   font-size: var(--text-xs);

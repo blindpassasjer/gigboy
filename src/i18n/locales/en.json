@@ -995,6 +995,8 @@
     "holdSeconds_other": "{{count}} s"
   },
   "tabs": {
+    "octavesHigher_one": "Shown an octave higher",
+    "octavesHigher_other": "Shown {{count}} octaves higher",
     "stop": "Stop",
     "play": "Play",
     "disableLoop": "Disable loop",

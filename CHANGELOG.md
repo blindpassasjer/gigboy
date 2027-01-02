@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Fixed
+- Guitar tabs in a song moved down showed 0 for every note that fell below the open string, which was the wrong note. The
+  whole tab is now shown an octave higher instead, with the same fingering, and plays back that way too.
+- Strings in a tab no longer slip out of line when moving the song takes a fret from one digit to two, or back.
+
 ## [0.7.14] - 2027-01-02
 
 ### Added

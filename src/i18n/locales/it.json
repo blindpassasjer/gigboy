@@ -841,6 +841,9 @@
     "holdSeconds_many": "{{count}} s"
   },
   "tabs": {
+    "octavesHigher_one": "Mostrata un'ottava sopra",
+    "octavesHigher_many": "Mostrata {{count}} ottave sopra",
+    "octavesHigher_other": "Mostrata {{count}} ottave sopra",
     "stop": "Ferma",
     "play": "Riproduci",
     "disableLoop": "Disattiva loop",

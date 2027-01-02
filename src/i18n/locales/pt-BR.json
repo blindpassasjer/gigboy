@@ -840,6 +840,9 @@
     "holdSeconds_many": "{{count}} s"
   },
   "tabs": {
+    "octavesHigher_one": "Mostrada uma oitava acima",
+    "octavesHigher_many": "Mostrada {{count}} oitavas acima",
+    "octavesHigher_other": "Mostrada {{count}} oitavas acima",
     "stop": "Parar",
     "play": "Tocar",
     "disableLoop": "Desativar repetição",

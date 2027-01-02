@@ -823,6 +823,8 @@
     "holdSeconds_other": "{{count}} s"
   },
   "tabs": {
+    "octavesHigher_one": "Vist en oktav høyere",
+    "octavesHigher_other": "Vist {{count}} oktaver høyere",
     "stop": "Stopp",
     "play": "Spill av",
     "disableLoop": "Slå av løkke",

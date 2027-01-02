@@ -126,30 +126,37 @@ describe('parseTabLines', () => {
 });
 
 describe('transposeTabLines', () => {
+  const moved = (lines: string[], semitones: number) => transposeTabLines(lines, semitones).lines;
+
   it('returns lines unchanged when semitones is 0', () => {
     const lines = ['e|--0--2--|', 'B|--------|'];
-    expect(transposeTabLines(lines, 0)).toBe(lines);
+    expect(moved(lines, 0)).toBe(lines);
   });
 
-  it('shifts fret numbers up by semitones', () => {
-    expect(transposeTabLines(['e|--0--2--|'], 2)).toEqual(['e|--2--4--|']);
+  it('shifts fret numbers up and down', () => {
+    expect(moved(['e|--0--2--|'], 2)).toEqual(['e|--2--4--|']);
+    expect(transposeTabLines(['e|--5--7--|'], -3)).toEqual({ lines: ['e|--2--4--|'], octaves: 0 });
+    expect(moved(['e|--12--|'], 2)).toEqual(['e|--14--|']);
   });
 
-  it('shifts fret numbers down by semitones', () => {
-    expect(transposeTabLines(['e|--5--7--|'], -3)).toEqual(['e|--2--4--|']);
+  it('goes up an octave when a note would fall below the open string', () => {
+    expect(transposeTabLines(['e|--3--0--2--|', 'B|--5--------|'], -2)).toEqual({
+      lines: ['e|--13-10-12-|', 'B|--15-------|'],
+      octaves: 1,
+    });
+    // A capo on top of a lowered key can take more than one.
+    expect(transposeTabLines(['e|--0--|'], -14)).toEqual({ lines: ['e|--10-|'], octaves: 2 });
   });
 
-  it('clamps transposed frets at 0', () => {
-    expect(transposeTabLines(['e|--0--2--|'], -3)).toEqual(['e|--0--0--|']);
+  it('keeps the strings lined up when a fret gets wider or narrower', () => {
+    expect(moved(['e|-0h2-|', 'B|---1-|'], 10)).toEqual(['e|-10h12|', 'B|----11|']);
+    expect(moved(['e|-9---|', 'B|---7-|'], 2)).toEqual(['e|-11--|', 'B|---9-|']);
+    expect(moved(['e|-10--3-|', 'B|-0---3-|'], -1).map((line) => line.length)).toEqual([10, 10]);
+    expect(moved(['e|-12-|', 'B|-10-|'], -3)).toEqual(['e|-9--|', 'B|-7--|']);
   });
 
-  it('handles two-digit frets', () => {
-    expect(transposeTabLines(['e|--12--|'], 2)).toEqual(['e|--14--|']);
-  });
-
-  it('preserves string labels and dashes', () => {
-    const lines = ['e|--0--|', 'B|--1--|', 'G|-----|'];
-    expect(transposeTabLines(lines, 2)).toEqual(['e|--2--|', 'B|--3--|', 'G|-----|']);
+  it('leaves remarks between the strings alone', () => {
+    expect(moved(['  play x2', 'e|--3--|', '', 'B|--3--|'], -2)).toEqual(['  play x2', 'e|--1--|', '', 'B|--1--|']);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Pencil, Play, Repeat, Square } from 'lucide-react';
 import { playTab, stopPlayback, preloadSampler } from '../lib/midiPlayer';
 import { transposeTabLines } from '../utils/tabParser';
@@ -33,6 +33,9 @@ export default function TabDisplay({
   const { t } = useTranslation();
   useEffect(() => { void preloadSampler(); }, []);
 
+  const moved = useMemo(() => transposeTabLines(tabLines, transpose - capo), [tabLines, transpose, capo]);
+  const { octaves } = moved;
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLooping, setIsLooping] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -41,7 +44,7 @@ export default function TabDisplay({
   const playRef = useRef<() => Promise<void>>();
 
   const startOnce = useCallback(async () => {
-    const durationMs = await playTab(tabLines, bpm, transpose);
+    const durationMs = await playTab(tabLines, bpm, transpose + octaves * 12);
     if (durationMs > 0) {
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
@@ -54,7 +57,7 @@ export default function TabDisplay({
     } else {
       setIsPlaying(false);
     }
-  }, [tabLines, transpose, bpm]);
+  }, [tabLines, transpose, octaves, bpm]);
 
   playRef.current = startOnce;
 
@@ -79,14 +82,14 @@ export default function TabDisplay({
     isLoopingRef.current = next;
   }
 
-  const displayTabLines = transposeTabLines(tabLines, transpose - capo);
-  const split = displayTabLines.map(extractLinePrefix);
+  const split = moved.lines.map(extractLinePrefix);
   const contents = split.map(({ content }) => content);
   const maxContentLength = contents.reduce((max, c) => Math.max(max, c.length), 0);
   const displayLines = split.map(({ prefix, content }) => `${prefix}${content.padEnd(maxContentLength, '-')}`);
 
   return (
     <div className="tab-block">
+      {octaves > 0 && <p className="tab-octave">{t('tabs.octavesHigher', { count: octaves })}</p>}
       <pre className="tab-content">
         {displayLines.join('\n')}
       </pre>
