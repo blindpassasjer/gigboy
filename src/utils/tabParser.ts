@@ -118,16 +118,77 @@ export function parseTabLines(tabLines: string[]): TabNoteEvent[] {
   return allEvents;
 }
 
+const STRING_LABEL_RE = /^[eEbBgGdDaA]\s*[|:]/;
+
 /**
- * Transpose the fret numbers in tab lines by the given number of semitones.
- * Non-numeric characters (dashes, bars, string labels) are preserved unchanged.
- * Fret values are clamped at 0 to avoid negative fret numbers.
+ * Moves the frets of a tab by a number of semitones. When that would put a note below its open
+ * string, the whole tab goes up by as many octaves as it takes: the same notes and fingering,
+ * higher up the neck. Strings stay lined up when a fret gets a digit more or less.
  */
-export function transposeTabLines(tabLines: string[], semitones: number): string[] {
-  if (semitones === 0) return tabLines;
-  return tabLines.map(line =>
-    line.replace(/\d+/g, (match) => String(Math.max(0, parseInt(match, 10) + semitones))),
-  );
+export function transposeTabLines(tabLines: string[], semitones: number): { lines: string[]; octaves: number } {
+  if (semitones === 0) return { lines: tabLines, octaves: 0 };
+
+  // Without any string names, every line is taken for a string; with them, the rest is remarks.
+  const labelled = tabLines.some((line) => STRING_LABEL_RE.test(line));
+  const isString = (line: string) => !labelled || STRING_LABEL_RE.test(line);
+  const frets = tabLines.filter(isString).flatMap((line) => line.match(/\d+/g) ?? []).map(Number);
+  const octaves = frets.length > 0 ? Math.max(0, Math.ceil(-(Math.min(...frets) + semitones) / 12)) : 0;
+  const shift = semitones + octaves * 12;
+
+  const lines: string[] = [];
+  let section: string[] = [];
+  const flush = () => {
+    lines.push(...moveFrets(section, shift, isString));
+    section = [];
+  };
+  for (const line of tabLines) {
+    if (line.trim()) section.push(line);
+    else {
+      flush();
+      lines.push(line);
+    }
+  }
+  flush();
+  return { lines, octaves };
+}
+
+/** Adds `shift` to every fret of strings written under each other. */
+function moveFrets(section: string[], shift: number, isString: (line: string) => boolean): string[] {
+  // One cell per column; a fret sits in its first column, and its other columns are empty.
+  const cells = section.map((line) => [...line]);
+  /** How many characters wider the frets that end in a column have become. */
+  const grown = new Map<number, number>();
+  const ends = section.map(() => new Map<number, number>());
+  section.forEach((line, row) => {
+    if (!isString(line)) return;
+    for (const match of line.matchAll(/\d+/g)) {
+      const [old] = match;
+      const moved = String(Number(old) + shift);
+      const end = match.index + old.length - 1;
+      cells[row].fill('', match.index, end + 1);
+      cells[row][match.index] = moved.padEnd(old.length, '-');
+      const extra = Math.max(0, moved.length - old.length);
+      ends[row].set(end, extra);
+      if (extra > 0) grown.set(end, Math.max(grown.get(end) ?? 0, extra));
+    }
+  });
+
+  for (const [column, extra] of grown) {
+    // A wider fret takes the dash after it, which leaves the timing as written, or makes room
+    // on every string when there's none to spare.
+    const hasRoom = extra === 1 && section.every((line, row) => (
+      !ends[row].get(column) || (line[column + 1] === '-' && !/\d/.test(line[column + 2] ?? ''))
+    ));
+    section.forEach((line, row) => {
+      const own = ends[row].get(column) ?? 0;
+      if (hasRoom) {
+        if (own) cells[row][column + 1] = '';
+      } else if (column < line.length) {
+        cells[row][column] += (/\s/.test(line[column]) ? ' ' : '-').repeat(extra - own);
+      }
+    });
+  }
+  return cells.map((row) => row.join(''));
 }
 
 const TAB_START_RE = /^\{(?:start_of_tab|sot)\s*(?::[^}]*)?\}$/i;

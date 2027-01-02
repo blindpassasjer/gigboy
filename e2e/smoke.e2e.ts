@@ -363,3 +363,15 @@ test('a capo changes nothing until it moves the song for the band', async ({ pag
   await expect(badge).toHaveText('C');
   await expect(chart).toContainText('Am');
 });
+
+test('a tab goes up an octave when the song is moved below the open strings', async ({ page }) => {
+  await page.getByText('Danny Boy').first().click();
+  const tab = page.locator('.tab-content').first();
+  await expect(tab).toContainText('A|3');
+  await expect(page.getByText('Shown an octave higher')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Transpose down' }).click();
+  await expect(page.getByText('Shown an octave higher').first()).toBeVisible();
+  await expect(tab).toContainText('A|14');
+  const widths = (await tab.innerText()).trimEnd().split('\n').map((line) => line.length);
+  expect(new Set(widths).size).toBe(1);
+});

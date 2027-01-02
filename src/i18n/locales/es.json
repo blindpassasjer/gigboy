@@ -840,6 +840,9 @@
     "holdSeconds_many": "{{count}} s"
   },
   "tabs": {
+    "octavesHigher_one": "Se muestra una octava más aguda",
+    "octavesHigher_many": "Se muestra {{count}} octavas más aguda",
+    "octavesHigher_other": "Se muestra {{count}} octavas más aguda",
     "stop": "Detener",
     "play": "Reproducir",
     "disableLoop": "Desactivar bucle",
