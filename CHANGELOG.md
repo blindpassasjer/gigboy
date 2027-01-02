@@ -8,13 +8,16 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.14] - 2027-01-02
+
 ### Added
 - **Capo moves the song**, a tick box by My capo on the song page. Ticked, your capo moves the song for the whole band and
   you keep the chords you play: with the song in C and your capo on 2, you still see C and everyone else sees D. Your tabs
   stay as written too, with the frets counted from the capo.
 
 ### Changed
-- On its own, My capo no longer changes your chords. It used to turn them into the shapes played above the capo.
+- On its own, My capo no longer changes your chords. It used to turn them into the shapes played above the capo. If you
+  already had a capo set on a song, its chords go back to how they're written, in the band's key.
 
 ### Fixed
 - Once the band's key had been moved, the key badge on the song page, the song cards, the key filter and printed setlists
