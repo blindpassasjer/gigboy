@@ -1,7 +1,7 @@
 import i18n from '../i18n';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   RotateCcw,
   ListPlus,
@@ -106,7 +106,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   } = useBands();
   const bandSongLists = bandSongListsByBandId[bandId] ?? [];
   const bandSetlists = bandSetlistsByBandId[bandId] ?? [];
-  const { user } = useAuth();
+  const { user, updatePreferences } = useAuth();
   // Personal: bandmates play different instruments, so it's a profile preference. Null = none.
   const chordInstrument: DiagramInstrument | null = chordDiagramInstrument(user?.preferences);
   const chordNotation: ChordNotation = chordNotationPreference(user?.preferences);
@@ -121,11 +121,21 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const [capo, saveCapo] = useMyCapo(bandId, song.id);
   // A horn player has no capo: their instrument's key moves the chords instead, the other way.
   const instrumentKey = instrumentKeyOption(user?.preferences);
-  const chordCapo = instrumentKey.reads > 0 ? -instrumentKey.reads : capo;
+  // The checkbox moves the chords at once; the account is saved behind it.
+  const [savingReading, setSavingReading] = useState<boolean | null>(null);
+  const reading = savingReading ?? user?.preferences?.showInstrumentKey !== false;
+  const chordCapo = instrumentKey.reads > 0 ? (reading ? -instrumentKey.reads : 0) : capo;
   async function setTranspose(next: number) {
     const err = await saveBandSongTranspose(bandId, song.id, next);
     if (err) toast.error(t('songView.updateKeyFailed', { error: err }));
   }
+  async function setReading(next: boolean) {
+    setSavingReading(next);
+    const err = await updatePreferences({ showInstrumentKey: next });
+    setSavingReading(null);
+    if (err) toast.error(err);
+  }
+
   async function setCapo(next: number) {
     const err = await saveCapo(next);
     if (err) toast.error(t('songView.updateCapoFailed', { error: err }));
@@ -578,15 +588,23 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
                 {instrumentKey.reads > 0 ? (
                   <div className="song-tool song-tool--stepper">
-                    <Link
-                      to="/profile"
-                      className="key-stepper key-stepper--readout"
+                    <label
+                      className={`key-stepper key-stepper--readout${reading ? '' : ' key-stepper--off'}`}
                       title={t('songView.youReadHint', { key: instrumentKey.label })}
                     >
-                      <span className="key-stepper-value">
-                        <b>{song.key ? transposeKey(song.key, transpose + instrumentKey.reads) : `+${instrumentKey.reads}`}</b>
-                      </span>
-                    </Link>
+                      <input
+                        type="checkbox"
+                        checked={reading}
+                        disabled={savingReading !== null}
+                        onChange={(e) => { void setReading(e.target.checked); }}
+                        aria-label={t('songView.youReadCaption', { key: instrumentKey.label })}
+                      />
+                      <b>
+                        {!reading
+                          ? t('songView.capoOff')
+                          : song.key ? transposeKey(song.key, transpose + instrumentKey.reads) : `+${instrumentKey.reads}`}
+                      </b>
+                    </label>
                     <span className="song-tool-caption">{t('songView.youReadCaption', { key: instrumentKey.label })}</span>
                   </div>
                 ) : (

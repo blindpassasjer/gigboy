@@ -112,7 +112,7 @@ export default function ProfilePreferences() {
                 disabled={saving}
                 className={`instrument-toggle-btn${instrumentKey === option.value ? ' instrument-toggle-btn--active' : ''}`}
                 onClick={() => {
-                  if (option.value !== instrumentKey) void save({ instrumentKey: option.value });
+                  if (option.value !== instrumentKey) void save({ instrumentKey: option.value, showInstrumentKey: true });
                 }}
               >
                 {option.label}

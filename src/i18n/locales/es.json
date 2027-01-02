@@ -436,7 +436,7 @@
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Bajar cejilla",
     "youReadCaption": "Tú lees ({{key}})",
-    "youReadHint": "El tono como lo lees tú: tu instrumento está en {{key}}. Cámbialo en las preferencias.",
+    "youReadHint": "Tu instrumento está en {{key}}. Desmarca para ver los acordes de la banda. Cambia de instrumento en las preferencias.",
     "myCapoCaption": "Mi cejilla",
     "capoOff": "No",
     "increaseCapo": "Subir cejilla",

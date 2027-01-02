@@ -20,6 +20,8 @@ export interface UserPreferences {
   chordNotation?: ChordNameChoice;
   /** Shows chords and keys as this member's instrument reads them. Default C, as written. */
   instrumentKey?: InstrumentKey;
+  /** Off: shows the band's chords for now, without forgetting `instrumentKey`. Default on. */
+  showInstrumentKey?: boolean;
   /** Colour of beat one in the concert-mode beat flash. 'accent' = same as the other beats. */
   concertDownbeatColor?: DownbeatColor;
   /** Whether tapping the chart turns pages in concert mode's page mode. Default on. */
@@ -48,6 +50,7 @@ export function sanitizeUserPreferences(input: unknown): UserPreferences {
     && (INSTRUMENT_KEYS as readonly string[]).includes(raw.instrumentKey)) {
     prefs.instrumentKey = raw.instrumentKey as InstrumentKey;
   }
+  if (typeof raw.showInstrumentKey === 'boolean') prefs.showInstrumentKey = raw.showInstrumentKey;
   if (typeof raw.concertTapToNavigate === 'boolean') prefs.concertTapToNavigate = raw.concertTapToNavigate;
   if (typeof raw.concertShowNavButtons === 'boolean') prefs.concertShowNavButtons = raw.concertShowNavButtons;
   return prefs;

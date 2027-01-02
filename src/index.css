@@ -1979,10 +1979,20 @@ input, select, textarea { font: inherit; color: var(--text); }
   font-weight: 600;
   color: var(--accent);
 }
-/* What a horn player reads, in place of the capo: no − and +, and a link to the setting. */
-.key-stepper--readout { justify-content: center; text-decoration: none; }
-.key-stepper--readout .key-stepper-value { border-inline: 0; }
+/* What a horn player reads, in place of the capo: a checkbox that switches it on and off. */
+.key-stepper--readout {
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 6.5rem;
+  padding-inline: .75rem;
+  cursor: pointer;
+}
+.key-stepper--readout input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: inherit; }
+.key-stepper--readout b { font-size: var(--text-base); color: var(--text); }
+.key-stepper--readout.key-stepper--off b { font-weight: 500; color: var(--muted); }
 .key-stepper--readout:hover { background: var(--chord-bg); }
+.key-stepper--readout:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .key-stepper--changed { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .key-stepper--changed .key-stepper-value { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
 
