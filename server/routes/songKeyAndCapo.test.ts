@@ -101,12 +101,22 @@ describe('band key', () => {
 
 describe('member capo', () => {
   it('belongs to the member who set it, viewers included', async () => {
-    expect((await call('GET', CAPO, 'viewer')).json).toEqual({ capo: 0 });
-    expect((await call('PUT', CAPO, 'viewer', { capo: 3 })).json).toEqual({ capo: 3 });
-    expect((await call('GET', CAPO, 'viewer')).json).toEqual({ capo: 3 });
-    expect((await call('GET', CAPO, 'editor')).json).toEqual({ capo: 0 });
-    expect((await call('GET', '/api/bands/b1/song-prefs', 'viewer')).json).toEqual({ capos: { song1: 3 } });
-    expect((await call('GET', '/api/bands/b1/song-prefs', 'editor')).json).toEqual({ capos: {} });
+    const unticked = { movesSong: false, movedFrom: 0 };
+    expect((await call('GET', CAPO, 'viewer')).json).toEqual({ capo: 0, ...unticked });
+    expect((await call('PUT', CAPO, 'viewer', { capo: 3 })).json).toEqual({ capo: 3, ...unticked });
+    expect((await call('GET', CAPO, 'viewer')).json).toEqual({ capo: 3, ...unticked });
+    expect((await call('GET', CAPO, 'editor')).json).toEqual({ capo: 0, ...unticked });
+    expect((await call('GET', '/api/bands/b1/song-prefs', 'viewer')).json).toEqual({ capos: { song1: 3 }, moving: [] });
+    expect((await call('GET', '/api/bands/b1/song-prefs', 'editor')).json).toEqual({ capos: {}, moving: [] });
+  });
+
+  it('remembers whether it moves the song, also when an older app saves only the fret', async () => {
+    const moving = { capo: 2, movesSong: true, movedFrom: -1 };
+    expect((await call('PUT', CAPO, 'editor', moving)).json).toEqual(moving);
+    expect((await call('GET', '/api/bands/b1/song-prefs', 'editor')).json).toEqual({ capos: { song1: 2 }, moving: ['song1'] });
+    expect((await call('PUT', CAPO, 'editor', { capo: 1 })).json).toEqual({ ...moving, capo: 1 });
+    expect((await call('PUT', CAPO, 'editor', { capo: 0, movesSong: false, movedFrom: 0 })).json)
+      .toEqual({ capo: 0, movesSong: false, movedFrom: 0 });
   });
 
   it('refuses outsiders and bad values', async () => {
@@ -116,7 +126,8 @@ describe('member capo', () => {
   });
 
   it('is not a personal transpose left from before', async () => {
-    await h.query(`INSERT INTO song_member_prefs (song_id, user_id, band_id, transpose) VALUES ('song1', 'editor', 'b1', 5)`);
-    expect((await call('GET', '/api/bands/b1/song-prefs', 'editor')).json).toEqual({ capos: {} });
+    await h.query(`INSERT INTO song_member_prefs (song_id, user_id, band_id, transpose) VALUES ('song1', 'editor', 'b1', 5)
+      ON CONFLICT (song_id, user_id) DO UPDATE SET transpose = 5`);
+    expect((await call('GET', '/api/bands/b1/song-prefs', 'editor')).json).toEqual({ capos: {}, moving: [] });
   });
 });

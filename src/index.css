@@ -2004,7 +2004,8 @@ input, select, textarea { font: inherit; color: var(--text); }
   align-items: flex-start;
   gap: var(--space-sm);
 }
-.song-tools-steppers { display: flex; gap: var(--space-sm); }
+.song-tools-steppers { display: grid; grid-template-columns: auto auto; justify-content: start; gap: var(--space-2xs) var(--space-sm); }
+.song-tools-capo-moves { grid-column: 1 / -1; justify-self: end; min-height: 2rem; }
 /* Every tool gets the same width, so the squares sit evenly spaced however long their names
    are; a longer name wraps under its own button. */
 .song-tools-icons {
@@ -2118,7 +2119,8 @@ input, select, textarea { font: inherit; color: var(--text); }
 @container (max-width: 480px) {
   .song-tools-steppers,
   .song-tools-icons { flex-basis: 100%; }
-  .song-tools-steppers .song-tool { flex: 1; min-width: 0; align-items: stretch; }
+  .song-tools-steppers { grid-template-columns: 1fr 1fr; row-gap: 0; }
+  .song-tools-steppers .song-tool { min-width: 0; align-items: stretch; }
   .song-tools-steppers .key-stepper { width: 100%; }
   .song-tools-steppers .key-stepper-value { flex: 1; min-width: 0; }
   .song-tools-steppers .song-tool-caption { align-self: center; }

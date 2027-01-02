@@ -295,3 +295,8 @@ export function transposeKey(key: string, semitones: number): string {
   if (semitones === 0) return written;
   return transposeChord(written.replace(/^[a-h]/, (note) => note.toUpperCase()).replace(/^H/, 'B'), semitones);
 }
+
+/** The key the band plays a song in: the one it's written in, moved by the band's transpose. */
+export function bandKey(song: { key?: string; preferredTranspose?: number }): string {
+  return song.key?.trim() ? transposeKey(song.key, song.preferredTranspose ?? 0) : '';
+}

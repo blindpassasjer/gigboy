@@ -1,3 +1,4 @@
+import { bandKey } from './chordParser';
 import type { Song } from '../types';
 import type { SongBadgeCounts } from '../hooks/useSongListBadges';
 import { extractTabBlocks } from './tabParser';
@@ -112,7 +113,7 @@ export function matchesSongFilters(song: Song, filters: SongFilters, counts?: So
     return false;
   }
   if (filters.keys.length > 0) {
-    const key = normalizeKey(song.key);
+    const key = normalizeKey(bandKey(song));
     if (!key || !filters.keys.includes(key)) return false;
   }
   if (filters.bpm.length > 0) {
@@ -174,7 +175,7 @@ export interface SongFilterOptions {
 /** Options for the filter chips, derived from the songs actually in the list. */
 export function getFilterOptions(songs: Song[], languageLabel: (code: string) => string = (c) => c): SongFilterOptions {
   const languages = [...new Set(songs.flatMap(songLanguages))].sort((a, b) => languageLabel(a).localeCompare(languageLabel(b)));
-  const keys = [...new Set(songs.map((s) => normalizeKey(s.key)).filter((k): k is string => Boolean(k)))].sort(compareKeys);
+  const keys = [...new Set(songs.map((s) => normalizeKey(bandKey(s))).filter((k): k is string => Boolean(k)))].sort(compareKeys);
   const byArtist = new Map<string, ArtistOption>();
   for (const song of songs) {
     const key = normalizeArtist(song.artist);

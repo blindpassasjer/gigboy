@@ -321,3 +321,41 @@ test('a horn player reads their own chords on the song page and in concert mode'
   await concert.click();
   await expect(page.getByText('Bm', { exact: true }).first()).toBeVisible();
 });
+
+test('a capo changes nothing until it moves the song for the band', async ({ page }) => {
+  await page.getByText('Danny Boy').first().click();
+  const chart = page.locator('.song-view-body');
+  const key = page.locator('.key-stepper').first();
+  const badge = page.locator('.song-meta-badge--key');
+  const moves = page.getByRole('checkbox', { name: 'Capo moves the song' });
+  const concert = page.getByRole('button', { name: 'Open in concert mode' });
+  const up = page.getByRole('button', { name: 'Increase capo' });
+  const down = page.getByRole('button', { name: 'Decrease capo' });
+  // The chart is in C, with an Am.
+  await expect(moves).not.toBeChecked();
+  await up.click();
+  await up.click();
+  await expect(badge).toHaveText('C');
+  await expect(chart).toContainText('Am');
+  await concert.click();
+  await expect(page.getByText('Capo 2').first()).toBeVisible();
+  await expect(page.getByText('Am', { exact: true }).first()).toBeVisible();
+  await page.goBack();
+
+  // Ticked, the band moves up to D and this player's chords stay, also in concert mode.
+  await moves.click();
+  await expect(key).toContainText('D');
+  await expect(badge).toHaveText('D');
+  await expect(chart).toContainText('Am');
+  await page.reload();
+  await expect(moves).toBeChecked();
+  await expect(chart).toContainText('Am');
+  await concert.click();
+  await expect(page.getByText('Am', { exact: true }).first()).toBeVisible();
+  await page.goBack();
+
+  await down.click();
+  await down.click();
+  await expect(badge).toHaveText('C');
+  await expect(chart).toContainText('Am');
+});

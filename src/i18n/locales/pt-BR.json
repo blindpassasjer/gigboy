@@ -439,6 +439,8 @@
     "youReadHint": "Seu instrumento é em {{key}}. Desmarque para ver os acordes da banda. Mude de instrumento nas preferências.",
     "myCapoCaption": "Meu capotraste",
     "capoOff": "Sem",
+    "capoMovesSong": "O capotraste move a música",
+    "capoMovesSongHint": "Marcado: seu capotraste muda o tom da banda e você mantém seus acordes. Desmarcado: seu capotraste não muda nem o tom nem os acordes.",
     "increaseCapo": "Aumentar capotraste",
     "openConcertMode": "Abrir no modo show",
     "hideTuner": "Ocultar afinador",

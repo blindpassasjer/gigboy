@@ -3,6 +3,7 @@ import { Gauge, KeyRound, StickyNote, Paperclip, Mic, Calendar, Clock, Guitar, M
 import type { Song } from '../types';
 import type { SongBadgeCounts } from '../hooks/useSongListBadges';
 import { formatDuration } from '../utils/duration';
+import { bandKey } from '../utils/chordParser';
 import { extractTabBlocks } from '../utils/tabParser';
 import { useTranslation } from 'react-i18next';
 import TempoPulse from './TempoPulse';
@@ -24,17 +25,19 @@ export default function SongMetaBadges({ song, counts, pulseTempo = false, showT
   // A feel is only worth a badge when it isn't the ordinary one.
   const time = showTime ? [song.timeSignature, song.feel && t(`feel.${song.feel}`)].filter(Boolean).join(' · ') : '';
 
+  const key = bandKey(song);
+
   const hasAny =
-    hasTabs || time || song.tempo || song.key || song.date || song.durationSeconds
+    hasTabs || time || song.tempo || key || song.date || song.durationSeconds
     || (counts && (counts.notes > 0 || counts.attachments > 0 || counts.recordings > 0));
 
   if (!hasAny) return null;
 
   return (
     <>
-      {song.key && (
-        <span className="song-meta-badge song-meta-badge--key" title={t('songMeta.key', { key: song.key })}>
-          <KeyRound size={11} /> {song.key}
+      {key && (
+        <span className="song-meta-badge song-meta-badge--key" title={t('songMeta.key', { key })}>
+          <KeyRound size={11} /> {key}
         </span>
       )}
       {hasTabs && (

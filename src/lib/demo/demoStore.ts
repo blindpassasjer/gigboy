@@ -1,3 +1,4 @@
+import { NO_CAPO, type MyCapo } from '../../utils/capo';
 import i18n from '../../i18n';
 import type {
   Band,
@@ -115,6 +116,8 @@ interface DemoState {
   handNotes: Record<string, LyricNoteDocument[]>;
   /** The demo user's own capo per song, keyed by song id. Absent in older saved demos. */
   songCapo?: Record<string, number>;
+  /** Whether those capos move the song, keyed by song id. Absent in older saved demos. */
+  songCapoMoves?: Record<string, Omit<MyCapo, 'fret'>>;
   /** Per-band chord voicing overrides. */
   chordVoicings: Array<{ instrument: 'guitar' | 'ukulele'; chordName: string; frets: number[] }>;
   /** Append-only song edit history, keyed by song id (newest last). */
@@ -1359,21 +1362,23 @@ export function deleteRecordingComment(recordingId: string, commentId: string): 
 
 // ---- Per-member capo and the band's transpose ----
 
-export function getSongCapo(bandId: string, songId: string): number {
+export function getSongCapo(bandId: string, songId: string): MyCapo {
   assertBand(bandId);
-  return state.songCapo?.[songId] ?? 0;
+  return { ...NO_CAPO, ...state.songCapoMoves?.[songId], fret: state.songCapo?.[songId] ?? 0 };
 }
 
-export function setSongCapo(bandId: string, songId: string, capo: number): number {
+export function setSongCapo(bandId: string, songId: string, capo: MyCapo): MyCapo {
   assertBand(bandId);
-  state.songCapo = { ...state.songCapo, [songId]: capo };
+  const { fret, ...moves } = capo;
+  state.songCapo = { ...state.songCapo, [songId]: fret };
+  state.songCapoMoves = { ...state.songCapoMoves, [songId]: moves };
   persist();
   return capo;
 }
 
-export function listBandCapos(bandId: string): Record<string, number> {
+export function listBandCapos(bandId: string): Record<string, MyCapo> {
   assertBand(bandId);
-  return { ...(state.songCapo ?? {}) };
+  return Object.fromEntries(Object.keys(state.songCapo ?? {}).map((songId) => [songId, getSongCapo(bandId, songId)]));
 }
 
 export function setBandTranspose(bandId: string, songId: string, transpose: number): number {

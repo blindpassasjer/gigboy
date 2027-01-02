@@ -41,6 +41,7 @@ import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { useSongRecordings } from '../hooks/useSongRecordings';
 import { useSongAttachments } from '../hooks/useSongAttachments';
 import { useMyCapo } from '../hooks/useMyCapo';
+import { capoShift, setCapoMovesSong, stepCapo, type CapoChange } from '../utils/capo';
 import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
 import SongHistoryPanel from './SongHistoryPanel';
 import { buildSongSurfaceStyle } from '../utils/songColorStyles';
@@ -116,15 +117,19 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const canEditBand = !user || !band ? true : band.memberRoles?.[user.id] !== 'viewer';
 
   // The key is the band's: moving it here moves it for everyone. The capo is this member's
-  // own, and turns the chords into the shapes they play above it.
+  // own: it changes nothing, or takes the key along while their chords stay.
   const transpose = song.preferredTranspose ?? 0;
-  const [capo, saveCapo] = useMyCapo(bandId, song.id);
+  const [myCapo, saveCapo] = useMyCapo(bandId, song.id);
+  const capo = myCapo.fret;
+  const capoDown = stepCapo(myCapo, transpose, -1, canEditBand);
+  const capoUp = stepCapo(myCapo, transpose, 1, canEditBand);
+  const capoMovesToggled = setCapoMovesSong(myCapo, transpose, !myCapo.movesSong);
   // A horn player has no capo: their instrument's key moves the chords instead, the other way.
   const instrumentKey = instrumentKeyOption(user?.preferences);
   // The checkbox moves the chords at once; the account is saved behind it.
   const [savingReading, setSavingReading] = useState<boolean | null>(null);
   const reading = savingReading ?? user?.preferences?.showInstrumentKey !== false;
-  const chordCapo = instrumentKey.reads > 0 ? (reading ? -instrumentKey.reads : 0) : capo;
+  const chordCapo = instrumentKey.reads > 0 ? (reading ? -instrumentKey.reads : 0) : capoShift(myCapo);
   async function setTranspose(next: number) {
     const err = await saveBandSongTranspose(bandId, song.id, next);
     if (err) toast.error(t('songView.updateKeyFailed', { error: err }));
@@ -136,9 +141,18 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     if (err) toast.error(err);
   }
 
-  async function setCapo(next: number) {
-    const err = await saveCapo(next);
+  async function changeCapo(next: CapoChange | null) {
+    if (!next) return;
+    const savingKey = next.transpose === transpose ? null : setTranspose(next.transpose);
+    const err = await saveCapo(next.capo);
     if (err) toast.error(t('songView.updateCapoFailed', { error: err }));
+    await savingKey;
+  }
+
+  function resetKey() {
+    // A capo that moved the song comes off with it, so the chart is the original again.
+    if (myCapo.movesSong && capo > 0) void changeCapo({ capo: { ...myCapo, fret: 0 }, transpose: 0 });
+    else void setTranspose(0);
   }
 
   const chordVoicings = useBandChordVoicings(bandId, canEditBand);
@@ -573,7 +587,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   {canResetTranspose ? (
                     <button
                       type="button"
-                      onClick={() => { void setTranspose(0); }}
+                      onClick={resetKey}
                       aria-label={t('songView.resetToOriginalKey')}
                       title={t('songView.resetToOriginalKey')}
                       className="song-tool-caption key-stepper-reset"
@@ -613,8 +627,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                       <button
                         type="button"
                         className="key-stepper-btn"
-                        onClick={() => { void setCapo(Math.max(0, capo - 1)); }}
-                        disabled={capo <= 0}
+                        onClick={() => { void changeCapo(capoDown); }}
+                        disabled={!capoDown}
                         aria-label={t('songView.decreaseCapo')}
                         title={t('songView.decreaseCapo')}
                       >
@@ -626,8 +640,8 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                       <button
                         type="button"
                         className="key-stepper-btn"
-                        onClick={() => { void setCapo(Math.min(12, capo + 1)); }}
-                        disabled={capo >= 12}
+                        onClick={() => { void changeCapo(capoUp); }}
+                        disabled={!capoUp}
                         aria-label={t('songView.increaseCapo')}
                         title={t('songView.increaseCapo')}
                       >
@@ -636,6 +650,17 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                     </div>
                     <span className="song-tool-caption">{t('songView.myCapoCaption')}</span>
                   </div>
+                )}
+                {canEditBand && instrumentKey.reads === 0 && (
+                  <label className="toggle-label song-tools-capo-moves" title={t('songView.capoMovesSongHint')}>
+                    <input
+                      type="checkbox"
+                      checked={myCapo.movesSong}
+                      disabled={!capoMovesToggled}
+                      onChange={() => { void changeCapo(capoMovesToggled); }}
+                    />
+                    {t('songView.capoMovesSong')}
+                  </label>
                 )}
               </div>
 

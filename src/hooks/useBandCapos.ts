@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { loadBandCapos } from '../lib/songMemberPrefs';
+import { loadBandCapos, type BandCapos } from '../lib/songMemberPrefs';
 
 /**
- * The current user's own capo (fret) for every song in a band, keyed by song id. Loaded once per band; empty object until it resolves (and on failure).
+ * The current user's own capo for every song in a band, keyed by song id. Loaded once per band; empty object until it resolves (and on failure).
  */
-export function useBandCapos(bandId: string | null | undefined): Record<string, number> {
-  const [prefs, setPrefs] = useState<Record<string, number>>({});
+export function useBandCapos(bandId: string | null | undefined): BandCapos {
+  const [prefs, setPrefs] = useState<BandCapos>({});
 
   useEffect(() => {
     if (!bandId) {

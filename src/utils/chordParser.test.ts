@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertChordNotation, lineHasChords, parseChordPro, replaceChordOccurrence, transposeChord, transposeKey } from './chordParser';
+import { bandKey, convertChordNotation, lineHasChords, parseChordPro, replaceChordOccurrence, transposeChord, transposeKey } from './chordParser';
 
 describe('transposeChord', () => {
   it.each([
@@ -26,6 +26,14 @@ describe('transposeChord', () => {
     expect(transposeChord(chord, semitones)).toBe(expected));
 
   it('leaves a chord as written when nothing is transposed', () => expect(transposeChord('B♭', 0)).toBe('B♭'));
+});
+
+describe('bandKey', () => {
+  it('is the written key moved by the band', () => {
+    expect(bandKey({ key: 'C', preferredTranspose: 2 })).toBe('D');
+    expect(bandKey({ key: 'Am' })).toBe('Am');
+    expect(bandKey({ preferredTranspose: 2 })).toBe('');
+  });
 });
 
 describe('transposeKey', () => {
