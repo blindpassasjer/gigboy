@@ -156,7 +156,8 @@ function LineRenderer({
     return <div className="chord-line chord-line--empty" data-line-id={line.lineId} />;
   }
 
-  // Tabs keep their fret numbers with a capo: some would land behind it.
+  // With a capo that moved the song, tabs stay as written too: their frets count from the capo.
+  // They're guitar tabs, so a horn player's key (below zero) leaves them alone.
   // Tabs and strumming patterns are for whoever plays the chords.
   if (line.type === 'tab') {
     if (!showChords) return null;
@@ -164,6 +165,7 @@ function LineRenderer({
       <TabDisplay
         tabLines={line.tabLines ?? []}
         transpose={transpose}
+        capo={Math.max(0, capo)}
         bpm={bpm}
         timeSignature={timeSignature}
       />

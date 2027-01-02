@@ -48,13 +48,19 @@ describe('ChordDisplay lyrics / chords visibility', () => {
     expect(container.querySelector('.section-label')?.textContent).toBe('Verse');
   });
 
-  it('shows the shapes above the capo, and leaves tab frets alone', () => {
-    const { container } = render(<ChordDisplay chordpro={SONG} transpose={2} capo={2} showLyrics={false} />);
-    expect(chords(container)).toBe('C G Am F');
-    cleanup();
-    const capoOnly = render(<ChordDisplay chordpro={SONG} capo={2} showLyrics={false} />).container;
-    expect(chords(capoOnly)).toBe('A# F Gm D#');
-    expect(capoOnly.querySelector('.tab-content')?.textContent).toContain('0');
+  it('keeps chords and tabs as written for a capo that moved the song', () => {
+    const song = `${SONG}\n{start_of_tab}\ne|--3--|\n{end_of_tab}`;
+    const tabs = (capo: number) => {
+      const { container } = render(<ChordDisplay chordpro={song} transpose={2} capo={capo} showLyrics={false} />);
+      const shown = [...container.querySelectorAll('.tab-content')].pop()?.textContent;
+      const names = chords(container);
+      cleanup();
+      return [names, shown];
+    };
+    expect(tabs(2)).toEqual(['C G Am F', expect.stringContaining('--3--')]);
+    expect(tabs(0)).toEqual(['D A Bm G', expect.stringContaining('--5--')]);
+    // A horn player's key moves their chords, not the guitar tab.
+    expect(tabs(-2)).toEqual(['E B C#m A', expect.stringContaining('--5--')]);
   });
 
   it('draws bars and repeat counts of a chords-only line in the chord row', () => {

@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 interface Props {
   tabLines: string[];
   transpose?: number;
+  /** Fret of a capo that moved the song: the frets shown count from it, and sound that much higher. */
+  capo?: number;
   bpm?: number;
   timeSignature?: string;
   showPlayback?: boolean;
@@ -23,6 +25,7 @@ function extractLinePrefix(line: string): { prefix: string; content: string } {
 export default function TabDisplay({
   tabLines,
   transpose = 0,
+  capo = 0,
   bpm = 120,
   showPlayback = true,
   onEdit,
@@ -76,7 +79,7 @@ export default function TabDisplay({
     isLoopingRef.current = next;
   }
 
-  const displayTabLines = transposeTabLines(tabLines, transpose);
+  const displayTabLines = transposeTabLines(tabLines, transpose - capo);
   const split = displayTabLines.map(extractLinePrefix);
   const contents = split.map(({ content }) => content);
   const maxContentLength = contents.reduce((max, c) => Math.max(max, c.length), 0);

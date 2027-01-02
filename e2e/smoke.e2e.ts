@@ -331,7 +331,9 @@ test('a capo changes nothing until it moves the song for the band', async ({ pag
   const concert = page.getByRole('button', { name: 'Open in concert mode' });
   const up = page.getByRole('button', { name: 'Increase capo' });
   const down = page.getByRole('button', { name: 'Decrease capo' });
-  // The chart is in C, with an Am.
+  // The chart is in C, with an Am. Its tab starts on fret 3 of the A string.
+  const tab = page.locator('.tab-content').first();
+  await expect(tab).toContainText('A|3');
   await expect(moves).not.toBeChecked();
   await up.click();
   await up.click();
@@ -347,10 +349,12 @@ test('a capo changes nothing until it moves the song for the band', async ({ pag
   await expect(key).toContainText('D');
   await expect(badge).toHaveText('D');
   await expect(chart).toContainText('Am');
+  await expect(tab).toContainText('A|3');
   await page.reload();
   await expect(moves).toBeChecked();
   await expect(chart).toContainText('Am');
   await concert.click();
+  await expect(tab).toContainText('A|3');
   await expect(page.getByText('Am', { exact: true }).first()).toBeVisible();
   await page.goBack();
 
