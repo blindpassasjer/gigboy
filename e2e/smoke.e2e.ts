@@ -333,6 +333,7 @@ test('a capo moves the song for the band, or only the chords of its player', asy
   await up.click();
   await up.click();
   await expect(key).toContainText('D');
+  await expect(page.locator('.song-meta-badge--key')).toHaveText('D');
   await expect(chart).toContainText('Am');
 
   await page.reload();

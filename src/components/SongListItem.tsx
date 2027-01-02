@@ -4,6 +4,7 @@ import { ListMinus, SquarePen, Trash2 } from 'lucide-react';
 import type { Song } from '../types';
 import type { SongBadgeCounts } from '../hooks/useSongListBadges';
 import { formatDuration } from '../utils/duration';
+import { bandKey } from '../utils/chordParser';
 import { useTranslation } from 'react-i18next';
 import LanguageBadge from './LanguageBadge';
 import SongMetaBadges from './SongMetaBadges';
@@ -83,6 +84,7 @@ export const SongRow = memo(function SongRow({ song, counts, pageState, canDelet
 export const SongPreviewCard = memo(function SongPreviewCard({ song, counts, pageState, canDelete, onDelete, onRemove }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const key = bandKey(song);
   const facts = [
     song.durationSeconds ? formatDuration(song.durationSeconds) : '',
     song.tempo ? `${song.tempo} ${t('songForm.bpm')}` : '',
@@ -91,12 +93,12 @@ export const SongPreviewCard = memo(function SongPreviewCard({ song, counts, pag
   return (
     <article className="song-preview-card">
       <Link to={`/songs/${song.id}`} state={pageState} className="song-preview-card-link" draggable={false}>
-        {song.key ? (
+        {key ? (
           <span
-            className={`song-preview-key${song.key.length > 3 ? ' song-preview-key--long' : ''}`}
-            title={t('songMeta.key', { key: song.key })}
+            className={`song-preview-key${key.length > 3 ? ' song-preview-key--long' : ''}`}
+            title={t('songMeta.key', { key })}
           >
-            {song.key}
+            {key}
           </span>
         ) : (
           <span className="song-preview-key song-preview-key--none" aria-hidden="true">–</span>

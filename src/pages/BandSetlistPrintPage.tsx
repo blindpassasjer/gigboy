@@ -9,13 +9,15 @@ import ChordDisplay from '../components/ChordDisplay';
 import LanguageBadge from '../components/LanguageBadge';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatDuration } from '../utils/duration';
+import { bandKey } from '../utils/chordParser';
 import { useTranslation } from 'react-i18next';
 
 type PrintLayout = 'sheet' | 'charts';
 
 function songMetaLine(song: Song): string {
   const parts: string[] = [];
-  if (song.key) parts.push(i18n.t('setlistPages.metaKey', { key: song.key }));
+  const key = bandKey(song);
+  if (key) parts.push(i18n.t('setlistPages.metaKey', { key }));
   if (song.tempo) parts.push(i18n.t('setlistPages.metaBpm', { tempo: song.tempo }));
   if (song.timeSignature) parts.push(song.timeSignature);
   if (song.feel) parts.push(i18n.t(`feel.${song.feel}`));

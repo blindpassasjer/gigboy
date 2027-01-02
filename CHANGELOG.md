@@ -14,6 +14,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
   works as before: the key stays, and your chords change to the shapes you play. It starts ticked when the song is in its
   original key, and unticked once it has been moved, so a second guitarist's capo doesn't move it again.
 
+### Fixed
+- Once the band's key had been moved, the key badge on the song page, the song cards, the key filter and printed setlists
+  still showed the key the song was written in. They now show the key you play it in.
+
 ## [0.7.13] - 2027-01-02
 
 ### Added
