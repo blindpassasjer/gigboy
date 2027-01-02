@@ -350,7 +350,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         secondaryLanguages: imported.secondaryLanguages ?? song.secondaryLanguages,
         tags: imported.tags ?? song.tags,
         key: imported.key ?? song.key,
-        capo: imported.capo ?? song.capo,
         tempo: imported.tempo ?? song.tempo,
         timeSignature: imported.timeSignature ?? song.timeSignature,
         chordpro: imported.chordpro,
@@ -387,7 +386,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     if (song.composer) lines.push(`{composer: ${song.composer}}`);
     if (song.lyricist) lines.push(`{lyricist: ${song.lyricist}}`);
     if (song.key) lines.push(`{key: ${song.key}}`);
-    if (typeof song.capo === 'number') lines.push(`{capo: ${song.capo}}`);
     if (typeof song.tempo === 'number') lines.push(`{tempo: ${song.tempo}}`);
     if (song.timeSignature) lines.push(`{time: ${song.timeSignature}}`);
     lines.push('');
@@ -439,11 +437,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
             {song.tags?.map((t) => <span key={t} className="tag">{t}</span>)}
             <SongMetaBadges song={song} counts={badgeCounts} showTime />
-            {(song.capo ?? 0) > 0 && (
-              <span className="song-meta-badge" title={t('songView.capoNoteHint')}>
-                {t('songView.capoNote', { capo: song.capo })}
-              </span>
-            )}
           </div>
         </div>
 

@@ -14,10 +14,12 @@ export interface ParsedSong {
   /** Who wrote the lyrics (ChordPro {lyricist}). */
   lyricist?: string;
   key?: string;
-  capo?: number;
   tempo?: number;
   chordpro: string;
 }
+
+/** A song's labeled header lines. A capo isn't a field on the song: it only becomes a {capo} line in the chart. */
+type ParsedMetadata = Partial<ParsedSong> & { capo?: number };
 
 export interface ParsedImportResult extends ParsedSong {
   warnings: string[];
@@ -360,7 +362,7 @@ function extractFirstInteger(input: string): number | undefined {
   return match ? Number.parseInt(match[1], 10) : undefined;
 }
 
-function parseMetadataLine(line: string): Partial<ParsedSong> | null {
+function parseMetadataLine(line: string): ParsedMetadata | null {
   const trimmed = line.trim();
   if (!trimmed) return null;
 
@@ -516,7 +518,6 @@ export function parsePastedSong(text: string): ParsedImportResult {
       composer: parsed.composer ?? meta.composer,
       lyricist: parsed.lyricist ?? meta.lyricist,
       key: parsed.key ?? meta.key,
-      capo: parsed.capo ?? meta.capo,
       tempo: parsed.tempo ?? meta.tempo,
       warnings,
       detectedSource,
@@ -639,7 +640,6 @@ export function parsePastedSong(text: string): ParsedImportResult {
     composer: meta.composer,
     lyricist: meta.lyricist,
     key: meta.key,
-    capo: meta.capo,
     tempo: meta.tempo,
     chordpro: withDirectives,
     warnings,
@@ -649,7 +649,7 @@ export function parsePastedSong(text: string): ParsedImportResult {
 
 /**
  * Parse ChordPro format text
- * Handles directives like {title: ...}, {artist: ...}, {key: ...}, {capo: ...}
+ * Handles directives like {title: ...}, {artist: ...}, {key: ...}
  */
 function parseChordPro(text: string): ParsedSong {
   const lines = text.split('\n');
@@ -658,7 +658,6 @@ function parseChordPro(text: string): ParsedSong {
   let composer = '';
   let lyricist = '';
   let key = '';
-  let capo = 0;
   let tempo = 0;
   const content: string[] = [];
 
@@ -692,9 +691,6 @@ function parseChordPro(text: string): ParsedSong {
         case 'key':
           key = val;
           break;
-        case 'capo':
-          capo = parseInt(val) || 0;
-          break;
         case 'tempo':
           tempo = parseInt(val) || 0;
           break;
@@ -709,7 +705,6 @@ function parseChordPro(text: string): ParsedSong {
     composer: composer || undefined,
     lyricist: lyricist || undefined,
     key: key || undefined,
-    capo: capo || undefined,
     tempo: tempo || undefined,
     chordpro: content.join('\n').trim(),
   };

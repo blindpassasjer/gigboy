@@ -8,6 +8,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Removed
+- The **Capo note** on songs. Capo is now only **My capo** on the song page, your own setting that shows the shapes you
+  play. The note no longer shows by the title, in concert mode or on printed setlists, and is gone from the song form.
+
 ## [0.7.12] - 2027-01-01
 
 ### Added

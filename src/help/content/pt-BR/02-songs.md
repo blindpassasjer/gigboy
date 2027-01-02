@@ -41,8 +41,7 @@ Acima da cifra, a página da música tem duas partes:
 ### Transposição, capotraste e nomes dos acordes
 
 - **−** e **+** ao lado de **Tom** descem ou sobem todos os acordes um semitom, e a caixa mostra o tom em que você está. Depois de mudar, **Original** embaixo da caixa leva você de volta. O tom é compartilhado: toda a banda vê a música nele. Quem só tem acesso de leitura não pode mudá-lo.
-- **Meu capotraste** mostra as formas dos acordes que você toca com o capotraste naquela casa: com a música em Lá e o capotraste na 2, você vê Sol. Essa configuração é só sua, fica salva em todos os dispositivos e não muda nada para seus colegas. As tablaturas mantêm os números das casas.
-- Uma **Nota de capotraste** junto ao título indica que a cifra foi escrita com capotraste naquela casa. É só uma nota e não muda nenhum acorde. Defina ou remova ao editar a música. Se a cifra já foi escrita com as formas, deixe **Meu capotraste** desligado.
+- **Meu capotraste** mostra as formas dos acordes que você toca com o capotraste naquela casa: com a música em Lá e o capotraste na 2, você vê Sol. Essa configuração é só sua, fica salva em todos os dispositivos e não muda nada para seus colegas. As tablaturas mantêm os números das casas. Se a cifra já foi escrita com as formas, deixe desligado.
 - Tocar em um acorde mostra o diagrama dele para o seu instrumento: violão, ukulele ou piano. Escolha o seu, ou nenhum, em **Músicas → Diagramas de acordes** nas suas [preferências](/help/account-and-data#preferencias).
 - Os acordes são escritos com letras (C D E) ou em solfejo (Do Re Mi), como você escolher em **Músicas → Nomes dos acordes** nas suas [preferências](/help/account-and-data#preferencias).
 

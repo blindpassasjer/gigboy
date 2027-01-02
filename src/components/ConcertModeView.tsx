@@ -2230,11 +2230,10 @@ export default function ConcertModeView({
       );
     });
 
-  // This member's own capo, or else the note that the song's chart was written with one.
+  // This member's own capo, if they use one on the song.
   const capoLabel = (song: Song) => {
     const mine = capoBySongId?.[song.id] ?? 0;
-    if (mine > 0) return t('concert.capo', { fret: mine });
-    return (song.capo ?? 0) > 0 ? t('songView.capoNote', { capo: song.capo }) : null;
+    return mine > 0 ? t('concert.capo', { fret: mine }) : null;
   };
 
   // The cue for the next song. Scrolling, it ends the song's running text; paged, it's laid

@@ -200,7 +200,6 @@ async function restoreTrashRowUnchecked(row: TrashRow, payload: Record<string, u
           secondaryLanguages: (payload.secondaryLanguages as string[] | undefined) ?? null,
           tags: (payload.tags as string[] | undefined) ?? null,
           chordpro: (payload.chordpro as string) ?? '',
-          capo: (payload.capo as number | undefined) ?? null,
           key: (payload.key as string | undefined) ?? null,
           preferredTranspose: (payload.preferredTranspose as number | undefined) ?? null,
           tempo: (payload.tempo as number | undefined) ?? null,

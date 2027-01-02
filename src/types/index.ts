@@ -247,7 +247,6 @@ export interface Song {
   tags?: string[];
   /** ChordPro-formatted lyrics. Chords wrapped in [brackets]. */
   chordpro: string;
-  capo?: number;
   key?: string;
   /** Persisted semitone offset that should be applied when opening the song. */
   preferredTranspose?: number;

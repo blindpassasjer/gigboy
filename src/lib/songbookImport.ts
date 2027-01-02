@@ -181,7 +181,7 @@ async function readBandFolder(zip: JSZip, folder: string): Promise<ImportBand> {
   };
 
   // band.json: the band's details and every song's full fields (exports from before it existed
-  // have only the .cho files, which still import with title, artist, key, capo, tempo and time).
+  // have only the .cho files, which still import with title, artist, key, tempo and time).
   let bandRecord: Record<string, unknown> | null = null;
   const bandJson = zip.file(`${root}band.json`);
   if (bandJson) {
@@ -240,7 +240,6 @@ async function readBandFolder(zip: JSZip, folder: string): Promise<ImportBand> {
         secondaryLanguages: meta ? (strings(meta.secondaryLanguages) as Song['secondaryLanguages']) : draft.secondaryLanguages,
         tags: meta ? strings(meta.tags) : draft.tags,
         key: meta ? str(meta.key) : draft.key,
-        capo: meta ? num(meta.capo) : draft.capo,
         preferredTranspose: meta ? num(meta.preferredTranspose) : undefined,
         tempo: meta ? num(meta.tempo) : draft.tempo,
         timeSignature: meta ? str(meta.timeSignature) : draft.timeSignature,

@@ -41,8 +41,7 @@ Over akkordarket har sangsiden to dele:
 ### Transponering, capo og akkordnavne
 
 - **−** og **+** ved **Toneart** flytter alle akkorder en halv tone ned eller op, og feltet viser tonearten, du er i. Når du har flyttet den, fører **Original** under feltet dig tilbage. Tonearten er fælles: alle i bandet ser sangen i den. Medlemmer med kun læseadgang kan ikke ændre den.
-- **Min capo** viser de greb, du spiller med capo på det bånd: går sangen i A, og du har capo på 2, ser du G. Det er din egen indstilling, den huskes på alle enheder og ændrer intet for resten af bandet. Tabulatur beholder sine båndnumre.
-- En **Capo-note** ved titlen betyder, at arket er skrevet med capo på det bånd. Det er kun en note og ændrer ingen akkorder. Sæt eller fjern den, når du redigerer sangen. Er arket allerede skrevet som greb, så lad **Min capo** være slået fra.
+- **Min capo** viser de greb, du spiller med capo på det bånd: går sangen i A, og du har capo på 2, ser du G. Det er din egen indstilling, den huskes på alle enheder og ændrer intet for resten af bandet. Tabulatur beholder sine båndnumre. Er arket allerede skrevet som greb, så lad den være slået fra.
 - Trykker du på en akkord, vises diagrammet for dit instrument: guitar, ukulele eller klaver. Vælg dit, eller ingen, under **Sange → Akkorddiagrammer** i dine [indstillinger](/help/account-and-data#indstillinger).
 - Akkorderne skrives med bogstaver (C D E) eller som solfège (Do Re Mi), som du vælger under **Sange → Akkordnavne** i dine [indstillinger](/help/account-and-data#indstillinger).
 

@@ -41,8 +41,7 @@ Encima de la hoja de acordes, la página de la canción tiene dos partes:
 ### Transporte, cejilla y nombres de acordes
 
 - **−** y **+** junto a **Tono** bajan o suben cada acorde un semitono, y la casilla muestra la tonalidad en la que estás. Después de cambiarla, **Original** bajo la casilla te devuelve a la de partida. La tonalidad es compartida: toda la banda ve la canción en ella. Quien solo tiene acceso de lectura no puede cambiarla.
-- **Mi cejilla** muestra las formas de los acordes que tocas con la cejilla en ese traste: con la canción en La y la cejilla en el 2, ves Sol. Es un ajuste solo tuyo, se recuerda en todos tus dispositivos y no cambia nada para tus compañeros. Las tablaturas conservan sus números de traste.
-- Una **Nota de cejilla** junto al título indica que la hoja se escribió con la cejilla en ese traste. Es solo una nota y no cambia ningún acorde. Ponla o quítala al editar la canción. Si la hoja ya está escrita con las formas, deja **Mi cejilla** desactivada.
+- **Mi cejilla** muestra las formas de los acordes que tocas con la cejilla en ese traste: con la canción en La y la cejilla en el 2, ves Sol. Es un ajuste solo tuyo, se recuerda en todos tus dispositivos y no cambia nada para tus compañeros. Las tablaturas conservan sus números de traste. Si la hoja ya está escrita con las formas, déjala desactivada.
 - Al tocar un acorde se muestra su diagrama para tu instrumento: guitarra, ukelele o piano. Elige el tuyo, o ninguno, en **Canciones → Diagramas de acordes** en tus [preferencias](/help/account-and-data#preferencias).
 - Los acordes se escriben con letras (C D E) o en solfeo (Do Re Mi), según elijas en **Canciones → Nombres de los acordes** en tus [preferencias](/help/account-and-data#preferencias).
 

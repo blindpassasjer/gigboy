@@ -285,7 +285,6 @@ export default function BandDetailPage() {
           secondaryLanguages: draft.secondaryLanguages,
           tags: draft.tags,
           key: draft.key,
-          capo: draft.capo,
           tempo: draft.tempo,
           timeSignature: draft.timeSignature,
           durationSeconds: draft.durationSeconds,

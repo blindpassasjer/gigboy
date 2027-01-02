@@ -16,7 +16,6 @@ const SNAPSHOT_FIELDS: Array<{ key: keyof SongRow; label: string }> = [
   { key: 'secondaryLanguages', label: 'Languages' },
   { key: 'tags', label: 'Tags' },
   { key: 'chordpro', label: 'Lyrics & chords' },
-  { key: 'capo', label: 'Capo' },
   { key: 'key', label: 'Key' },
   { key: 'tempo', label: 'Tempo' },
   { key: 'timeSignature', label: 'Time signature' },

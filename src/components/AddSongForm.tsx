@@ -69,8 +69,6 @@ type SongFormValues = {
   key: string;
   /** Semitones the band sees the song moved by (`preferredTranspose`). */
   transpose: number;
-  /** Note that the chart was written with a capo on this fret; changes no chords. */
-  capo: string;
   tempo: string;
   timeSignature: string;
   /** '' = straight. */
@@ -104,7 +102,6 @@ export default function AddSongForm({
   const [tags, setTags] = useState((initialSong?.tags ?? []).join(', '));
   const [key, setKey] = useState(initialSong?.key ?? '');
   const [transpose, setTranspose] = useState(initialSong?.preferredTranspose ?? 0);
-  const [capo, setCapo] = useState(initialSong?.capo ? String(initialSong.capo) : '');
   // Keys are free text; anything the library's key filter can't read is flagged. For the
   // transpose hint, a plainly written key (Bb, F#m) is kept as typed, others normalized.
   const normalizedKey = normalizeKey(key);
@@ -166,7 +163,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     tags: initialTags,
     key: initialSong?.key ?? '',
     transpose: initialSong?.preferredTranspose ?? 0,
-    capo: initialSong?.capo ? String(initialSong.capo) : '',
     tempo: initialSong?.tempo !== undefined ? String(initialSong.tempo) : '',
     timeSignature: initialSong?.timeSignature ?? '',
     feel: initialSong?.feel ?? '',
@@ -184,7 +180,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     initialTags,
     initialSong?.key,
     initialSong?.preferredTranspose,
-    initialSong?.capo,
     initialSong?.tempo,
     initialSong?.timeSignature,
     initialSong?.feel,
@@ -215,7 +210,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     tags,
     key,
     transpose,
-    capo,
     tempo,
     timeSignature,
     feel,
@@ -233,7 +227,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     tags,
     key,
     transpose,
-    capo,
     tempo,
     timeSignature,
     feel,
@@ -273,7 +266,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       || formValues.tags !== lastSavedValues.tags
       || formValues.key !== lastSavedValues.key
       || formValues.transpose !== lastSavedValues.transpose
-      || formValues.capo !== lastSavedValues.capo
       || formValues.tempo !== lastSavedValues.tempo
       || formValues.timeSignature !== lastSavedValues.timeSignature
       || formValues.feel !== lastSavedValues.feel
@@ -325,7 +317,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       tags: values.tags.split(',').map((t) => t.trim()).filter(Boolean),
       key: values.key.trim() || undefined,
       preferredTranspose: values.transpose || undefined,
-      capo: Math.min(12, Math.max(0, parseInt(values.capo, 10) || 0)) || undefined,
       // Not edited here, but the save replaces the whole song, so carry them over.
       secondaryLanguages: initialSong?.secondaryLanguages,
       tempo: values.tempo && !Number.isNaN(parseInt(values.tempo, 10)) ? parseInt(values.tempo, 10) : undefined,
@@ -372,7 +363,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
       setTags((imported.tags ?? []).join(', '));
       setKey(imported.key ?? '');
       setTranspose(imported.preferredTranspose ?? 0);
-      setCapo(imported.capo ? String(imported.capo) : '');
       setTempo(typeof imported.tempo === 'number' ? String(imported.tempo) : '');
       setTimeSignature(imported.timeSignature ?? '');
       setChordpro(imported.chordpro);
@@ -448,7 +438,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
     setTags(values.tags);
     setKey(values.key);
     setTranspose(values.transpose);
-    setCapo(values.capo);
     setTempo(values.tempo);
     setTimeSignature(values.timeSignature);
     setFeel(values.feel);
@@ -832,11 +821,6 @@ const [tempo, setTempo] = useState(initialSong?.tempo !== undefined ? String(ini
                         : t(transpose > 0 ? 'songForm.bandSeesUp' : 'songForm.bandSeesDown', { count: Math.abs(transpose) })}
                     </p>
                   )}
-                </div>
-                <div className="form-field">
-                  <label htmlFor="song-capo-note">{t('songForm.capoNote')}</label>
-                  <input id="song-capo-note" type="number" value={capo} onChange={(e) => setCapo(e.target.value)} min={0} max={12} placeholder="0" />
-                  {parseInt(capo, 10) > 0 && <p className="form-hint">{t('songView.capoNoteHint')}</p>}
                 </div>
                 <div className="form-field">
                   <label>{t('songForm.bpm')}</label>
