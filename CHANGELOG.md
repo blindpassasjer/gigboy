@@ -10,7 +10,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ### Added
 - **Capo moves the song**, a tick box by My capo on the song page. Ticked, your capo moves the song for the whole band and
-  you keep the chords you play: with the song in C and your capo on 2, you still see C and everyone else sees D.
+  you keep the chords you play: with the song in C and your capo on 2, you still see C and everyone else sees D. Your tabs
+  stay as written too, with the frets counted from the capo.
 
 ### Changed
 - On its own, My capo no longer changes your chords. It used to turn them into the shapes played above the capo.
