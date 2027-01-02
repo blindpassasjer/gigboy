@@ -71,7 +71,8 @@ one more host (such as an editor's proxy) with `VITE_DEV_HOST`.
 ### Write and read songs the way musicians actually think about them
 - **ChordPro rendering** — chords shown inline above lyrics, written as `[G]Amazing [C]grace`
 - **Transpose** — move a song up or down by semitone and the whole band sees it in the new key
-- **Personal capo** — set your own capo and see the shapes you play, while everyone else's chords stay put
+- **Personal capo** — note your own capo on each song, or let it move the song: the band sees the new key and you keep
+  the chords you play
 - **Live preview** while writing — see the rendered sheet as you type
 - **Import** from ChordPro, OnSong, SongbookPro and pasted Ultimate Guitar / Chordify / CifraClub charts —
   drop in loose files or a whole `.zip` backup and Gigboy converts them to ChordPro
