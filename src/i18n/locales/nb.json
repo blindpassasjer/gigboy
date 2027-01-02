@@ -228,6 +228,14 @@
       "concertMode": "Konsertmodus",
       "chordDiagrams": "Akkorddiagrammer",
       "chordDiagramsHint": "Instrumentet som får diagrammet sitt vist når du trykker på en akkord, på sangsiden og i konsertmodus. Velg Ingen hvis akkordene ikke skal kunne trykkes på.",
+      "instrumentKey": "Instrumentet mitt er stemt i",
+      "instrumentKeyHint": "Viser akkorder og tonearter slik instrumentet ditt leser dem, på sangsiden og i konsertmodus. Bare du ser det. Velg C hvis du ikke spiller et transponerende instrument.",
+      "instrumentKeys": {
+        "C": "Gitar, piano, bass, fløyte, fiolin, trombone",
+        "Bb": "Trompet, klarinett, sopran- og tenorsaksofon",
+        "Eb": "Alt- og barytonsaksofon",
+        "F": "Valthorn"
+      },
       "chordNames": "Akkordnavn",
       "chordNamesHint": "Skriv akkordene med bokstaver (C D E) eller som solfège (Do Re Mi), på sangsiden og i konsertmodus.",
       "chordNameKinds": {
@@ -422,6 +430,8 @@
     "originalShort": "Original",
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Senk capo",
+    "youReadCaption": "Du leser ({{key}})",
+    "youReadHint": "Tonearten slik du leser den: instrumentet ditt er stemt i {{key}}. Endre det i innstillingene.",
     "myCapoCaption": "Min capo",
     "capoOff": "Av",
     "increaseCapo": "Hev capo",

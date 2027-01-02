@@ -228,6 +228,14 @@
       "concertMode": "Modo show",
       "chordDiagrams": "Diagramas de acordes",
       "chordDiagramsHint": "O instrumento cujo diagrama aparece ao tocar num acorde, na página da música e no modo show. Escolha Nenhum para que os acordes não sejam tocáveis.",
+      "instrumentKey": "Meu instrumento é em",
+      "instrumentKeyHint": "Mostra os acordes e tons como o seu instrumento lê, na página da música e no modo show. Só você vê. Escolha C se você não toca um instrumento transpositor.",
+      "instrumentKeys": {
+        "C": "Violão, piano, baixo, flauta, violino, trombone",
+        "Bb": "Trompete, clarinete, sax soprano e tenor",
+        "Eb": "Sax alto e barítono",
+        "F": "Trompa"
+      },
       "chordNames": "Nomes dos acordes",
       "chordNamesHint": "Escreva os acordes com letras (C D E) ou em solfejo (Do Re Mi), na página da música e no modo show.",
       "chordNameKinds": {
@@ -428,6 +436,8 @@
     "originalShort": "Original",
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Diminuir capotraste",
+    "youReadCaption": "Você lê ({{key}})",
+    "youReadHint": "O tom como você lê: seu instrumento é em {{key}}. Mude nas preferências.",
     "myCapoCaption": "Meu capotraste",
     "capoOff": "Sem",
     "increaseCapo": "Aumentar capotraste",

@@ -9,12 +9,17 @@ export const CHORD_DIAGRAM_CHOICES = ['guitar', 'ukulele', 'piano', 'none'] as c
 export type ChordDiagramChoice = (typeof CHORD_DIAGRAM_CHOICES)[number];
 export const CHORD_NAME_CHOICES = ['anglo', 'spanish'] as const;
 export type ChordNameChoice = (typeof CHORD_NAME_CHOICES)[number];
+/** The key the member's instrument is written in: C (concert pitch), B flat, E flat or F. */
+export const INSTRUMENT_KEYS = ['C', 'Bb', 'Eb', 'F'] as const;
+export type InstrumentKey = (typeof INSTRUMENT_KEYS)[number];
 
 export interface UserPreferences {
   /** The instrument whose chord diagram pops up when a chord is tapped. Default guitar. */
   chordDiagramInstrument?: ChordDiagramChoice;
   /** Letter or solfège chord names, on the song page and in concert mode. Default letters. */
   chordNotation?: ChordNameChoice;
+  /** Shows chords and keys as this member's instrument reads them. Default C, as written. */
+  instrumentKey?: InstrumentKey;
   /** Colour of beat one in the concert-mode beat flash. 'accent' = same as the other beats. */
   concertDownbeatColor?: DownbeatColor;
   /** Whether tapping the chart turns pages in concert mode's page mode. Default on. */
@@ -38,6 +43,10 @@ export function sanitizeUserPreferences(input: unknown): UserPreferences {
   if (typeof raw.chordNotation === 'string'
     && (CHORD_NAME_CHOICES as readonly string[]).includes(raw.chordNotation)) {
     prefs.chordNotation = raw.chordNotation as ChordNameChoice;
+  }
+  if (typeof raw.instrumentKey === 'string'
+    && (INSTRUMENT_KEYS as readonly string[]).includes(raw.instrumentKey)) {
+    prefs.instrumentKey = raw.instrumentKey as InstrumentKey;
   }
   if (typeof raw.concertTapToNavigate === 'boolean') prefs.concertTapToNavigate = raw.concertTapToNavigate;
   if (typeof raw.concertShowNavButtons === 'boolean') prefs.concertShowNavButtons = raw.concertShowNavButtons;

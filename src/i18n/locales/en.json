@@ -228,6 +228,14 @@
       "concertMode": "Concert mode",
       "chordDiagrams": "Chord diagrams",
       "chordDiagramsHint": "The instrument whose diagram pops up when you tap a chord, on the song page and in concert mode. Choose None to leave chords untappable.",
+      "instrumentKey": "My instrument is in",
+      "instrumentKeyHint": "Shows chords and keys the way your instrument reads them, on the song page and in concert mode. Only you see it. Pick C unless you play a transposing instrument.",
+      "instrumentKeys": {
+        "C": "Guitar, piano, bass, flute, violin, trombone",
+        "Bb": "Trumpet, clarinet, soprano and tenor sax",
+        "Eb": "Alto and baritone sax",
+        "F": "French horn"
+      },
       "chordNames": "Chord names",
       "chordNamesHint": "Write chords as letters (C D E) or in solfège (Do Re Mi), on the song page and in concert mode.",
       "chordNameKinds": {
@@ -601,6 +609,8 @@
     "originalShort": "Original",
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Decrease capo",
+    "youReadCaption": "You read ({{key}})",
+    "youReadHint": "The key as you read it: your instrument is in {{key}}. Change it under Preferences.",
     "myCapoCaption": "My capo",
     "capoOff": "Off",
     "increaseCapo": "Increase capo",

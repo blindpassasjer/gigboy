@@ -7,12 +7,16 @@ export type DownbeatColor = 'amber' | 'red' | 'green' | 'blue' | 'purple' | 'acc
 export type ChordDiagramChoice = 'guitar' | 'ukulele' | 'piano' | 'none';
 /** How chord names are written: letters (C D E) or solfège (Do Re Mi). */
 export type ChordNameChoice = 'anglo' | 'spanish';
+/** The key an instrument is written in: C (concert pitch), B flat, E flat or F. */
+export type InstrumentKey = 'C' | 'Bb' | 'Eb' | 'F';
 
 export interface UserPreferences {
   /** The instrument whose chord diagram pops up when a chord is tapped. Default guitar. */
   chordDiagramInstrument?: ChordDiagramChoice;
   /** Letter or solfège chord names, on the song page and in concert mode. Default letters. */
   chordNotation?: ChordNameChoice;
+  /** Shows chords and keys as this member's instrument reads them. Default C, as written. */
+  instrumentKey?: InstrumentKey;
   /** Colour of beat one in the concert-mode beat flash. 'accent' = same as the other beats. */
   concertDownbeatColor?: DownbeatColor;
   /** Whether tapping the chart turns pages in concert mode's page mode. Default on. */
@@ -40,6 +44,20 @@ export const CHORD_NAME_OPTIONS: { value: ChordNameChoice; label: string }[] = [
 /** How to write chord names for these preferences. */
 export function chordNotationPreference(prefs: UserPreferences | undefined): ChordNameChoice {
   return prefs?.chordNotation ?? 'anglo';
+}
+
+/** Semitones from what sounds to what the player reads. A trumpet (B flat) reads D to sound C.
+ * The description is profile.prefs.instrumentKeys.<value>. */
+export const INSTRUMENT_KEY_OPTIONS: { value: InstrumentKey; label: string; reads: number }[] = [
+  { value: 'C', label: 'C', reads: 0 },
+  { value: 'Bb', label: 'B♭', reads: 2 },
+  { value: 'Eb', label: 'E♭', reads: 9 },
+  { value: 'F', label: 'F', reads: 7 },
+];
+
+/** The instrument key for these preferences, with how far above concert pitch it's read. */
+export function instrumentKeyOption(prefs: UserPreferences | undefined) {
+  return INSTRUMENT_KEY_OPTIONS.find((o) => o.value === prefs?.instrumentKey) ?? INSTRUMENT_KEY_OPTIONS[0];
 }
 
 /** The chord diagram instrument to show for these preferences, or null for none. */

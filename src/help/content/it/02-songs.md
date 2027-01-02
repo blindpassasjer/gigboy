@@ -42,6 +42,7 @@ Sopra lo spartito, la pagina del brano ha due parti:
 
 - **−** e **+** accanto a **Tonalità** spostano ogni accordo giù o su di un semitono, e la casella mostra la tonalità in cui sei. Dopo averla cambiata, **Originale** sotto la casella ti riporta a quella di partenza. La tonalità è condivisa: tutta la band vede il brano in quella tonalità. Chi ha solo accesso in lettura non può cambiarla.
 - **Il mio capotasto** mostra le posizioni che suoni con il capotasto a quel tasto: con il brano in La e il capotasto al 2, vedi Sol. È un'impostazione solo tua, ricordata su tutti i dispositivi, e non cambia nulla per i tuoi compagni. Le intavolature mantengono i loro numeri di tasto. Se lo spartito è già scritto con le posizioni, lascialo disattivato.
+- Suoni un fiato? Scegli in che tonalità è il tuo strumento in **Brani → Il mio strumento è in** nelle tue [preferenze](/help/account-and-data#preferenze). Gli accordi appaiono come li leggi tu, e **Tu leggi** prende il posto de **Il mio capotasto**: con la band in Do, una tromba legge Re. Presuppone che lo spartito contenga gli accordi che suonano, non le posizioni con il capotasto.
 - Toccando un accordo compare il suo diagramma per il tuo strumento: chitarra, ukulele o pianoforte. Scegli il tuo, o nessuno, in **Brani → Diagrammi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
 - Gli accordi sono scritti con le lettere (C D E) o in solfeggio (Do Re Mi), come scegli in **Brani → Nomi degli accordi** nelle tue [preferenze](/help/account-and-data#preferenze).
 

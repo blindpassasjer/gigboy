@@ -228,6 +228,14 @@
       "concertMode": "Modo concierto",
       "chordDiagrams": "Diagramas de acordes",
       "chordDiagramsHint": "El instrumento cuyo diagrama aparece al tocar un acorde, en la página de la canción y en el modo concierto. Elige Ninguno para que los acordes no se puedan tocar.",
+      "instrumentKey": "Mi instrumento está en",
+      "instrumentKeyHint": "Muestra los acordes y tonos como los lee tu instrumento, en la página de la canción y en el modo concierto. Solo lo ves tú. Elige C si no tocas un instrumento transpositor.",
+      "instrumentKeys": {
+        "C": "Guitarra, piano, bajo, flauta, violín, trombón",
+        "Bb": "Trompeta, clarinete, saxo soprano y tenor",
+        "Eb": "Saxo alto y barítono",
+        "F": "Trompa"
+      },
       "chordNames": "Nombres de los acordes",
       "chordNamesHint": "Escribe los acordes con letras (C D E) o en solfeo (Do Re Mi), en la página de la canción y en el modo concierto.",
       "chordNameKinds": {
@@ -428,6 +436,8 @@
     "originalShort": "Original",
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Bajar cejilla",
+    "youReadCaption": "Tú lees ({{key}})",
+    "youReadHint": "El tono como lo lees tú: tu instrumento está en {{key}}. Cámbialo en las preferencias.",
     "myCapoCaption": "Mi cejilla",
     "capoOff": "No",
     "increaseCapo": "Subir cejilla",

@@ -20,6 +20,7 @@ O cartão **Preferências** reúne configurações salvas na sua conta, então e
 
 - **Músicas → Diagramas de acordes**: o instrumento cujo diagrama aparece quando você toca em um acorde, na página da música e no modo show: **Violão**, **Ukulele** ou **Piano**. É pessoal, então cada pessoa da banda pode escolher o seu. Escolha **Nenhum** para que os acordes não sejam tocáveis.
 - **Músicas → Nomes dos acordes**: escreva os acordes com letras (**C D E**) ou em solfejo (**Do Re Mi**), na página da música e no modo show.
+- **Músicas → Meu instrumento é em**: para instrumentos de sopro. Escolha **B♭** (trompete, clarinete, sax tenor), **E♭** (sax alto e barítono) ou **F** (trompa), e os acordes e tons aparecem como você lê. A tela dos outros não muda, e os PDFs ficam como estão.
 - **Modo show → Cor do primeiro tempo**: a cor do primeiro tempo de cada compasso no piscar do pulso do modo show. Escolha **Igual aos outros tempos** para desligar o destaque.
 - **Modo show → Botões Anterior / Próxima**: se o modo show mostra os botões Anterior e Próxima na parte de baixo da tela. Desligue para ter mais espaço se você vira a página tocando, deslizando ou com um pedal.
 - **Modo show → Tocar para virar a página**: se tocar na cifra vira a página (ou, ao rolar sem rolagem automática, rola para cima ou para baixo). Tocar para iniciar e pausar a rolagem automática não muda. Desligue se toques acidentais atrapalharem; deslizar, as teclas e os botões da tela continuam funcionando.

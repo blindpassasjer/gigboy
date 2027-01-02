@@ -20,6 +20,7 @@ Kortet **Indstillinger** rummer indstillinger, der gemmes på din konto, så de 
 
 - **Sange → Akkorddiagrammer**: det instrument, hvis akkorddiagram vises, når du trykker på en akkord, på sangsiden og i koncerttilstand: **Guitar**, **Ukulele** eller **Klaver**. Det er personligt, så alle i bandet kan vælge deres eget. Vælg **Ingen**, hvis akkorderne ikke skal kunne trykkes på.
 - **Sange → Akkordnavne**: skriv akkorderne med bogstaver (**C D E**) eller som solfège (**Do Re Mi**), på sangsiden og i koncerttilstand.
+- **Sange → Mit instrument er stemt i**: for blæsere. Vælg **B♭** (trompet, klarinet, tenorsaxofon), **E♭** (alt- og barytonsaxofon) eller **F** (valdhorn), så vises akkorder og tonearter, som du læser dem. Ingen andres skærm ændres, og PDF'er forbliver, som de er.
 - **Koncerttilstand → Farve på slag ét**: farven på første slag i hver takt i taktblinket i koncerttilstand. Vælg **Samme som de andre slag** for at slå fremhævningen fra.
 - **Koncerttilstand → Knapperne Forrige / Næste**: om koncerttilstand viser knapperne Forrige og Næste nederst på skærmen. Slå dem fra for mere plads, hvis du bladrer ved at trykke, swipe eller med en pedal.
 - **Koncerttilstand → Tryk for at bladre**: om et tryk på arket bladrer (eller, ved rulning uden autorulning, ruller op eller ned). At trykke for at starte og sætte autorulning på pause påvirkes ikke. Slå fra, hvis fejltryk kommer i vejen; swipe, tasterne og knapperne på skærmen virker stadig.

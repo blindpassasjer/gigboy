@@ -9,7 +9,9 @@ import {
   DEFAULT_CHORD_DIAGRAM,
   DEFAULT_DOWNBEAT_COLOR,
   DOWNBEAT_COLOR_OPTIONS,
+  INSTRUMENT_KEY_OPTIONS,
   chordNotationPreference,
+  instrumentKeyOption,
   type DownbeatColor,
   type UserPreferences,
 } from '../lib/userPreferences';
@@ -25,6 +27,7 @@ export default function ProfilePreferences() {
   const prefs: UserPreferences = user?.preferences ?? {};
   const chordDiagram = prefs.chordDiagramInstrument ?? DEFAULT_CHORD_DIAGRAM;
   const chordNotation = chordNotationPreference(prefs);
+  const instrumentKey = instrumentKeyOption(prefs).value;
   const downbeatColor = prefs.concertDownbeatColor ?? DEFAULT_DOWNBEAT_COLOR;
   const tapToNavigate = prefs.concertTapToNavigate !== false;
   const showNavButtons = prefs.concertShowNavButtons !== false;
@@ -92,6 +95,31 @@ export default function ProfilePreferences() {
               </button>
             ))}
           </div>
+        </div>
+        <div className="profile-pref-row profile-pref-row--stacked">
+          <div className="profile-pref-label" id="pref-instrument-key-label">
+            {t('profile.prefs.instrumentKey')}
+            <span className="profile-settings-muted">{t('profile.prefs.instrumentKeyHint')}</span>
+          </div>
+          <div className="instrument-toggle" role="radiogroup" aria-labelledby="pref-instrument-key-label">
+            {INSTRUMENT_KEY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={instrumentKey === option.value}
+                aria-label={`${option.label} (${t(`profile.prefs.instrumentKeys.${option.value}`)})`}
+                disabled={saving}
+                className={`instrument-toggle-btn${instrumentKey === option.value ? ' instrument-toggle-btn--active' : ''}`}
+                onClick={() => {
+                  if (option.value !== instrumentKey) void save({ instrumentKey: option.value });
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <span className="profile-settings-muted">{t(`profile.prefs.instrumentKeys.${instrumentKey}`)}</span>
         </div>
       </div>
 

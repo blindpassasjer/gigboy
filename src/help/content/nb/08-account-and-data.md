@@ -20,6 +20,7 @@ Kortet **Innstillinger** har innstillinger som lagres på kontoen din, så de gj
 
 - **Sanger → Akkorddiagrammer**: instrumentet som får diagrammet sitt vist når du trykker på en akkord, på sangsiden og i konsertmodus: **Gitar**, **Ukulele** eller **Piano**. Det er personlig, så alle i bandet kan velge sitt eget. Velg **Ingen** hvis akkordene ikke skal kunne trykkes på.
 - **Sanger → Akkordnavn**: skriv akkordene med bokstaver (**C D E**) eller som solfège (**Do Re Mi**), på sangsiden og i konsertmodus.
+- **Sanger → Instrumentet mitt er stemt i**: for blåsere. Velg **B♭** (trompet, klarinett, tenorsaksofon), **E♭** (alt- og barytonsaksofon) eller **F** (valthorn), så vises akkorder og tonearter slik du leser dem. Ingen andres skjerm endres, og PDF-er forblir som de er.
 - **Konsertmodus → Farge på slag én**: fargen på første slag i hver takt i taktblinket i konsertmodus. Velg **Samme som de andre slagene** for å slå av fremhevingen.
 - **Konsertmodus → Knappene Forrige / Neste**: om konsertmodus viser knappene Forrige og Neste nederst på skjermen. Slå dem av for mer plass hvis du blar ved å trykke, sveipe eller med en pedal.
 - **Konsertmodus → Trykk for å bla**: om et trykk på arket blar (eller, ved rulling uten autorulling, ruller opp eller ned). Å trykke for å starte og pause autorulling påvirkes ikke. Slå av hvis feiltrykk kommer i veien; sveip, tastene og knappene på skjermen virker fortsatt.

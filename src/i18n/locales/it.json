@@ -228,6 +228,14 @@
       "concertMode": "Modalità concerto",
       "chordDiagrams": "Diagrammi degli accordi",
       "chordDiagramsHint": "Lo strumento il cui diagramma compare quando tocchi un accordo, nella pagina del brano e in modalità concerto. Scegli Nessuno per rendere gli accordi non toccabili.",
+      "instrumentKey": "Il mio strumento è in",
+      "instrumentKeyHint": "Mostra accordi e tonalità come li legge il tuo strumento, nella pagina del brano e in modalità concerto. Lo vedi solo tu. Scegli C se non suoni uno strumento traspositore.",
+      "instrumentKeys": {
+        "C": "Chitarra, pianoforte, basso, flauto, violino, trombone",
+        "Bb": "Tromba, clarinetto, sax soprano e tenore",
+        "Eb": "Sax contralto e baritono",
+        "F": "Corno francese"
+      },
       "chordNames": "Nomi degli accordi",
       "chordNamesHint": "Scrivi gli accordi con le lettere (C D E) o in solfeggio (Do Re Mi), nella pagina del brano e in modalità concerto.",
       "chordNameKinds": {
@@ -428,6 +436,8 @@
     "originalShort": "Originale",
     "originalShortKey": "Originale ({{key}})",
     "decreaseCapo": "Abbassa capotasto",
+    "youReadCaption": "Tu leggi ({{key}})",
+    "youReadHint": "La tonalità come la leggi tu: il tuo strumento è in {{key}}. Cambialo nelle preferenze.",
     "myCapoCaption": "Il mio capotasto",
     "capoOff": "No",
     "increaseCapo": "Alza capotasto",
