@@ -8,6 +8,8 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+## [0.7.13] - 2027-01-02
+
 ### Added
 - **My instrument is in** under Preferences, for horn players. Pick B♭, E♭ or F once, and every song shows its chords and
   key the way you read them, on the song page and in concert mode. With the band in C, a trumpet player reads D. Nobody
