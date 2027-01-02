@@ -6,5 +6,7 @@ describe('sanitizeUserPreferences', () => {
     expect(sanitizeUserPreferences({ instrumentKey: 'Eb' })).toEqual({ instrumentKey: 'Eb' });
     expect(sanitizeUserPreferences({ instrumentKey: 'A' })).toEqual({});
     expect(sanitizeUserPreferences({ instrumentKey: 2 })).toEqual({});
+    expect(sanitizeUserPreferences({ showInstrumentKey: false })).toEqual({ showInstrumentKey: false });
+    expect(sanitizeUserPreferences({ showInstrumentKey: 'no' })).toEqual({});
   });
 });

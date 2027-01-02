@@ -497,8 +497,9 @@ export default function ConcertModeView({
   const location = useLocation();
   const { user } = useAuth();
   // A horn player has no capo: their instrument's key moves the chords instead, the other way.
-  const instrumentReads = instrumentKeyOption(user?.preferences).reads;
-  const capoBySongId = instrumentReads > 0 ? undefined : savedCapos;
+  const instrumentKey = instrumentKeyOption(user?.preferences);
+  const instrumentReads = user?.preferences?.showInstrumentKey === false ? 0 : instrumentKey.reads;
+  const capoBySongId = instrumentKey.reads > 0 ? undefined : savedCapos;
   const chordInstrument: DiagramInstrument | null = chordDiagramInstrument(user?.preferences);
   const chordNotation: ChordNotation = chordNotationPreference(user?.preferences);
   const { bands, saveBandSongScrollSeconds } = useBands();

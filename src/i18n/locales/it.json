@@ -436,7 +436,7 @@
     "originalShortKey": "Originale ({{key}})",
     "decreaseCapo": "Abbassa capotasto",
     "youReadCaption": "Tu leggi ({{key}})",
-    "youReadHint": "La tonalità come la leggi tu: il tuo strumento è in {{key}}. Cambialo nelle preferenze.",
+    "youReadHint": "Il tuo strumento è in {{key}}. Togli la spunta per vedere gli accordi della band. Cambia strumento nelle preferenze.",
     "myCapoCaption": "Il mio capotasto",
     "capoOff": "No",
     "increaseCapo": "Alza capotasto",

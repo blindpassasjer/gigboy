@@ -430,7 +430,7 @@
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Sænk capo",
     "youReadCaption": "Du læser ({{key}})",
-    "youReadHint": "Tonearten, som du læser den: dit instrument er stemt i {{key}}. Skift det i indstillingerne.",
+    "youReadHint": "Dit instrument er stemt i {{key}}. Fjern fluebenet for at se bandets akkorder. Skift instrument i indstillingerne.",
     "myCapoCaption": "Min capo",
     "capoOff": "Fra",
     "increaseCapo": "Hæv capo",

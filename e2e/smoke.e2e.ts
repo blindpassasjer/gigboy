@@ -304,6 +304,20 @@ test('a horn player reads their own chords on the song page and in concert mode'
   await expect(page.getByRole('button', { name: 'Increase capo' })).toHaveCount(0);
   await expect(page.locator('.song-view-body')).toContainText('Bm');
 
-  await page.getByRole('button', { name: 'Open in concert mode' }).click();
+  // Unticked, they see the band's chords, also in concert mode and after a reload.
+  const concert = page.getByRole('button', { name: 'Open in concert mode' });
+  const reading = page.getByRole('checkbox', { name: 'You read (B♭)' });
+  await reading.click();
+  await expect(reading).not.toBeChecked();
+  await expect(page.locator('.song-view-body')).not.toContainText('Bm');
+  await page.reload();
+  await expect(reading).not.toBeChecked();
+  await concert.click();
+  await expect(page.getByText('Am', { exact: true }).first()).toBeVisible();
+  await page.goBack();
+
+  await reading.click();
+  await expect(page.locator('.song-view-body')).toContainText('Bm');
+  await concert.click();
   await expect(page.getByText('Bm', { exact: true }).first()).toBeVisible();
 });

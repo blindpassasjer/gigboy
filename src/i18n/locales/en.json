@@ -609,7 +609,7 @@
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Decrease capo",
     "youReadCaption": "You read ({{key}})",
-    "youReadHint": "The key as you read it: your instrument is in {{key}}. Change it under Preferences.",
+    "youReadHint": "Your instrument is in {{key}}. Untick to see the band's chords. Change instrument under Preferences.",
     "myCapoCaption": "My capo",
     "capoOff": "Off",
     "increaseCapo": "Increase capo",

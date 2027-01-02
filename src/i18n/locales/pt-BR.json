@@ -436,7 +436,7 @@
     "originalShortKey": "Original ({{key}})",
     "decreaseCapo": "Diminuir capotraste",
     "youReadCaption": "Você lê ({{key}})",
-    "youReadHint": "O tom como você lê: seu instrumento é em {{key}}. Mude nas preferências.",
+    "youReadHint": "Seu instrumento é em {{key}}. Desmarque para ver os acordes da banda. Mude de instrumento nas preferências.",
     "myCapoCaption": "Meu capotraste",
     "capoOff": "Sem",
     "increaseCapo": "Aumentar capotraste",

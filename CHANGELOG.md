@@ -11,7 +11,7 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 ### Added
 - **My instrument is in** under Preferences, for horn players. Pick B♭, E♭ or F once, and every song shows its chords and
   key the way you read them, on the song page and in concert mode. With the band in C, a trumpet player reads D. Nobody
-  else's screen changes.
+  else's screen changes. Untick **You read** on the song page to see the band's chords for a while.
 
 ### Changed
 - Song cards show the key in a large tile, with title, artist, length and tempo in the same place on every card. The
