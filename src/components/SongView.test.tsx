@@ -45,7 +45,7 @@ vi.mock('../context/BandsContext', () => ({
 }));
 
 vi.mock('../lib/songMemberPrefs', () => ({
-  loadMyCapo: () => Promise.resolve({ fret: 0, movesSong: null, movedFrom: 0 }),
+  loadMyCapo: () => Promise.resolve({ fret: 0, movesSong: false, movedFrom: 0 }),
   saveMyCapo: mocks.saveMyCapo,
 }));
 
@@ -178,9 +178,10 @@ describe('SongView actions', () => {
     expect(mocks.saveBandSongTranspose).not.toHaveBeenCalled();
   });
 
-  it('moves the key along with the capo of the first guitarist', async () => {
+  it('moves the key along with a capo that moves the song', async () => {
     render(<SongView song={baseSong} bandId="band-1" />);
-    expect(screen.getByLabelText('Capo moves the song')).toBeChecked();
+    expect(screen.getByLabelText('Capo moves the song')).not.toBeChecked();
+    fireEvent.click(screen.getByLabelText('Capo moves the song'));
     fireEvent.click(screen.getByLabelText('Increase capo'));
     expect(mocks.saveBandSongTranspose).toHaveBeenCalledWith('band-1', 'song-1', 1);
     await waitFor(() => expect(mocks.saveMyCapo).toHaveBeenCalledWith('band-1', 'song-1', { fret: 1, movesSong: true, movedFrom: 0 }));

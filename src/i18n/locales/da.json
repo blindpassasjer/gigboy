@@ -434,7 +434,7 @@
     "myCapoCaption": "Min capo",
     "capoOff": "Fra",
     "capoMovesSong": "Capo flytter sangen",
-    "capoMovesSongHint": "Med flueben: din capo flytter bandets toneart, og du beholder dine akkorder. Uden flueben: tonearten bliver stående, og dine akkorder skifter til de greb, du spiller.",
+    "capoMovesSongHint": "Med flueben: din capo flytter bandets toneart, og du beholder dine akkorder. Uden flueben: din capo ændrer hverken toneart eller akkorder.",
     "increaseCapo": "Hæv capo",
     "openConcertMode": "Åbn i koncerttilstand",
     "hideTuner": "Skjul stemmeapparat",

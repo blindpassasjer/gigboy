@@ -613,7 +613,7 @@
     "myCapoCaption": "My capo",
     "capoOff": "Off",
     "capoMovesSong": "Capo moves the song",
-    "capoMovesSongHint": "Ticked: your capo moves the band's key, and you keep your chords. Unticked: the key stays, and your chords change to the shapes you play.",
+    "capoMovesSongHint": "Ticked: your capo moves the band's key, and you keep your chords. Unticked: your capo changes neither the key nor the chords.",
     "increaseCapo": "Increase capo",
     "openConcertMode": "Open in concert mode",
     "hideTuner": "Hide tuner",

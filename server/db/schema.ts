@@ -150,8 +150,8 @@ export const songMemberPrefs = pgTable(
     /** No longer read or written: transpose is the band's (`songs.preferred_transpose`). */
     transpose: integer('transpose').notNull().default(0),
     capo: integer('capo').notNull().default(0),
-    /** Whether the band's key follows this capo; null until the member has decided (src/utils/capo.ts). */
-    capoMovesSong: boolean('capo_moves_song'),
+    /** Whether the band's key follows this capo (src/utils/capo.ts). */
+    capoMovesSong: boolean('capo_moves_song').notNull().default(false),
     /** The band's transpose before this capo moved it. */
     capoMovedFrom: integer('capo_moved_from').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

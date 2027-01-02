@@ -440,7 +440,7 @@
     "myCapoCaption": "Il mio capotasto",
     "capoOff": "No",
     "capoMovesSong": "Il capotasto sposta il brano",
-    "capoMovesSongHint": "Con la spunta: il tuo capotasto sposta la tonalità della band e tu mantieni i tuoi accordi. Senza: la tonalità resta e i tuoi accordi diventano le posizioni che suoni.",
+    "capoMovesSongHint": "Con la spunta: il tuo capotasto sposta la tonalità della band e tu mantieni i tuoi accordi. Senza: il tuo capotasto non cambia né la tonalità né gli accordi.",
     "increaseCapo": "Alza capotasto",
     "openConcertMode": "Apri in modalità concerto",
     "hideTuner": "Nascondi accordatore",

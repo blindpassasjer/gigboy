@@ -31,6 +31,9 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+/** A member's capos in a band, keyed by song id. */
+export type BandCapos = Record<string, Pick<MyCapo, 'fret' | 'movesSong'>>;
+
 type CapoResponse = { capo?: number } & Partial<Omit<MyCapo, 'fret'>>;
 
 function fromResponse({ capo, movesSong, movedFrom }: CapoResponse): MyCapo {
@@ -56,12 +59,16 @@ export async function saveMyCapo(bandId: string, songId: string, { fret, ...move
 }
 
 /** All of the current user's capos in a band, keyed by song id (songs without one left out). */
-export async function loadBandCapos(bandId: string): Promise<Record<string, number>> {
+export async function loadBandCapos(bandId: string): Promise<BandCapos> {
   // Concert Mode can open right after a tap on the song page's capo.
   await savesSettled();
   if (isDemoMode) return demoStore.listBandCapos(bandId);
-  const data = await apiFetch<{ capos?: Record<string, number> }>(`/bands/${bandId}/song-prefs`);
-  return data.capos ?? {};
+  const { capos = {}, moving = [] } = await apiFetch<{ capos?: Record<string, number>; moving?: string[] }>(
+    `/bands/${bandId}/song-prefs`,
+  );
+  return Object.fromEntries(
+    Object.entries(capos).map(([songId, fret]) => [songId, { fret, movesSong: moving.includes(songId) }]),
+  );
 }
 
 /** Saves the key the whole band sees a song in, as semitones from its chart (editors only). */

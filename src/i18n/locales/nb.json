@@ -434,7 +434,7 @@
     "myCapoCaption": "Min capo",
     "capoOff": "Av",
     "capoMovesSong": "Capo flytter sangen",
-    "capoMovesSongHint": "Med hake: capoen din flytter bandets toneart, og du beholder akkordene dine. Uten hake: tonearten blir stående, og akkordene dine endres til grepene du spiller.",
+    "capoMovesSongHint": "Med hake: capoen din flytter bandets toneart, og du beholder akkordene dine. Uten hake: capoen din endrer verken toneart eller akkorder.",
     "increaseCapo": "Hev capo",
     "openConcertMode": "Åpne i konsertmodus",
     "hideTuner": "Skjul stemmeapparat",

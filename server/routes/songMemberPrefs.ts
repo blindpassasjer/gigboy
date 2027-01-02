@@ -32,7 +32,7 @@ bandSongCapoRouter.get('/', async (req, res) => {
       .from(songMemberPrefs)
       .where(and(eq(songMemberPrefs.songId, scope.song.id), eq(songMemberPrefs.userId, req.userId!)))
       .limit(1);
-    res.json(rows[0] ?? { capo: 0, movesSong: null, movedFrom: 0 });
+    res.json(rows[0] ?? { capo: 0, movesSong: false, movedFrom: 0 });
   } catch (err) {
     console.error('Failed to load song capo:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
@@ -52,7 +52,7 @@ bandSongCapoRouter.put('/', async (req, res) => {
     // Left out by an app from before the capo could move the song: keep what's saved.
     const saved = {
       capo,
-      ...(typeof body.movesSong === 'boolean' || body.movesSong === null ? { capoMovesSong: body.movesSong } : {}),
+      ...(typeof body.movesSong === 'boolean' ? { capoMovesSong: body.movesSong } : {}),
       ...(Number.isInteger(body.movedFrom) ? { capoMovedFrom: Math.max(-24, Math.min(24, body.movedFrom as number)) } : {}),
     };
     const [row] = await db
@@ -79,7 +79,7 @@ bandSongPrefsRouter.use(requireAuth, requireBandMember);
 bandSongPrefsRouter.get('/', async (req, res) => {
   try {
     const rows = await db
-      .select({ songId: songMemberPrefs.songId, capo: songMemberPrefs.capo })
+      .select({ songId: songMemberPrefs.songId, capo: songMemberPrefs.capo, movesSong: songMemberPrefs.capoMovesSong })
       .from(songMemberPrefs)
       .innerJoin(songs, eq(songs.id, songMemberPrefs.songId))
       .where(and(
@@ -90,8 +90,14 @@ bandSongPrefsRouter.get('/', async (req, res) => {
     // Not named `prefs`: that key held personal transposes, which an older open tab would
     // still read as such.
     const capos: Record<string, number> = {};
-    for (const row of rows) if (row.capo > 0) capos[row.songId] = row.capo;
-    res.json({ capos });
+    /** The songs moved by that capo, where the chords are shown below the band's key. */
+    const moving: string[] = [];
+    for (const row of rows) {
+      if (row.capo <= 0) continue;
+      capos[row.songId] = row.capo;
+      if (row.movesSong) moving.push(row.songId);
+    }
+    res.json({ capos, moving });
   } catch (err) {
     console.error('Failed to load band capos:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });

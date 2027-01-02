@@ -1376,9 +1376,9 @@ export function setSongCapo(bandId: string, songId: string, capo: MyCapo): MyCap
   return capo;
 }
 
-export function listBandCapos(bandId: string): Record<string, number> {
+export function listBandCapos(bandId: string): Record<string, MyCapo> {
   assertBand(bandId);
-  return { ...(state.songCapo ?? {}) };
+  return Object.fromEntries(Object.keys(state.songCapo ?? {}).map((songId) => [songId, getSongCapo(bandId, songId)]));
 }
 
 export function setBandTranspose(bandId: string, songId: string, transpose: number): number {

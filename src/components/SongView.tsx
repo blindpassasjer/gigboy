@@ -41,7 +41,7 @@ import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { useSongRecordings } from '../hooks/useSongRecordings';
 import { useSongAttachments } from '../hooks/useSongAttachments';
 import { useMyCapo } from '../hooks/useMyCapo';
-import { capoMovesSong, NO_CAPO, setCapoMovesSong, stepCapo, type CapoChange } from '../utils/capo';
+import { capoShift, setCapoMovesSong, stepCapo, type CapoChange } from '../utils/capo';
 import { useBandChordVoicings } from '../hooks/useBandChordVoicings';
 import SongHistoryPanel from './SongHistoryPanel';
 import { buildSongSurfaceStyle } from '../utils/songColorStyles';
@@ -117,20 +117,19 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   const canEditBand = !user || !band ? true : band.memberRoles?.[user.id] !== 'viewer';
 
   // The key is the band's: moving it here moves it for everyone. The capo is this member's
-  // own. It takes the key along, or turns the chords into the shapes they play above it.
+  // own: it changes nothing, or takes the key along while their chords stay.
   const transpose = song.preferredTranspose ?? 0;
   const [myCapo, saveCapo] = useMyCapo(bandId, song.id);
   const capo = myCapo.fret;
-  const capoMoves = canEditBand && capoMovesSong(myCapo, transpose);
   const capoDown = stepCapo(myCapo, transpose, -1, canEditBand);
   const capoUp = stepCapo(myCapo, transpose, 1, canEditBand);
-  const capoMovesToggled = setCapoMovesSong(myCapo, transpose, !capoMoves);
+  const capoMovesToggled = setCapoMovesSong(myCapo, transpose, !myCapo.movesSong);
   // A horn player has no capo: their instrument's key moves the chords instead, the other way.
   const instrumentKey = instrumentKeyOption(user?.preferences);
   // The checkbox moves the chords at once; the account is saved behind it.
   const [savingReading, setSavingReading] = useState<boolean | null>(null);
   const reading = savingReading ?? user?.preferences?.showInstrumentKey !== false;
-  const chordCapo = instrumentKey.reads > 0 ? (reading ? -instrumentKey.reads : 0) : capo;
+  const chordCapo = instrumentKey.reads > 0 ? (reading ? -instrumentKey.reads : 0) : capoShift(myCapo);
   async function setTranspose(next: number) {
     const err = await saveBandSongTranspose(bandId, song.id, next);
     if (err) toast.error(t('songView.updateKeyFailed', { error: err }));
@@ -152,7 +151,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
 
   function resetKey() {
     // A capo that moved the song comes off with it, so the chart is the original again.
-    if (canEditBand && capo > 0 && (capoMoves || myCapo.movesSong)) void changeCapo({ capo: NO_CAPO, transpose: 0 });
+    if (myCapo.movesSong && capo > 0) void changeCapo({ capo: { ...myCapo, fret: 0 }, transpose: 0 });
     else void setTranspose(0);
   }
 
@@ -656,7 +655,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   <label className="toggle-label song-tools-capo-moves" title={t('songView.capoMovesSongHint')}>
                     <input
                       type="checkbox"
-                      checked={capoMoves}
+                      checked={myCapo.movesSong}
                       disabled={!capoMovesToggled}
                       onChange={() => { void changeCapo(capoMovesToggled); }}
                     />

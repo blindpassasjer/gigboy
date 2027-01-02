@@ -46,6 +46,8 @@ import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
 import { chordDiagramInstrument, chordNotationPreference, DEFAULT_DOWNBEAT_COLOR, downbeatColorCss, instrumentKeyOption } from '../lib/userPreferences';
 import { transposeKey, type ChordNotation } from '../utils/chordParser';
+import { capoShift } from '../utils/capo';
+import type { BandCapos } from '../lib/songMemberPrefs';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
 import { clampScrollSeconds, SCROLL_SECONDS_MAX, SCROLL_SECONDS_MIN } from '../lib/songScroll';
@@ -472,7 +474,7 @@ interface Props {
   canUseMetronome: boolean;
   /** Current user's own capo per song id. Applied on top of the band's (or, while following,
    * the leader's) transpose, so it never changes what anyone else sees. */
-  capoBySongId?: Record<string, number>;
+  capoBySongId?: BandCapos;
   /** Shared "now playing" session (setlist mode only). When leading, local navigation is
    * broadcast; when following, position is driven by the leader. */
   session?: ReturnType<typeof useSetlistSession>;
@@ -609,7 +611,7 @@ export default function ConcertModeView({
 
   const isMultiSong = songs.length > 1;
   const activeSong = songs[currentIndex] ?? null;
-  const myCapo = activeSong ? capoBySongId?.[activeSong.id] ?? 0 : 0;
+  const myCapo = capoShift(activeSong && capoBySongId?.[activeSong.id]);
 
   // Autoscroll speed. A song stores how long it takes to play through the chart (pauses
   // included); the play position moves down the chart at chart height ÷ (that time − pauses),
@@ -2236,7 +2238,7 @@ export default function ConcertModeView({
 
   // This member's own capo, if they use one on the song.
   const capoLabel = (song: Song) => {
-    const mine = capoBySongId?.[song.id] ?? 0;
+    const mine = capoBySongId?.[song.id]?.fret ?? 0;
     return mine > 0 ? t('concert.capo', { fret: mine }) : null;
   };
 
@@ -2249,7 +2251,7 @@ export default function ConcertModeView({
     // What to get ready for: the key it's played in, and this member's capo — including
     // taking it off when this song has one and the next doesn't.
     const key = next.key?.trim() ? transposeKey(next.key, (next.preferredTranspose ?? 0) + instrumentReads) : null;
-    const thisCapo = songs[index] ? capoBySongId?.[songs[index].id] ?? 0 : 0;
+    const thisCapo = songs[index] ? capoBySongId?.[songs[index].id]?.fret ?? 0 : 0;
     const capo = capoLabel(next) ?? (thisCapo > 0 ? t('concert.noCapo') : null);
     const hints = [key && t('concert.key', { key }), capo].filter(Boolean).join(' · ');
     const note = songNotes?.[next.id]?.trim();
@@ -2705,7 +2707,7 @@ export default function ConcertModeView({
                   <ChordDisplay
                     chordpro={song.chordpro}
                     transpose={song.preferredTranspose ?? 0}
-                    capo={(capoBySongId?.[song.id] ?? 0) - instrumentReads}
+                    capo={capoShift(capoBySongId?.[song.id]) - instrumentReads}
                     showChords={showChords}
                     showLyrics={showLyrics}
                     notation={chordNotation}
