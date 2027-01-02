@@ -28,7 +28,8 @@ interface Props {
   chordpro: string;
   /** Semitones the band has moved the song by. */
   transpose?: number;
-  /** Fret this member's capo is on: chords are shown as the shapes played above it. */
+  /** Fret this member's capo is on: chords are shown as the shapes played above it. Below zero
+   * for a transposing instrument (a trumpet is -2), whose chords are read higher than they sound. */
   capo?: number;
   showChords?: boolean;
   /**

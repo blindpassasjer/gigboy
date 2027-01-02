@@ -34,7 +34,6 @@ export function parseSongFile(raw: string, id: string): Song {
       : undefined,
     tags: Array.isArray(fm.tags) ? (fm.tags as string[]) : undefined,
     key: fm.key ? String(fm.key) : undefined,
-    capo: typeof fm.capo === 'number' ? fm.capo : undefined,
     tempo: typeof fm.tempo === 'number' ? fm.tempo : undefined,
     timeSignature: fm.timeSignature ? String(fm.timeSignature) : undefined,
     chordpro,

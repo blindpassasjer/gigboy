@@ -86,7 +86,7 @@ describe('deleting and restoring', () => {
       make: async () => {
         await ok('POST', 'songs', {
           id: 'song', title: 'Danny Boy', artist: 'Trad.', composer: 'C', lyricist: 'L', playbackUrl: 'https://example.com/a',
-          language: 'en', secondaryLanguages: ['ga'], tags: ['slow'], chordpro: '[G]Oh', capo: 2, key: 'G', preferredTranspose: -1,
+          language: 'en', secondaryLanguages: ['ga'], tags: ['slow'], chordpro: '[G]Oh', key: 'G', preferredTranspose: -1,
           tempo: 70, timeSignature: '3/4', feel: 'swing', date: '2026-03-17', durationSeconds: 240,
         });
         await ok('PUT', 'songs/song/scroll', { scrollSeconds: 200 });

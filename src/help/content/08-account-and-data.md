@@ -20,6 +20,7 @@ The **Preferences** card holds settings that are saved to your account, so they 
 
 - **Songs → Chord diagrams** — the instrument whose chord diagram pops up when you tap a chord, on the song page and in concert mode: **Guitar**, **Ukulele** or **Piano**. It's personal, so everyone in the band can pick their own. Choose **None** to leave chords untappable.
 - **Songs → Chord names** — write chords as letters (**C D E**) or in solfège (**Do Re Mi**), on the song page and in concert mode.
+- **Songs → My instrument is in** — for horn players. Pick **B♭** (trumpet, clarinet, tenor sax), **E♭** (alto and baritone sax) or **F** (French horn), and chords and keys show the way you read them. Nobody else's screen changes, and PDFs stay as they are.
 - **Concert mode → Beat one colour** — the colour of the first beat of each bar in the concert-mode beat flash. Pick **Same as other beats** to turn the highlight off.
 - **Concert mode → Previous / Next buttons** — whether concert mode shows the Previous and Next buttons at the bottom of the screen. Turn them off for more room if you turn pages by tapping, swiping or with a pedal.
 - **Concert mode → Tap to turn pages** — whether tapping the chart turns the page (or, when scrolling without autoscroll, scrolls up or down). Tapping to start and pause autoscroll isn't affected. Turn it off if stray taps get in your way; swiping, the keys and the on-screen buttons still work.

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import SongView from './SongView';
 import type { Song } from '../types';
 
@@ -9,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   updateBandSong: vi.fn(),
   saveBandSongTranspose: vi.fn(),
   saveMyCapo: vi.fn(),
+  preferences: {} as { instrumentKey?: string },
   bands: [] as unknown[],
   removeSongFromBandLibrary: vi.fn(),
   showConfirmToast: vi.fn(),
@@ -49,7 +51,7 @@ vi.mock('../lib/songMemberPrefs', () => ({
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: 'user-1' },
+    user: { id: 'user-1', preferences: mocks.preferences },
   }),
 }));
 
@@ -150,6 +152,7 @@ describe('SongView actions', () => {
     mocks.toastError.mockReset();
     mocks.location.state = null;
     mocks.bands = [];
+    mocks.preferences = {};
     mocks.saveBandSongTranspose.mockReset().mockResolvedValue(null);
     mocks.saveMyCapo.mockReset().mockImplementation((_band: string, _song: string, capo: number) => Promise.resolve(capo));
   });
@@ -169,6 +172,16 @@ describe('SongView actions', () => {
     render(<SongView song={baseSong} bandId="band-1" />);
     expect(screen.getByLabelText('Transpose up for the band')).toBeDisabled();
     expect(screen.getByLabelText('Increase capo')).toBeEnabled();
+  });
+
+  it('shows a trumpet player the key and chords they read, in place of the capo', () => {
+    mocks.preferences = { instrumentKey: 'Bb' };
+    const song = { ...baseSong, key: 'Eb', preferredTranspose: 2, chordpro: '[Eb]One [Bb]two' };
+    const { container } = render(<MemoryRouter><SongView song={song} bandId="band-1" /></MemoryRouter>);
+    // The band plays in F, two up from E flat; a trumpet reads that as G.
+    expect(container.querySelector('.key-stepper--readout')).toHaveTextContent('G');
+    expect(screen.getByText('You read (B♭)')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Increase capo')).toBeNull();
   });
 
   it('passes song page state to edit navigation', () => {

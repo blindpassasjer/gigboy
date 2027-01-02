@@ -1,7 +1,7 @@
 import i18n from '../i18n';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   RotateCcw,
   ListPlus,
@@ -25,7 +25,7 @@ import toast from '../utils/anchoredToast';
 import type { Song, LyricTextNote } from '../types';
 import ChordDisplay, { type ChordOccurrence } from './ChordDisplay';
 import ChordDiagram, { type DiagramInstrument } from './ChordDiagram';
-import { chordDiagramInstrument, chordNotationPreference } from '../lib/userPreferences';
+import { chordDiagramInstrument, chordNotationPreference, instrumentKeyOption } from '../lib/userPreferences';
 import LanguageBadge from './LanguageBadge';
 import SongMetaBadges from './SongMetaBadges';
 import AddToMenu from './AddToMenu';
@@ -33,7 +33,7 @@ import VisualMetronome from './VisualMetronome';
 import VisualTuner from './VisualTuner';
 import ChordIcon from './ChordIcon';
 import TuningFork from './TuningForkIcon';
-import { transposeChord, replaceChordOccurrence } from '../utils/chordParser';
+import { transposeChord, transposeKey, replaceChordOccurrence } from '../utils/chordParser';
 import type { ChordNotation } from '../utils/chordParser';
 import { useBands } from '../context/BandsContext';
 import { useAuth } from '../context/AuthContext';
@@ -119,6 +119,9 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   // own, and turns the chords into the shapes they play above it.
   const transpose = song.preferredTranspose ?? 0;
   const [capo, saveCapo] = useMyCapo(bandId, song.id);
+  // A horn player has no capo: their instrument's key moves the chords instead, the other way.
+  const instrumentKey = instrumentKeyOption(user?.preferences);
+  const chordCapo = instrumentKey.reads > 0 ? -instrumentKey.reads : capo;
   async function setTranspose(next: number) {
     const err = await saveBandSongTranspose(bandId, song.id, next);
     if (err) toast.error(t('songView.updateKeyFailed', { error: err }));
@@ -242,7 +245,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     async (newChordName: string, frets: number[]) => {
       if (!activeChord || !chordInstrument || chordInstrument === 'piano') return;
       await chordVoicings.save(chordInstrument, newChordName, frets);
-      const rawNewChord = transposeChord(newChordName, capo - transpose);
+      const rawNewChord = transposeChord(newChordName, chordCapo - transpose);
       const nextChordpro = replaceChordOccurrence(
         song.chordpro,
         activeChord.occurrence.sourceLine,
@@ -260,7 +263,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
       }
       setActiveChord(prev => (prev ? { ...prev, chord: newChordName } : prev));
     },
-    [activeChord, chordInstrument, chordVoicings, transpose, capo, song, bandId, updateBandSong],
+    [activeChord, chordInstrument, chordVoicings, transpose, chordCapo, song, bandId, updateBandSong],
   );
 
   // Keyed on the element, not the whole activeChord: its rect changes on every scroll and must not re-attach listeners.
@@ -280,7 +283,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
   // Close the chord diagram when the key or capo changes so it can't show a stale chord name
   useEffect(() => {
     setActiveChord(null);
-  }, [transpose, capo]);
+  }, [transpose, chordCapo]);
 
   async function handleRename() {
     const nextTitle = await showPromptToast(t('songView.renameSong'), {
@@ -350,7 +353,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
         secondaryLanguages: imported.secondaryLanguages ?? song.secondaryLanguages,
         tags: imported.tags ?? song.tags,
         key: imported.key ?? song.key,
-        capo: imported.capo ?? song.capo,
         tempo: imported.tempo ?? song.tempo,
         timeSignature: imported.timeSignature ?? song.timeSignature,
         chordpro: imported.chordpro,
@@ -387,7 +389,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
     if (song.composer) lines.push(`{composer: ${song.composer}}`);
     if (song.lyricist) lines.push(`{lyricist: ${song.lyricist}}`);
     if (song.key) lines.push(`{key: ${song.key}}`);
-    if (typeof song.capo === 'number') lines.push(`{capo: ${song.capo}}`);
     if (typeof song.tempo === 'number') lines.push(`{tempo: ${song.tempo}}`);
     if (song.timeSignature) lines.push(`{time: ${song.timeSignature}}`);
     lines.push('');
@@ -439,11 +440,6 @@ export default function SongView({ song, accentColor, bandId }: Props) {
             {song.secondaryLanguages?.map((l) => <LanguageBadge size="sm" key={l} code={l} />)}
             {song.tags?.map((t) => <span key={t} className="tag">{t}</span>)}
             <SongMetaBadges song={song} counts={badgeCounts} showTime />
-            {(song.capo ?? 0) > 0 && (
-              <span className="song-meta-badge" title={t('songView.capoNoteHint')}>
-                {t('songView.capoNote', { capo: song.capo })}
-              </span>
-            )}
           </div>
         </div>
 
@@ -580,34 +576,49 @@ export default function SongView({ song, accentColor, bandId }: Props) {
                   )}
                 </div>
 
-                <div className="song-tool song-tool--stepper">
-                  <div className={`key-stepper${capo > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.myCapoCaption')}>
-                    <button
-                      type="button"
-                      className="key-stepper-btn"
-                      onClick={() => { void setCapo(Math.max(0, capo - 1)); }}
-                      disabled={capo <= 0}
-                      aria-label={t('songView.decreaseCapo')}
-                      title={t('songView.decreaseCapo')}
+                {instrumentKey.reads > 0 ? (
+                  <div className="song-tool song-tool--stepper">
+                    <Link
+                      to="/profile"
+                      className="key-stepper key-stepper--readout"
+                      title={t('songView.youReadHint', { key: instrumentKey.label })}
                     >
-                      −
-                    </button>
-                    <span className="key-stepper-value" aria-live="polite">
-                      <b>{capo === 0 ? t('songView.capoOff') : capo}</b>
-                    </span>
-                    <button
-                      type="button"
-                      className="key-stepper-btn"
-                      onClick={() => { void setCapo(Math.min(12, capo + 1)); }}
-                      disabled={capo >= 12}
-                      aria-label={t('songView.increaseCapo')}
-                      title={t('songView.increaseCapo')}
-                    >
-                      +
-                    </button>
+                      <span className="key-stepper-value">
+                        <b>{song.key ? transposeKey(song.key, transpose + instrumentKey.reads) : `+${instrumentKey.reads}`}</b>
+                      </span>
+                    </Link>
+                    <span className="song-tool-caption">{t('songView.youReadCaption', { key: instrumentKey.label })}</span>
                   </div>
-                  <span className="song-tool-caption">{t('songView.myCapoCaption')}</span>
-                </div>
+                ) : (
+                  <div className="song-tool song-tool--stepper">
+                    <div className={`key-stepper${capo > 0 ? ' key-stepper--changed' : ''}`} role="group" aria-label={t('songView.myCapoCaption')}>
+                      <button
+                        type="button"
+                        className="key-stepper-btn"
+                        onClick={() => { void setCapo(Math.max(0, capo - 1)); }}
+                        disabled={capo <= 0}
+                        aria-label={t('songView.decreaseCapo')}
+                        title={t('songView.decreaseCapo')}
+                      >
+                        −
+                      </button>
+                      <span className="key-stepper-value" aria-live="polite">
+                        <b>{capo === 0 ? t('songView.capoOff') : capo}</b>
+                      </span>
+                      <button
+                        type="button"
+                        className="key-stepper-btn"
+                        onClick={() => { void setCapo(Math.min(12, capo + 1)); }}
+                        disabled={capo >= 12}
+                        aria-label={t('songView.increaseCapo')}
+                        title={t('songView.increaseCapo')}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <span className="song-tool-caption">{t('songView.myCapoCaption')}</span>
+                  </div>
+                )}
               </div>
 
               <span className="song-tools-divider" aria-hidden="true" />
@@ -888,7 +899,7 @@ export default function SongView({ song, accentColor, bandId }: Props) {
           <ChordDisplay
             chordpro={song.chordpro}
             transpose={transpose}
-            capo={capo}
+            capo={chordCapo}
             notation={chordNotation}
             timeSignature={song.timeSignature}
             instrument={chordInstrument ?? undefined}

@@ -122,7 +122,6 @@ Today is gonna be the day that they're gonna throw it back to you`);
     expect(parsed.title).toBeUndefined();
     expect(parsed.artist).toBe('Oasis');
     expect(parsed.key).toBe('F#m');
-    expect(parsed.capo).toBe(2);
     expect(parsed.chordpro).toContain('{key: F#m}');
     expect(parsed.chordpro).toContain('{capo: 2}');
     expect(parsed.chordpro).toContain('{start_of_verse: Verse 1}');
@@ -181,7 +180,6 @@ Bm G D A
 Only know you've been high when you're feeling low`);
 
     expect(parsed.key).toBe('Bm');
-    expect(parsed.capo).toBe(7);
     expect(parsed.chordpro).toContain('{key: Bm}');
     expect(parsed.chordpro).toContain('{capo: 7}');
     expect(parsed.chordpro).toContain('{start_of_chorus: Chorus}');
@@ -216,7 +214,6 @@ Verso:
 (C)Para bailar la (F)bamba`);
 
     expect(parsed.key).toBe('C');
-    expect(parsed.capo).toBe(2);
     expect(parsed.chordpro).toContain('{key: C}');
     expect(parsed.chordpro).toContain('{capo: 2}');
     expect(parsed.chordpro).toContain('{start_of_verse: Verso}');
@@ -304,7 +301,6 @@ D A Bm G
 Todos os dias quando acordo`);
 
     expect(parsed.key).toBe('D');
-    expect(parsed.capo).toBe(2);
     expect(parsed.chordpro).toContain('{key: D}');
     expect(parsed.chordpro).toContain('{capo: 2}');
     expect(parsed.chordpro).toContain('{start_of_verse: Primeira Parte}');

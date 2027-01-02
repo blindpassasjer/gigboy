@@ -8,6 +8,11 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **My instrument is in** under Preferences, for horn players. Pick B♭, E♭ or F once, and every song shows its chords and
+  key the way you read them, on the song page and in concert mode. With the band in C, a trumpet player reads D. Nobody
+  else's screen changes.
+
 ### Changed
 - Song cards show the key in a large tile, with title, artist, length and tempo in the same place on every card. The
   lyrics are gone from the cards: most songs only said "No lyric preview available yet". Edit, remove and delete are in
@@ -15,6 +20,10 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ### Fixed
 - Song cards on phones show the artist again.
+
+### Removed
+- The **Capo note** on songs. Capo is now only **My capo** on the song page, your own setting that shows the shapes you
+  play. The note no longer shows by the title, in concert mode or on printed setlists, and is gone from the song form.
 
 ## [0.7.12] - 2027-01-01
 

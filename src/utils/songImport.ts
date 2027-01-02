@@ -16,7 +16,6 @@ export type ImportedSongDraft = {
   secondaryLanguages?: Song['secondaryLanguages'];
   tags?: Song['tags'];
   key?: string;
-  capo?: number;
   tempo?: number;
   timeSignature?: string;
   durationSeconds?: number;
@@ -93,7 +92,6 @@ export function parseImportedSongText(fileName: string, raw: string): ImportedSo
       secondaryLanguages: parsed.secondaryLanguages,
       tags: parsed.tags,
       key: parsed.key,
-      capo: parsed.capo,
       tempo: parsed.tempo,
       timeSignature: parsed.timeSignature,
       chordpro: parsed.chordpro,
@@ -109,7 +107,6 @@ export function parseImportedSongText(fileName: string, raw: string): ImportedSo
     composer: parsed.composer,
     lyricist: parsed.lyricist,
     key: parsed.key,
-    capo: parsed.capo,
     tempo: parsed.tempo,
     chordpro: parsed.chordpro,
     warnings: parsed.warnings,

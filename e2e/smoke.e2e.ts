@@ -290,3 +290,20 @@ test('technical rider: the sheet for the sound engineer', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'Overhead stage left' })).toBeVisible();
   await expect(page.getByText('Jonas Berg (bass)')).toBeVisible();
 });
+
+test('a horn player reads their own chords on the song page and in concert mode', async ({ page }) => {
+  await page.goto('/profile');
+  await page.getByRole('radio', { name: /^B♭/ }).click();
+  await expect(page.getByRole('radio', { name: /^B♭/ })).toBeChecked();
+
+  await page.goto('/');
+  await page.getByText('Danny Boy').first().click();
+  await expect(page.getByText('You read (B♭)')).toBeVisible();
+  await expect(page.locator('.key-stepper--readout')).toHaveText('D');
+  // The chart is in C: C, F, C, G.
+  await expect(page.getByRole('button', { name: 'Increase capo' })).toHaveCount(0);
+  await expect(page.locator('.song-view-body')).toContainText('Bm');
+
+  await page.getByRole('button', { name: 'Open in concert mode' }).click();
+  await expect(page.getByText('Bm', { exact: true }).first()).toBeVisible();
+});

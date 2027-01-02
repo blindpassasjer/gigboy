@@ -44,7 +44,7 @@ import TuningFork from './TuningForkIcon';
 import { createResumedAudioContext, resumeAudioContext, setAudioSessionType } from '../lib/webAudio';
 import { useSongHandNotes } from '../hooks/useSongHandNotes';
 import { loadSongHandNotes } from '../lib/songHandNotes';
-import { chordDiagramInstrument, chordNotationPreference, DEFAULT_DOWNBEAT_COLOR, downbeatColorCss } from '../lib/userPreferences';
+import { chordDiagramInstrument, chordNotationPreference, DEFAULT_DOWNBEAT_COLOR, downbeatColorCss, instrumentKeyOption } from '../lib/userPreferences';
 import { transposeKey, type ChordNotation } from '../utils/chordParser';
 import { getUserNoteColor } from '../lib/userColors';
 import { extractPinnedLineIds } from '../lib/lineAnchor';
@@ -488,7 +488,7 @@ export default function ConcertModeView({
   songNotes,
   bandId,
   canUseMetronome,
-  capoBySongId,
+  capoBySongId: savedCapos,
   session,
   breaksAfter,
 }: Props) {
@@ -496,6 +496,9 @@ export default function ConcertModeView({
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  // A horn player has no capo: their instrument's key moves the chords instead, the other way.
+  const instrumentReads = instrumentKeyOption(user?.preferences).reads;
+  const capoBySongId = instrumentReads > 0 ? undefined : savedCapos;
   const chordInstrument: DiagramInstrument | null = chordDiagramInstrument(user?.preferences);
   const chordNotation: ChordNotation = chordNotationPreference(user?.preferences);
   const { bands, saveBandSongScrollSeconds } = useBands();
@@ -997,7 +1000,7 @@ export default function ConcertModeView({
     // same commit, rather than waiting for the ResizeObserver: the first render after such a
     // change clips against the old page breaks, which can hide the whole page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, transpose, myCapo, continuous, chartContent, fontScale, chordScale, columnsOn]);
+  }, [currentIndex, transpose, myCapo, instrumentReads, continuous, chartContent, fontScale, chordScale, columnsOn]);
 
   // Leaving continuous mode: the viewport goes back to overflow:hidden, but would keep
   // its old scrollTop and show the song offset by that amount underneath the page transform.
@@ -2230,11 +2233,10 @@ export default function ConcertModeView({
       );
     });
 
-  // This member's own capo, or else the note that the song's chart was written with one.
+  // This member's own capo, if they use one on the song.
   const capoLabel = (song: Song) => {
     const mine = capoBySongId?.[song.id] ?? 0;
-    if (mine > 0) return t('concert.capo', { fret: mine });
-    return (song.capo ?? 0) > 0 ? t('songView.capoNote', { capo: song.capo }) : null;
+    return mine > 0 ? t('concert.capo', { fret: mine }) : null;
   };
 
   // The cue for the next song. Scrolling, it ends the song's running text; paged, it's laid
@@ -2245,7 +2247,7 @@ export default function ConcertModeView({
     if (!next) return null;
     // What to get ready for: the key it's played in, and this member's capo — including
     // taking it off when this song has one and the next doesn't.
-    const key = next.key?.trim() ? transposeKey(next.key, next.preferredTranspose ?? 0) : null;
+    const key = next.key?.trim() ? transposeKey(next.key, (next.preferredTranspose ?? 0) + instrumentReads) : null;
     const thisCapo = songs[index] ? capoBySongId?.[songs[index].id] ?? 0 : 0;
     const capo = capoLabel(next) ?? (thisCapo > 0 ? t('concert.noCapo') : null);
     const hints = [key && t('concert.key', { key }), capo].filter(Boolean).join(' · ');
@@ -2632,7 +2634,7 @@ export default function ConcertModeView({
                   <ChordDisplay
                     chordpro={currentSong.chordpro}
                     transpose={transpose}
-                    capo={myCapo}
+                    capo={myCapo - instrumentReads}
                     showChords={showChords}
                     showLyrics={showLyrics}
                     notation={chordNotation}
@@ -2702,7 +2704,7 @@ export default function ConcertModeView({
                   <ChordDisplay
                     chordpro={song.chordpro}
                     transpose={song.preferredTranspose ?? 0}
-                    capo={capoBySongId?.[song.id] ?? 0}
+                    capo={(capoBySongId?.[song.id] ?? 0) - instrumentReads}
                     showChords={showChords}
                     showLyrics={showLyrics}
                     notation={chordNotation}
@@ -2910,7 +2912,7 @@ export default function ConcertModeView({
 
       {breakOpen && songs[currentIndex + 1] && (() => {
         const next = songs[currentIndex + 1];
-        const key = next.key?.trim() ? transposeKey(next.key, next.preferredTranspose ?? 0) : null;
+        const key = next.key?.trim() ? transposeKey(next.key, (next.preferredTranspose ?? 0) + instrumentReads) : null;
         const hints = [key && t('concert.key', { key }), capoLabel(next)]
           .filter(Boolean).join(' · ');
         const nextSetNumber = [...(breaksAfter?.keys() ?? [])].filter((i) => i <= currentIndex).length + 1;

@@ -13,7 +13,8 @@ interface Props {
   /** Chords from the song, offered as the chord the pattern is played over. */
   chords?: string[];
   transpose?: number;
-  /** Fret of the player's capo: chords are offered as shapes, and sound that much higher. */
+  /** Fret of the player's capo: chords are offered as shapes, and sound that much higher. Below
+   * zero for a transposing instrument (see ChordDisplay). */
   capo?: number;
   bpm?: number;
   timeSignature?: string;

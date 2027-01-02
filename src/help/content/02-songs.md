@@ -41,8 +41,8 @@ Above the chord sheet the song page has two parts:
 ### Transpose, capo and chord names
 
 - The **−** and **+** beside **Key** move every chord down or up a semitone, and the box shows the key you're in. Once you've moved it, **Original** under the box takes you back. The key is shared: everyone in the band sees the song in it. Viewers can't change it.
-- **My capo** shows the chord shapes you play with a capo on that fret: with the song in A and your capo on 2, you see G. It's your own setting, remembered on every device, and changes nothing for your bandmates. Tablature keeps its fret numbers.
-- A **Capo note** by the title means the chart was written with a capo on that fret. It's only a note and changes no chords. Set or clear it when you edit the song. If the chart is already written as shapes, leave **My capo** off.
+- **My capo** shows the chord shapes you play with a capo on that fret: with the song in A and your capo on 2, you see G. It's your own setting, remembered on every device, and changes nothing for your bandmates. Tablature keeps its fret numbers. If the chart is already written as shapes, leave it off.
+- Play a horn? Choose what your instrument is in under **Songs → My instrument is in** in your [preferences](/help/account-and-data#preferences). The chords then show as you read them, and **You read** takes the place of **My capo**: with the band in C, a trumpet reads D. It assumes the chart holds the chords that sound, not capo shapes.
 - Tapping a chord shows its diagram for your instrument: guitar, ukulele or piano. Pick yours, or none, under **Songs → Chord diagrams** in your [preferences](/help/account-and-data#preferences).
 - Chords are written as letters (C D E) or in solfège (Do Re Mi), as you choose under **Songs → Chord names** in your [preferences](/help/account-and-data#preferences).
 

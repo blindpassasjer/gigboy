@@ -59,7 +59,6 @@ const FIELD_LABELS: Record<string, string> = {
   language: 'Language',
   secondaryLanguages: 'Languages',
   tags: 'Tags',
-  capo: 'Capo',
   key: 'Key',
   tempo: 'Tempo',
   timeSignature: 'Time signature',

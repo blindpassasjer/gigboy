@@ -112,8 +112,7 @@ export const songs = pgTable(
     secondaryLanguages: jsonb('secondary_languages').$type<string[]>(),
     tags: jsonb('tags').$type<string[]>(),
     chordpro: text('chordpro').notNull(),
-    /** A note on the song that its chart was written with a capo; it doesn't change any chords.
-     * Each member's own capo is in `song_member_prefs`. */
+    /** No longer read or written: a capo is each member's own, in `song_member_prefs`. */
     capo: integer('capo'),
     key: text('key'),
     /** Semitones the whole band sees the chart moved by. */

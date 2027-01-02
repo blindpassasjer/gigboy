@@ -78,7 +78,7 @@ describe('Songbook Pro backups', () => {
   async function sbpBackup(): Promise<File> {
     const data = {
       songs: [
-        { Id: 1, name: 'Amazing Grace', author: 'John Newton', type: 1, key: 5, KeyShift: 10, Duration: 185, Capo: 0, TempoInt: 0, timeSig: '', Url: '', Deleted: false, content: '{c: Verse 1}\r\nAmazing[D] Grace, how s[G]weet the so[D]und' },
+        { Id: 1, name: 'Amazing Grace', author: 'John Newton', type: 1, key: 5, KeyShift: 10, Duration: 185, Capo: 2, TempoInt: 0, timeSig: '', Url: '', Deleted: false, content: '{c: Verse 1}\r\nAmazing[D] Grace, how s[G]weet the so[D]und' },
         { Id: 2, name: 'Sheet Music', author: '', type: 2, key: -1, KeyShift: 0, Deleted: false, content: 'abc.pdf' },
         { Id: 3, name: 'Gone', type: 1, Deleted: true, content: '[C]gone' },
         { Id: 4, name: 'Missing PDF', type: 2, Deleted: false, content: 'nope.pdf' },
@@ -112,7 +112,7 @@ describe('Songbook Pro backups', () => {
     expect(grace.key).toBe('D');
     expect(grace.preferredTranspose).toBe(-2);
     expect(grace.durationSeconds).toBe(185);
-    expect(grace.capo).toBeUndefined();
+    expect(grace.chordpro).toContain('{capo: 2}\n');
     expect(grace.chordpro).toContain('Amazing[D] Grace');
     expect(grace.chordpro).not.toContain('\r');
   });

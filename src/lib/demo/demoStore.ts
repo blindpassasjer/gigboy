@@ -1440,7 +1440,7 @@ export function deleteChordVoicing(
 const REVISION_FIELDS: Array<[keyof Song, string]> = [
   ['title', 'Title'], ['artist', 'Artist'], ['composer', 'Music by'], ['lyricist', 'Lyrics by'], ['language', 'Language'],
   ['secondaryLanguages', 'Languages'], ['tags', 'Tags'], ['chordpro', 'Lyrics & chords'],
-  ['capo', 'Capo'], ['key', 'Key'], ['tempo', 'Tempo'], ['timeSignature', 'Time signature'],
+  ['key', 'Key'], ['tempo', 'Tempo'], ['timeSignature', 'Time signature'],
   ['feel', 'Feel'],
   ['date', 'Date'], ['durationSeconds', 'Duration'],
 ];

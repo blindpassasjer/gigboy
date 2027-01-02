@@ -49,7 +49,6 @@ function songToChordPro(song: Song): string {
   directives.push(`{title: ${song.title}}`);
   if (song.artist) directives.push(`{artist: ${song.artist}}`);
   if (song.key) directives.push(`{key: ${song.key}}`);
-  if (typeof song.capo === 'number') directives.push(`{capo: ${song.capo}}`);
   if (typeof song.tempo === 'number') directives.push(`{tempo: ${song.tempo}}`);
   if (song.timeSignature) directives.push(`{time: ${song.timeSignature}}`);
 
@@ -311,7 +310,6 @@ function bandToJson(band: Band, songs: Song[], fileNameBySongId: Map<string, str
       secondaryLanguages: song.secondaryLanguages ?? [],
       tags: song.tags ?? [],
       key: song.key ?? null,
-      capo: song.capo ?? null,
       preferredTranspose: song.preferredTranspose ?? null,
       tempo: song.tempo ?? null,
       timeSignature: song.timeSignature ?? null,

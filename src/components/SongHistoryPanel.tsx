@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 /** Field labels arrive in English from the server and from `fieldChanges`; show them in the UI language. */
 const FIELD_LABEL_KEYS: Record<string, string> = {
   Title: 'title', Artist: 'artist', 'Music by': 'composer', 'Lyrics by': 'lyricist', Language: 'language', Languages: 'languages', Tags: 'tags',
-  'Lyrics & chords': 'lyrics', Capo: 'capo', Key: 'key', Tempo: 'tempo', 'Time signature': 'timeSignature', Feel: 'feel', Date: 'date', Duration: 'duration',
+  'Lyrics & chords': 'lyrics', Key: 'key', Tempo: 'tempo', 'Time signature': 'timeSignature', Feel: 'feel', Date: 'date', Duration: 'duration',
 };
 
 function fieldLabel(label: string): string {
