@@ -318,7 +318,6 @@
     "chime": "Lyd når en streng er stemt"
   },
   "songList": {
-    "noLyricPreview": "Ingen forhåndsvisning av teksten ennå.",
     "resetToDefault": "Tilbakestill til standard",
     "rename_songlist": "Gi sanglisten nytt navn",
     "rename_band": "Gi bandet nytt navn",

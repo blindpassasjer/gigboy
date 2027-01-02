@@ -318,7 +318,6 @@
     "chime": "Suono quando una corda è accordata"
   },
   "songList": {
-    "noLyricPreview": "Nessuna anteprima del testo.",
     "resetToDefault": "Ripristina predefinito",
     "rename_songlist": "Rinomina lista di brani",
     "rename_band": "Rinomina band",

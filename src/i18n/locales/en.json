@@ -497,7 +497,6 @@
     "onlyAdminCannotDeleteAccount": "You are the only admin. Make someone else an admin before deleting your account."
   },
   "songList": {
-    "noLyricPreview": "No lyric preview available yet.",
     "resetToDefault": "Reset to default",
     "rename_songlist": "Rename songlist",
     "rename_band": "Rename band",
