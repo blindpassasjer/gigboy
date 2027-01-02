@@ -321,3 +321,36 @@ test('a horn player reads their own chords on the song page and in concert mode'
   await concert.click();
   await expect(page.getByText('Bm', { exact: true }).first()).toBeVisible();
 });
+
+test('a capo moves the song for the band, or only the chords of its player', async ({ page }) => {
+  await page.getByText('Danny Boy').first().click();
+  const chart = page.locator('.song-view-body');
+  const key = page.locator('.key-stepper').first();
+  const moves = page.getByRole('checkbox', { name: 'Capo moves the song' });
+  const up = page.getByRole('button', { name: 'Increase capo' });
+  // The chart is in C, with an Am.
+  await expect(moves).toBeChecked();
+  await up.click();
+  await up.click();
+  await expect(key).toContainText('D');
+  await expect(chart).toContainText('Am');
+
+  await page.reload();
+  await expect(moves).toBeChecked();
+  await expect(key).toContainText('D');
+
+  // Unticked, the song goes back to C and the chords become the shapes above the capo.
+  await moves.click();
+  await expect(moves).not.toBeChecked();
+  await expect(key).toContainText('C');
+  await expect(chart).toContainText('Gm');
+  await expect(chart).not.toContainText('Am');
+
+  await moves.click();
+  await expect(key).toContainText('D');
+  await expect(chart).toContainText('Am');
+  await page.getByRole('button', { name: 'Decrease capo' }).click();
+  await page.getByRole('button', { name: 'Decrease capo' }).click();
+  await expect(key).toContainText('C');
+  await expect(chart).toContainText('Am');
+});

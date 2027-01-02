@@ -8,6 +8,12 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Added
+- **Capo moves the song**, a tick box by My capo on the song page. Ticked, your capo moves the song for the whole band and
+  you keep the chords you play: with the song in C and your capo on 2, you still see C and everyone else sees D. Unticked
+  works as before: the key stays, and your chords change to the shapes you play. It starts ticked when the song is in its
+  original key, and unticked once it has been moved, so a second guitarist's capo doesn't move it again.
+
 ## [0.7.13] - 2027-01-02
 
 ### Added

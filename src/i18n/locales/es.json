@@ -439,6 +439,8 @@
     "youReadHint": "Tu instrumento está en {{key}}. Desmarca para ver los acordes de la banda. Cambia de instrumento en las preferencias.",
     "myCapoCaption": "Mi cejilla",
     "capoOff": "No",
+    "capoMovesSong": "La cejilla mueve la canción",
+    "capoMovesSongHint": "Marcada: tu cejilla mueve el tono de la banda y tú conservas tus acordes. Sin marcar: el tono se queda y tus acordes cambian a las formas que tocas.",
     "increaseCapo": "Subir cejilla",
     "openConcertMode": "Abrir en modo concierto",
     "hideTuner": "Ocultar afinador",

@@ -433,6 +433,8 @@
     "youReadHint": "Instrumentet ditt er stemt i {{key}}. Fjern haken for å se bandets akkorder. Bytt instrument i innstillingene.",
     "myCapoCaption": "Min capo",
     "capoOff": "Av",
+    "capoMovesSong": "Capo flytter sangen",
+    "capoMovesSongHint": "Med hake: capoen din flytter bandets toneart, og du beholder akkordene dine. Uten hake: tonearten blir stående, og akkordene dine endres til grepene du spiller.",
     "increaseCapo": "Hev capo",
     "openConcertMode": "Åpne i konsertmodus",
     "hideTuner": "Skjul stemmeapparat",

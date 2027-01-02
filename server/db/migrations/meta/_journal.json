@@ -232,6 +232,13 @@
       "when": 1798831204760,
       "tag": "0032_song_feel",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798898568389,
+      "tag": "0033_capo_moves_song",
+      "breakpoints": true
     }
   ]
 }

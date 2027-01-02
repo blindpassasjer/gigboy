@@ -612,6 +612,8 @@
     "youReadHint": "Your instrument is in {{key}}. Untick to see the band's chords. Change instrument under Preferences.",
     "myCapoCaption": "My capo",
     "capoOff": "Off",
+    "capoMovesSong": "Capo moves the song",
+    "capoMovesSongHint": "Ticked: your capo moves the band's key, and you keep your chords. Unticked: the key stays, and your chords change to the shapes you play.",
     "increaseCapo": "Increase capo",
     "openConcertMode": "Open in concert mode",
     "hideTuner": "Hide tuner",

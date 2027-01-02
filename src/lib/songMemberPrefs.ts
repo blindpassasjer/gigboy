@@ -4,6 +4,7 @@ import { translateServerError } from '../i18n/serverErrors';
 import { isDemoMode } from './demo/demoMode';
 import * as demoStore from './demo/demoStore';
 import { savesSettled } from './saveLatest';
+import { NO_CAPO, type MyCapo } from '../utils/capo';
 
 /**
  * How a song's chords are moved: the band's transpose, and each member's own capo
@@ -30,20 +31,28 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-/** The fret the current user's capo is on for a song, 0 for none. */
-export async function loadMyCapo(bandId: string, songId: string): Promise<number> {
-  if (isDemoMode) return demoStore.getSongCapo(bandId, songId);
-  const data = await apiFetch<{ capo?: number }>(`/bands/${bandId}/songs/${songId}/capo`);
-  return data.capo ?? 0;
+type CapoResponse = { capo?: number } & Partial<Omit<MyCapo, 'fret'>>;
+
+function fromResponse({ capo, movesSong, movedFrom }: CapoResponse): MyCapo {
+  return {
+    fret: capo ?? NO_CAPO.fret,
+    movesSong: movesSong ?? NO_CAPO.movesSong,
+    movedFrom: movedFrom ?? NO_CAPO.movedFrom,
+  };
 }
 
-export async function saveMyCapo(bandId: string, songId: string, capo: number): Promise<number> {
-  if (isDemoMode) return demoStore.setSongCapo(bandId, songId, capo);
-  const data = await apiFetch<{ capo: number }>(
+/** The current user's own capo on a song. */
+export async function loadMyCapo(bandId: string, songId: string): Promise<MyCapo> {
+  if (isDemoMode) return demoStore.getSongCapo(bandId, songId);
+  return fromResponse(await apiFetch<CapoResponse>(`/bands/${bandId}/songs/${songId}/capo`));
+}
+
+export async function saveMyCapo(bandId: string, songId: string, { fret, ...moves }: MyCapo): Promise<MyCapo> {
+  if (isDemoMode) return demoStore.setSongCapo(bandId, songId, { fret, ...moves });
+  return fromResponse(await apiFetch<CapoResponse>(
     `/bands/${bandId}/songs/${songId}/capo`,
-    { method: 'PUT', body: JSON.stringify({ capo }) },
-  );
-  return data.capo;
+    { method: 'PUT', body: JSON.stringify({ capo: fret, ...moves }) },
+  ));
 }
 
 /** All of the current user's capos in a band, keyed by song id (songs without one left out). */

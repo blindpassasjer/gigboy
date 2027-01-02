@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadMyCapo, saveMyCapo } from '../lib/songMemberPrefs';
 import { saveLatest } from '../lib/saveLatest';
+import { NO_CAPO, type MyCapo } from '../utils/capo';
 
 /**
- * The current user's own capo for a song (0 = none), remembered on their account. The setter
+ * The current user's own capo for a song, remembered on their account. The setter
  * shows the new value at once and resolves to an error message, or null when it's saved.
  */
-export function useMyCapo(bandId: string, songId: string): [number, (capo: number) => Promise<string | null>] {
-  const [state, setState] = useState({ songId, capo: 0 });
+export function useMyCapo(bandId: string, songId: string): [MyCapo, (capo: MyCapo) => Promise<string | null>] {
+  const [state, setState] = useState({ songId, capo: NO_CAPO });
   const touchedRef = useRef('');
-  const capo = state.songId === songId ? state.capo : 0;
+  const capo = state.songId === songId ? state.capo : NO_CAPO;
 
   useEffect(() => {
     let cancelled = false;
@@ -21,7 +22,7 @@ export function useMyCapo(bandId: string, songId: string): [number, (capo: numbe
     return () => { cancelled = true; };
   }, [bandId, songId]);
 
-  const setCapo = useCallback((next: number) => {
+  const setCapo = useCallback((next: MyCapo) => {
     touchedRef.current = songId;
     return saveLatest({
       key: `capo:${songId}`,
