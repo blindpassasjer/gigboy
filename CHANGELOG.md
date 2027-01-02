@@ -8,6 +8,14 @@ pre-1.0: minor bumps for features, patch bumps for fixes.
 
 ## [Unreleased]
 
+### Changed
+- Song cards show the key in a large tile, with title, artist, length and tempo in the same place on every card. The
+  lyrics are gone from the cards: most songs only said "No lyric preview available yet". Edit, remove and delete are in
+  a ⋯ menu, and phones show two cards across.
+
+### Fixed
+- Song cards on phones show the artist again.
+
 ## [0.7.12] - 2027-01-01
 
 ### Added

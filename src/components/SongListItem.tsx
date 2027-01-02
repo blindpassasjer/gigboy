@@ -1,12 +1,13 @@
-import { memo, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { memo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ListMinus, SquarePen, Trash2 } from 'lucide-react';
 import type { Song } from '../types';
 import type { SongBadgeCounts } from '../hooks/useSongListBadges';
-import { parseChordPro } from '../utils/chordParser';
+import { formatDuration } from '../utils/duration';
 import { useTranslation } from 'react-i18next';
 import LanguageBadge from './LanguageBadge';
 import SongMetaBadges from './SongMetaBadges';
+import MoreMenu from './ui/MoreMenu';
 
 interface Props {
   song: Song;
@@ -17,18 +18,6 @@ interface Props {
   onDelete: (song: Song) => void;
   /** Takes the song out of the list it is shown in, when it can be. */
   onRemove?: (song: Song) => void;
-}
-
-/** The first lines of the lyrics, or null when there are none. */
-function lyricPreview(chordpro: string): string | null {
-  const lyricLines = parseChordPro(chordpro)
-    .filter((line) => line.type === 'chord-lyric')
-    .map((line) => line.segments?.map((segment) => segment.lyric).join('').trim() ?? '')
-    .filter(Boolean);
-  if (lyricLines.length === 0) return null;
-
-  const preview = lyricLines.slice(0, 2).join(' ');
-  return preview.length > 150 ? `${preview.slice(0, 147).trimEnd()}...` : preview;
 }
 
 // Memoized, so a letter typed in the search box only renders the songs that come and go: keep the props stable.
@@ -90,60 +79,64 @@ export const SongRow = memo(function SongRow({ song, counts, pageState, canDelet
   );
 });
 
+/** The key in a tile, then title, artist, length and tempo: the same spot on every card. */
 export const SongPreviewCard = memo(function SongPreviewCard({ song, counts, pageState, canDelete, onDelete, onRemove }: Props) {
   const { t } = useTranslation();
-  const preview = useMemo(() => lyricPreview(song.chordpro), [song.chordpro]) ?? t('songList.noLyricPreview');
+  const navigate = useNavigate();
+  const facts = [
+    song.durationSeconds ? formatDuration(song.durationSeconds) : '',
+    song.tempo ? `${song.tempo} ${t('songForm.bpm')}` : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <article className="song-preview-card">
       <Link to={`/songs/${song.id}`} state={pageState} className="song-preview-card-link" draggable={false}>
+        {song.key ? (
+          <span
+            className={`song-preview-key${song.key.length > 3 ? ' song-preview-key--long' : ''}`}
+            title={t('songMeta.key', { key: song.key })}
+          >
+            {song.key}
+          </span>
+        ) : (
+          <span className="song-preview-key song-preview-key--none" aria-hidden="true">–</span>
+        )}
         <div className="song-preview-card-main">
-          <span className="song-card-title">{song.title}</span>
-          {song.artist && <span className="song-card-artist">{song.artist}</span>}
+          <span className="song-preview-title">{song.title}</span>
+          {song.artist && <span className="song-preview-artist">{song.artist}</span>}
+          {facts && <span className="song-preview-facts">{facts}</span>}
         </div>
-        <p className="song-preview-text">{preview}</p>
-        <div className="song-card-meta">
+        <div className="song-preview-meta">
+          <SongMetaBadges song={{ ...song, key: undefined, tempo: undefined, durationSeconds: undefined }} counts={counts} />
           <LanguageBadge code={song.language} size="sm" />
           {song.tags?.map((tag) => (
             <span key={tag} className="tag">
               {tag}
             </span>
           ))}
-          <SongMetaBadges song={song} counts={counts} />
         </div>
       </Link>
-      <div className="song-actions song-actions--stacked">
-        <Link
-          to={`/songs/${song.id}/edit`}
-          draggable={false}
-          state={pageState}
-          className="song-action-btn song-action-btn--edit"
-          title={t('songList.editSong', { title: song.title })}
-          aria-label={t('songList.editSong', { title: song.title })}
-        >
-          <SquarePen size={14} />
-        </Link>
-        {onRemove && (
-          <button
-            className="song-action-btn song-action-btn--remove"
-            onClick={() => onRemove(song)}
-            title={t('songList.removeSong', { title: song.title })}
-            aria-label={t('songList.removeSong', { title: song.title })}
-          >
-            <ListMinus size={14} />
-          </button>
-        )}
-        {canDelete ? (
-          <button
-            className="song-action-btn song-action-btn--delete"
-            onClick={() => onDelete(song)}
-            title={t('songList.deleteSong', { title: song.title })}
-            aria-label={t('songList.deleteSong', { title: song.title })}
-          >
-            <Trash2 size={14} />
-          </button>
-        ) : null}
-      </div>
+      <MoreMenu
+        label={`${t('pageHeader.moreActions')}: ${song.title}`}
+        items={[
+          {
+            label: t('common.edit'),
+            icon: <SquarePen size={15} aria-hidden="true" />,
+            onSelect: () => navigate(`/songs/${song.id}/edit`, { state: pageState }),
+          },
+          onRemove && {
+            label: t('bandMembers.remove'),
+            icon: <ListMinus size={15} aria-hidden="true" />,
+            onSelect: () => onRemove(song),
+          },
+          canDelete && {
+            label: t('pageHeader.deleteSong'),
+            icon: <Trash2 size={15} aria-hidden="true" />,
+            onSelect: () => onDelete(song),
+            danger: true,
+          },
+        ]}
+      />
     </article>
   );
 });

@@ -54,8 +54,15 @@ it('deletes with the callback from the latest render', () => {
   expect(second).toHaveBeenCalledWith(expect.objectContaining({ title: 'Angie' }));
 });
 
-it('shows the first lyrics on cards', () => {
+it('shows key, length and tempo on cards, not lyrics, and deletes from the card menu', () => {
   localStorage.setItem('gigboy-view-mode', 'cards');
-  show();
-  expect(screen.getByText('Creep lyrics')).toBeTruthy();
+  const onDelete = vi.fn();
+  const full = { ...songs[0], key: 'F#m', tempo: 87, durationSeconds: 258 };
+  render(<MemoryRouter><SongList songs={[full, songs[1]]} listName="Band" onDeleteSong={onDelete} /></MemoryRouter>);
+  expect(screen.getByText('F#m')).toBeTruthy();
+  expect(screen.getByText('4:18 · 87 BPM')).toBeTruthy();
+  expect(screen.queryByText(/lyrics/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'More actions: Creep' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Delete song' }));
+  expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ title: 'Creep' }));
 });
